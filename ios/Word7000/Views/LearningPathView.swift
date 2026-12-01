@@ -10,6 +10,8 @@ import Word7000Core
 struct LearningPathView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// A chapter already read or skipped, asking how to review it.
+    @State private var reviewing: Int?
 
     var start: (Activity) -> Void
     /// Opens the Words tab.
@@ -49,6 +51,33 @@ struct LearningPathView: View {
         .navigationDestination(for: Int.self) { chapter in
             ChapterPageView(chapter: chapter, start: start)
         }
+        .warmActions(isPresented: Binding(get: { reviewing != nil }, set: { if !$0 { reviewing = nil } }),
+                     title: reviewing.map { L.t("第 \($0 + 1) 章：想怎麼複習？", "Chapter \($0 + 1): how do you want to review?") },
+                     actions: reviewing.map(reviewActions) ?? [])
+    }
+
+    /// A chapter read through has the same four ways in as the one being
+    /// read: cards, writing, a quiz and speaking, all on its own words.
+    private func reviewActions(_ index: Int) -> [WarmAction] {
+        [
+            WarmAction(title: L.t("翻卡複習", "Flashcards"), icon: "rectangle.on.rectangle.angled",
+                       identifier: "path-review-cards") { review(index) },
+            WarmAction(title: model.studyMode == .english ? L.t("拼字", "Spelling") : L.t("寫寫看", "Writing"), icon: "pencil.line",
+                       identifier: "path-review-spelling") { scoped(index, .spelling) },
+            WarmAction(title: L.t("小測驗", "Quiz"), icon: "checklist",
+                       identifier: "path-review-quiz") { scoped(index, .quickExam) },
+            WarmAction(title: L.t("口說問答", "Speaking"), icon: "mic.fill",
+                       detail: L.t("用這一章的字回答", "Answer with this chapter's words"),
+                       identifier: "path-review-speaking") {
+                model.settings.speakingWordsTab = true
+                scoped(index, .speaking)
+            },
+        ]
+    }
+
+    private func scoped(_ index: Int, _ activity: Activity) {
+        model.chapterScope = Set(model.chapterWordIds(index))
+        start(activity)
     }
 
     private func stop(_ index: Int, _ chapter: ShelfChapter, current: Int?) -> Stop {
@@ -141,7 +170,7 @@ struct LearningPathView: View {
                 .buttonStyle(SoftPressStyle())
                 .accessibilityIdentifier("path-chapter-\(index + 1)")
         case .read, .skipped:
-            Button { review(index) } label: { label }
+            Button { reviewing = index } label: { label }
                 .buttonStyle(SoftPressStyle())
                 .accessibilityHint(L.t("複習這一章的字", "Review this chapter's words"))
                 .accessibilityIdentifier("path-chapter-\(index + 1)")

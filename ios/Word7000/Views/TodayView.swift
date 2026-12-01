@@ -813,7 +813,7 @@ struct TodayView: View {
     private func openGuide(_ step: GuideStep) {
         switch step {
         case .quiz: quizSetupOpen = true
-        case .speaking: start(.speaking)
+        case .speaking: startSpeakingPath()
         case .spelling: start(.spelling)
         // Opening a Plus feature without Plus shows what it is and the offer;
         // either way the cat has introduced it and moves on.

@@ -175,8 +175,8 @@ extension AppModel {
         scheduleSave()
     }
 
-    /// The 文 key on a speaking turn has been used to see a translation:
-    /// from then on it only nods once as each line comes in.
+    /// The translation key on a speaking turn has been used: from then on
+    /// it keeps hopping but without 翻譯 written under it.
     static let translationKeyTip = "translation-key"
     var translationKeyLearned: Bool { (settings.seenTips ?? []).contains(Self.translationKeyTip) }
 

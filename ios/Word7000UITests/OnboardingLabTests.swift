@@ -2,13 +2,13 @@ import XCTest
 
 /// WordCat Next: the first launch. Learn English; who you are (high school
 /// year 2); the exam (學測, already suggested); what to get better at
-/// (spelling and speaking); the daily goal; the short level test (six
-/// words, no spelling); the cat working it out; and the result with
+/// (spelling and speaking); the daily goal; the level test answered to the
+/// end (no spelling on the first launch); the cat working it out; and the result with
 /// the plan. Starting from it opens the first cards. Screenshots of each scene.
 final class OnboardingLabTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
-    func testProfileShortLevelTestAndPlan() {
+    func testProfileLevelTestAndPlan() {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestingReset", "-uiTestingOnboarding", "-uiTestingLight", "-uiTestingFakePlans", "-uiTestingLabOnboarding"]
         app.launch()
@@ -67,8 +67,10 @@ final class OnboardingLabTests: XCTestCase {
         sleep(1)
         snap(app, "welcome-07-test")
         let result = app.descendants(matching: .any)["welcome-result"]
+        let thinking = app.descendants(matching: .any)["welcome-thinking"]
         var asked = 0
-        while !result.exists, asked < 16 {
+        // Until the test hands over to the cat working it out (or the result).
+        while asked < 16, !thinking.exists, !result.exists, unknown.waitForExistence(timeout: 3) {
             if asked % 3 == 2 {
                 unknown.tap()
             } else {
@@ -78,10 +80,11 @@ final class OnboardingLabTests: XCTestCase {
                 if asked == 1 { snap(app, "welcome-08-test-answered") }
             }
             asked += 1
-            _ = result.waitForExistence(timeout: 1.5)
+            _ = thinking.waitForExistence(timeout: 1.5)
         }
-        // The first launch keeps it light: six words, and no spelling.
-        XCTAssertEqual(asked, 6)
+        // The full adaptive test, then straight to the plan: no spelling on the first launch.
+        XCTAssertGreaterThanOrEqual(asked, 8)
+        XCTAssertLessThanOrEqual(asked, 15)
         XCTAssertFalse(app.textFields["welcome-spell-input"].exists)
 
         // The cat works it out, then the result and the plan.

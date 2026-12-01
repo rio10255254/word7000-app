@@ -190,6 +190,7 @@ struct RootView: View {
         }
         .fullScreenCover(item: $activity, onDismiss: {
             guard let next = pendingActivity else {
+                model.chapterScope = nil
                 if model.dayCompleteDue { dayCompleteOpen = true } else { openRequestedPractice() }
                 return
             }

@@ -1,0 +1,203 @@
+Attributes: Application, 0x1019883d0, pid: 55977, label: 'WordCat'
+Element subtree:
+ →Application, 0x1019883d0, pid: 55977, label: 'WordCat'
+    Window (Main), 0x1019864e0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10197d9b0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10197bde0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10197d2d0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10197a930, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10198d6d0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x101982620, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x101941810, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x101985720, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x10198f250, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x10197fc20, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x1019773d0, {{0.0, 0.0}, {402.0, 874.0}}
+                            NavigationBar, 0x10197e750, {{0.0, 62.0}, {402.0, 54.0}}, identifier: 'AI and recording'
+                              Button, 0x1019a1d80, {{16.0, 62.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Settings'
+                              StaticText, 0x1019f32d0, {{131.3, 73.7}, {139.0, 20.7}}, label: 'AI and recording'
+                            Other, 0x106b11ff0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x106b119b0, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x101b7d590, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x101a5a040, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Image, 0x101ac91c0, {{0.0, 0.0}, {402.0, 874.0}}, label: 'PaperGrain'
+                                    CollectionView, 0x101a59330, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x101a59950, {{-16.0, -1632.0}, {434.0, 2122.7}}
+                                      Other, 0x101a57c40, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x101ac9a10, {{0.0, 0.0}, {402.0, 170.8}}
+                                        Other, 0x101a5c700, {{0.0, 726.2}, {402.0, 147.8}}
+                                      Other, 0x101a5c820, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x101a5c940, {{0.0, 726.2}, {402.0, 147.8}}
+                                          Image, 0x101a5ca60, {{-120.0, 731.0}, {642.0, 286.0}}, identifier: 'AdditionalDimmingOverlay'
+                                          Other, 0x101a5e1e0, {{0.0, 726.2}, {402.0, 147.8}}
+                                            Other, 0x101a5e300, {{0.0, 726.2}, {402.0, 147.8}}
+                                          Other, 0x101a5e420, {{0.0, 726.2}, {402.0, 147.8}}
+                                            Other, 0x101ac9e30, {{0.0, 726.2}, {402.0, 147.8}}
+                                            Other, 0x101ac9f50, {{0.0, 726.2}, {402.0, 147.8}}
+                                      Cell, 0x101aca070, {{16.0, 151.0}, {370.0, 61.0}}
+                                        Other, 0x101aca190, {{16.0, 151.0}, {370.0, 61.0}}
+                                          Other, 0x101aca2b0, {{16.0, 151.0}, {370.0, 61.0}}
+                                            Other, 0x101aca3d0, {{16.0, 151.0}, {370.0, 61.0}}
+                                              Image, 0x101aca4f0, {{16.0, 151.0}, {370.0, 61.0}}, label: 'PaperGrain'
+                                        Other, 0x101aca610, {{16.0, 151.0}, {370.0, 61.0}}
+                                          Other, 0x101aca730, {{16.0, 151.0}, {370.0, 61.0}}
+                                            Other, 0x101aca850, {{16.0, 151.0}, {370.0, 61.0}}
+                                              Switch, 0x101aca970, {{16.0, 151.0}, {370.0, 61.0}}, identifier: 'settings-ai-toggle', label: 'AI suggestions', value: 0
+                                                StaticText, 0x101acaa90, {{32.0, 169.8}, {112.3, 20.3}}, label: 'AI suggestions'
+                                                Switch, 0x101acabb0, {{0.0, 0.0}, {0.0, 0.0}}, value: 0
+                                      Cell, 0x101acacd0, {{16.0, 212.0}, {370.0, 61.0}}
+                                        Other, 0x101acadf0, {{16.0, 212.0}, {370.0, 61.0}}
+                                          Other, 0x101acaf10, {{16.0, 212.0}, {370.0, 61.0}}
+                                            Other, 0x101acb030, {{16.0, 212.0}, {370.0, 61.0}}
+                                              Image, 0x101acb150, {{16.0, 212.0}, {370.0, 61.0}}, label: 'PaperGrain'
+                                        Other, 0x101acb270, {{16.0, 212.0}, {370.0, 61.0}}
+                                          Other, 0x101acb390, {{16.0, 212.0}, {370.0, 61.0}}
+                                            Other, 0x101acb4b0, {{16.0, 212.0}, {370.0, 61.0}}
+                                              Switch, 0x101acb5d0, {{16.0, 212.0}, {370.0, 61.0}}, identifier: 'settings-cloud-ai-toggle', label: 'Online AI (Claude)', value: 1, Disabled
+                                                StaticText, 0x101acb6f0, {{32.0, 230.8}, {138.0, 20.3}}, label: 'Online AI (Claude)', Disabled
+                                                Switch, 0x101acb810, {{0.0, 0.0}, {0.0, 0.0}}, value: 1, Disabled
+                                      Other, 0x101acb930, {{32.0, 211.0}, {338.0, 1.0}}
+                                      Cell, 0x101acba50, {{16.0, 273.0}, {370.0, 52.0}}
+                                        Other, 0x101acbb70, {{16.0, 273.0}, {370.0, 52.0}}
+                                          Other, 0x101acbc90, {{16.0, 273.0}, {370.0, 52.0}}
+                                            Other, 0x101acbdb0, {{16.0, 273.0}, {370.0, 52.0}}
+                                              Image, 0x101acbed0, {{16.0, 273.0}, {370.0, 52.0}}, label: 'PaperGrain'
+                                        Other, 0x101acbff0, {{16.0, 273.0}, {370.0, 52.0}}
+                                          Other, 0x101acc110, {{16.0, 273.0}, {370.0, 52.0}}
+                                            Other, 0x101acc230, {{16.0, 273.0}, {370.0, 52.0}}
+                                              StaticText, 0x101acc350, {{32.0, 288.8}, {68.3, 20.3}}, label: 'Online AI'
+                                              StaticText, 0x101acc470, {{16.0, 273.0}, {370.0, 52.0}}, identifier: 'settings-cloud-ai-status', label: 'Online AI, Off'
+                                      Other, 0x101acc590, {{32.0, 272.0}, {338.0, 1.0}}
+                                      Cell, 0x101acc6b0, {{16.0, 325.0}, {370.0, 52.0}}
+                                        Other, 0x101acc7d0, {{16.0, 325.0}, {370.0, 52.0}}
+                                          Other, 0x101acc8f0, {{16.0, 325.0}, {370.0, 52.0}}
+                                            Other, 0x101acca10, {{16.0, 325.0}, {370.0, 52.0}}
+                                              Image, 0x101accb30, {{16.0, 325.0}, {370.0, 52.0}}, label: 'PaperGrain'
+                                        Other, 0x101accc50, {{16.0, 325.0}, {370.0, 52.0}}
+                                          Other, 0x101accd70, {{16.0, 325.0}, {370.0, 52.0}}
+                                            Other, 0x101acce90, {{16.0, 325.0}, {370.0, 52.0}}
+                                              StaticText, 0x101accfb0, {{32.0, 340.8}, {121.3, 20.3}}, label: 'Speaking coach'
+                                              StaticText, 0x101acd0d0, {{16.0, 325.0}, {370.0, 52.0}}, identifier: 'settings-ai-status', label: 'Speaking coach, Currently off'
+                                      Other, 0x101acd1f0, {{32.0, 324.0}, {338.0, 1.0}}
+                                      Cell, 0x101acd310, {{16.0, 377.0}, {370.0, 52.0}}
+                                        Other, 0x101acd430, {{16.0, 377.0}, {370.0, 52.0}}
+                                          Other, 0x101acd550, {{16.0, 377.0}, {370.0, 52.0}}
+                                            Other, 0x101acd670, {{16.0, 377.0}, {370.0, 52.0}}
+                                              Image, 0x101acd790, {{16.0, 377.0}, {370.0, 52.0}}, label: 'PaperGrain'
+                                        Other, 0x101acd8b0, {{16.0, 377.0}, {370.0, 52.0}}
+                                          Other, 0x101acd9d0, {{16.0, 377.0}, {370.0, 52.0}}
+                                            Other, 0x101acdaf0, {{16.0, 377.0}, {370.0, 52.0}}
+                                              StaticText, 0x101acdc10, {{32.0, 392.8}, {123.0, 20.3}}, label: 'Scan assistance'
+                                              StaticText, 0x101acdd30, {{16.0, 377.0}, {370.0, 52.0}}, label: 'Scan assistance, Unavailable'
+                                      Other, 0x101acde50, {{32.0, 376.0}, {338.0, 1.0}}
+                                      Cell, 0x101acdf70, {{16.0, 429.0}, {370.0, 61.7}}
+                                        Other, 0x101ace090, {{16.0, 429.0}, {370.0, 61.7}}
+                                        Other, 0x101ace1b0, {{16.0, 429.0}, {370.0, 61.7}}
+                                          Other, 0x101ace2d0, {{16.0, 429.0}, {370.0, 61.7}}
+                                            Other, 0x101ace3f0, {{16.0, 429.0}, {370.0, 61.7}}
+                                              StaticText, 0x101ace510, {{16.0, 429.0}, {370.0, 61.7}}, label: 'Online AI is Anthropic's Claude (Premium). Scan assistance uses on-device AI when it can't connect. Turning it off leaves words and practice as they are.'
+                                      Other, 0x101ace630, {{-16.0, 490.7}, {434.0, 265.7}}
+                                      Cell, 0x101ace750, {{16.0, 508.3}, {370.0, 52.0}}
+                                        Other, 0x101ace870, {{16.0, 508.3}, {370.0, 52.0}}
+                                          Other, 0x101ace990, {{16.0, 508.3}, {370.0, 52.0}}
+                                            Other, 0x101aceab0, {{16.0, 508.3}, {370.0, 52.0}}
+                                              Image, 0x101acebd0, {{16.0, 508.3}, {370.0, 52.0}}, label: 'PaperGrain'
+                                        Other, 0x101acecf0, {{16.0, 508.3}, {370.0, 52.0}}
+                                          Other, 0x101acee10, {{16.0, 508.3}, {370.0, 52.0}}
+                                            Other, 0x101acef30, {{16.0, 508.3}, {370.0, 52.0}}
+                                              StaticText, 0x101acf050, {{32.0, 524.2}, {90.7, 20.3}}, label: 'Microphone'
+                                              StaticText, 0x101acf170, {{16.0, 508.3}, {370.0, 52.0}}, label: 'Microphone, Not requested'
+                                      Cell, 0x101acf290, {{16.0, 560.3}, {370.0, 74.7}}
+                                        Other, 0x101acf3b0, {{16.0, 560.3}, {370.0, 74.7}}
+                                          Other, 0x101acf4d0, {{16.0, 560.3}, {370.0, 74.7}}
+                                            Other, 0x101acf5f0, {{16.0, 560.3}, {370.0, 74.7}}
+                                              Image, 0x101acf710, {{16.0, 560.3}, {370.0, 74.7}}, label: 'PaperGrain'
+                                        Other, 0x101acf830, {{16.0, 560.3}, {370.0, 74.7}}
+                                          Other, 0x101acf950, {{16.0, 560.3}, {370.0, 74.7}}
+                                            Other, 0x101acfa70, {{16.0, 560.3}, {370.0, 74.7}}
+                                              StaticText, 0x101acfb90, {{32.0, 575.3}, {151.3, 20.3}}, label: 'Offline transcription'
+                                              StaticText, 0x101acfcb0, {{16.0, 560.3}, {370.0, 74.7}}, label: 'Offline transcription, Device or language unsupported'
+                                      Other, 0x101acfdd0, {{32.0, 559.3}, {338.0, 1.0}}
+                                      Cell, 0x101acfef0, {{16.0, 635.0}, {370.0, 52.0}}
+                                        Other, 0x101ad0010, {{16.0, 635.0}, {370.0, 52.0}}
+                                          Other, 0x101ad0130, {{16.0, 635.0}, {370.0, 52.0}}
+                                            Other, 0x101ad0250, {{16.0, 635.0}, {370.0, 52.0}}
+                                              Image, 0x101ad0370, {{16.0, 635.0}, {370.0, 52.0}}, label: 'PaperGrain'
+                                        Other, 0x101ad0490, {{16.0, 635.0}, {370.0, 52.0}}
+                                          Other, 0x101ad05b0, {{16.0, 635.0}, {370.0, 52.0}}
+                                            Other, 0x101ad06d0, {{16.0, 635.0}, {370.0, 52.0}}
+                                              Button, 0x101ad07f0, {{16.0, 635.0}, {370.0, 52.0}}, label: 'Check again'
+                                                Image, 0x101ad0910, {{34.7, 649.7}, {19.0, 23.0}}, identifier: 'arrow.clockwise', label: 'Refresh'
+                                                StaticText, 0x101ad0a30, {{34.7, 649.7}, {131.3, 23.0}}, label: 'Check again'
+                                      Other, 0x101ad0b50, {{32.0, 634.0}, {338.0, 1.0}}
+                                      Cell, 0x101ad0c70, {{16.0, 687.0}, {370.0, 52.0}}
+                                        Other, 0x101ad0d90, {{16.0, 687.0}, {370.0, 52.0}}
+                                          Other, 0x101ad0eb0, {{16.0, 687.0}, {370.0, 52.0}}
+                                            Other, 0x101ad0fd0, {{16.0, 687.0}, {370.0, 52.0}}
+                                              Image, 0x101ad10f0, {{16.0, 687.0}, {370.0, 52.0}}, label: 'PaperGrain'
+                                        Other, 0x101ad1210, {{16.0, 687.0}, {370.0, 52.0}}
+                                          Other, 0x101ad1330, {{16.0, 687.0}, {370.0, 52.0}}
+                                            Other, 0x101ad1450, {{16.0, 687.0}, {370.0, 52.0}}
+                                              Button, 0x101ad1570, {{16.0, 687.0}, {370.0, 52.0}}, label: 'Open System Settings'
+                                      Other, 0x101ad1690, {{72.0, 686.0}, {298.0, 1.0}}
+                                      Other, 0x101ad17b0, {{-16.0, 756.3}, {434.0, 2329.0}}
+                                      Cell, 0x101ad18d0, {{16.0, 756.3}, {370.0, 40.3}}
+                                        Other, 0x101ad19f0, {{16.0, 756.3}, {370.0, 40.3}}
+                                        Other, 0x101ad1b10, {{16.0, 756.3}, {370.0, 40.3}}
+                                          Other, 0x101ad1c30, {{16.0, 756.3}, {370.0, 40.3}}
+                                            Other, 0x101ad1d50, {{16.0, 756.3}, {370.0, 40.3}}
+                                              StaticText, 0x101ad1e70, {{16.0, 756.3}, {370.0, 40.3}}, label: 'Privacy'
+                                      Cell, 0x101ad1f90, {{16.0, 796.7}, {370.0, 138.3}}
+                                        Other, 0x101ad20b0, {{16.0, 796.7}, {370.0, 138.3}}
+                                          Other, 0x101ad21d0, {{16.0, 796.7}, {370.0, 138.3}}
+                                            Other, 0x101ad22f0, {{16.0, 796.7}, {370.0, 138.3}}
+                                              Image, 0x101ad2410, {{16.0, 796.7}, {370.0, 138.3}}, label: 'PaperGrain'
+                                        Other, 0x101ad2530, {{16.0, 796.7}, {370.0, 138.3}}
+                                          Other, 0x101ad2650, {{16.0, 796.7}, {370.0, 138.3}}
+                                            Other, 0x101ad2770, {{16.0, 796.7}, {370.0, 138.3}}
+                                              StaticText, 0x101ad2890, {{16.0, 796.7}, {370.0, 138.3}}, label: 'Recordings are never uploaded and are deleted when you leave the practice sheet. Speaking answers and AI suggestions are not saved to your account; answers are cleared when you leave the question.'
+                                      Other, 0x101ad29b0, {{369.0, 116.0}, {30.0, 675.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x101ad2ad0, {{396.0, 119.0}, {3.0, 418.3}}
+                                      Other, 0x101ad2bf0, {{369.0, 116.0}, {30.0, 675.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x101ad2d10, {{396.0, 119.0}, {3.0, 418.3}}
+                            Other, 0x101ad3030, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x101ad3150, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x101ad3270, {{0.0, 791.0}, {402.0, 83.0}}
+                  Other, 0x101ad3390, {{0.0, 0.0}, {402.0, 874.0}}
+                    TabBar, 0x101ad34b0, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x101ad35d0, {{21.0, 791.0}, {360.0, 62.0}}
+                        Other, 0x101ad36f0, {{21.0, 791.0}, {98.0, 54.0}}
+                        Other, 0x101ad3810, {{21.0, 791.0}, {360.0, 62.0}}
+                          Button, 0x101ad3930, {{25.0, 795.0}, {98.0, 54.0}}, identifier: 'sun.max.fill', label: 'Today'
+                            Image, 0x101ad3a50, {{60.0, 800.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x101ad3b70, {{109.7, 795.0}, {98.0, 54.0}}, identifier: 'dumbbell.fill', label: 'Practice'
+                            Image, 0x101ad3c90, {{141.7, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                          Button, 0x101ad3db0, {{194.3, 795.0}, {98.0, 54.0}}, identifier: 'books.vertical.fill', label: 'Words'
+                            Image, 0x101ad3ed0, {{226.3, 800.0}, {33.3, 29.3}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                          Button, 0x101ad3ff0, {{279.0, 795.0}, {98.0, 54.0}}, identifier: 'person.crop.circle.fill', label: 'Me', Selected
+                            Image, 0x101ad4110, {{314.0, 801.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x101ad4230, {{279.0, 795.0}, {98.0, 54.0}}
+                          Other, 0x101ad4350, {{279.0, 795.0}, {98.0, 54.0}}
+                            Other, 0x101ad4470, {{279.0, 795.0}, {98.0, 54.0}}
+                            Other, 0x101ad4590, {{279.0, 795.0}, {98.0, 54.0}}
+                              Other, 0x101ad46b0, {{279.0, 795.0}, {98.0, 54.0}}
+                                Other, 0x101ad47d0, {{279.0, 795.0}, {98.0, 54.0}}
+                                  Other, 0x101ad48f0, {{279.0, 795.0}, {98.0, 54.0}}
+                                Other, 0x101ad4a10, {{279.0, 795.0}, {98.0, 54.0}}
+                              Other, 0x101ad4b30, {{279.0, 795.0}, {98.0, 54.0}}
+                  Other, 0x101ad4c50, {{0.0, 791.0}, {402.0, 83.0}}
+                    Other, 0x101ad4d70, {{0.0, 791.0}, {402.0, 83.0}}
+                      Other, 0x101ad4e90, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x101ad4fb0, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x101ad50d0, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x101ad51f0, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x101ad5310, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x101ad5430, {{0.0, 791.0}, {402.0, 83.0}}
+              Other, 0x101ad5550, {{0.0, 62.0}, {402.0, 778.0}}
+Path to element:
+ →Application, 0x1019883d0, pid: 55977, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x106b10950, pid: 55977, label: 'WordCat'
+  }

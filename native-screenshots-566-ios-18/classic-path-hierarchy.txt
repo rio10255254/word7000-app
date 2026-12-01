@@ -1,0 +1,160 @@
+Attributes: Application, 0x101f708d0, pid: 55151, label: 'WordCat'
+Element subtree:
+ →Application, 0x101f708d0, pid: 55151, label: 'WordCat'
+    Window (Main), 0x101f66260, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101f65de0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x101f70070, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x101f9ad80, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x101f9c8e0, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101f60110, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x101f687a0, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x101f8ad90, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101f8aeb0, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x101f8afd0, {{0.0, 0.0}, {375.0, 667.0}}
+                        Other, 0x101f8b0f0, {{0.0, 0.0}, {375.0, 667.0}}
+                          Other, 0x101f8b210, {{0.0, 0.0}, {375.0, 667.0}}
+                            NavigationBar, 0x101f8b330, {{0.0, 20.0}, {375.0, 96.0}}, identifier: '語言學習'
+                              StaticText, 0x101f8b450, {{16.0, 67.5}, {129.0, 41.0}}, label: '語言學習'
+                            Other, 0x101f8b570, {{0.0, 0.0}, {375.0, 667.0}}
+                              Other, 0x101f8b690, {{0.0, 0.0}, {375.0, 667.0}}
+                                Other, 0x101f8b7b0, {{0.0, 0.0}, {375.0, 667.0}}
+                                  Other, 0x101f8b8d0, {{0.0, 0.0}, {375.0, 667.0}}
+                                    Image, 0x101f8b9f0, {{0.0, 0.0}, {375.0, 667.0}}, label: 'PaperGrain'
+                                    ScrollView, 0x101f8bb10, {{0.0, 0.0}, {375.0, 667.0}}
+                                      Other, 0x101f8bc30, {{0.0, 116.0}, {375.0, 1362.0}}
+                                        StaticText, 0x101f8bd50, {{16.0, 114.3}, {357.9, 136.1}}, identifier: 'path-summary', label: '已會 47 / 7,000 個字、一章一章往下讀；這一章會了八成，下一章就打開。', value: 1%
+                                          Image, 0x101f8be70, {{272.1, 133.6}, {101.7, 116.9}}, label: 'PaperGrain'
+                                          Image, 0x101f8bf90, {{16.0, 128.0}, {343.0, 112.0}}, label: 'PaperGrain'
+                                          Other, 0x101f8c0b0, {{16.0, 180.0}, {110.0, 60.0}}
+                                          Other, 0x101f7d9c0, {{33.0, 114.3}, {64.0, 27.4}}
+                                          Image, 0x101f7dae0, {{29.5, 141.5}, {85.0, 85.0}}, identifier: 'books.vertical.fill', label: '書架', value: 1%
+                                          StaticText, 0x101f7dc00, {{126.0, 153.0}, {177.0, 24.0}}, label: '已會 47 / 7,000 個字'
+                                          StaticText, 0x101f7dd20, {{126.0, 181.0}, {181.0, 34.0}}, label: '一章一章往下讀；這一章會了八成，下一章就打開。'
+                                        Button, 0x101f7de40, {{16.0, 252.0}, {343.0, 83.0}}, identifier: 'path-chapter-1', label: '第 1 章、正在讀、已會 47 / 500 個字', value: 9%
+                                          Image, 0x101f7df60, {{15.7, 250.8}, {343.6, 85.4}}, label: 'PaperGrain'
+                                          Other, 0x101f7e080, {{159.5, 241.0}, {55.4, 24.1}}
+                                          Image, 0x101f7e1a0, {{43.5, 285.0}, {21.5, 17.0}}, identifier: 'book.fill', label: '書籤'
+                                          StaticText, 0x101f7e2c0, {{90.0, 268.0}, {50.0, 20.5}}, label: '第 1 章'
+                                          StaticText, 0x101f7e3e0, {{148.0, 271.0}, {36.0, 14.5}}, label: '正在讀'
+                                          ProgressIndicator, 0x101f7e500, {{90.0, 294.5}, {209.0, 4.0}}, value: 9%
+                                            ProgressIndicator, 0x101f7e620, {{90.0, 284.5}, {209.0, 24.0}}, value: 9%
+                                          StaticText, 0x101f7e740, {{90.0, 304.5}, {103.0, 14.5}}, label: '已會 47 / 500 個字'
+                                          Image, 0x101f7e860, {{334.0, 287.0}, {8.0, 13.5}}, identifier: 'chevron.right', label: '往前'
+                                        ProgressIndicator, 0x101f7e980, {{16.0, 347.0}, {343.0, 75.0}}, identifier: 'path-chapter-2', label: '第 2 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f7eaa0, {{15.7, 345.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f7ebc0, {{47.5, 375.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f7ece0, {{90.0, 359.0}, {51.0, 20.5}}, label: '第 2 章'
+                                          StaticText, 0x101f7ee00, {{149.0, 362.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f7ef20, {{90.0, 385.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f7f040, {{90.0, 375.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f7f160, {{90.0, 395.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f7f280, {{16.0, 434.0}, {343.0, 75.0}}, identifier: 'path-chapter-3', label: '第 3 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f7f3a0, {{15.7, 432.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f7f4c0, {{47.5, 462.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f7f5e0, {{90.0, 446.0}, {52.0, 20.5}}, label: '第 3 章'
+                                          StaticText, 0x101f7f700, {{150.0, 449.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f7f820, {{90.0, 472.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f7f940, {{90.0, 462.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f7fa60, {{90.0, 482.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f7fb80, {{16.0, 521.0}, {343.0, 75.0}}, identifier: 'path-chapter-4', label: '第 4 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f7fca0, {{15.7, 519.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f7fdc0, {{47.5, 549.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f7fee0, {{90.0, 533.0}, {52.5, 20.5}}, label: '第 4 章'
+                                          StaticText, 0x101f80000, {{150.5, 536.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f80120, {{90.0, 559.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f80240, {{90.0, 549.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f80360, {{90.0, 569.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f80480, {{16.0, 608.0}, {343.0, 75.0}}, identifier: 'path-chapter-5', label: '第 5 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f805a0, {{15.7, 606.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f806c0, {{47.5, 636.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f807e0, {{90.0, 620.0}, {52.0, 20.5}}, label: '第 5 章'
+                                          StaticText, 0x101f80900, {{150.0, 623.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f80a20, {{90.0, 646.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f80b40, {{90.0, 636.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f80c60, {{90.0, 656.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f80d80, {{16.0, 695.0}, {343.0, 75.0}}, identifier: 'path-chapter-6', label: '第 6 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f80ea0, {{15.7, 693.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f80fc0, {{47.5, 723.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f810e0, {{90.0, 707.0}, {53.0, 20.5}}, label: '第 6 章'
+                                          StaticText, 0x101f81200, {{151.0, 710.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f81320, {{90.0, 733.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f81440, {{90.0, 723.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f81560, {{90.0, 743.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f81680, {{16.0, 782.0}, {343.0, 75.0}}, identifier: 'path-chapter-7', label: '第 7 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f817a0, {{15.7, 780.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f818c0, {{47.5, 810.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f819e0, {{90.0, 794.0}, {51.0, 20.5}}, label: '第 7 章'
+                                          StaticText, 0x101f81b00, {{149.0, 797.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f81c20, {{90.0, 820.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f81d40, {{90.0, 810.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f81e60, {{90.0, 830.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f81f80, {{16.0, 869.0}, {343.0, 75.0}}, identifier: 'path-chapter-8', label: '第 8 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f820a0, {{15.7, 867.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f821c0, {{47.5, 897.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f822e0, {{90.0, 881.0}, {53.0, 20.5}}, label: '第 8 章'
+                                          StaticText, 0x101f82400, {{151.0, 884.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f82520, {{90.0, 907.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f82640, {{90.0, 897.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f82760, {{90.0, 917.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f82880, {{16.0, 956.0}, {343.0, 75.0}}, identifier: 'path-chapter-9', label: '第 9 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f829a0, {{15.7, 954.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f82ac0, {{47.5, 984.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f82be0, {{90.0, 968.0}, {53.0, 20.5}}, label: '第 9 章'
+                                          StaticText, 0x101f82d00, {{151.0, 971.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f82e20, {{90.0, 994.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f82f40, {{90.0, 984.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f83060, {{90.0, 1004.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f83180, {{16.0, 1043.0}, {343.0, 75.0}}, identifier: 'path-chapter-10', label: '第 10 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f832a0, {{15.7, 1041.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f833c0, {{47.5, 1071.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f834e0, {{90.0, 1055.0}, {61.5, 20.5}}, label: '第 10 章'
+                                          StaticText, 0x101f83600, {{159.5, 1058.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f83720, {{90.0, 1081.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f83840, {{90.0, 1071.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f83960, {{90.0, 1091.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f83a80, {{16.0, 1130.0}, {343.0, 75.0}}, identifier: 'path-chapter-11', label: '第 11 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f83ba0, {{15.7, 1128.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f83cc0, {{47.5, 1158.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f83de0, {{90.0, 1142.0}, {57.5, 20.5}}, label: '第 11 章'
+                                          StaticText, 0x101f83f00, {{155.5, 1145.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f84020, {{90.0, 1168.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f84140, {{90.0, 1158.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f84260, {{90.0, 1178.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f84380, {{16.0, 1217.0}, {343.0, 75.0}}, identifier: 'path-chapter-12', label: '第 12 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f844a0, {{15.7, 1215.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f845c0, {{47.5, 1245.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f846e0, {{90.0, 1229.0}, {59.0, 20.5}}, label: '第 12 章'
+                                          StaticText, 0x101f84800, {{157.0, 1232.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f84920, {{90.0, 1255.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f84a40, {{90.0, 1245.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f84b60, {{90.0, 1265.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f84c80, {{16.0, 1304.0}, {343.0, 75.0}}, identifier: 'path-chapter-13', label: '第 13 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f84da0, {{15.7, 1302.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f84ec0, {{47.5, 1332.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f84fe0, {{90.0, 1316.0}, {60.0, 20.5}}, label: '第 13 章'
+                                          StaticText, 0x101f85100, {{158.0, 1319.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f85220, {{90.0, 1342.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f85340, {{90.0, 1332.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f85460, {{90.0, 1352.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                                        ProgressIndicator, 0x101f85580, {{16.0, 1391.0}, {343.0, 75.0}}, identifier: 'path-chapter-14', label: '第 14 章、還沒開、已會 0 / 500 個字', value: 0%
+                                          Image, 0x101f856a0, {{15.7, 1389.8}, {343.5, 77.4}}, label: 'PaperGrain'
+                                          Image, 0x101f857c0, {{47.5, 1419.5}, {13.0, 18.0}}, identifier: 'lock.fill', label: '鎖頭'
+                                          StaticText, 0x101f858e0, {{90.0, 1403.0}, {60.0, 20.5}}, label: '第 14 章'
+                                          StaticText, 0x101f85a00, {{158.0, 1406.0}, {36.0, 14.5}}, label: '還沒開'
+                                          ProgressIndicator, 0x101f85b20, {{90.0, 1429.5}, {235.0, 4.0}}, value: 0%
+                                            ProgressIndicator, 0x101f85c40, {{90.0, 1419.5}, {235.0, 24.0}}, value: 0%
+                                          StaticText, 0x101f85d60, {{90.0, 1439.5}, {95.5, 14.5}}, label: '已會 0 / 500 個字'
+                TabBar, 0x101f85e80, {{0.0, 618.0}, {375.0, 49.0}}, label: 'Tab Bar'
+                  Button, 0x101f85fa0, {{2.0, 619.0}, {90.0, 48.0}}, identifier: 'sun.max.fill', label: '今天'
+                  Button, 0x101f860c0, {{96.0, 619.0}, {90.0, 48.0}}, identifier: 'map.fill', label: '語言學習', Selected
+                    Image, 0x101f861e0, {{126.0, 623.5}, {29.5, 26.5}}, identifier: 'map.fill', label: 'show map'
+                  Button, 0x101f86300, {{190.0, 619.0}, {89.0, 48.0}}, identifier: 'books.vertical.fill', label: '單字'
+                  Button, 0x101f86420, {{283.0, 619.0}, {90.0, 48.0}}, identifier: 'person.crop.circle.fill', label: '我'
+              Other, 0x101f86540, {{0.0, 20.0}, {375.0, 647.0}}
+Path to element:
+ →Application, 0x101f708d0, pid: 55151, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x101f86dd0, pid: 55151, label: 'WordCat'
+  }

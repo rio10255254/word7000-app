@@ -1,0 +1,183 @@
+Attributes: Application, 0x101fdd860, pid: 66116, label: 'WordCat'
+Element subtree:
+ →Application, 0x101fdd860, pid: 66116, label: 'WordCat'
+    Window (Main), 0x101fdded0, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101fd34e0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x101fd3900, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x101fde270, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x101fd30e0, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101fd4140, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x101fd3d20, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x101fa36e0, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101fca4d0, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x101fdd1e0, {{0.0, 0.0}, {375.0, 667.0}}
+                        Other, 0x101fd4bc0, {{0.0, 0.0}, {375.0, 667.0}}
+                          Other, 0x101fd4ce0, {{0.0, 0.0}, {375.0, 667.0}}
+                            NavigationBar, 0x101fd4e00, {{0.0, 20.0}, {375.0, 44.0}}, identifier: '我的學習計畫'
+                              Button, 0x101fde540, {{0.0, 20.0}, {64.5, 44.0}}, label: '設定'
+                              StaticText, 0x101fde660, {{137.0, 32.0}, {101.5, 20.5}}, label: '我的學習計畫'
+                            Other, 0x101fde780, {{0.0, 0.0}, {375.0, 667.0}}
+                              Other, 0x101fde8a0, {{0.0, 0.0}, {375.0, 667.0}}
+                                Other, 0x101fde9c0, {{0.0, 0.0}, {375.0, 667.0}}
+                                  Other, 0x101fdeae0, {{0.0, 0.0}, {375.0, 667.0}}
+                                    Image, 0x101fdec00, {{0.0, 0.0}, {375.0, 667.0}}, label: 'PaperGrain'
+                                    CollectionView, 0x101fded20, {{0.0, 0.0}, {375.0, 667.0}}
+                                      Other, 0x101fdee40, {{-16.0, -20.5}, {407.0, 270.5}}
+                                      Cell, 0x101fdef60, {{16.0, -20.5}, {343.0, 39.0}}
+                                        Other, 0x101fdf080, {{16.0, -20.5}, {343.0, 39.0}}
+                                        Other, 0x101fdf3d0, {{16.0, -20.5}, {343.0, 39.0}}
+                                          Other, 0x101fdf4f0, {{16.0, -20.5}, {343.0, 39.0}}
+                                            Other, 0x101fdf610, {{16.0, -20.5}, {343.0, 39.0}}
+                                              StaticText, 0x101fdf730, {{16.0, -20.5}, {343.0, 39.0}}, label: '每一天'
+                                      Cell, 0x101fdf850, {{16.0, 18.5}, {343.0, 107.0}}
+                                        Other, 0x101fdf970, {{16.0, 18.5}, {343.0, 107.0}}
+                                          Other, 0x101fdfa90, {{16.0, 18.5}, {343.0, 107.0}}
+                                            Other, 0x101fdfbb0, {{16.0, 18.5}, {343.0, 107.0}}
+                                              Image, 0x101fdfcd0, {{16.0, 18.5}, {343.0, 107.0}}, label: 'PaperGrain'
+                                        Other, 0x101fdfdf0, {{16.0, 18.5}, {343.0, 107.0}}
+                                          Other, 0x101fdff10, {{16.0, 18.5}, {343.0, 107.0}}
+                                            Other, 0x101fe0030, {{16.0, 18.5}, {343.0, 107.0}}
+                                              Image, 0x101fe0150, {{32.0, 33.5}, {29.0, 29.0}}, identifier: 'target', label: 'target'
+                                              StaticText, 0x101fe0270, {{73.0, 37.8}, {67.5, 20.5}}, label: '每日目標'
+                                              Other, 0x101fe0390, {{32.0, 72.5}, {311.0, 38.0}}, identifier: 'plan-daily-target'
+                                                Button, 0x101fe04b0, {{32.0, 72.5}, {72.0, 38.0}}, identifier: 'plan-daily-target-0', label: '10 個'
+                                                Button, 0x101fe05d0, {{112.0, 72.5}, {71.5, 38.0}}, identifier: 'plan-daily-target-1', label: '20 個', Selected
+                                                  Image, 0x101fe06f0, {{126.1, 85.9}, {11.7, 11.2}}, identifier: 'checkmark', label: '已選取', Selected
+                                                  StaticText, 0x101fe0810, {{144.4, 84.6}, {26.5, 13.8}}, label: '20 個'
+                                                Button, 0x101fe0930, {{191.5, 72.5}, {72.0, 38.0}}, identifier: 'plan-daily-target-2', label: '30 個'
+                                                Button, 0x101fe0a50, {{271.5, 72.5}, {71.5, 38.0}}, identifier: 'plan-daily-target-3', label: '50 個'
+                                      Cell, 0x101fe0b70, {{16.0, 125.5}, {343.0, 107.0}}
+                                        Other, 0x101fe0c90, {{16.0, 125.5}, {343.0, 107.0}}
+                                          Other, 0x101fe0db0, {{16.0, 125.5}, {343.0, 107.0}}
+                                            Other, 0x101fe0ed0, {{16.0, 125.5}, {343.0, 107.0}}
+                                              Image, 0x101fe0ff0, {{16.0, 125.5}, {343.0, 107.0}}, label: 'PaperGrain'
+                                        Other, 0x101fe1110, {{16.0, 125.5}, {343.0, 107.0}}
+                                          Other, 0x101fe1230, {{16.0, 125.5}, {343.0, 107.0}}
+                                            Other, 0x101fe1350, {{16.0, 125.5}, {343.0, 107.0}}
+                                              Image, 0x101fe1470, {{32.0, 140.5}, {29.0, 29.0}}, identifier: 'arrow.right.circle.fill', label: '箭頭向右圓圈'
+                                              StaticText, 0x101fcf9d0, {{73.0, 144.8}, {67.5, 20.5}}, label: '每天先做'
+                                              Other, 0x101fcfaf0, {{32.0, 179.5}, {311.0, 38.0}}, identifier: 'plan-lead'
+                                                Button, 0x101fcfc10, {{32.0, 179.5}, {151.5, 38.0}}, identifier: 'plan-lead-0', label: '先背單字', Selected
+                                                  Image, 0x101fcfd30, {{68.7, 192.9}, {11.7, 11.2}}, identifier: 'checkmark', label: '已選取', Selected
+                                                  StaticText, 0x101fcfe50, {{87.1, 189.3}, {61.2, 18.4}}, label: '先背單字'
+                                                Button, 0x101fcff70, {{191.5, 179.5}, {151.5, 38.0}}, identifier: 'plan-lead-1', label: '先練口說'
+                                                  Image, 0x101fd0090, {{230.0, 192.0}, {10.0, 13.5}}, identifier: 'mic.fill', label: '麥克風'
+                                                  StaticText, 0x101fd01b0, {{246.2, 189.5}, {60.0, 18.0}}, label: '先練口說'
+                                      Other, 0x101fd02d0, {{49.9, 125.0}, {309.1, 0.5}}
+                                      Other, 0x101fd03f0, {{-16.0, 250.0}, {407.0, 341.0}}
+                                      Cell, 0x101fd0510, {{16.0, 250.0}, {343.0, 39.0}}
+                                        Other, 0x101fd0630, {{16.0, 250.0}, {343.0, 39.0}}
+                                        Other, 0x101fd0750, {{16.0, 250.0}, {343.0, 39.0}}
+                                          Other, 0x101fd0870, {{16.0, 250.0}, {343.0, 39.0}}
+                                            Other, 0x101fd0990, {{16.0, 250.0}, {343.0, 39.0}}
+                                              StaticText, 0x101fd0ab0, {{16.0, 250.0}, {343.0, 39.0}}, label: '想加強的（最多兩個）'
+                                      Cell, 0x101fd0bd0, {{16.0, 289.0}, {343.0, 44.0}}
+                                        Other, 0x101fd0cf0, {{16.0, 289.0}, {343.0, 44.0}}
+                                          Other, 0x101fd0e10, {{16.0, 289.0}, {343.0, 44.0}}
+                                            Other, 0x101fd0f30, {{16.0, 289.0}, {343.0, 44.0}}
+                                              Image, 0x101fd1050, {{16.0, 289.0}, {343.0, 44.0}}, label: 'PaperGrain'
+                                        Other, 0x101fd1170, {{16.0, 289.0}, {343.0, 44.0}}
+                                          Other, 0x101fd1290, {{16.0, 289.0}, {343.0, 44.0}}
+                                            Other, 0x101fd13b0, {{16.0, 289.0}, {343.0, 44.0}}
+                                              Button, 0x101fd14d0, {{16.0, 289.0}, {343.0, 44.0}}, identifier: 'plan-focus-vocabulary', label: '單字量', value: 已選, Selected
+                                                Image, 0x101fd15f0, {{32.0, 296.5}, {29.0, 29.0}}, identifier: 'books.vertical.fill', label: '書架'
+                                                StaticText, 0x101fd1710, {{73.0, 300.8}, {51.0, 20.5}}, label: '單字量'
+                                                Image, 0x101fd1830, {{321.5, 301.0}, {20.0, 20.0}}, identifier: 'checkmark.circle.fill', label: '已選取', Selected
+                                      Cell, 0x101fd1950, {{16.0, 333.0}, {343.0, 44.0}}
+                                        Other, 0x101fe16e0, {{16.0, 333.0}, {343.0, 44.0}}
+                                          Other, 0x101fe1800, {{16.0, 333.0}, {343.0, 44.0}}
+                                            Other, 0x101fe1920, {{16.0, 333.0}, {343.0, 44.0}}
+                                              Image, 0x101fe1a40, {{16.0, 333.0}, {343.0, 44.0}}, label: 'PaperGrain'
+                                        Other, 0x101fe1b60, {{16.0, 333.0}, {343.0, 44.0}}
+                                          Other, 0x101fe1c80, {{16.0, 333.0}, {343.0, 44.0}}
+                                            Other, 0x101fe1da0, {{16.0, 333.0}, {343.0, 44.0}}
+                                              Button, 0x101fe1ec0, {{16.0, 333.0}, {343.0, 44.0}}, identifier: 'plan-focus-spelling', label: '拼字', value: 已選, Selected
+                                                Image, 0x101fe3100, {{32.0, 340.5}, {29.0, 29.0}}, identifier: 'pencil.line', label: 'pencil.line'
+                                                StaticText, 0x101fe3220, {{73.0, 344.8}, {34.0, 20.5}}, label: '拼字'
+                                                Image, 0x101fe3340, {{321.5, 345.0}, {20.0, 20.0}}, identifier: 'checkmark.circle.fill', label: '已選取', Selected
+                                      Other, 0x101fe3460, {{73.0, 332.5}, {286.0, 0.5}}
+                                      Cell, 0x101fe4bc0, {{16.0, 377.0}, {343.0, 44.0}}
+                                        Other, 0x101fe4ce0, {{16.0, 377.0}, {343.0, 44.0}}
+                                          Other, 0x101fe4e00, {{16.0, 377.0}, {343.0, 44.0}}
+                                            Other, 0x101fe4f20, {{16.0, 377.0}, {343.0, 44.0}}
+                                              Image, 0x101f79470, {{16.0, 377.0}, {343.0, 44.0}}, label: 'PaperGrain'
+                                        Other, 0x101f79590, {{16.0, 377.0}, {343.0, 44.0}}
+                                          Other, 0x101f796b0, {{16.0, 377.0}, {343.0, 44.0}}
+                                            Other, 0x101f797d0, {{16.0, 377.0}, {343.0, 44.0}}
+                                              Button, 0x101f798f0, {{16.0, 377.0}, {343.0, 44.0}}, identifier: 'plan-focus-exam', label: '考試題型'
+                                                Image, 0x101f79a10, {{32.0, 384.5}, {29.0, 29.0}}, identifier: 'checklist', label: 'checklist'
+                                                StaticText, 0x101f79b30, {{73.0, 388.8}, {67.5, 20.5}}, label: '考試題型'
+                                                Image, 0x101f79c50, {{321.5, 389.0}, {20.0, 20.0}}, identifier: 'circle', label: 'circle'
+                                      Other, 0x101f79d70, {{73.0, 376.5}, {286.0, 0.5}}
+                                      Cell, 0x101f79e90, {{16.0, 421.0}, {343.0, 44.0}}
+                                        Other, 0x101f79fb0, {{16.0, 421.0}, {343.0, 44.0}}
+                                          Other, 0x101f7a0d0, {{16.0, 421.0}, {343.0, 44.0}}
+                                            Other, 0x101f7a1f0, {{16.0, 421.0}, {343.0, 44.0}}
+                                              Image, 0x101f7a310, {{16.0, 421.0}, {343.0, 44.0}}, label: 'PaperGrain'
+                                        Other, 0x101f7a430, {{16.0, 421.0}, {343.0, 44.0}}
+                                          Other, 0x101f7a550, {{16.0, 421.0}, {343.0, 44.0}}
+                                            Other, 0x101f7a670, {{16.0, 421.0}, {343.0, 44.0}}
+                                              Button, 0x101f7a790, {{16.0, 421.0}, {343.0, 44.0}}, identifier: 'plan-focus-speaking', label: '口說'
+                                                Image, 0x101f7a8b0, {{32.0, 428.5}, {29.0, 29.0}}, identifier: 'mic.fill', label: '麥克風'
+                                                StaticText, 0x101f7a9d0, {{73.0, 432.8}, {34.0, 20.5}}, label: '口說'
+                                                Image, 0x101f7aaf0, {{321.5, 433.0}, {20.0, 20.0}}, identifier: 'circle', label: 'circle'
+                                      Other, 0x101f7ac10, {{73.0, 420.5}, {286.0, 0.5}}
+                                      Cell, 0x101f7ad30, {{16.0, 465.0}, {343.0, 60.0}}
+                                        Other, 0x101f7ae50, {{16.0, 465.0}, {343.0, 60.0}}
+                                          Other, 0x101f7af70, {{16.0, 465.0}, {343.0, 60.0}}
+                                            Other, 0x101f7b090, {{16.0, 465.0}, {343.0, 60.0}}
+                                              Image, 0x101f7b1b0, {{16.0, 465.0}, {343.0, 60.0}}, label: 'PaperGrain'
+                                        Other, 0x101f7b2d0, {{16.0, 465.0}, {343.0, 60.0}}
+                                          Other, 0x101fd5140, {{16.0, 465.0}, {343.0, 60.0}}
+                                            Other, 0x101fd5260, {{16.0, 465.0}, {343.0, 60.0}}
+                                              Other, 0x101fd5380, {{34.0, 476.0}, {309.0, 38.0}}, identifier: 'plan-suggestion'
+                                                Image, 0x101fd54a0, {{34.0, 485.5}, {11.5, 19.5}}, identifier: 'lightbulb.fill', label: '電燈'
+                                                StaticText, 0x101fd55c0, {{57.5, 476.0}, {164.5, 38.0}}, label: '建議每天 30 個字（現在 20 個）'
+                                                Button, 0x101fd56e0, {{269.0, 485.0}, {34.0, 20.5}}, identifier: 'plan-suggestion-dismiss', label: '不用'
+                                                Button, 0x101fd5800, {{313.0, 486.0}, {30.0, 18.0}}, identifier: 'plan-suggestion-apply', label: '套用'
+                                      Other, 0x101fd5920, {{73.0, 464.5}, {286.0, 0.5}}
+                                      Cell, 0x101fd5a40, {{16.0, 525.0}, {343.0, 66.0}}
+                                        Other, 0x101fd5b60, {{16.0, 525.0}, {343.0, 66.0}}
+                                        Other, 0x101fd5c80, {{16.0, 525.0}, {343.0, 66.0}}
+                                          Other, 0x101fd5da0, {{16.0, 525.0}, {343.0, 66.0}}
+                                            Other, 0x101fd5ec0, {{16.0, 525.0}, {343.0, 66.0}}
+                                              StaticText, 0x101fd5fe0, {{16.0, 525.0}, {343.0, 66.0}}, label: '拼字、考試題型：改變每天翻卡後拼幾個、考幾題。單字量、口說：會建議每天的量和先做什麼，按「套用」才會改。'
+                                      Other, 0x101fd6100, {{-16.0, 591.0}, {407.0, 1511.0}}
+                                      Cell, 0x101fd6220, {{16.0, 591.0}, {343.0, 39.0}}
+                                        Other, 0x101fd6340, {{16.0, 591.0}, {343.0, 39.0}}
+                                        Other, 0x101fd6460, {{16.0, 591.0}, {343.0, 39.0}}
+                                          Other, 0x101fd6580, {{16.0, 591.0}, {343.0, 39.0}}
+                                            Other, 0x101fd66a0, {{16.0, 591.0}, {343.0, 39.0}}
+                                              StaticText, 0x101fd67c0, {{16.0, 591.0}, {343.0, 39.0}}, label: '程度'
+                                      Cell, 0x101fd68e0, {{16.0, 630.0}, {343.0, 44.0}}
+                                        Other, 0x101fd6a00, {{16.0, 630.0}, {343.0, 44.0}}
+                                          Other, 0x101fd6b20, {{16.0, 630.0}, {343.0, 44.0}}
+                                            Other, 0x101fd6c40, {{16.0, 630.0}, {343.0, 44.0}}
+                                              Image, 0x101fd6d60, {{16.0, 630.0}, {343.0, 44.0}}, label: 'PaperGrain'
+                                        Other, 0x101fd6e80, {{16.0, 630.0}, {343.0, 44.0}}
+                                          Other, 0x101fd6fa0, {{16.0, 630.0}, {343.0, 44.0}}
+                                            Other, 0x101fd70c0, {{16.0, 630.0}, {343.0, 44.0}}
+                                              Other, 0x101fd71e0, {{16.0, 630.0}, {343.0, 44.0}}, identifier: 'plan-start-chapter', label: '新字從第 1 章開始', value: 1
+                                                Image, 0x101fd7300, {{32.0, 637.5}, {29.0, 29.0}}, identifier: 'book.fill', label: '書籤'
+                                                StaticText, 0x101fd7420, {{73.0, 641.8}, {134.5, 20.5}}, label: '新字從第 1 章開始'
+                                                Button, 0x101fd7540, {{233.0, 636.0}, {32.0, 32.0}}, identifier: 'minus', label: '移除', Disabled
+                                                StaticText, 0x101fd7660, {{282.8, 641.8}, {10.5, 20.5}}, label: '1'
+                                                Button, 0x101fd7780, {{311.0, 636.0}, {32.0, 32.0}}, identifier: 'plus', label: '加號'
+                                      Other, 0x101fd78a0, {{342.0, 64.0}, {30.0, 554.0}}, label: 'Vertical scroll bar, 3 pages', value: 83%
+                                        Other, 0x101fd79c0, {{369.0, 333.0}, {3.0, 248.5}}
+                                      Other, 0x101fd7ae0, {{342.0, 64.0}, {30.0, 554.0}}, label: 'Vertical scroll bar, 3 pages', value: 83%
+                                        Other, 0x101fd7c00, {{369.0, 333.0}, {3.0, 248.5}}
+                TabBar, 0x101fd7d20, {{0.0, 618.0}, {375.0, 49.0}}, label: 'Tab Bar'
+                  Button, 0x101fd7e40, {{2.0, 619.0}, {90.0, 48.0}}, identifier: 'sun.max.fill', label: '今天'
+                  Button, 0x101fd7f60, {{96.0, 619.0}, {90.0, 48.0}}, identifier: 'dumbbell.fill', label: '練習'
+                  Button, 0x101fd8080, {{190.0, 619.0}, {89.0, 48.0}}, identifier: 'books.vertical.fill', label: '單字'
+                  Button, 0x101fd81a0, {{283.0, 619.0}, {90.0, 48.0}}, identifier: 'person.crop.circle.fill', label: '我', Selected
+                    Image, 0x101fd82c0, {{314.0, 622.5}, {27.5, 27.5}}, identifier: 'person.crop.circle.fill', label: 'account'
+              Other, 0x101fd83e0, {{0.0, 20.0}, {375.0, 647.0}}
+Path to element:
+ →Application, 0x101fdd860, pid: 66116, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x111789f30, pid: 66116, label: 'WordCat'
+  }

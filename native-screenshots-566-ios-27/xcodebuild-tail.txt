@@ -1,0 +1,80 @@
+    t =   123.87s Tap "paywall-close" Button
+    t =   123.87s     Wait for com.rio.word7000 to idle
+    t =   123.88s     Find the "paywall-close" Button
+    t =   124.18s     Check for interrupting elements affecting "paywall-close" Button
+    t =   124.42s     Synthesize event
+    t =   124.78s     Wait for com.rio.word7000 to idle
+    t =   125.52s Waiting 5.0s for "coach-premium-check" Button to exist
+    t =   126.56s     Checking `Expect predicate `existsNoRetry == 1` for object "coach-premium-check" Button`
+    t =   126.57s         Checking existence of `"coach-premium-check" Button`
+    t =   126.90s Checking existence of `"coach-rewrite" StaticText`
+    t =   127.11s Checking existence of `"coach-tip" StaticText`
+    t =   127.36s Checking existence of `"coach-follow-up" StaticText`
+    t =   127.53s Waiting 1.0s for "speaking-next" Button to exist
+    t =   128.54s     Checking `Expect predicate `existsNoRetry == 1` for object "speaking-next" Button`
+    t =   128.54s         Checking existence of `"speaking-next" Button`
+    t =   128.75s     Checking existence of `"speaking-next" Button`
+    t =   128.91s Find the "speaking-next" Button
+    t =   129.21s Checking existence of `"speaking-next" Button`
+    t =   129.41s Find the "speaking-next" Button
+    t =   129.73s Find the "speaking-next" Button
+    t =   130.03s Checking existence of `"speaking-next" Button`
+    t =   130.23s Find the "speaking-next" Button
+    t =   130.50s Find the "speaking-next" Button
+    t =   130.78s Checking existence of `"speaking-next" Button`
+    t =   131.05s Find the "speaking-next" Button
+    t =   131.27s Find the "speaking-next" Button
+    t =   131.52s Checking existence of `"speaking-next" Button`
+    t =   131.76s Find the "speaking-next" Button
+    t =   132.00s Find the "speaking-next" Button
+    t =   132.31s Checking existence of `"speaking-next" Button`
+    t =   132.52s Find the "speaking-next" Button
+    t =   132.74s Find the "speaking-next" Button
+    t =   133.05s Checking existence of `"speaking-next" Button`
+    t =   133.32s Find the "speaking-next" Button
+    t =   133.53s Find the "speaking-next" Button
+    t =   134.22s Checking existence of `"speaking-next" Button`
+    t =   134.49s Find the "speaking-next" Button
+    t =   134.67s Find the "speaking-next" Button
+    t =   134.92s Checking existence of `"speaking-next" Button`
+    t =   135.09s Find the "speaking-next" Button
+    t =   135.27s Find the "speaking-next" Button
+    t =   135.47s Checking existence of `"speaking-next" Button`
+    t =   135.74s Find the "speaking-next" Button
+    t =   135.94s Find the "speaking-next" Button
+    t =   136.15s Checking existence of `"speaking-next" Button`
+    t =   136.28s Find the "speaking-next" Button
+    t =   136.47s Find the "speaking-next" Button
+    t =   136.65s Checking existence of `"speaking-next" Button`
+    t =   136.79s Find the "speaking-next" Button
+    t =   136.96s Waiting 5.0s for "speaking-next" Button to exist
+    t =   137.99s     Checking `Expect predicate `existsNoRetry == 1` for object "speaking-next" Button`
+    t =   137.99s         Checking existence of `"speaking-next" Button`
+    t =   138.21s Find the "speaking-next" Button
+    t =   138.47s Tap "speaking-next" Button
+    t =   138.47s     Wait for com.rio.word7000 to idle
+    t =   138.48s     Find the "speaking-next" Button
+    t =   138.75s     Check for interrupting elements affecting "speaking-next" Button
+    t =   138.92s     Synthesize event
+    t =   139.31s     Wait for com.rio.word7000 to idle
+    t =   140.56s Checking `Expect predicate `label BEGINSWITH "2 /"` for object "speaking-position" StaticText`
+    t =   140.56s     Find the "speaking-position" StaticText
+    t =   140.78s Find the "speaking-position" StaticText
+    t =   141.04s Tear Down
+Test Case '-[Word7000UITests.SpeakingCoachTests testWithoutDeviceAICheckingLeadsToPremiumAndPracticeContinues]' passed (142.023 seconds).
+Test Suite 'SpeakingCoachTests' passed at 2026-12-01 16:41:06.427.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1902.803 (1902.820) seconds
+Test Suite 'Word7000UITests.xctest' passed at 2026-12-01 16:41:06.440.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 2693.653 (2693.732) seconds
+Test Suite 'Selected tests' passed at 2026-12-01 16:41:06.442.
+	 Executed 27 tests, with 0 failures (0 unexpected) in 2693.653 (2693.740) seconds
+2026-12-01 16:41:55.468 xcodebuild[43158:117965] [MT] IDETestOperationsObserverDebug: 2765.167 elapsed -- Testing started completed.
+2026-12-01 16:41:55.469 xcodebuild[43158:117965] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-01 16:41:55.469 xcodebuild[43158:117965] [MT] IDETestOperationsObserverDebug: 2765.167 sec, +2765.167 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/Word7000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -1,0 +1,157 @@
+Attributes: Application, 0x101ad5490, pid: 60517, label: 'WordCat'
+Element subtree:
+ →Application, 0x101ad5490, pid: 60517, label: 'WordCat'
+    Window (Main), 0x101ada320, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101ad8b60, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101ad8c80, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x101ad8da0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x101ada440, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x101ada560, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x101ada680, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x101add2b0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x101add3d0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x101add4f0, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x101add610, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x101add730, {{0.0, 0.0}, {402.0, 874.0}}
+                            NavigationBar, 0x101add850, {{0.0, 62.0}, {402.0, 54.0}}, identifier: 'advice'
+                              Button, 0x101add970, {{16.0, 62.0}, {44.0, 44.0}}, identifier: 'BackButton', label: '單字'
+                              StaticText, 0x101adda90, {{174.3, 73.7}, {53.3, 20.7}}, label: 'advice'
+                              Other, 0x101addbb0, {{279.7, 66.0}, {44.0, 36.0}}, identifier: 'word-add-to-bank', label: '加入字庫'
+                                Other, 0x101addcd0, {{279.7, 66.0}, {44.0, 36.0}}
+                                  Button, 0x101adddf0, {{279.7, 66.0}, {44.0, 36.0}}, identifier: 'word-add-to-bank', label: '加入字庫'
+                              Other, 0x101addf10, {{339.7, 66.0}, {42.3, 36.0}}, identifier: 'star', label: '收藏'
+                                Other, 0x101ade030, {{339.7, 66.0}, {42.3, 36.0}}
+                                  Button, 0x101ade150, {{339.7, 66.0}, {42.3, 36.0}}, identifier: 'star', label: '收藏'
+                            Other, 0x101ade270, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x101ade390, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x101ade4b0, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x101ade5d0, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Image, 0x101ade6f0, {{0.0, 0.0}, {402.0, 874.0}}, label: 'PaperGrain'
+                                    CollectionView, 0x101ade810, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x101ade930, {{-16.0, -1632.0}, {434.0, 2012.0}}
+                                      Other, 0x101adea50, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x101adeb70, {{0.0, 0.0}, {402.0, 170.8}}
+                                        Other, 0x101adec90, {{0.0, 726.2}, {402.0, 147.8}}
+                                      Other, 0x101adedb0, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x101adeed0, {{0.0, 726.2}, {402.0, 147.8}}
+                                          Image, 0x101adeff0, {{-120.0, 731.0}, {642.0, 286.0}}, identifier: 'AdditionalDimmingOverlay'
+                                          Other, 0x101adf110, {{0.0, 726.2}, {402.0, 147.8}}
+                                            Other, 0x101adf230, {{0.0, 726.2}, {402.0, 147.8}}
+                                          Other, 0x101adf350, {{0.0, 726.2}, {402.0, 147.8}}
+                                            Other, 0x101adf470, {{0.0, 726.2}, {402.0, 147.8}}
+                                            Other, 0x101adf590, {{0.0, 726.2}, {402.0, 147.8}}
+                                      Cell, 0x101adf6b0, {{16.0, 151.0}, {370.0, 211.7}}
+                                        Other, 0x101adf7d0, {{16.0, 151.0}, {370.0, 211.7}}
+                                          Other, 0x101adf8f0, {{16.0, 151.0}, {370.0, 211.7}}
+                                            Other, 0x101adfa10, {{16.0, 151.0}, {370.0, 211.7}}
+                                        Other, 0x101adfb30, {{16.0, 151.0}, {370.0, 211.7}}
+                                          Other, 0x101adfc50, {{16.0, 151.0}, {370.0, 211.7}}
+                                            Other, 0x101adfd70, {{16.0, 151.0}, {370.0, 211.7}}
+                                              Image, 0x101adfe90, {{30.8, 175.6}, {340.3, 174.4}}, label: 'PaperGrain'
+                                              StaticText, 0x101adffb0, {{150.1, 199.1}, {118.6, 47.3}}, label: 'advice'
+                                              StaticText, 0x101ae00d0, {{173.3, 251.0}, {73.3, 25.0}}, label: '/әd'vais/'
+                                              Button, 0x101ae01f0, {{199.4, 294.7}, {22.2, 17.6}}, identifier: 'speaker.wave.2.fill', label: '發音'
+                                              Other, 0x101ae0310, {{167.0, 164.8}, {65.7, 26.4}}
+                                      Other, 0x101ae0430, {{-16.0, 380.0}, {434.0, 142.0}}
+                                      Cell, 0x101ae0550, {{16.0, 380.0}, {370.0, 40.3}}
+                                        Other, 0x101ae0670, {{16.0, 380.0}, {370.0, 40.3}}
+                                        Other, 0x101ae0790, {{16.0, 380.0}, {370.0, 40.3}}
+                                          Other, 0x101ae08b0, {{16.0, 380.0}, {370.0, 40.3}}
+                                            Other, 0x101ae09d0, {{16.0, 380.0}, {370.0, 40.3}}
+                                              StaticText, 0x101ae0af0, {{16.0, 380.0}, {370.0, 40.3}}, label: '意思'
+                                      Cell, 0x101ae0c10, {{16.0, 420.3}, {370.0, 84.0}}
+                                        Other, 0x101ae0d30, {{16.0, 420.3}, {370.0, 84.0}}
+                                          Other, 0x101ae0e50, {{16.0, 420.3}, {370.0, 84.0}}
+                                            Other, 0x101ae0f70, {{16.0, 420.3}, {370.0, 84.0}}
+                                              Image, 0x101ae1090, {{16.0, 420.3}, {370.0, 84.0}}, label: 'PaperGrain'
+                                        Other, 0x101ae11b0, {{16.0, 420.3}, {370.0, 84.0}}
+                                          Other, 0x101ae12d0, {{16.0, 420.3}, {370.0, 84.0}}
+                                            Other, 0x101ae13f0, {{16.0, 420.3}, {370.0, 84.0}}
+                                              StaticText, 0x101ae1510, {{32.0, 439.3}, {9.0, 18.0}}, label: 'n'
+                                              StaticText, 0x101ae1630, {{32.0, 461.3}, {38.3, 24.0}}, label: '建議'
+                                      Other, 0x101ae1750, {{-16.0, 522.0}, {434.0, 160.3}}
+                                      Cell, 0x101ae1870, {{16.0, 522.0}, {370.0, 40.3}}
+                                        Other, 0x101ae1990, {{16.0, 522.0}, {370.0, 40.3}}
+                                        Other, 0x101ae1ab0, {{16.0, 522.0}, {370.0, 40.3}}
+                                          Other, 0x101ae1bd0, {{16.0, 522.0}, {370.0, 40.3}}
+                                            Other, 0x101ae1cf0, {{16.0, 522.0}, {370.0, 40.3}}
+                                              StaticText, 0x101ae1e10, {{16.0, 522.0}, {370.0, 40.3}}, label: '例句'
+                                      Cell, 0x101ae1f30, {{16.0, 562.3}, {370.0, 102.3}}
+                                        Other, 0x101ae2050, {{16.0, 562.3}, {370.0, 102.3}}
+                                          Other, 0x101ae2170, {{16.0, 562.3}, {370.0, 102.3}}
+                                            Other, 0x101ae2290, {{16.0, 562.3}, {370.0, 102.3}}
+                                              Image, 0x101ae23b0, {{16.0, 562.3}, {370.0, 102.3}}, label: 'PaperGrain'
+                                        Other, 0x101ae24d0, {{16.0, 562.3}, {370.0, 102.3}}
+                                          Other, 0x101ae25f0, {{16.0, 562.3}, {370.0, 102.3}}
+                                            Other, 0x101ae2710, {{16.0, 562.3}, {370.0, 102.3}}
+                                              StaticText, 0x101ae2830, {{32.0, 581.3}, {288.0, 42.3}}, label: 'Her advice saved me from buying the cracked vase.'
+                                              StaticText, 0x101ae2950, {{32.0, 627.7}, {312.7, 18.0}}, label: '多虧她的建議，我才沒有買下那只裂掉的花瓶。'
+                                      Other, 0x101ae2a70, {{-16.0, 682.3}, {434.0, 270.7}}
+                                      Cell, 0x101ae2b90, {{16.0, 682.3}, {370.0, 40.3}}
+                                        Other, 0x101ae2cb0, {{16.0, 682.3}, {370.0, 40.3}}
+                                        Other, 0x101ae2dd0, {{16.0, 682.3}, {370.0, 40.3}}
+                                          Other, 0x101ae2ef0, {{16.0, 682.3}, {370.0, 40.3}}
+                                            Other, 0x101ae3010, {{16.0, 682.3}, {370.0, 40.3}}
+                                              StaticText, 0x101ae3130, {{16.0, 682.3}, {370.0, 40.3}}, label: '易混字與搭配'
+                                      Cell, 0x101ae3250, {{16.0, 722.7}, {370.0, 212.7}}
+                                        Other, 0x101ae3370, {{16.0, 722.7}, {370.0, 212.7}}
+                                          Other, 0x101ae3490, {{16.0, 722.7}, {370.0, 212.7}}
+                                            Other, 0x101ae35b0, {{16.0, 722.7}, {370.0, 212.7}}
+                                              Image, 0x101ae36d0, {{16.0, 722.7}, {370.0, 212.7}}, label: 'PaperGrain'
+                                        Other, 0x101ae37f0, {{16.0, 722.7}, {370.0, 212.7}}
+                                          Other, 0x101ae3910, {{16.0, 722.7}, {370.0, 212.7}}
+                                            Other, 0x101ae3a30, {{16.0, 722.7}, {370.0, 212.7}}
+                                              StaticText, 0x101ae3b50, {{32.0, 737.7}, {117.3, 20.3}}, label: 'advice / advise'
+                                              StaticText, 0x101ae3c70, {{32.0, 768.0}, {308.0, 42.3}}, label: 'advice 是不可數名詞。說一個建議可用 a piece of advice，不說 an advice。'
+                                              StaticText, 0x101ae3d90, {{32.0, 820.3}, {99.7, 18.0}}, label: 'ask for advice'
+                                              StaticText, 0x101ae3eb0, {{32.0, 848.3}, {275.0, 42.3}}, label: 'I asked my teacher for advice about choosing a university.'
+                                              Button, 0x101ae3fd0, {{337.0, 861.7}, {22.0, 17.3}}, identifier: 'speaker.wave.2.fill', label: '發音'
+                                              StaticText, 0x101ae40f0, {{32.0, 902.3}, {223.3, 18.0}}, label: '我請老師給我一些選大學的建議。'
+                                      Other, 0x101ae4210, {{369.0, 116.0}, {30.0, 675.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x101ae4330, {{396.0, 781.0}, {3.0, 7.0}}
+                                      Other, 0x101ae4450, {{369.0, 116.0}, {30.0, 675.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x101ae4570, {{396.0, 781.0}, {3.0, 7.0}}
+                            Other, 0x101ae4690, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x101ae47b0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x101ae48d0, {{0.0, 791.0}, {402.0, 83.0}}
+                  Other, 0x101ae49f0, {{0.0, 0.0}, {402.0, 874.0}}
+                    TabBar, 0x101ae4b10, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x101ae4c30, {{21.0, 791.0}, {360.0, 62.0}}
+                        Other, 0x101ae4d50, {{21.0, 791.0}, {98.0, 54.0}}
+                        Other, 0x101ae4e70, {{21.0, 791.0}, {360.0, 62.0}}
+                          Button, 0x101ae4f90, {{25.0, 795.0}, {98.0, 54.0}}, identifier: 'sun.max.fill', label: '今天'
+                            Image, 0x101ae50b0, {{60.0, 800.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x101ae51d0, {{109.7, 795.0}, {98.0, 54.0}}, identifier: 'dumbbell.fill', label: '練習'
+                            Image, 0x101ae52f0, {{141.7, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                          Button, 0x101ae5410, {{194.3, 795.0}, {98.0, 54.0}}, identifier: 'books.vertical.fill', label: '單字', Selected
+                            Image, 0x101ae5530, {{226.3, 800.0}, {33.3, 29.3}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                          Button, 0x101ae5650, {{279.0, 795.0}, {98.0, 54.0}}, identifier: 'person.crop.circle.fill', label: '我'
+                            Image, 0x101ae5770, {{314.0, 801.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x101ae5890, {{194.3, 795.0}, {98.0, 54.0}}
+                          Other, 0x101ae59b0, {{194.3, 795.0}, {98.0, 54.0}}
+                            Other, 0x101ae5ad0, {{194.3, 795.0}, {98.0, 54.0}}
+                            Other, 0x101ae5bf0, {{194.3, 795.0}, {98.0, 54.0}}
+                              Other, 0x101ae5d10, {{194.3, 795.0}, {98.0, 54.0}}
+                                Other, 0x101ae5e30, {{194.3, 795.0}, {98.0, 54.0}}
+                                  Other, 0x101ae5f50, {{194.3, 795.0}, {98.0, 54.0}}
+                                Other, 0x101ae6070, {{194.3, 795.0}, {98.0, 54.0}}
+                              Other, 0x101ae6190, {{194.3, 795.0}, {98.0, 54.0}}
+                  Other, 0x101ae62b0, {{0.0, 791.0}, {402.0, 83.0}}
+                    Other, 0x101ae63d0, {{0.0, 791.0}, {402.0, 83.0}}
+                      Other, 0x101ae64f0, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x101ae6610, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x101ae6730, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x101ae6850, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x101ae6970, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x101ae6a90, {{0.0, 791.0}, {402.0, 83.0}}
+              Other, 0x101ae6bb0, {{0.0, 62.0}, {402.0, 778.0}}
+    Window, 0x101ae6cd0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101ae6df0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101ae6f10, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x101ad5490, pid: 60517, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x101b8d190, pid: 60517, label: 'WordCat'
+  }

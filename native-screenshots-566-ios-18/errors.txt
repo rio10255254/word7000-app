@@ -1,0 +1,1 @@
+/Users/runner/work/word7000-app/word7000-app/ios/Word7000UITests/SpeakingCoachTests.swift:428: error: -[Word7000UITests.SpeakingCoachTests testAISettingsDisableSuggestionsButKeepRecordingAndText] : XCTAssertEqual failed: ("Optional("I ractice daily.")") is not equal to ("Optional("I practice daily.")")

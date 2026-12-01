@@ -1,0 +1,80 @@
+Attributes: Application, 0x101ff4dd0, pid: 56048, label: 'WordCat'
+Element subtree:
+ →Application, 0x101ff4dd0, pid: 56048, label: 'WordCat'
+    Window (Main), 0x101ff49b0, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101ff56b0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x101ff57d0, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x101ff5410, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x101ff5530, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101ff58f0, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x101ff5a10, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x101ff5b30, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101ff5c50, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x101ff5d70, {{0.0, 0.0}, {375.0, 667.0}}
+                        Other, 0x11179df90, {{0.0, 0.0}, {375.0, 667.0}}
+                          Other, 0x11179e910, {{0.0, 0.0}, {375.0, 667.0}}
+                            NavigationBar, 0x11179e4f0, {{0.0, 20.0}, {375.0, 44.0}}, identifier: '第 1 章'
+                              Button, 0x11179d750, {{0.0, 20.0}, {98.0, 44.0}}, label: '語言學習'
+                              StaticText, 0x1117795d0, {{163.0, 32.0}, {49.5, 20.5}}, label: '第 1 章'
+                            Other, 0x11179db70, {{0.0, 0.0}, {375.0, 667.0}}
+                              Other, 0x11177c690, {{0.0, 0.0}, {375.0, 667.0}}
+                                Other, 0x11177c7b0, {{0.0, 0.0}, {375.0, 667.0}}
+                                  Other, 0x11177c8d0, {{0.0, 0.0}, {375.0, 667.0}}
+                                    Image, 0x11177c9f0, {{0.0, 0.0}, {375.0, 667.0}}, label: 'PaperGrain'
+                                    StaticText, 0x11177cb10, {{16.0, 73.9}, {358.1, 158.6}}, identifier: 'chapter-header', label: '第、1、章、語言學習、已會 47 / 500 個字、今天 7/20、2 天'
+                                      Image, 0x11177cc30, {{271.9, 107.6}, {102.1, 124.9}}, label: 'PaperGrain'
+                                      Image, 0x11177cd50, {{16.0, 102.0}, {343.0, 120.0}}, label: 'PaperGrain'
+                                      Other, 0x11177ce70, {{16.0, 162.0}, {110.0, 60.0}}
+                                      Other, 0x11177cf90, {{33.0, 88.3}, {64.0, 27.4}}
+                                      StaticText, 0x101ff5e90, {{59.2, 127.2}, {12.7, 15.1}}, label: '第'
+                                      StaticText, 0x101ff5fb0, {{54.4, 139.4}, {25.2, 44.6}}, label: '1'
+                                      StaticText, 0x101ff60d0, {{62.0, 181.2}, {12.7, 15.1}}, label: '章'
+                                      StaticText, 0x101ff61f0, {{116.0, 117.9}, {52.0, 14.5}}, label: '語言學習'
+                                      StaticText, 0x101ff6310, {{116.0, 138.4}, {142.5, 20.5}}, label: '已會 47 / 500 個字'
+                                      Other, 0x101ff6430, {{116.0, 165.0}, {177.0, 8.0}}
+                                      Image, 0x101ff6550, {{127.0, 185.5}, {13.5, 13.5}}, identifier: 'target', label: 'target'
+                                      StaticText, 0x101ff6670, {{127.0, 184.5}, {78.5, 16.0}}, label: '今天 7/20'
+                                      Image, 0x101ff6790, {{232.5, 185.0}, {11.0, 14.5}}, identifier: 'flame.fill', label: '火焰'
+                                      StaticText, 0x1021e62d0, {{232.5, 185.0}, {43.0, 16.0}}, label: '2 天'
+                                      Other, 0x1021c3d00, {{292.9, 73.9}, {50.8, 42.1}}
+                                    StaticText, 0x1021c7000, {{20.0, 234.0}, {84.5, 20.5}}, label: '今天的路線'
+                                    StaticText, 0x111a05160, {{290.0, 235.5}, {65.0, 18.0}}, identifier: 'chapter-steps-done', label: '完成 0 / 3'
+                                    StaticText, 0x111a05a10, {{16.7, 265.5}, {34.6, 84.0}}, label: '1'
+                                    Button, 0x111a04d40, {{64.0, 266.5}, {295.0, 84.0}}, identifier: 'chapter-step-cards', label: '翻卡', value: 下一步
+                                      Image, 0x111a15870, {{64.0, 266.5}, {295.0, 84.0}}, label: 'PaperGrain'
+                                      Image, 0x111a15990, {{86.5, 300.0}, {21.0, 17.5}}, identifier: 'rectangle.on.rectangle.angled', label: '學習字卡'
+                                      StaticText, 0x111a15ab0, {{128.0, 290.0}, {34.0, 20.5}}, label: '翻卡'
+                                      StaticText, 0x111a15bd0, {{292.0, 293.0}, {24.0, 14.5}}, label: '繼續'
+                                      Image, 0x111a15cf0, {{321.5, 295.5}, {12.0, 10.0}}, identifier: 'arrow.right', label: '向右'
+                                      StaticText, 0x111a15e10, {{128.0, 314.5}, {115.0, 14.5}}, label: '7 個待複習 · 6 個新字'
+                                      Other, 0x111a16050, {{81.1, 255.0}, {49.8, 24.9}}
+                                    Other, 0x111a16170, {{33.0, 349.5}, {2.0, 30.0}}
+                                    StaticText, 0x111a16290, {{18.0, 377.5}, {32.0, 84.0}}, label: '2'
+                                    Button, 0x111a163b0, {{64.0, 378.5}, {295.0, 84.0}}, identifier: 'chapter-step-quiz', label: '考考看', value: 學測題型
+                                      Image, 0x111a164d0, {{64.0, 378.5}, {295.0, 84.0}}, label: 'PaperGrain'
+                                      Image, 0x111a14c70, {{88.0, 412.5}, {18.5, 16.5}}, identifier: 'checklist', label: 'checklist'
+                                      StaticText, 0x111a14d90, {{128.0, 402.0}, {51.0, 20.5}}, label: '考考看'
+                                      StaticText, 0x111a14eb0, {{128.0, 424.5}, {48.0, 14.5}}, label: '學測題型'
+                                      Image, 0x111a14fd0, {{337.5, 414.5}, {7.0, 12.0}}, identifier: 'chevron.right', label: '往前'
+                                    Other, 0x111a16a70, {{33.0, 461.5}, {2.0, 30.0}}
+                                    StaticText, 0x111a16b90, {{18.0, 489.5}, {32.0, 84.0}}, label: '3'
+                                    Button, 0x111a16cb0, {{64.0, 490.5}, {295.0, 84.0}}, identifier: 'chapter-step-speaking', label: '口說', value: 第 1 關 · 餐廳
+                                      Image, 0x111a16dd0, {{64.0, 490.5}, {295.0, 84.0}}, label: 'PaperGrain'
+                                      Image, 0x111a16ef0, {{85.5, 523.0}, {24.5, 19.5}}, identifier: 'bubble.left.and.text.bubble.right.fill', label: 'bubble.left.and.text.bubble.right.fill'
+                                      StaticText, 0x111a17010, {{128.0, 514.0}, {34.0, 20.5}}, label: '口說'
+                                      StaticText, 0x111a17130, {{128.0, 536.5}, {70.5, 14.5}}, label: '第 1 關 · 餐廳'
+                                      Image, 0x111a17250, {{337.5, 526.5}, {7.0, 12.0}}, identifier: 'chevron.right', label: '往前'
+                TabBar, 0x111a17370, {{0.0, 618.0}, {375.0, 49.0}}, label: 'Tab Bar'
+                  Button, 0x111a17490, {{2.0, 619.0}, {90.0, 48.0}}, identifier: 'sun.max.fill', label: '今天'
+                  Button, 0x111a175b0, {{96.0, 619.0}, {90.0, 48.0}}, identifier: 'map.fill', label: '語言學習', Selected
+                    Image, 0x111a176d0, {{126.0, 623.5}, {29.5, 26.5}}, identifier: 'map.fill', label: 'show map'
+                  Button, 0x111a177f0, {{190.0, 619.0}, {89.0, 48.0}}, identifier: 'books.vertical.fill', label: '單字'
+                  Button, 0x111a17910, {{283.0, 619.0}, {90.0, 48.0}}, identifier: 'person.crop.circle.fill', label: '我'
+              Other, 0x111a17a30, {{0.0, 20.0}, {375.0, 647.0}}
+Path to element:
+ →Application, 0x101ff4dd0, pid: 56048, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x111a1a350, pid: 56048, label: 'WordCat'
+  }

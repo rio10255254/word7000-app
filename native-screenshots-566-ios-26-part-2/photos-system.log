@@ -1,0 +1,377 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-01 16:48:21.543 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎣ Did Prepare Asset Type Counts
+2026-12-01 16:48:22.630 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> >>> Counts (photos:11, videos:0, others:0)
+2026-12-01 16:48:23.012 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Prepare Counts If Needed
+2026-12-01 16:48:23.012 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Skipping Prepare (preparing:0 || usable:1)
+2026-12-01 16:48:26.554 A  Photos[6148:50782] (Intents) Inject Image Proxy
+2026-12-01 16:48:26.559 A  Photos[6148:46fa8] (Intents) Inject Image Proxy
+2026-12-01 16:48:27.049 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:03.240 A  Photos[6148:46fa8] (Intents) Inject Image Proxy
+2026-12-01 16:49:04.470 A  Photos[6148:50782] (Intents) Inject Image Proxy
+2026-12-01 16:49:19.612 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:19.631 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:21.557 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> Received PXDataSourceManagerChangedDataSource
+2026-12-01 16:49:21.576 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> Re-Prepare Counts
+2026-12-01 16:49:21.576 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> ⎡ Will Prepare Asset Type Counts
+2026-12-01 16:49:21.576 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> Is Prepared:1 (preparing:1 || usable:0)
+2026-12-01 16:49:21.606 Df Photos[6148:56d0a] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> ⎜ Prepare Asset Type Counts success:YES
+2026-12-01 16:49:21.885 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Received PXDataSourceManagerChangedDataSource
+2026-12-01 16:49:21.886 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Re-Prepare Counts
+2026-12-01 16:49:21.887 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎡ Will Prepare Asset Type Counts
+2026-12-01 16:49:21.887 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Is Prepared:1 (preparing:1 || usable:0)
+2026-12-01 16:49:21.888 Df Photos[6148:56d0a] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎜ Prepare Asset Type Counts success:YES
+2026-12-01 16:49:22.525 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> ⎣ Did Prepare Asset Type Counts
+2026-12-01 16:49:22.525 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎣ Did Prepare Asset Type Counts
+2026-12-01 16:49:24.577 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:24.774 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:26.742 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:26.770 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [siriAssetIsNotReady, assetIsNotReady]
+2026-12-01 16:49:26.771 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [assetIsNotReady, siriAssetIsNotReady]
+2026-12-01 16:49:26.801 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:26.801 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:26.808 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:26.808 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:26.848 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:26.852 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:26.968 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [siriAssetIsNotReady, assetIsNotReady]
+2026-12-01 16:49:26.971 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:26.974 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:26.975 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:26.994 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:27.147 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:27.210 Df Photos[6148:50782] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-01 16:49:27.222 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:29.231 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:29.231 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [siriAssetIsNotReady, assetIsNotReady]
+2026-12-01 16:49:29.231 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:29.232 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:29.232 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:29.232 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:29.234 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:29.234 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [assetIsNotReady, siriAssetIsNotReady]
+2026-12-01 16:49:29.234 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:29.235 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:29.235 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:29.235 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:29.647 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:29.647 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [assetIsNotReady, siriAssetIsNotReady]
+2026-12-01 16:49:29.647 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:29.647 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:29.648 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:29.648 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:30.443 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:30.444 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [assetIsNotReady, siriAssetIsNotReady]
+2026-12-01 16:49:30.444 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:30.444 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:30.444 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:30.445 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:34.732 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:34.733 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [assetIsNotReady, siriAssetIsNotReady]
+2026-12-01 16:49:34.733 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:34.734 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:34.735 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:34.781 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:34.908 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:34.908 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [siriAssetIsNotReady, assetIsNotReady]
+2026-12-01 16:49:34.908 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:34.908 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:34.908 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:34.909 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:35.302 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:35.302 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [siriAssetIsNotReady, assetIsNotReady]
+2026-12-01 16:49:35.303 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:35.303 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:35.303 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:35.303 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:36.759 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:36.760 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [assetIsNotReady, siriAssetIsNotReady]
+2026-12-01 16:49:36.761 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:36.780 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:36.781 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [siriAssetIsNotReady, assetIsNotReady]
+2026-12-01 16:49:36.782 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:36.783 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:37.194 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:37.198 Df Photos[6148:58f4c] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:37.206 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:49:38.814 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-01 16:49:38.835 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:49:39.684 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [assetIsNotReady, siriAssetIsNotReady]
+2026-12-01 16:49:39.684 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:49:39.689 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:49:39.689 Df Photos[6148:50782] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:50:12.891 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-01 16:50:12.891 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [siriAssetIsNotReady, assetIsNotReady]
+2026-12-01 16:50:12.891 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-01 16:50:12.891 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-01 16:50:12.891 Df Photos[6148:46fa8] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-01 16:50:32.139 Df Photos[6148:5abf7] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-01 16:50:33.659 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021c3980>
+2026-12-01 16:50:33.678 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021c32f0>
+2026-12-01 16:50:33.680 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021849b0>
+2026-12-01 16:50:33.680 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021c26c0>
+2026-12-01 16:50:33.697 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021ac370>
+2026-12-01 16:50:33.697 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021c1a90>
+2026-12-01 16:50:33.700 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x600002194500>
+2026-12-01 16:50:33.700 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021c28a0>
+2026-12-01 16:50:33.701 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021bb1b0>
+2026-12-01 16:50:33.701 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021c2b20>
+2026-12-01 16:50:33.701 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021bb890>
+2026-12-01 16:50:33.701 E  Photos[6148:5505b] [com.apple.siri:Intents] INImageProxyInjectionUtilitiesInjectProxiesIntoObjectWithContinuationHandler_block_invoke Timing out after 1 seconds during proxy injection to <_INDataImage: 0x6000021b59a0>
+2026-12-01 16:51:13.581 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> Received PXDataSourceManagerChangedDataSource
+2026-12-01 16:51:13.630 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> Re-Prepare Counts
+2026-12-01 16:51:13.630 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> ⎡ Will Prepare Asset Type Counts
+2026-12-01 16:51:13.641 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> Is Prepared:1 (preparing:1 || usable:0)
+2026-12-01 16:51:13.670 Df Photos[6148:5abf7] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> ⎜ Prepare Asset Type Counts success:YES
+2026-12-01 16:51:14.512 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Received PXDataSourceManagerChangedDataSource
+2026-12-01 16:51:14.512 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Re-Prepare Counts
+2026-12-01 16:51:14.512 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎡ Will Prepare Asset Type Counts
+2026-12-01 16:51:14.513 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Is Prepared:1 (preparing:1 || usable:0)
+2026-12-01 16:51:14.525 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> ⎣ Did Prepare Asset Type Counts
+2026-12-01 16:51:14.526 Df Photos[6148:5abf7] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎜ Prepare Asset Type Counts success:YES
+2026-12-01 16:51:14.531 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎣ Did Prepare Asset Type Counts
+2026-12-01 16:51:31.888 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> Received PXDataSourceManagerChangedDataSource
+2026-12-01 16:51:31.889 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> Re-Prepare Counts
+2026-12-01 16:51:31.890 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> ⎡ Will Prepare Asset Type Counts
+2026-12-01 16:51:31.893 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> Is Prepared:1 (preparing:1 || usable:0)
+2026-12-01 16:51:31.896 Df Photos[6148:5c588] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> ⎜ Prepare Asset Type Counts success:YES
+2026-12-01 16:51:31.998 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Received PXDataSourceManagerChangedDataSource
+2026-12-01 16:51:31.998 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Re-Prepare Counts
+2026-12-01 16:51:31.998 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎡ Will Prepare Asset Type Counts
+2026-12-01 16:51:31.998 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> Is Prepared:1 (preparing:1 || usable:0)
+2026-12-01 16:51:31.998 Df Photos[6148:5c588] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎜ Prepare Asset Type Counts success:YES
+2026-12-01 16:51:32.025 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003524d10> ⎣ Did Prepare Asset Type Counts
+2026-12-01 16:51:32.025 Df Photos[6148:590c] [com.apple.photos.ui:AssetsDataSourceCounts] <PXAssetsDataSourceCountsController:0x600003515550> ⎣ Did Prepare Asset Type Counts
+2026-12-01 16:51:37.167 Df PhotosPosterProvider[3065:35dd] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:37.170 Df PhotosPosterProvider[3065:35dd] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:37.186 Df Photos[6148:590c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:37.187 Df Photos[6148:590c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:37.189 Df Photos[6148:590c] [com.apple.photos.backend:PhotoSharing] PLAccountStore did change; invalidating sharedStreamsEnabled
+2026-12-01 16:51:37.190 Df Photos[6148:590c] [com.apple.photos.backend:MyPhotoStream] Clearing cached PLPhotoSharingHelper state
+2026-12-01 16:51:37.193 A  Photos[6148:590c] (Accounts) accounts/accounts-with-types-sync
+2026-12-01 16:51:37.202 Df Photos[6148:590c] [com.apple.xpc:connection] [0x1052dffa0] activating connection: mach=true listener=false peer=false name=com.apple.accountsd.accountmanager
+2026-12-01 16:51:37.204 Df Photos[6148:5d0b8] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-01 16:51:37.213 Df Photos[6148:590c] [com.apple.photos.backend:Backend] No primaryAppleAccount
+2026-12-01 16:51:37.213 Df Photos[6148:590c] [com.apple.photos.backend:PhotoSharing] Determining if Shared Albums enabled: Found (null) with:
+isEnabledForSharedStreams: NO
+isProvisionedForDataclass: NO
+isEDUMode: NO
+isLockdownMode: NO
+2026-12-01 16:51:37.214 Df Photos[6148:590c] [com.apple.photos.backend:PhotoSharing] sharedStreamsEnabled: NO
+2026-12-01 16:51:37.303 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:37.619 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:37.978 Df PhotosFileProvider[24463:4dac9] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:37.979 Df PhotosFileProvider[24463:4dac9] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:38.647 Df PhotosFileProvider[6283:5b21] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:40.581 Df PhotosFileProvider[6283:5b21] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:41.231 Df PhotosFileProvider[6269:5ace] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:41.465 Df PhotosFileProvider[6269:5ace] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:44.578 Df PhotosPosterProvider[3065:35dd] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:44.881 Df PhotosFileProvider[6269:5ace] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:44.882 Df PhotosFileProvider[6269:5ace] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:44.882 Df PhotosFileProvider[6283:5b21] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:44.882 Df PhotosFileProvider[6283:5b21] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:44.938 Df PhotosPosterProvider[3065:35dd] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:45.001 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:45.001 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:45.002 Df Photos[6148:590c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:45.002 Df PhotosFileProvider[24463:4dac9] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:45.007 Df Photos[6148:590c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:45.007 Df PhotosFileProvider[24463:4dac9] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:45.031 Df Photos[6148:590c] [com.apple.photos.backend:PhotoSharing] PLAccountStore did change; invalidating sharedStreamsEnabled
+2026-12-01 16:51:45.035 Df Photos[6148:590c] [com.apple.photos.backend:MyPhotoStream] Clearing cached PLPhotoSharingHelper state
+2026-12-01 16:51:45.057 A  Photos[6148:590c] (Accounts) accounts/accounts-with-types-sync
+2026-12-01 16:51:45.478 Df Photos[6148:590c] [com.apple.photos.backend:Backend] No primaryAppleAccount
+2026-12-01 16:51:45.478 Df Photos[6148:590c] [com.apple.photos.backend:PhotoSharing] Determining if Shared Albums enabled: Found (null) with:
+isEnabledForSharedStreams: NO
+isProvisionedForDataclass: NO
+isEDUMode: NO
+isLockdownMode: NO
+2026-12-01 16:51:45.478 Df Photos[6148:590c] [com.apple.photos.backend:PhotoSharing] sharedStreamsEnabled: NO
+2026-12-01 16:51:52.926 Df PhotosPosterProvider[3065:35dd] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:52.926 Df PhotosPosterProvider[3065:35dd] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:52.954 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:52.954 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:52.954 Df Photos[6148:590c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:52.954 Df Photos[6148:590c] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:52.955 Df Photos[6148:590c] [com.apple.photos.backend:PhotoSharing] PLAccountStore did change; invalidating sharedStreamsEnabled
+2026-12-01 16:51:52.955 Df Photos[6148:590c] [com.apple.photos.backend:MyPhotoStream] Clearing cached PLPhotoSharingHelper state
+2026-12-01 16:51:52.957 Df PhotosFileProvider[6269:5ace] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:52.957 Df PhotosFileProvider[6269:5ace] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:52.958 Df PhotosFileProvider[6283:5b21] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:52.958 Df PhotosFileProvider[6283:5b21] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:52.959 Df PhotosFileProvider[24463:4dac9] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange, clearing cached properties in PLAccountStore.
+2026-12-01 16:51:52.959 Df PhotosFileProvider[24463:4dac9] [com.apple.photos.backend:Backend] ACAccountStore accountDidChange. Posting PLAccountStoreDidChange notification.
+2026-12-01 16:51:52.977 A  Photos[6148:590c] (Accounts) accounts/accounts-with-types-sync
+2026-12-01 16:51:52.978 Df Photos[6148:590c] [com.apple.photos.backend:Backend] No primaryAppleAccount
+2026-12-01 16:51:52.978 Df Photos[6148:590c] [com.apple.photos.backend:PhotoSharing] Determining if Shared Albums enabled: Found (null) with:
+isEnabledForSharedStreams: NO
+isProvisionedForDataclass: NO
+isEDUMode: NO
+isLockdownMode: NO
+2026-12-01 16:51:52.978 Df Photos[6148:590c] [com.apple.photos.backend:PhotoSharing] sharedStreamsEnabled: NO
+2026-12-01 16:52:40.176 Df Photos[6148:5d0b8] [com.apple.xpc:connection] [0x1052dffa0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-01 16:52:40.177 Df Photos[6148:5d0b8] [com.apple.accounts:core] "The connection to ACDAccountStore was invalidated."
+2026-12-01 16:52:54.078 Df Photos[6148:5d701] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-01 16:53:58.115 Df PhotosReliveWidget[6243:5d6fd] [com.apple.BoardServices:XPCErrors] [S:6] Alloc XPCServiceListener:6243:com.apple.mobileslideshow.PhotosReliveWidget:7F22301F-A3CD-4987-B268-1B12901FDD50
+2026-12-01 16:53:58.119 Df PhotosReliveWidget[6243:5d6fd] [com.apple.xpc:connection] [0x102e074e0] activating connection: mach=false listener=false peer=true name=com.apple.mobileslideshow.PhotosReliveWidget.peer[1811].0x102e074e0
+2026-12-01 16:53:58.135 Df PhotosReliveWidget[6243:5d6fd] [com.apple.chrono:timeline] Batch begin (ti-0b2c63) - locale: en_US (fixed en_US)
+2026-12-01 16:53:58.142 Df PhotosReliveWidget[6243:5d6fd] [com.apple.chrono:timeline] intent = {
+    "_extensionBundleId" = "com.apple.mobileslideshow.PhotosReliveWidget";
+    "_launchId" = "com.apple.mobileslideshow";
+    appIntentIdentifier = PhotosReliveWidgetFeaturedConfiguration;
+    serializedParameters =     {
+        alwaysDisplayInFullColor = 0;
+        enableSpatialEffect = 1;
+    };
+}
+2026-12-01 16:53:58.143 Df PhotosReliveWidget[6243:5d6fd] [com.apple.chrono:timeline] Request began for com.apple.mobileslideshow.PhotosReliveWidget:systemSmall:9042110358117915459 - to archive: /Users/runner/Library/Developer/CoreSimulator/Devices/40A21894-B2EA-46E8-86C3-96B6C28B749F/data/tmp/com.apple.chrono/NSIRD_chronod_yIxBVq/systemSmall--9042110358117915459----164.33w-164.33h-27.94r-1VTNgEwDUstZ1uS6fX0#4whja22jdasM+9uwBap5KvY=.chrono-timeline
+2026-12-01 16:53:58.318 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Beginning InitializeAction <<SB:866D252383D3>>
+2026-12-01 16:53:58.319 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] [InitializeAction <<N:866D252383D3>>] Found PhotosReliveWidgetFeaturedConfiguration matching PhotosReliveWidgetFeaturedConfiguration registered with AppManager
+2026-12-01 16:53:58.329 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Prepared alwaysDisplayInFullColor to Bool(false))
+2026-12-01 16:53:58.329 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Prepared enableSpatialEffect to Bool(true))
+2026-12-01 16:53:58.329 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Ending InitializeAction <<SE:866D252383D3>>
+2026-12-01 16:53:58.329 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Beginning ResolveParameters <<SB:E937589A7742>>
+2026-12-01 16:53:58.332 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Building resolver for parameter alwaysDisplayInFullColor<Bool> = false
+2026-12-01 16:53:58.336 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Building resolver: Bool → Bool:PhotosReliveWidgetFeaturedConfiguration:alwaysDisplayInFullColor
+2026-12-01 16:53:58.336 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Building resolver for parameter enableSpatialEffect<Bool> = true
+2026-12-01 16:53:58.336 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Building resolver: Bool → Bool:PhotosReliveWidgetFeaturedConfiguration:enableSpatialEffect
+2026-12-01 16:53:58.336 Df PhotosReliveWidget[6243:5d6fd] [com.apple.appintents:Execution] Ending ResolveParameters <<SE:E937589A7742>>
+2026-12-01 16:53:58.338 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:PhotoKit] PHPhotoLibrary openAndWaitWithUpgrade: authorization status is 3
+2026-12-01 16:53:58.340 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.PhotosReliveWidget:TimelineProvider] timeline requested for size systemSmall
+2026-12-01 16:53:58.348 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] Prepare TimelineDataSource for WidgetSize:{164.33, 164.33}:
+2026-12-01 16:53:58.407 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:PersistentHistory] beginObservingChanges: _observerCount became 1 (resuming), _lastToken = <NSPersistentHistoryToken - {
+    "3F642A05-50EB-4DB3-8C26-3554B5F25849" = 86;
+}>
+2026-12-01 16:53:58.409 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:PersistentHistory] Change distributor advanced _lastToken to: <NSPersistentHistoryToken - {
+    "3F642A05-50EB-4DB3-8C26-3554B5F25849" = 92;
+}>
+2026-12-01 16:53:58.431 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SharedLibrary] PXSharedLibraryStatusProvider deferring initialization... (<Invitation: 0, Preview: 0, Shared Library: 0, Exiting: 0>)
+2026-12-01 16:53:58.456 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Content Syndication not available because multilibrary mode is not enabled in this process.
+2026-12-01 16:53:58.459 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Not yet ready to load the real data source manager, so loading an empty one instead.
+2026-12-01 16:53:58.460 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Content syndication data source manager changed from (null) to PXContentSyndicationEmptyDataSourceManager
+2026-12-01 16:53:58.460 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Content Syndication not available because multilibrary mode is not enabled in this process.
+2026-12-01 16:53:58.460 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Content Syndication not available because multilibrary mode is not enabled in this process.
+2026-12-01 16:53:58.460 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Content Syndication not available because multilibrary mode is not enabled in this process.
+2026-12-01 16:53:58.460 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Loading real data source manager.
+2026-12-01 16:53:58.461 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Content Syndication not available because multilibrary mode is not enabled in this process.
+2026-12-01 16:53:58.465 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Using empty data source manager, as content syndication is not available.
+2026-12-01 16:53:58.465 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:SyndicationUI] ContentSyndicationConfiguration: Content syndication data source manager changed from (null) to PXContentSyndicationEmptyDataSourceManager
+2026-12-01 16:53:58.492 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] 0 memories and 0 suggestions are featured
+2026-12-01 16:53:58.492 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] Candidate For Scheduling - Memories:0, Suggestions:0
+2026-12-01 16:53:58.494 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] No fallback memories
+2026-12-01 16:53:58.502 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] No fallback suggestions
+2026-12-01 16:53:58.502 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] Candidate For Scheduling - Memories:0, Suggestions:0
+2026-12-01 16:53:58.502 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] Used For Scheduling - Memories:0, Suggestions:0
+2026-12-01 16:53:58.506 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] WidgetTimeline Small - index: 0, timelines: 1
+2026-12-01 16:53:58.506 E  PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] No timeline candidates
+2026-12-01 16:53:58.516 Df PhotosReliveWidget[6243:5a6c] [com.apple.xpc:connection] [0x10390bae0] activating connection: mach=true listener=false peer=false name=com.apple.proactive.ProactiveSuggestionClientModel.xpc
+2026-12-01 16:53:58.516 Df PhotosReliveWidget[6243:5a6c] [com.apple.xpc:connection] [0x10390bae0] failed to do a bootstrap look-up: xpc_error=[3: No such process]
+2026-12-01 16:53:58.516 Df PhotosReliveWidget[6243:5a6c] [com.apple.xpc:connection] [0x10390bae0] invalidated after a failed init
+2026-12-01 16:53:58.516 Df PhotosReliveWidget[6243:5a6c] [com.apple.duetexpertd.atx:blending] Creating a ProactiveSuggestionClientModel object for clientModelId: com.apple.photos.small
+2026-12-01 16:53:58.520 E  PhotosReliveWidget[6243:60264] [com.apple.duetexpertd.atx:blending] Blending: Connection to Proactive Suggestion Client Model server interrupted for clientModelId: (null).
+2026-12-01 16:53:58.551 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.ui:Memories] ProactiveSuggester: 0 suggestions for com.apple.photos.small
+2026-12-01 16:53:58.552 Df PhotosReliveWidget[6243:5a6c] [com.apple.duetexpertd.atx:blending] Blending: (com.apple.photos.small) Updating suggestions. Client Model produced 0 new suggestions.
+2026-12-01 16:53:58.552 Df PhotosReliveWidget[6243:5a6c] [com.apple.duetexpertd.atx:blending] Blending: (com.apple.photos.small) Transmiting...
+2026-12-01 16:53:58.554 Df PhotosReliveWidget[6243:5a6c] [com.apple.duetexpertd.atx:blending] Blending: (com.apple.photos.small) Done transmitting.
+2026-12-01 16:53:58.554 E  PhotosReliveWidget[6243:60264] [com.apple.duetexpertd.atx:blending] Blending: Error while communicating with Suggestion Receiver. Error: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.proactive.ProactiveSuggestionClientModel.xpc was invalidated: Connection init failed at lookup with error 3 - No such process." UserInfo={NSDebugDescription=The connection to service named com.apple.proactive.ProactiveSuggestionClientModel.xpc was invalidated: Connection init failed at lookup with error 3 - No such process.}.
+2026-12-01 16:53:58.555 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.PhotosReliveWidget:TimelineProvider] timeline request returned no entries; using fallback no-content state
+2026-12-01 16:53:58.563 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.PhotosReliveWidget:TimelineProvider] scheduled timeline reload because content unavailable at 2026-12-01 17:55:10 +0000
+2026-12-01 16:53:58.567 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.PhotosReliveWidget:TimelineProvider] timeline request completed for size systemSmall with entries [noContentEntry]
+2026-12-01 16:53:58.567 Df PhotosReliveWidget[6243:5a6c] [com.apple.photos.backend:PersistentHistory] endObservingChanges: _observerCount became 0 (pausing), _lastToken = <NSPersistentHistoryToken - {
+    "3F642A05-50EB-4DB3-8C26-3554B5F25849" = 92;
+}>
+2026-12-01 16:53:58.576 Df PhotosReliveWidget[6243:5a6c] [com.apple.chrono:widget] Archive deployment version: DeploymentVersion(base: SwiftUI.ArchivedViewInput.DeploymentVersion(rawValue: 2))
+2026-12-01 16:53:58.583 Df PhotosReliveWidget[6243:5a6c] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=3
+2026-12-01 16:53:58.590 Df PhotosReliveWidget[6243:5a6c] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=3
+2026-12-01 16:53:58.640 Df PhotosReliveWidget[6243:5a6c] [com.apple.chrono:timeline] Request ended for com.apple.mobileslideshow.PhotosReliveWidget:systemSmall:9042110358117915459 - success
+2026-12-01 16:53:58.640 Df PhotosReliveWidget[6243:5a6c] [com.apple.chrono:timeline] Batch end (ti-0b2c63) - success
+2026-12-01 16:53:58.929 Df Photos[6148:60297] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-01 16:54:03.742 Df PhotosReliveWidget[6243:5d6fd] [com.apple.xpc:connection] [0x102e074e0] invalidated because the client process (pid 1811) either cancelled the connection or exited
+2026-12-01 16:54:03.742 E  PhotosReliveWidget[6243:5d6fd] [com.apple.BoardServices:XPCErrors] [S:6] Error received: Connection invalidated.
+2026-12-01 16:55:01.956 Df Photos[6148:5d701] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-01 16:56:04.985 Df Photos[6148:60299] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-01 16:57:09.715 Df Photos[6148:63cd0] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new

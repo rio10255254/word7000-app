@@ -32,8 +32,7 @@ struct WelcomeView: View {
     @State private var ending: (known: [String], learning: [String], practice: Bool)?
     /// WordCat Next: the exam being prepared for, and the level test.
     @State private var exam: WelcomeExam?
-    /// The first launch asks the short test; a retest replaces it with the full one.
-    @State private var test = PlacementTest(quick: true)
+    @State private var test = PlacementTest()
     @State private var question: PlacementQuestion?
     @State private var picked: Int?
     @State private var vocabulary: PreparedVocabulary?
@@ -270,7 +269,7 @@ struct WelcomeView: View {
         let scenes = flow.filter { phase(of: $0) == current }
         guard let index = scenes.firstIndex(of: step) else { return 0 }
         var within = 0.2
-        if step == .test { within = max(within, Double(test.asked) / Double(test.questionLimit)) }
+        if step == .test { within = max(within, Double(test.asked) / Double(PlacementTest.maxQuestions)) }
         if step == .spell, !spellWords.isEmpty { within = max(within, Double(spellIndex) / Double(spellWords.count)) }
         return min(1, (Double(index) + within) / Double(max(1, scenes.count)))
     }
@@ -357,7 +356,7 @@ struct WelcomeView: View {
         placement = placementWords(for: language)
         levelSizes = levelSizes(for: language)
         known = []
-        test = PlacementTest(quick: !retest)
+        test = PlacementTest()
         question = nil
         vocabulary = nil
         profile = LearnerProfile()
@@ -478,7 +477,7 @@ struct WelcomeView: View {
                             exam = suggested
                             CatMemory.shared.examDate = suggested.date(after: Date())
                         }
-                        test = PlacementTest(start: item.stage.testStart, quick: !retest)
+                        test = PlacementTest(start: item.stage.testStart)
                         question = nil
                         pickThenAdvance()
                     }

@@ -46,24 +46,6 @@ final class PlacementTestTests: XCTestCase {
         }
     }
 
-    func testTheFirstLaunchTestAsksSixAndStillLandsNearTheLevel() {
-        for level in [2, 5, 8, 11] {
-            for start in [1, 3, 5] {
-                var test = PlacementTest(start: start, quick: true)
-                var n = 0
-                while !test.isFinished {
-                    let asked = test.level
-                    test.record(wordId: "w\(n)", level: asked, knew: asked <= level)
-                    n += 1
-                }
-                XCTAssertEqual(test.asked, PlacementTest.quickQuestions)
-                XCTAssertEqual(test.questionLimit, PlacementTest.quickQuestions)
-                let chapter = test.startChapter
-                XCTAssertTrue((level - 2...level + 1).contains(chapter), "knows up to Core \(level), starts asking at \(start): starts at \(chapter)")
-            }
-        }
-    }
-
     func testTheEstimateGrowsWithTheLevel() {
         let low = run(knowsUpTo: 3).estimatedKnownWords
         let high = run(knowsUpTo: 9).estimatedKnownWords

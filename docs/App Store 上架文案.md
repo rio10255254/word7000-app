@@ -68,13 +68,12 @@ AI 家教（口說批改、單字解說與提問、AI 拍照掃描、學習分�
 使用條款：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 **這個版本的新功能**（4000 字內）
-用起來更順手了：
-・換題、翻頁、結算都有順暢的過場，不再硬切
-・答對、答錯、完成一輪，都有對應的觸覺和音效
-・進度、連續天數和分數會滾動更新
-・傻貓聊天室：新訊息滑進來，自動捲到最新一則
-・拍照掃描每一步之間有過場，讀完和存檔都有回饋
-・「觸覺回饋」和「減少動態效果」的設定，全 App 都會遵守
+更輕鬆上手：
+・第一次使用的程度測驗縮短成 6 個字，不再考拼字
+・練口說時可以選情境對話或開放式問答
+・跟讀時翻譯按鈕更好找
+・拍照掃描會顯示是線上 AI 還是手機在讀，表頭不會再被當成單字
+・修正單字卡偶爾卡住、按鈕按不下去的問題
 
 ## English (U.S.)
 
@@ -138,13 +137,12 @@ Privacy Policy: https://word7000-app.rio10255254.workers.dev/privacy.html
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 **What's New** (4000)
-Smoother all round:
-• Questions, pages and results flow into each other instead of cutting
-• Right answers, misses and finished rounds each have their own haptic and sound
-• Progress, streaks and scores roll as they change
-• Silly Cat chat: new messages slide in and the chat follows along
-• Photo scanning moves step by step, with feedback when it has read and saved
-• Your haptics and Reduce Motion settings are respected everywhere
+Easier to get going:
+• The first-launch level check is now just six words, with no spelling
+• Speaking lets you choose a role-play or open questions
+• The translation key on a speaking turn is easier to spot
+• Photo scanning says whether online AI or your iPhone is reading, and headings are no longer read as words
+• Fixed flashcards that sometimes got stuck with keys that would not respond
 
 ## 給審查人員的說明（App Review Notes）
 

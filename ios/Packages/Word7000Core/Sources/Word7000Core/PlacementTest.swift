@@ -11,6 +11,10 @@ public struct PlacementTest: Equatable, Sendable {
     public static let maxQuestions = 15
     /// It does not stop before this many, however settled.
     public static let minQuestions = 8
+    /// The first launch only gets a feel for the level, without pressure:
+    /// this many words, then the plan. A retest from the learning plan asks
+    /// the full test.
+    public static let quickQuestions = 6
     public static let topLevel = 14
     /// Words in a Core level.
     public static let wordsPerLevel = 500
@@ -32,11 +36,15 @@ public struct PlacementTest: Equatable, Sendable {
 
     /// A test that starts in `chapter`: from what the learner said about
     /// school, so it reaches their level in fewer questions.
-    public init(start chapter: Int) {
+    public init(start chapter: Int, quick: Bool = false) {
         level = min(Self.topLevel, max(1, chapter))
+        self.quick = quick
     }
 
     public var asked: Int { answers.count }
+
+    /// The most words this test asks.
+    public var questionLimit: Int { quick ? Self.quickQuestions : Self.maxQuestions }
 
     public var isFinished: Bool {
         return asked >= Self.maxQuestions || (asked >= Self.minQuestions && jump == 1 && turns >= 3)

@@ -67,8 +67,10 @@ final class OnboardingLabTests: XCTestCase {
         sleep(1)
         snap(app, "welcome-07-test")
         let result = app.descendants(matching: .any)["welcome-result"]
+        let thinking = app.descendants(matching: .any)["welcome-thinking"]
         var asked = 0
-        while !result.exists, asked < 16 {
+        // Until the test hands over to the cat working it out (or the result).
+        while asked < 16, !thinking.exists, !result.exists, unknown.waitForExistence(timeout: 3) {
             if asked % 3 == 2 {
                 unknown.tap()
             } else {
@@ -78,7 +80,7 @@ final class OnboardingLabTests: XCTestCase {
                 if asked == 1 { snap(app, "welcome-08-test-answered") }
             }
             asked += 1
-            _ = result.waitForExistence(timeout: 1.5)
+            _ = thinking.waitForExistence(timeout: 1.5)
         }
         // The full adaptive test, then straight to the plan: no spelling on the first launch.
         XCTAssertGreaterThanOrEqual(asked, 8)

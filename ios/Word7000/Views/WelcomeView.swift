@@ -32,7 +32,8 @@ struct WelcomeView: View {
     @State private var ending: (known: [String], learning: [String], practice: Bool)?
     /// WordCat Next: the exam being prepared for, and the level test.
     @State private var exam: WelcomeExam?
-    @State private var test = PlacementTest()
+    /// The first launch asks the short test; a retest replaces it with the full one.
+    @State private var test = PlacementTest(quick: true)
     @State private var question: PlacementQuestion?
     @State private var picked: Int?
     @State private var vocabulary: PreparedVocabulary?
@@ -77,7 +78,8 @@ struct WelcomeView: View {
             steps = [.hello, .goal, .words]
         } else {
             steps = mode == .english
-                ? [.hello, .stage, .exam, .focus, .goal, .notify, .testIntro, .test, .spell, .thinking, .result]
+                // The first launch keeps it light: six words, no spelling.
+                ? [.hello, .stage, .exam, .focus, .goal, .notify, .testIntro, .test, .thinking, .result]
                 : [.hello, .focus, .goal, .notify, .testIntro, .test, .thinking, .result]
             // Asked once only: a learner who has answered is not asked again.
             if !notifyPlanned { steps.removeAll { $0 == .notify } }
@@ -268,7 +270,7 @@ struct WelcomeView: View {
         let scenes = flow.filter { phase(of: $0) == current }
         guard let index = scenes.firstIndex(of: step) else { return 0 }
         var within = 0.2
-        if step == .test { within = max(within, Double(test.asked) / Double(PlacementTest.maxQuestions)) }
+        if step == .test { within = max(within, Double(test.asked) / Double(test.questionLimit)) }
         if step == .spell, !spellWords.isEmpty { within = max(within, Double(spellIndex) / Double(spellWords.count)) }
         return min(1, (Double(index) + within) / Double(max(1, scenes.count)))
     }
@@ -355,7 +357,7 @@ struct WelcomeView: View {
         placement = placementWords(for: language)
         levelSizes = levelSizes(for: language)
         known = []
-        test = PlacementTest()
+        test = PlacementTest(quick: !retest)
         question = nil
         vocabulary = nil
         profile = LearnerProfile()
@@ -476,7 +478,7 @@ struct WelcomeView: View {
                             exam = suggested
                             CatMemory.shared.examDate = suggested.date(after: Date())
                         }
-                        test = PlacementTest(start: item.stage.testStart)
+                        test = PlacementTest(start: item.stage.testStart, quick: !retest)
                         question = nil
                         pickThenAdvance()
                     }
@@ -528,14 +530,19 @@ struct WelcomeView: View {
     private var testIntro: some View {
         VStack(spacing: 24) {
             CatLine(mood: .smug, hop: hop,
-                    text: text("最後兩分鐘，讓我看看你的程度。答對就出難一點，答錯就簡單一點。",
+                    text: test.quick
+                        ? text("最後一下下，\(PlacementTest.quickQuestions) 個字就好，隨便答，不會也沒關係。",
+                               "One last bit: just \(PlacementTest.quickQuestions) words. No pressure; not knowing is fine.")
+                        : text("最後兩分鐘，讓我看看你的程度。答對就出難一點，答錯就簡單一點。",
                                "Two last minutes to see your level. Right, and it gets harder; wrong, and easier."))
             VStack(alignment: .leading, spacing: 0) {
-                introRow(1, text("看字選意思", "Pick the meaning"), last: false)
-                if mode == .english {
+                let spells = flow.contains(.spell)
+                introRow(1, test.quick ? text("看 \(PlacementTest.quickQuestions) 個字選意思", "Pick the meaning of \(PlacementTest.quickQuestions) words")
+                                       : text("看字選意思", "Pick the meaning"), last: false)
+                if spells {
                     introRow(2, text("拼 3 個字", "Spell three words"), last: false)
                 }
-                introRow(mode == .english ? 3 : 2, text("排出你的路線", "Your plan"), last: true)
+                introRow(spells ? 3 : 2, text("排出你的路線", "Your plan"), last: true)
             }
             .padding(.vertical, 18)
             .padding(.horizontal, 22)

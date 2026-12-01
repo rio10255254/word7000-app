@@ -578,6 +578,8 @@ struct PlusWelcomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var done: () -> Void
     @State private var shown = false
+    /// Settled when the view appears: the online AI has not been agreed to yet.
+    @State private var asksCloud = false
 
     var body: some View {
         VStack(spacing: 22) {
@@ -606,11 +608,36 @@ struct PlusWelcomeView: View {
             }
             .padding(.top, 4)
             Spacer()
-            Button(action: done) {
-                Text(P.welcomeStart).font(.headline).frame(maxWidth: .infinity)
+            if asksCloud {
+                // Premium's AI is online first, on the iPhone as a fallback.
+                // Apple asks for an explicit yes before anything goes to a
+                // third-party AI, so it is asked here, once, instead of in
+                // the middle of a scan or a chat later.
+                Text(L.cloudConsentMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("plus-welcome-cloud-note")
+            }
+            Button {
+                if asksCloud { CloudConsent.allow() }
+                done()
+            } label: {
+                Text(asksCloud ? L.cloudConsentStart : P.welcomeStart).font(.headline).frame(maxWidth: .infinity)
             }
             .prominentAction()
-            .padding(.bottom, 12)
+            .accessibilityIdentifier("plus-welcome-start")
+            if asksCloud {
+                Button(L.cloudConsentDecline) {
+                    CloudConsent.decline()
+                    done()
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("plus-welcome-cloud-decline")
+            }
+            Color.clear.frame(height: 12)
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -618,7 +645,12 @@ struct PlusWelcomeView: View {
         .overlay(alignment: .top) {
             if !reduceMotion { ConfettiBurst().allowsHitTesting(false) }
         }
-        .onAppear { shown = true }
+        .onAppear {
+            shown = true
+            let settings = IntelligenceSettings.shared
+            asksCloud = settings.enabled && settings.cloudEnabled
+                && (settings.cloudConsent == nil || (settings.cloudConsent == true && settings.cloudPhotoConsent == nil))
+        }
     }
 }
 

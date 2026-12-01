@@ -31,7 +31,7 @@ enum TextRecognizer {
             // the on-device reading below is the fallback.
             if let read = await SmartScan.photoCandidates(prepared) {
                 try Task.checkCancellation()
-                for candidate in read {
+                for candidate in ScanGrounding.flaggingFragments(read) {
                     let key = ScanImportPlan.wordKey(candidate.word)
                     var copy = candidate
                     copy.key = "p\(page)-\(candidate.key)"
@@ -67,6 +67,7 @@ enum TextRecognizer {
                                               dictionary: dictionary)
             }
             if let dictionary { found = ScanGrounding.respelled(found, pageWords: pageWords, dictionary: dictionary) }
+            found = ScanGrounding.flaggingFragments(found)
             try Task.checkCancellation()
             for candidate in found {
                 let key = ScanImportPlan.wordKey(candidate.word)

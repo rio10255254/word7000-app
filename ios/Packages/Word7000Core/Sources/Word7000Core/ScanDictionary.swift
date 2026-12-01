@@ -69,6 +69,7 @@ public struct ScanDictionary: Sendable {
         for length in (key.count - budget)...(key.count + budget) {
             for candidate in byLength[length] ?? [] where candidate != key {
                 guard !key.hasPrefix(candidate), !candidate.hasPrefix(key),
+                      !WordSuggester.differsByWholeChunk(key, candidate),
                       WordSuggester.distance(key, candidate, limit: budget) <= budget,
                       fits(candidate, meaning: meaning) == true else { continue }
                 found.append(candidate)

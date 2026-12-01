@@ -121,13 +121,30 @@ enum PlusAI {
 }
 
 extension L {
-    static var cloudConsentTitle: String { t("使用線上 AI？", "Use online AI?") }
+    static var cloudConsentTitle: String { t("AI 功能會用線上 AI", "AI features use online AI") }
     static var cloudConsentMessage: String {
         t("口說教練、單字解說與提問、測驗講解、掃描、單字建議與學習分析可以改用更聰明的線上 AI（Anthropic 的 Claude）。使用時，你輸入或說出的文字、相關單字，以及掃描時拍的單字表照片，會傳送到 Anthropic（美國）處理，不包含錄音、帳號名稱或 Email。你隨時可以在「AI 與錄音」關閉。",
           "The speaking coach, word explanations and questions, quiz explanations, scanning, word suggestions and learning insights can use smarter online AI (Anthropic's Claude). When used, the text you type or say, the related words and the photos of word lists you scan are sent to Anthropic (USA) for processing, without recordings, your account name or email. You can turn this off anytime in AI and recording.")
     }
-    static var cloudConsentAllow: String { t("使用線上 AI", "Use online AI") }
-    static var cloudConsentDecline: String { t("只用裝置內", "On-device only") }
+    static var cloudConsentAllow: String { t("好", "OK") }
+    static var cloudConsentStart: String { t("好，開始使用", "OK, let's go") }
+    static var cloudConsentDecline: String { t("不要傳送資料", "Don't send anything") }
+}
+
+/// The learner's one answer about the online AI, from the alert or from
+/// the Premium welcome.
+@MainActor
+enum CloudConsent {
+    static func allow() {
+        IntelligenceSettings.shared.cloudConsent = true
+        IntelligenceSettings.shared.cloudPhotoConsent = true
+    }
+
+    static func decline() {
+        // Asked again only for photos: "no" keeps the text agreement.
+        if IntelligenceSettings.shared.cloudConsent != true { IntelligenceSettings.shared.cloudConsent = false }
+        IntelligenceSettings.shared.cloudPhotoConsent = false
+    }
 }
 
 /// The one-time question before any text is sent to the online AI. Apple asks
@@ -139,15 +156,13 @@ private struct CloudConsentAlert: ViewModifier {
     func body(content: Content) -> some View {
         content.alert(L.cloudConsentTitle, isPresented: $isPresented) {
             Button(L.cloudConsentAllow) {
-                IntelligenceSettings.shared.cloudConsent = true
-                IntelligenceSettings.shared.cloudPhotoConsent = true
+                CloudConsent.allow()
                 then()
             }
+            .keyboardShortcut(.defaultAction)
             .accessibilityIdentifier("cloud-consent-allow")
             Button(L.cloudConsentDecline, role: .cancel) {
-                // Asked again only for photos: "no" keeps the text agreement.
-                if IntelligenceSettings.shared.cloudConsent != true { IntelligenceSettings.shared.cloudConsent = false }
-                IntelligenceSettings.shared.cloudPhotoConsent = false
+                CloudConsent.decline()
                 then()
             }
         } message: {

@@ -10,6 +10,15 @@ final class ScanGroundingTests: XCTestCase {
         XCTAssertEqual(found.first?.partOfSpeech, "v")
     }
 
+    func testAPieceOfAHeadingIsLeftUnchecked() {
+        let found = ScanGrounding.flaggingFragments([
+            ScannedWordCandidate(key: "a", meaningZh: "兩岸英語檢定」單字王500", partOfSpeech: "", word: "IEPT"),
+            ScannedWordCandidate(key: "b", meaningZh: "阿姨/姑姑", partOfSpeech: "", word: "aunt"),
+            ScannedWordCandidate(key: "c", meaningZh: "我（主格）", partOfSpeech: "", word: "I"),
+        ])
+        XCTAssertEqual(found.map(\.needsReview), [true, false, false])
+    }
+
     func testOnlyTextOnThePageIsAccepted() {
         let page = "abandon 放棄\nbenefit 好 處\nLook  Forward to: 期待"
         XCTAssertTrue(ScanGrounding.isGrounded(word: "abandon", meaning: "放棄", in: page))

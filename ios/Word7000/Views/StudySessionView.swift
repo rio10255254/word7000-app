@@ -215,6 +215,8 @@ struct StudySessionView: View {
         }
         .onAppear {
             visible = true
+            // A swipe still under way when the screen last closed never finished.
+            if phase != .idle { settleCard() }
             model.ensureStudySession()
             catLines = model.catLines
             // Screenshot tests: the tip that turns up on a word's third slip.
@@ -223,6 +225,14 @@ struct StudySessionView: View {
             }
         }
         .onDisappear { visible = false; lifetime = UUID(); Speaker.shared.stop(); model.saveNow() }
+        // A swipe takes well under a second; one still locking the keys after
+        // that lost its animation's ending, so the card is put back.
+        .task(id: committing) {
+            guard committing else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled, committing else { return }
+            settleCard()
+        }
         .onChange(of: model.studySession?.index) { _, index in
             if !committing { revealed = false; dragOffset = 0; armed = false }
             // A fresh set starts at the first card.
@@ -463,7 +473,12 @@ struct StudySessionView: View {
             if reduceMotion { cardOpacity = 0 } else { dragOffset = (grade == .known ? 1 : -1) * (cardWidth + 60) }
         } completion: {
             guard visible, token == lifetime, model.studySession?.sourceKey == source,
-                  model.studySession?.currentCardId == wordId else { return }
+                  model.studySession?.currentCardId == wordId else {
+                // The screen went away or the set changed under the swipe:
+                // put the card back instead of leaving the keys locked.
+                settleCard()
+                return
+            }
             var transaction = Transaction(animation: nil)
             transaction.disablesAnimations = true
             withTransaction(transaction) {
@@ -527,7 +542,22 @@ struct StudySessionView: View {
             cardScale = 1
             dragOffset = 0
         } completion: {
-            if visible { phase = .idle }
+            phase = .idle
+        }
+    }
+
+    /// Back to a card at rest, keys and swipes working: after a swipe whose
+    /// animation was cut short (the screen closed, the app went to the
+    /// background, the set was rebuilt), which otherwise left them locked.
+    private func settleCard() {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            phase = .idle
+            dragOffset = 0
+            cardOpacity = 1
+            cardScale = 1
+            armed = false
         }
     }
 }

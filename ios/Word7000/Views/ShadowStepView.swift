@@ -47,6 +47,8 @@ struct ShadowStepView: View {
     @State private var listener = LiveListener()
     @State private var check: ShadowingCheck?
     @State private var showsTranslation = false
+    /// Each step makes the translation key hop once.
+    @State private var translationNudge = 0
     /// Counting down to the next step after a sentence said well.
     @State private var advancing = false
     /// After a take with mistakes: listening starts again by itself in a
@@ -467,15 +469,44 @@ struct ShadowStepView: View {
         }
     }
 
+    /// Until the learner has opened a translation once, the key keeps
+    /// calling for attention: it hops every few seconds inside a ring that
+    /// ripples out, with 翻譯 under it. After that it hops once as each line
+    /// comes in, so it is still easy to find.
+    private var translationKeyCalls: Bool { !showsTranslation && !model.translationKeyLearned && !AppRuntime.uiTesting }
+
     @ViewBuilder
     private var translateKey: some View {
         if !translation.isEmpty || !(partner?.gloss ?? "").isEmpty {
             Button { toggleTranslation() } label: {
-                Image(systemName: showsTranslation ? "character.bubble.fill" : "character.bubble")
-                    .font(.title3)
-                    .foregroundStyle(Palette.accent)
+                VStack(spacing: 2) {
+                    Image(systemName: showsTranslation ? "character.bubble.fill" : "character.bubble")
+                        .font(.title3)
+                        .symbolEffect(.bounce.up, value: reduceMotion ? 0 : translationNudge)
+                        .background { if translationKeyCalls { TranslationKeyRipple(still: reduceMotion) } }
+                    if translationKeyCalls {
+                        Text(L.t("翻譯", "Translate"))
+                            .font(.caption2.weight(.bold))
+                            .fixedSize()
+                            .transition(.opacity)
+                    }
+                }
+                .foregroundStyle(Palette.accent)
             }
             .buttonStyle(.borderless)
+            .task(id: "\(sentence)-\(translationKeyCalls)") {
+                guard !showsTranslation, !AppRuntime.uiTesting else { return }
+                // A nod as the line comes in, then, while it is still new to
+                // the learner, again every few seconds.
+                try? await Task.sleep(for: .milliseconds(900))
+                guard !Task.isCancelled, !showsTranslation else { return }
+                translationNudge += 1
+                while translationKeyCalls {
+                    try? await Task.sleep(for: .seconds(3))
+                    guard !Task.isCancelled, translationKeyCalls else { return }
+                    translationNudge += 1
+                }
+            }
             .accessibilityLabel(showsTranslation ? L.t("收起翻譯", "Hide translation") : L.t("看翻譯", "Show translation"))
             .accessibilityIdentifier("shadow-translation")
         }
@@ -504,6 +535,7 @@ struct ShadowStepView: View {
         hold()
         guard !translation.isEmpty || !(partner?.gloss ?? "").isEmpty else { return }
         withAnimation(reduceMotion ? nil : Motion.reveal) { showsTranslation.toggle() }
+        if showsTranslation { model.noteTranslationKeyUsed() }
     }
 
     private var sentenceCard: some View {
@@ -1230,6 +1262,30 @@ struct OptionalCard: ViewModifier {
             content.card(radius: Metrics.wordCardRadius, padding: 18)
         } else {
             content.padding(.horizontal, 2).padding(.top, 4)
+        }
+    }
+}
+
+
+/// The ring behind the translation key while it is still new: it ripples
+/// out and fades, over and over (a still ring with Reduce Motion).
+private struct TranslationKeyRipple: View {
+    var still: Bool
+    @State private var spread = false
+
+    var body: some View {
+        ZStack {
+            Circle().fill(Palette.accent.opacity(0.14))
+            Circle()
+                .strokeBorder(Palette.accent.opacity(still ? 0.5 : (spread ? 0 : 0.7)), lineWidth: 2)
+                .scaleEffect(still ? 1 : (spread ? 1.7 : 1))
+        }
+        .frame(width: 38, height: 38)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !still else { return }
+            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { spread = true }
         }
     }
 }

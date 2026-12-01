@@ -737,7 +737,7 @@ private enum S {
     static func readingLine(by reader: SmartScan.Reader) -> String {
         switch reader {
         case .onlinePhoto: L.t("線上 AI 正在讀這一頁…", "Online AI is reading the page…")
-        case .deviceThenOnline: L.t("正在辨識，再交給線上 AI 整理…", "Reading the page, then online AI tidies it…")
+        case .deviceThenOnline: L.t("正在辨識，需要時交給線上 AI 整理…", "Reading the page; online AI tidies it if needed…")
         case .deviceOrganized: readingSmart
         case .device: reading
         }

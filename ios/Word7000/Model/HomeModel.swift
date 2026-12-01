@@ -125,7 +125,7 @@ extension AppModel {
     /// learned words, or for the weekly quiz everything studied this week.
     func examRoundIds(_ kind: ExamRoundKind, seed: String) -> [String] {
         refreshToday()
-        let words = kind == .weekly ? vocabularyWords : bank.words
+        let words = kind == .weekly ? vocabularyWords : scoped(bank.words)
         return ExamRound.pick(kind, words: words, state: progress, today: today, seed: seed, chinese: learnsChinese)
     }
 

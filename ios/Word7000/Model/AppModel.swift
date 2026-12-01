@@ -788,6 +788,16 @@ final class AppModel {
     /// the next quiz takes it.
     @ObservationIgnored private var todayQuizRequested = false
 
+    /// A chapter already read, being reviewed from the learning path: its
+    /// spelling, quiz and speaking draw from its words only. Cleared when the
+    /// practice closes.
+    @ObservationIgnored var chapterScope: Set<String>?
+
+    func scoped(_ words: [WordEntry]) -> [WordEntry] {
+        guard let chapterScope else { return words }
+        return words.filter { chapterScope.contains($0.id) }
+    }
+
     func requestQuizOnTodaysWords() { todayQuizRequested = true }
 
     /// A quiz closed before it started must not leave the next one on today's words.
@@ -809,7 +819,7 @@ final class AppModel {
         guard studyMode == .chinese else { return seenWordsFirst(count: Spelling.sessionLength, seed: seed) }
         // Learners of Chinese write the meaning, so it must be in Chinese.
         let filter = settings.quizFilter
-        let candidates = bank.filter(state: progress, query: "", filter: filter.status, options: filter.options)
+        let candidates = scoped(bank.filter(state: progress, query: "", filter: filter.status, options: filter.options))
             .filter { !ChineseSpelling.targets($0.meaningZh).isEmpty }
         return QuizBuilder.seenFirstSession(words: candidates, state: progress, count: Spelling.sessionLength, seed: seed,
                                             startLevel: placementStart)
@@ -817,7 +827,7 @@ final class AppModel {
 
     private func seenWordsFirst(count: Int, seed: String) -> [WordEntry] {
         let filter = settings.quizFilter
-        let candidates = bank.filter(state: progress, query: "", filter: filter.status, options: filter.options)
+        let candidates = scoped(bank.filter(state: progress, query: "", filter: filter.status, options: filter.options))
         return QuizBuilder.seenFirstSession(words: candidates, state: progress, count: count, seed: seed, startLevel: placementStart)
     }
 
@@ -1168,6 +1178,7 @@ final class AppModel {
     }
 
     var speakingCandidates: [WordEntry] {
+        if chapterScope != nil { return scoped(bank.words) }
         let filter = settings.speakingFilter ?? FilterSelection()
         return bank.filter(state: progress, query: "", filter: filter.status, options: filter.options)
     }

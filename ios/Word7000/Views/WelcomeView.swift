@@ -32,8 +32,7 @@ struct WelcomeView: View {
     @State private var ending: (known: [String], learning: [String], practice: Bool)?
     /// WordCat Next: the exam being prepared for, and the level test.
     @State private var exam: WelcomeExam?
-    /// The first launch asks the short test; a retest replaces it with the full one.
-    @State private var test = PlacementTest(quick: true)
+    @State private var test = PlacementTest()
     @State private var question: PlacementQuestion?
     @State private var picked: Int?
     @State private var vocabulary: PreparedVocabulary?
@@ -78,7 +77,7 @@ struct WelcomeView: View {
             steps = [.hello, .goal, .words]
         } else {
             steps = mode == .english
-                // The first launch keeps it light: six words, no spelling.
+                // The first launch skips spelling: the meanings test alone sets the level.
                 ? [.hello, .stage, .exam, .focus, .goal, .notify, .testIntro, .test, .thinking, .result]
                 : [.hello, .focus, .goal, .notify, .testIntro, .test, .thinking, .result]
             // Asked once only: a learner who has answered is not asked again.
@@ -270,7 +269,7 @@ struct WelcomeView: View {
         let scenes = flow.filter { phase(of: $0) == current }
         guard let index = scenes.firstIndex(of: step) else { return 0 }
         var within = 0.2
-        if step == .test { within = max(within, Double(test.asked) / Double(test.questionLimit)) }
+        if step == .test { within = max(within, Double(test.asked) / Double(PlacementTest.maxQuestions)) }
         if step == .spell, !spellWords.isEmpty { within = max(within, Double(spellIndex) / Double(spellWords.count)) }
         return min(1, (Double(index) + within) / Double(max(1, scenes.count)))
     }
@@ -357,7 +356,7 @@ struct WelcomeView: View {
         placement = placementWords(for: language)
         levelSizes = levelSizes(for: language)
         known = []
-        test = PlacementTest(quick: !retest)
+        test = PlacementTest()
         question = nil
         vocabulary = nil
         profile = LearnerProfile()
@@ -478,7 +477,7 @@ struct WelcomeView: View {
                             exam = suggested
                             CatMemory.shared.examDate = suggested.date(after: Date())
                         }
-                        test = PlacementTest(start: item.stage.testStart, quick: !retest)
+                        test = PlacementTest(start: item.stage.testStart)
                         question = nil
                         pickThenAdvance()
                     }
@@ -530,15 +529,11 @@ struct WelcomeView: View {
     private var testIntro: some View {
         VStack(spacing: 24) {
             CatLine(mood: .smug, hop: hop,
-                    text: test.quick
-                        ? text("最後一下下，\(PlacementTest.quickQuestions) 個字就好，隨便答，不會也沒關係。",
-                               "One last bit: just \(PlacementTest.quickQuestions) words. No pressure; not knowing is fine.")
-                        : text("最後兩分鐘，讓我看看你的程度。答對就出難一點，答錯就簡單一點。",
-                               "Two last minutes to see your level. Right, and it gets harder; wrong, and easier."))
+                    text: text("最後兩分鐘，讓我看看你的程度。答對就出難一點，答錯就簡單一點。不想測也可以直接跳過。",
+                               "Two last minutes to see your level. Right, and it gets harder; wrong, and easier. Or skip it."))
             VStack(alignment: .leading, spacing: 0) {
                 let spells = flow.contains(.spell)
-                introRow(1, test.quick ? text("看 \(PlacementTest.quickQuestions) 個字選意思", "Pick the meaning of \(PlacementTest.quickQuestions) words")
-                                       : text("看字選意思", "Pick the meaning"), last: false)
+                introRow(1, text("看字選意思", "Pick the meaning"), last: false)
                 if spells {
                     introRow(2, text("拼 3 個字", "Spell three words"), last: false)
                 }
@@ -562,12 +557,21 @@ struct WelcomeView: View {
                         .frame(minHeight: 44)
                         .accessibilityIdentifier("welcome-retest-cancel")
                 } else {
-                    Button(text("跳過，從第 1 章開始", "Skip it and start at chapter 1")) {
+                    // As big as starting it: skipping is a real choice, not small print.
+                    Button {
                         test = PlacementTest()
                         go(.thinking)
+                    } label: {
+                        VStack(spacing: 2) {
+                            Label(text("跳過程度測驗", "Skip the level check"), systemImage: "forward.fill")
+                                .font(.headline)
+                            Text(text("從第 1 章開始，之後可以在學習計畫再測", "Start at chapter 1; you can take it later in your plan"))
+                                .font(.caption.weight(.semibold))
+                                .opacity(0.8)
+                        }
+                        .frame(maxWidth: .infinity)
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .frame(minHeight: 44)
+                    .secondaryAction()
                     .accessibilityIdentifier("welcome-test-intro-skip")
                 }
             }

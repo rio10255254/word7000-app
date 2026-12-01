@@ -469,11 +469,11 @@ struct ShadowStepView: View {
         }
     }
 
-    /// Until the learner has opened a translation once, the key keeps
-    /// calling for attention: it hops every few seconds inside a ring that
-    /// ripples out, with 翻譯 under it. After that it hops once as each line
-    /// comes in, so it is still easy to find.
-    private var translationKeyCalls: Bool { !showsTranslation && !model.translationKeyLearned && !AppRuntime.uiTesting }
+    /// While the translation is hidden, the key keeps calling for attention:
+    /// it hops every few seconds inside a ring that ripples out. Until the
+    /// learner has opened a translation once, 翻譯 is written under it too.
+    private var translationKeyCalls: Bool { !showsTranslation && !AppRuntime.uiTesting }
+    private var translationKeyLabelled: Bool { translationKeyCalls && !model.translationKeyLearned }
 
     @ViewBuilder
     private var translateKey: some View {
@@ -484,7 +484,7 @@ struct ShadowStepView: View {
                         .font(.title3)
                         .symbolEffect(.bounce.up, value: reduceMotion ? 0 : translationNudge)
                         .background { if translationKeyCalls { TranslationKeyRipple(still: reduceMotion) } }
-                    if translationKeyCalls {
+                    if translationKeyLabelled {
                         Text(L.t("翻譯", "Translate"))
                             .font(.caption2.weight(.bold))
                             .fixedSize()
@@ -496,8 +496,8 @@ struct ShadowStepView: View {
             .buttonStyle(.borderless)
             .task(id: "\(sentence)-\(translationKeyCalls)") {
                 guard !showsTranslation, !AppRuntime.uiTesting else { return }
-                // A nod as the line comes in, then, while it is still new to
-                // the learner, again every few seconds.
+                // A nod as the line comes in, then again every few seconds
+                // while the translation is hidden.
                 try? await Task.sleep(for: .milliseconds(900))
                 guard !Task.isCancelled, !showsTranslation else { return }
                 translationNudge += 1

@@ -81,6 +81,7 @@ struct ClassicTodayView: View {
     @State private var signInOpen = false
     /// The quiz's few settings, in a half-height sheet before it starts.
     @State private var quizSetupOpen = false
+    @State private var speakingChoiceOpen = false
     @State private var quizQueued = false
     /// Bumped to bounce the streak flame: on arrival and when the streak grows.
     @State private var flameBounce = 0
@@ -154,6 +155,8 @@ struct ClassicTodayView: View {
         .onChange(of: progress.studiedToday) { _, _ in catLines = model.catLines }
         .onChange(of: mascotChatOpen) { _, open in if open { model.noteTried(.chat) } }
         .task(id: model.guideStep) { if let step = model.guideStep { model.noteGuideShown(step) } }
+        .warmActions(isPresented: $speakingChoiceOpen, title: TodayView.speakingChoiceTitle,
+                     actions: TodayView.speakingChoices(model: model, stage: speakingStageLine, start: start))
         .sheet(isPresented: $quizSetupOpen, onDismiss: {
             guard quizQueued else { return }
             quizQueued = false
@@ -516,6 +519,18 @@ struct ClassicTodayView: View {
         }
     }
 
+    /// Speaking asks first, as on Today: the role-play stage or open questions.
+    private func openSpeaking() {
+        if AppRuntime.speakingChoice { speakingChoiceOpen = true } else { start(.speaking) }
+    }
+
+    /// The next stage, for the role-play choice.
+    private var speakingStageLine: String? {
+        guard let next = SpeakingScenarios.next(after: model.speakingPath), let scenario = SpeakingScenarios.scenario(next) else { return nil }
+        let number = SpeakingScenarios.number(next)
+        return L.t("第 \(number) 關 · \(scenario.title.zh)", "Stage \(number) · \(scenario.title.en)")
+    }
+
     /// The speaking path: the stage to play today, or that today's is done.
     private var speakingDetail: String {
         let path = model.speakingPath
@@ -537,7 +552,7 @@ struct ClassicTodayView: View {
         items.append(ClassicTileItem(id: "today-quiz", icon: "checklist", tint: Palette.chinese, title: L.quickQuiz,
                                      detail: L.t("\(model.settings.quizQuestionCount) 題", "\(model.settings.quizQuestionCount) questions")) { quizSetupOpen = true })
         items.append(ClassicTileItem(id: "today-speaking", icon: "bubble.left.and.text.bubble.right.fill", tint: Palette.known, title: L.speaking,
-                                     detail: speakingDetail) { start(.speaking) })
+                                     detail: speakingDetail) { openSpeaking() })
         // Learners of English spell the word; learners of Chinese write it
         // in characters or pinyin. Writing can be turned off in Settings.
         if !model.skipsWriting {
@@ -643,7 +658,7 @@ struct ClassicTodayView: View {
     private func openGuide(_ step: GuideStep) {
         switch step {
         case .quiz: quizSetupOpen = true
-        case .speaking: start(.speaking)
+        case .speaking: openSpeaking()
         case .spelling: start(.spelling)
         // Opening a Plus feature without Plus shows what it is and the offer;
         // either way the cat has introduced it and moves on.

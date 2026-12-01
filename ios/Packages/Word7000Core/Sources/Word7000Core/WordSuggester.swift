@@ -67,7 +67,8 @@ public struct WordSuggester: Sendable {
         var tie = false
         for length in (word.count - budget)...(word.count + budget) {
             for candidate in byLength[length] ?? [] {
-                guard !word.hasPrefix(candidate), !word.hasSuffix(candidate) else { continue }
+                guard !word.hasPrefix(candidate), !word.hasSuffix(candidate),
+                      !Self.differsByWholeChunk(word, candidate) else { continue }
                 let distance = Self.distance(word, candidate, limit: budget)
                 guard distance <= budget else { continue }
                 if best == nil || distance < best!.distance {
@@ -81,6 +82,19 @@ public struct WordSuggester: Sendable {
         // Two equally close words: better to leave it for the learner.
         guard let best, !tie else { return nil }
         return best.word
+    }
+
+    /// One word is the other with two or more letters in a row added
+    /// ("firewoman", "fireman"; "businesswoman", "businessman"): another
+    /// word, not a misreading, which changes a letter here and there.
+    static func differsByWholeChunk(_ a: String, _ b: String) -> Bool {
+        let (long, short) = a.count >= b.count ? (Array(a), Array(b)) : (Array(b), Array(a))
+        let extra = long.count - short.count
+        guard extra >= 2 else { return false }
+        for split in 0...short.count where Array(long[..<split]) == Array(short[..<split]) {
+            if Array(long[(split + extra)...]) == Array(short[split...]) { return true }
+        }
+        return false
     }
 
     /// Damerau–Levenshtein (optimal string alignment) distance, stopping early

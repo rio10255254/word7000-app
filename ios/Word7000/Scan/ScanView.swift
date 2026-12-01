@@ -47,6 +47,8 @@ struct ScanView: View {
         || ProcessInfo.processInfo.arguments.contains("-uiTestingScanText"))
         ? ProcessInfo.processInfo.environment["WORD7000_SCAN_TEST_TEXT"] ?? "" : ""
     @State private var photoLibraryOpen = false
+    /// Who is reading the page now, for the line under the scan.
+    @State private var readingBy: SmartScan.Reader = .device
     @State private var pendingPhotos: [NSItemProvider] = []
     @State private var scanTask: Task<Void, Never>?
     @State private var cameraOpen = false
@@ -89,7 +91,7 @@ struct ScanView: View {
                         .accessibilityIdentifier("scan-loading-photo")
                         .transition(.opacity)
                 case .reading:
-                    ScanWorkingView(symbol: "doc.text.viewfinder", text: SmartScan.canOrganize ? S.readingSmart : S.reading, sweeps: true)
+                    ScanWorkingView(symbol: "doc.text.viewfinder", text: S.readingLine(by: readingBy), sweeps: true)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .transition(.opacity)
                 case .review: review.transition(.opacity)
@@ -282,6 +284,7 @@ struct ScanView: View {
             return
         }
         message = nil
+        readingBy = SmartScan.reader
         phase = .reading
         sourcePreviews = []
         pageCount = count
@@ -730,6 +733,15 @@ private enum S {
     static var loadingPhoto: String { L.t("正在載入照片…", "Loading your photo…") }
     static var photoLoadFailed: String { L.t("無法載入這張照片。若照片在 iCloud，請確認網路連線後再試一次，或改選另一張照片。", "Could not load this photo. If it is in iCloud, check your connection and try again, or choose another photo.") }
     static var readingSmart: String { L.t("正在手機上辨識並整理…", "Reading and organizing on your iPhone…") }
+    /// Says truly where the page is being read.
+    static func readingLine(by reader: SmartScan.Reader) -> String {
+        switch reader {
+        case .onlinePhoto: L.t("線上 AI 正在讀這一頁…", "Online AI is reading the page…")
+        case .deviceThenOnline: L.t("正在辨識，再交給線上 AI 整理…", "Reading the page, then online AI tidies it…")
+        case .deviceOrganized: readingSmart
+        case .device: reading
+        }
+    }
     static var readFailed: String { L.t("辨識失敗，請換一張更清楚的照片再試一次。", "Could not read that photo. Try a clearer one.") }
     static func found(_ count: Int) -> String { L.t("找到 \(count) 個單字", count == 1 ? "1 word found" : "\(count) words found") }
     static var reviewHint: String { L.t("儲存前可以直接修改英文或中文；取消勾選的不會存入。左滑可以刪除。", "Fix any word or meaning before saving. Unchecked rows are skipped; swipe left to delete.") }

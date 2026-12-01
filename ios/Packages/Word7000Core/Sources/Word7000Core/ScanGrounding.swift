@@ -117,6 +117,25 @@ public enum ScanGrounding {
         return result
     }
 
+    /// Rows that look like a piece of a heading or a sentence rather than a
+    /// meaning: a quote or bracket opened or closed without its partner
+    /// (「IEPT兩岸英語檢定」單字王500 read as "IEPT" and "兩岸英語檢定」單字王500").
+    /// They stay in the list, unchecked, for the learner to keep if wanted.
+    public static func flaggingFragments(_ candidates: [ScannedWordCandidate]) -> [ScannedWordCandidate] {
+        candidates.map { candidate in
+            var copy = candidate
+            if isFragment(candidate.meaningZh) { copy.needsReview = true }
+            return copy
+        }
+    }
+
+    static func isFragment(_ meaning: String) -> Bool {
+        let pairs: [(Character, Character)] = [("「", "」"), ("『", "』"), ("（", "）"), ("(", ")"), ("《", "》"), ("【", "】")]
+        return pairs.contains { open, close in
+            meaning.filter { $0 == open }.count != meaning.filter { $0 == close }.count
+        }
+    }
+
     /// Each table row becomes one line, so a word and its meaning in
     /// neighbouring cells pair up like a printed "word  meaning" line.
     public static func candidates(fromTableRows rows: [[String]]) -> [ScannedWordCandidate] {

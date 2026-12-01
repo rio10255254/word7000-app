@@ -17,6 +17,16 @@ final class WordSuggesterTests: XCTestCase {
         XCTAssertNil(suggester.correction(for: "photosynthesis"))
     }
 
+    func testAWordWithAWholePieceAddedIsAnotherWordNotASlip() {
+        let dictionary = WordSuggester(words: ["fireman", "businessman", "policeman"])
+        XCTAssertNil(dictionary.correction(for: "firewoman"))
+        XCTAssertNil(dictionary.correction(for: "businesswoman"))
+        XCTAssertNil(dictionary.correction(for: "policewoman"))
+        XCTAssertEqual(dictionary.correction(for: "firemam"), "fireman", "a misread letter is still caught")
+        XCTAssertTrue(WordSuggester.differsByWholeChunk("firewoman", "fireman"))
+        XCTAssertFalse(WordSuggester.differsByWholeChunk("enviromnent", "environment"))
+    }
+
     func testCorrectsPhrasesWordByWord() {
         XCTAssertEqual(suggester.correction(for: "look forwrd to"), "look forward to")
     }

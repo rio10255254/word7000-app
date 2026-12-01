@@ -175,6 +175,17 @@ extension AppModel {
         scheduleSave()
     }
 
+    /// The 文 key on a speaking turn has been used to see a translation:
+    /// from then on it only nods once as each line comes in.
+    static let translationKeyTip = "translation-key"
+    var translationKeyLearned: Bool { (settings.seenTips ?? []).contains(Self.translationKeyTip) }
+
+    func noteTranslationKeyUsed() {
+        guard !translationKeyLearned else { return }
+        settings.seenTips = (settings.seenTips ?? []) + [Self.translationKeyTip]
+        scheduleSave()
+    }
+
     func noteTried(_ step: GuideStep) {
         guard settings.guideActive == true, !(settings.guideTried ?? []).contains(step.rawValue) else { return }
         settings.guideTried = (settings.guideTried ?? []) + [step.rawValue]

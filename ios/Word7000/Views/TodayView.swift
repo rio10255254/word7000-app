@@ -67,6 +67,8 @@ struct TodayView: View {
     @State private var focusPractice: [String]?
     @State private var memory = CatMemory.shared
     @State private var sheet: TodaySheet?
+    /// Speaking asks first: today's scenario stage, or open questions with the learner's words.
+    @State private var speakingChoiceOpen = false
     /// What to open once a sheet has closed.
     @State private var afterSheet: (() -> Void)?
     @State private var taps = 0
@@ -105,6 +107,10 @@ struct TodayView: View {
         .onChange(of: model.progress.streak) { old, new in
             if new > old, !reduceMotion { flameBounce += 1 }
         }
+        .warmActions(isPresented: $speakingChoiceOpen, title: Self.speakingChoiceTitle,
+                     actions: Self.speakingChoices(model: model, stage: speakingStage.number.map {
+                         L.t("第 \($0) 關 · \(speakingStage.title)", "Stage \($0) · \(speakingStage.title)")
+                     }, start: start))
         // No haptic for `taps` here: every control that bumps it is a SoftPressStyle button, which already ticks.
         .sheet(item: $sheet, onDismiss: {
             let next = afterSheet
@@ -583,11 +589,36 @@ struct TodayView: View {
         }
     }
 
-    /// Today's speaking is always the next scenario stage, whichever track
-    /// the Practice tab opened last time.
+    static var speakingChoiceTitle: String { L.t("今天想怎麼練口說？", "How do you want to speak today?") }
+
+    /// The two ways into speaking: today's scenario stage, or open questions.
+    static func speakingChoices(model: AppModel, stage: String?, start: @escaping (Activity) -> Void) -> [WarmAction] {
+        [
+            WarmAction(title: L.t("情境對話", "Role-play"), icon: "bubble.left.and.text.bubble.right.fill",
+                       detail: stage ?? L.t("跟著說，一步步帶你", "Say it after me, step by step"),
+                       identifier: "speaking-choice-scenario") {
+                model.settings.speakingWordsTab = false
+                start(.speaking)
+            },
+            WarmAction(title: L.t("開放式問答", "Open questions"), icon: "mic.fill",
+                       detail: L.t("用學過的字自由回答", "Answer freely with your words"),
+                       identifier: "speaking-choice-questions") {
+                model.settings.speakingWordsTab = true
+                start(.speaking)
+            },
+        ]
+    }
+
+    /// Every time speaking opens from Today, the learner picks: today's
+    /// scenario stage (what counts for the day) or open questions answered
+    /// with their own words. UI tests written for the stage go straight to it.
     private func startSpeakingPath() {
-        model.settings.speakingWordsTab = false
-        start(.speaking)
+        guard AppRuntime.speakingChoice else {
+            model.settings.speakingWordsTab = false
+            start(.speaking)
+            return
+        }
+        speakingChoiceOpen = true
     }
 
     /// A stop tapped out of turn: a round of its own.

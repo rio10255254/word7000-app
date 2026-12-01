@@ -655,6 +655,9 @@ enum AppRuntime {
     /// conversation and ends with using one of today's words. UI tests of
     /// the stage itself start straight on its first turn.
     static let speakingRoutine = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingSpeakingRoutine")
+    /// Speaking from Today asks first: the scenario stage or open questions.
+    /// UI tests of the stage go straight to it unless a test asks for it.
+    static let speakingChoice = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingSpeakingChoice")
     /// WordCat Next: the first launch asks about the exam and which pillar
     /// comes first, and checks the level with a short adaptive test. UI tests
     /// of the older welcome keep its three scenes.

@@ -39,6 +39,18 @@ enum SmartScan {
         return CloudAssistant.shared.offered || deviceCanOrganize
     }
 
+    /// Who reads the next page, for the line under the scan: the online AI
+    /// from the photo, the iPhone with the online AI tidying the text, the
+    /// iPhone with Apple Intelligence, or the iPhone alone.
+    enum Reader { case onlinePhoto, deviceThenOnline, deviceOrganized, device }
+
+    @MainActor static var reader: Reader {
+        let settings = IntelligenceSettings.shared
+        if settings.scanAllowed, settings.cloudPhotosAllowed, CloudAssistant.shared.ready { return .onlinePhoto }
+        if settings.scanAllowed, CloudAssistant.shared.ready { return .deviceThenOnline }
+        return canOrganize ? .deviceOrganized : .device
+    }
+
     @MainActor private static var deviceCanOrganize: Bool {
         guard IntelligenceSettings.shared.scanAllowed else { return false }
         #if canImport(FoundationModels)

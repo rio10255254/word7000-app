@@ -2,13 +2,13 @@ import XCTest
 
 /// WordCat Next: the first launch. Learn English; who you are (high school
 /// year 2); the exam (學測, already suggested); what to get better at
-/// (spelling and speaking); the daily goal; the level test answered to the
-/// end; three words to spell; the cat working it out; and the result with
+/// (spelling and speaking); the daily goal; the short level test (six
+/// words, no spelling); the cat working it out; and the result with
 /// the plan. Starting from it opens the first cards. Screenshots of each scene.
 final class OnboardingLabTests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
-    func testProfileLevelTestSpellingAndPlan() {
+    func testProfileShortLevelTestAndPlan() {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestingReset", "-uiTestingOnboarding", "-uiTestingLight", "-uiTestingFakePlans", "-uiTestingLabOnboarding"]
         app.launch()
@@ -66,10 +66,9 @@ final class OnboardingLabTests: XCTestCase {
         XCTAssertTrue(unknown.waitForExistence(timeout: 10), app.debugDescription)
         sleep(1)
         snap(app, "welcome-07-test")
-        let spellPosition = app.descendants(matching: .any)["welcome-spell-position"]
         let result = app.descendants(matching: .any)["welcome-result"]
         var asked = 0
-        while !spellPosition.exists, !result.exists, asked < 16 {
+        while !result.exists, asked < 16 {
             if asked % 3 == 2 {
                 unknown.tap()
             } else {
@@ -79,36 +78,15 @@ final class OnboardingLabTests: XCTestCase {
                 if asked == 1 { snap(app, "welcome-08-test-answered") }
             }
             asked += 1
-            _ = spellPosition.waitForExistence(timeout: 1.5)
+            _ = result.waitForExistence(timeout: 1.5)
         }
-        XCTAssertLessThanOrEqual(asked, 15)
-
-        // Three words to spell: a wrong try twice, then "don't know".
-        XCTAssertTrue(spellPosition.waitForExistence(timeout: 5), app.debugDescription)
-        let input = app.textFields["welcome-spell-input"]
-        XCTAssertTrue(input.waitForExistence(timeout: 5))
-        sleep(1)
-        snap(app, "welcome-09-spell")
-        input.typeText("qqq")
-        app.buttons["welcome-spell-check"].tap()
-        sleep(1)
-        snap(app, "welcome-10-spell-miss")
-        input.typeText("qqq")
-        app.buttons["welcome-spell-check"].tap()
-        sleep(2)
-        for _ in 0..<2 {
-            let giveUp = app.buttons["welcome-spell-unknown"]
-            XCTAssertTrue(giveUp.waitForExistence(timeout: 5))
-            sleep(1)
-            if !giveUp.isEnabled { sleep(1) }
-            giveUp.tap()
-            sleep(2)
-        }
+        // The first launch keeps it light: six words, and no spelling.
+        XCTAssertEqual(asked, 6)
+        XCTAssertFalse(app.textFields["welcome-spell-input"].exists)
 
         // The cat works it out, then the result and the plan.
         XCTAssertTrue(result.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.descendants(matching: .any)["welcome-result-estimate"].exists)
-        XCTAssertTrue(app.descendants(matching: .any)["welcome-result-spelling"].exists, "the spelling was measured")
         XCTAssertTrue(app.descendants(matching: .any)["welcome-plan"].exists)
         sleep(2)
         snap(app, "welcome-11-result")

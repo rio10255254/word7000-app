@@ -19,6 +19,7 @@ struct ChapterPageView: View {
     @State private var studySettingsOpen = false
     @State private var hops = 0
     @State private var taps = 0
+    @State private var speakingChoiceOpen = false
 
     /// The chapter (0-based); nil for today's words outside the chapters.
     var chapter: Int?
@@ -36,6 +37,8 @@ struct ChapterPageView: View {
             }
         }
         .background { AmbientBackground(tint: TodayView.speakingTint) }
+        .warmActions(isPresented: $speakingChoiceOpen, title: TodayView.speakingChoiceTitle,
+                     actions: TodayView.speakingChoices(model: model, stage: nil, start: start))
         .navigationTitle(chapterTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $studySettingsOpen) { StudySettingsSheet().compactSheet() }
@@ -350,9 +353,13 @@ struct ChapterPageView: View {
                 start(.quickExam)
             }
         case .speaking:
-            // Today's speaking is always the next scenario stage.
-            model.settings.speakingWordsTab = false
-            start(.speaking)
+            // As on Today: the scenario stage or open questions, the learner's pick.
+            if AppRuntime.speakingChoice {
+                speakingChoiceOpen = true
+            } else {
+                model.settings.speakingWordsTab = false
+                start(.speaking)
+            }
         default: break
         }
     }

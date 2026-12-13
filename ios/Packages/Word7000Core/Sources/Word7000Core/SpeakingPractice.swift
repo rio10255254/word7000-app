@@ -95,6 +95,20 @@ public enum SpeakingPractice {
         return result
     }
 
+    /// Open questions: a question to answer in one's own words for each
+    /// word that has one, with example sentences only to make up the count
+    /// when too few words have a question (a small scanned bank).
+    public static func openSession(from candidates: [WordEntry], recent: [String], count: Int,
+                                   seed: String = SeededRandom.runtimeSeed()) -> [(word: WordEntry, activity: Activity)] {
+        let size = max(0, count)
+        let questions = session(from: candidates.filter { entry(for: $0) != nil }, recent: recent, count: size, seed: "\(seed):questions")
+        guard questions.count < size else { return questions.map { ($0, .questions) } }
+        let taken = Set(questions.map(\.id))
+        let examples = session(from: candidates.filter { !taken.contains($0.id) }, recent: recent,
+                               count: size - questions.count, seed: "\(seed):examples")
+        return questions.map { ($0, .questions) } + examples.map { ($0, .examples) }
+    }
+
     /// `recent` with `wordId` moved to the end, keeping the latest `recentLimit`.
     public static func remembering(_ wordId: String, in recent: [String]) -> [String] {
         var next = recent.filter { $0 != wordId }

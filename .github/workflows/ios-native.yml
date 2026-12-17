@@ -167,7 +167,8 @@ jobs:
           SHARD: ${{ matrix.shard }}
           TESTS: ${{ inputs.tests }}
         run: |
-          if [ "$CHECKS" = "compile" ]; then
+          # Compile only, unless tests are named: then they run, as asked.
+          if [ "$CHECKS" = "compile" ] && [ -z "$TESTS" ]; then
             set +e
             xcodebuild build -project ios/Word7000.xcodeproj -scheme Word7000 \
               -destination "id=$SIMULATOR_UDID" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild.log" 2>&1

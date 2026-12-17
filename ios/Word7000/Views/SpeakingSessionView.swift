@@ -578,12 +578,13 @@ struct SpeakingSessionView: View {
         let examplesOnly = scenarioRef == nil && isExample(words[index])
         return VStack(spacing: 12) {
             progressBar
+            // Open questions: the word to use stays in view above the chat,
+            // clear of the fade at the chat's top edge.
+            if scenarioRef == nil { wordChip(at: index, card: card) }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 14) {
                         ChatHistory(lines: earlierLines(before: index))
-                        // Open questions: the word to use, small, above the cat's question.
-                        if scenarioRef == nil { wordChip(at: index, card: card) }
                         TranslatableQuestion(
                             caption: scenarioRef == nil ? L.t("傻貓", "Silly Cat") : turns[index].role.practised(mode),
                             question: card.question,

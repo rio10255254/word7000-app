@@ -14,7 +14,6 @@ struct SpeakingAnswerPanel: View {
     @Environment(PlusModel.self) private var plus
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.appStyle) private var appStyle
 
     let request: SpeakingCoach.Request
     @Binding var answer: String
@@ -49,7 +48,6 @@ struct SpeakingAnswerPanel: View {
     static let topAnchor = "answer-top"
 
     private var provider: AppleSpeakingCoach { .shared }
-    private var collage: Bool { appStyle == .collage }
     private var chinese: Bool { request.mode == .chinese }
     /// The question being answered: the card's, or the coach's follow-up.
     private var question: String { followUpQuestion ?? request.question }
@@ -704,8 +702,7 @@ struct SpeakingAnswerPanel: View {
 
     // MARK: Suggestions
 
-    /// The corrections, the natural version and one tip: in the collage a page
-    /// marked up in red pen with the tip on a sticky note.
+    /// The natural version, the corrections and one tip, as the cat's message.
     private func suggestions(_ feedback: SpeakingCoach.Feedback) -> some View {
         let comparison = SpeakingCoach.comparison(answer: submittedAnswer ?? answer, rewrite: feedback.rewrite)
         return VStack(alignment: .leading, spacing: 12) {
@@ -734,17 +731,14 @@ struct SpeakingAnswerPanel: View {
                 .textSelection(.enabled)
                 .modifier(CoachArrival(order: offset + 1))
             }
+            // The tip, as a line of the cat's message.
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: "lightbulb.fill").foregroundStyle(collage ? Collage.ink : Palette.review).accessibilityHidden(true)
+                Image(systemName: "lightbulb.fill").foregroundStyle(Palette.review).accessibilityHidden(true)
                 Text(feedback.tip).font(.subheadline).textSelection(.enabled)
-                    .foregroundStyle(collage ? Collage.ink : Color.primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("coach-tip")
             }
-            .padding(collage ? 12 : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { if collage { PaperSurface(kind: .mustard) } }
-            .rotationEffect(.degrees(collage ? -0.8 : 0))
             .modifier(CoachArrival(order: feedback.corrections.count + 1))
         }
         .modifier(CatChatBubble())

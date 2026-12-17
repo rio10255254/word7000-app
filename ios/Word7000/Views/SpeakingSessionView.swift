@@ -465,7 +465,17 @@ struct SpeakingSessionView: View {
     /// What was said before turn `index` of a role-play: each earlier turn's
     /// line from the other person and the reply the learner said back.
     private func earlierLines(before index: Int) -> [ShadowStepView.ChatLine] {
-        guard scenarioRef != nil, index > 0 else { return [] }
+        guard index > 0 else { return [] }
+        // Open questions: the questions asked so far and what the learner said.
+        guard scenarioRef != nil else {
+            return words.prefix(index).enumerated().flatMap { item -> [ShadowStepView.ChatLine] in
+                let card = card(at: item.offset)
+                let said = replies[item.offset]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                var lines = [ShadowStepView.ChatLine(id: "\(item.offset)-question", text: card.question, mine: false)]
+                if !said.isEmpty { lines.append(ShadowStepView.ChatLine(id: "\(item.offset)-reply", text: said, mine: true)) }
+                return lines
+            }
+        }
         return turns.prefix(index).enumerated().flatMap { item -> [ShadowStepView.ChatLine] in
             let card = SpeakingScenarios.card(item.element, mode: mode)
             let said = replies[item.offset]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -508,7 +518,7 @@ struct SpeakingSessionView: View {
                 .id("shadow-\(index)")
             }
         } else {
-            answerPage(at: index, card: card, builtOnSentence: scenarioRef != nil && !sentence.isEmpty)
+            answerPage(at: index, card: card)
         }
     }
 
@@ -552,14 +562,12 @@ struct SpeakingSessionView: View {
         }
     }
 
-    @ViewBuilder
-    private func answerPage(at index: Int, card: ConversationPromptCard, builtOnSentence: Bool) -> some View {
-        if scenarioRef != nil {
-            chatAnswerPage(at: index, card: card)
-        } else {
-            wordAnswerPage(at: index, card: card, builtOnSentence: builtOnSentence)
-        }
+    /// Both role-plays and open questions answer in a chat: the question
+    /// comes in as a message, the learner replies in their own bubble.
+    private func answerPage(at index: Int, card: ConversationPromptCard) -> some View {
+        chatAnswerPage(at: index, card: card)
     }
+
 
     /// WordCat Next: a role-play's answer step as the chat itself. The whole
     /// conversation so far scrolls above, the other person's line comes in as
@@ -567,14 +575,17 @@ struct SpeakingSessionView: View {
     /// written or spoken in the box at the end; the keys stay at the bottom.
     /// Moving on adds the next lines below instead of turning a page.
     private func chatAnswerPage(at index: Int, card: ConversationPromptCard) -> some View {
-        VStack(spacing: 12) {
+        let examplesOnly = scenarioRef == nil && isExample(words[index])
+        return VStack(spacing: 12) {
             progressBar
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 14) {
                         ChatHistory(lines: earlierLines(before: index))
+                        // Open questions: the word to use, small, above the cat's question.
+                        if scenarioRef == nil { wordChip(at: index, card: card) }
                         TranslatableQuestion(
-                            caption: turns[index].role.practised(mode),
+                            caption: scenarioRef == nil ? L.t("傻貓", "Silly Cat") : turns[index].role.practised(mode),
                             question: card.question,
                             pinyin: model.studyMode == .chinese ? ChineseDisplay.readablePinyin(ChineseDisplay.sentencePinyin(card.question)) : "",
                             translation: card.questionGloss,
@@ -587,6 +598,22 @@ struct SpeakingSessionView: View {
                             Mascot(mood: .happy, size: 40)
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 6) {
+                                // A word with no question builds on its example: shown first, with its translation.
+                                if examplesOnly, !card.referenceAnswer.isEmpty {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(card.referenceAnswer)
+                                            .font(.body)
+                                            .foregroundStyle(Palette.ink)
+                                            .accessibilityIdentifier("speaking-reference-answer")
+                                        if !card.referenceTranslation.isEmpty {
+                                            Text(card.referenceTranslation)
+                                                .font(.subheadline)
+                                                .foregroundStyle(Palette.secondaryLabel)
+                                                .accessibilityIdentifier("speaking-example-translation")
+                                        }
+                                    }
+                                    .fixedSize(horizontal: false, vertical: true)
+                                }
                                 Text(card.questionSupport)
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(Palette.ink)
@@ -606,11 +633,11 @@ struct SpeakingSessionView: View {
                         .modifier(ChatRise(step: 1, from: 20))
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("speaking-support")
-                        if revealed, !card.referenceAnswer.isEmpty {
+                        if revealed, !examplesOnly, !card.referenceAnswer.isEmpty {
                             sampleBubble(card)
                                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
                         }
-                        answerPanel(at: index, card: card, examplesOnly: false, proxy: proxy)
+                        answerPanel(at: index, card: card, examplesOnly: examplesOnly, proxy: proxy)
                             .modifier(ChatRise(step: 2, from: 28))
                             .id(coachContextID)
                     }
@@ -635,14 +662,15 @@ struct SpeakingSessionView: View {
                         .font(.headline).frame(maxWidth: .infinity)
                 }
                 .secondaryAction()
-                .disabled(card.referenceAnswer.isEmpty)
+                .disabled(card.referenceAnswer.isEmpty || examplesOnly)
                 .accessibilityIdentifier("speaking-show-reference")
                 Button {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     withAnimation(reduceMotion ? nil : Motion.swap) { next() }
                 } label: {
                     HStack(spacing: 6) {
-                        Text(attempted ? (index + 1 >= count ? L.seeResults : L.t("繼續對話", "Carry on")) : L.t("跳過", "Skip"))
+                        Text(attempted ? (index + 1 >= count ? L.seeResults : scenarioRef == nil ? L.nextQuestion : L.t("繼續對話", "Carry on"))
+                             : L.t("跳過", "Skip"))
                         if attempted, index + 1 < count { Image(systemName: "arrow.down") }
                     }
                     .font(.headline).frame(maxWidth: .infinity)
@@ -679,119 +707,25 @@ struct SpeakingSessionView: View {
         .id("sample")
     }
 
-    private func wordAnswerPage(at index: Int, card: ConversationPromptCard, builtOnSentence: Bool) -> some View {
-        let examplesOnly = scenarioRef == nil && isExample(words[index])
-        return VStack(spacing: 16) {
-            progressBar
-            ScrollViewReader { proxy in
-            ScrollView {
-              VStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 16) {
-                    if scenarioRef == nil {
-                    HStack(alignment: .firstTextBaseline) {
-                        header(at: index, card: card)
-                        Spacer()
-                        if attempted {
-                            Image(systemName: "checkmark.seal.fill")
-                                .font(.title3)
-                                .foregroundStyle(Palette.known)
-                                .transition(reduceMotion ? .opacity : .scale(scale: 0.3).combined(with: .opacity))
-                                .accessibilityLabel(L.t("已練習", "Practiced"))
-                        }
-                        SpeakButton(text: card.keyword, language: speakLanguage)
-                    }
-                    }
-                    if examplesOnly, !card.referenceAnswer.isEmpty {
-                        // The example with its translation at once: the task is to
-                        // build on it, so it has to be understood first.
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(card.referenceAnswer).font(.title3).lineSpacing(4)
-                                .accessibilityIdentifier("speaking-reference-answer")
-                            if !card.referenceTranslation.isEmpty {
-                                Text(card.referenceTranslation).font(.subheadline).foregroundStyle(.secondary)
-                                    .accessibilityIdentifier("speaking-example-translation")
-                            }
-                        }
-                    }
-                    // A role-play: the line said before stays above, faded.
-                    if scenarioRef != nil, let last = earlierLines(before: index).last {
-                        EarlierChatLine(line: last)
-                    }
-                    // Tapping the question (or the key beside it) turns it into
-                    // the learner's own language and back.
-                    TranslatableQuestion(
-                        caption: scenarioRef == nil ? nil : turns[index].role.practised(mode),
-                        question: card.question,
-                        pinyin: model.studyMode == .chinese ? ChineseDisplay.readablePinyin(ChineseDisplay.sentencePinyin(card.question)) : "",
-                        translation: card.questionGloss,
-                        language: speakLanguage,
-                        showsHint: !translationTried,
-                        onTranslate: { translationTried = true }
-                    )
-                    Text(card.questionSupport)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                    if builtOnSentence, !examplesOnly, scenarioRef == nil {
-                        // The ladder's second rung: reuse the sentence just said.
-                        Label(L.t("可以借用剛剛跟讀的句子，換成你自己的經驗。", "Borrow the sentence you just said and make it about you."),
-                              systemImage: "arrow.turn.down.right")
-                            .font(.footnote)
-                            .foregroundStyle(Palette.accent)
-                    }
-                    if revealed, !card.referenceAnswer.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Divider().padding(.bottom, 6)
-                            HStack {
-                                Text(examplesOnly ? L.t("聽例句", "Listen to the example") : L.sampleAnswer)
-                                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
-                                Spacer()
-                                SpeakButton(text: card.referenceAnswer, language: speakLanguage)
-                            }
-                            if !examplesOnly {
-                                Text(card.referenceAnswer).lineSpacing(4).accessibilityIdentifier("speaking-reference-answer")
-                                Text(card.referenceTranslation).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
-                    }
-                }
-                .card(radius: Metrics.wordCardRadius, padding: 20)
-                // Each new question slides in from the side.
-                .modifier(PromptArrival())
-                .id(index)
-                answerPanel(at: index, card: card, examplesOnly: examplesOnly, proxy: proxy)
-                    .modifier(PromptArrival(delay: 0.08))
-                    .id(coachContextID)
-              }
-              .padding(.bottom, 12)
+    /// Open questions: the word to use with its meaning, small, at the top of the chat.
+    private func wordChip(at index: Int, card: ConversationPromptCard) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            header(at: index, card: card)
+            Spacer(minLength: 4)
+            if attempted {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.title3)
+                    .foregroundStyle(Palette.known)
+                    .transition(reduceMotion ? .opacity : .scale(scale: 0.3).combined(with: .opacity))
+                    .accessibilityLabel(L.t("已練習", "Practiced"))
             }
-            .scrollDismissesKeyboard(.interactively)
-            .softTopScrollEdge()
-            }
-            // Two keys only: the sample answer, and on to the next question
-            // (which counts this one once something was said or written).
-            ButtonRow {
-                Button {
-                    withAnimation(reduceMotion ? nil : Motion.reveal) { revealed.toggle() }
-                } label: {
-                    Text(revealed ? L.t("收起參考", "Hide sample")
-                         : examplesOnly ? L.t("聽例句", "Hear it") : L.showSample)
-                        .font(.headline).frame(maxWidth: .infinity)
-                }
-                .secondaryAction()
-                .disabled(card.referenceAnswer.isEmpty)
-                .accessibilityIdentifier("speaking-show-reference")
-                Button {
-                    withAnimation(reduceMotion ? nil : Motion.swap) { next() }
-                } label: {
-                    Text(attempted ? (index + 1 >= count ? L.seeResults : L.nextQuestion) : L.t("跳過", "Skip"))
-                        .font(.headline).frame(maxWidth: .infinity)
-                }
-                .modifier(NextKey(attempted: attempted))
-                .accessibilityIdentifier("speaking-next")
-            }
+            SpeakButton(text: card.keyword, language: speakLanguage)
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Palette.fill.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .modifier(PromptArrival())
+        .id(index)
     }
 
     /// Recording, the notepad, checking and the follow-up, under the question.
@@ -833,7 +767,7 @@ struct SpeakingSessionView: View {
                 guard contextID == coachContextID, !attempted else { return }
                 withAnimation(reduceMotion ? nil : Motion.pop) { attempted = true }
             },
-            chat: scenarioRef != nil
+            chat: true
         )
     }
 
@@ -848,7 +782,7 @@ struct SpeakingSessionView: View {
             model.creditWordUse(words[index].id)
         }
         if attempted { answered += 1 }
-        if scenarioRef != nil, attempted, !coachAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if attempted, !coachAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             replies[index] = coachAnswer
         }
         clearCoach()

@@ -254,7 +254,8 @@ struct PlusUpsellCard: View {
     @State private var paywall: PaywallReason?
 
     var body: some View {
-        if !plus.subscribed {
+        // Kept while its paywall is open, so the welcome after buying shows.
+        if !plus.subscribed || paywall != nil {
             Button { paywall = .locked(feature) } label: {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "sparkles")

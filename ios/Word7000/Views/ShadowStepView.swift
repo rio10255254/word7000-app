@@ -902,31 +902,6 @@ struct ShadowStepView: View {
     }
 }
 
-/// The last line said before this turn, small and faded above it, so the
-/// conversation reads on from where it was.
-struct EarlierChatLine: View {
-    let line: ShadowStepView.ChatLine
-
-    var body: some View {
-        HStack {
-            if line.mine { Spacer(minLength: 56) }
-            Text(line.text)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-                .truncationMode(.head)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                // The bubble as solid as the rest; only its words are quieter.
-                .background((line.mine ? Palette.accent.opacity(0.14) : Palette.fill),
-                            in: BubbleShape(tail: line.mine ? .trailing : .leading))
-            if !line.mine { Spacer(minLength: 56) }
-        }
-        .accessibilityLabel(L.t("上一句：\(line.text)", "Before: \(line.text)"))
-        .accessibilityIdentifier("speaking-earlier-line")
-    }
-}
-
 /// The other person typing: three dots in their bubble.
 struct ChatTypingBubble: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

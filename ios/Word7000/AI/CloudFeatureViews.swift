@@ -235,6 +235,7 @@ struct AskAISection: View {
 /// A tutor-style explanation of one word, on the word page.
 struct AIExplanationSection: View {
     @Environment(AppModel.self) private var model
+    @Environment(PlusModel.self) private var plus
     let word: WordEntry
     @State private var explanation: CloudAI.Explanation?
     @State private var loading = false
@@ -245,7 +246,8 @@ struct AIExplanationSection: View {
     private var cacheKey: String { "\(model.studyMode.rawValue):\(word.id):\(word.meaningZh)" }
 
     var body: some View {
-        if CloudAssistant.shared.offered || explanation != nil {
+        // The offer stays while its paywall (and the welcome after buying) is open.
+        if (CloudAssistant.shared.offered && !plus.holdsOffers) || explanation != nil {
             Section {
                 if let explanation {
                     content(explanation)
@@ -610,7 +612,8 @@ struct PlusAIUpsell: View {
 
     var body: some View {
         let assistant = CloudAssistant.shared
-        if assistant.showsUpgrade {
+        // Kept while its paywall is open, so the welcome after buying shows.
+        if assistant.showsUpgrade || paywall != nil {
             Button { paywall = .locked(.smartAI) } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "sparkles").foregroundStyle(Palette.accent)

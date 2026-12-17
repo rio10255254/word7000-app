@@ -4,6 +4,7 @@ import Word7000Core
 /// Ten multiple-choice questions, started straight away.
 struct QuizSessionView: View {
     @Environment(AppModel.self) private var model
+    @Environment(PlusModel.self) private var plus
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.appStyle) private var appStyle
@@ -385,7 +386,8 @@ struct QuizSessionView: View {
                                total: correctCount + missedIds.count, correct: correctCount, missedIds: missedIds)
                     .entrance(3)
             }
-            if CloudAssistant.shared.offered, !missedIds.isEmpty {
+            // The offer stays while its paywall (and the welcome after buying) is open.
+            if CloudAssistant.shared.offered, !plus.holdsOffers, !missedIds.isEmpty {
                 missedWordsForAI
                     .entrance(3)
             } else if !missedIds.isEmpty, !AppRuntime.uiTesting {

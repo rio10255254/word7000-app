@@ -317,8 +317,9 @@ struct MascotChatSheet: View {
         if replying { TypingDots().transition(.opacity) }
         if let chatFailure { AIFailureNote(failure: chatFailure) }
         if chatFailure == .quota { PlusAIUpsell() }
-        if !CloudAssistant.shared.offered, !AppRuntime.catShowcase, turns.isEmpty {
-            if account.configured, CloudAssistant.shared.plus?.subscribed != true {
+        // The offer stays while its paywall (and the welcome after buying) is open.
+        if !CloudAssistant.shared.offered || paywallOpen, !AppRuntime.catShowcase, turns.isEmpty {
+            if account.configured, CloudAssistant.shared.plus?.subscribed != true || paywallOpen {
                 // The online AI is a Plus feature; the paywall signs a guest in first.
                 ChatLine(text: L.t("我的 AI 腦袋只為 Premium 開機。訂閱之後，每天陪你聊 \(PlusAI.plusDaily) 次，解說、口說教練也一起打開。",
                                    "My AI brain only boots for Premium. Subscribe and I'll chat \(PlusAI.plusDaily) times a day, with explanations and the speaking coach too."))

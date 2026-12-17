@@ -47,9 +47,11 @@ struct PaywallView: View {
             if selectedID == nil { selectedID = plus.plans.first(where: \.yearly)?.id ?? plus.plans.first?.id }
         }
         .onAppear {
+            plus.paywallOpened()
             withAnimation(reduceMotion ? nil : Animation.smooth(duration: 0.6)) { appeared = true }
             Usage.log("paywall_view", reason.usageSource)
         }
+        .onDisappear { plus.paywallClosed() }
         .onChange(of: plus.subscribed) { _, subscribed in
             if subscribed { purchased = true }
         }

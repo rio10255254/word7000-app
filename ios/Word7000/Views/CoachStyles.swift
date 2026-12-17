@@ -152,37 +152,3 @@ private struct MicKey: View {
     }
 }
 
-/// One part of the answer laid down as paper in the collage (cut from its
-/// own stock, a little askew, sometimes taped), a card in leather.
-struct AnswerPaper: ViewModifier {
-    @Environment(\.appStyle) private var appStyle
-    var kind: PaperKind
-    var tilt: Double = 0
-    var torn: Edge.Set = []
-    var tape = false
-    var seed = 1
-
-    func body(content: Content) -> some View {
-        if appStyle == .collage {
-            let shape = TornEdgeShape(edges: torn, depth: torn.isEmpty ? 0 : 4, seed: seed)
-            content
-                .padding(.horizontal, 16)
-                .padding(.top, torn.contains(.top) ? 18 : 14)
-                .padding(.bottom, torn.contains(.bottom) ? 18 : 14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background {
-                    PaperSurface(kind: kind)
-                        .clipShape(shape)
-                        .overlay { shape.stroke(Collage.ink.opacity(0.35), lineWidth: 0.8) }
-                }
-                .overlay(alignment: .top) {
-                    if tape { TapeStrip(width: 64, angle: seed % 2 == 0 ? 4 : -4).offset(y: -10) }
-                }
-                .rotationEffect(.degrees(tilt))
-        } else {
-            content
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .card(radius: Metrics.wordCardRadius, padding: 16)
-        }
-    }
-}

@@ -766,8 +766,7 @@ struct SpeakingSessionView: View {
             onAttempt: {
                 guard contextID == coachContextID, !attempted else { return }
                 withAnimation(reduceMotion ? nil : Motion.pop) { attempted = true }
-            },
-            chat: true
+            }
         )
     }
 

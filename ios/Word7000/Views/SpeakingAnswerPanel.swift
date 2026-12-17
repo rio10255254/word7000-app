@@ -4,7 +4,7 @@ import AVFoundation
 import Word7000Core
 
 /// Answering a speaking question on the question's own page. One big key
-/// records; stopping turns the take into text on a notepad that can be
+/// records; stopping turns the take into text in the learner's chat bubble that can be
 /// corrected in place; a Check key asks for the coach's suggestions, which
 /// arrive below with a follow-up question to answer in the same spot.
 /// Nothing opens a second screen.
@@ -24,14 +24,10 @@ struct SpeakingAnswerPanel: View {
     var scrollTo: (String) -> Void
     /// Called once something was said or written for this question.
     var onAttempt: () -> Void
-    /// WordCat Next: in a role-play's chat the answer is the learner's own
-    /// chat bubble (the words heard stay in it, and it can be edited there)
-    /// instead of a notepad.
-    var chat = false
 
     @State private var recording = LiveListener()
-    /// This take was started from the notepad (record again), so its words
-    /// go straight onto the notepad as they are heard.
+    /// This take was started from the answer bubble (record again), so its words
+    /// go straight into the answer bubble as they are heard.
     @State private var takeFromPad = false
     /// Words recognition got wrong and were put right, to show and undo.
     @State private var fixes: [TranscriptCorrection.Fix] = []
@@ -60,7 +56,7 @@ struct SpeakingAnswerPanel: View {
     private var answerLanguage: String { chinese ? "zh-TW" : "en-US" }
     private var hasText: Bool { !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var live: Bool { recording.listening }
-    /// The notepad shows once there is something to show or to write on.
+    /// The answer bubble shows once there is something to show or to write on.
     private var showsPad: Bool {
         typing || hasText || recording.hasRecording
             || recording.state == .finishing
@@ -111,7 +107,7 @@ struct SpeakingAnswerPanel: View {
                 followUpBanner(followUpQuestion)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -8)))
             }
-            if showsPad { if chat { chatPad } else { pad } } else { recorderKey }
+            if showsPad { chatPad } else { recorderKey }
             if provider.availability == .ready, let message = visibleFailure {
                 HStack(alignment: .top) {
                     Image(systemName: "exclamationmark.circle").accessibilityHidden(true)
@@ -162,7 +158,7 @@ struct SpeakingAnswerPanel: View {
             guard !Task.isCancelled, answer == text else { return }
             reflection = result
         }
-        // Words appear as they are said: on the notepad when recording again
+        // Words appear as they are said: in the answer bubble when recording again
         // from it, otherwise in a bubble over the big key until the take ends.
         .onChange(of: recording.text) { _, value in
             if takeFromPad, live || recording.state == .finishing { answer = value }
@@ -170,7 +166,7 @@ struct SpeakingAnswerPanel: View {
         .onChange(of: recording.isFinal) { _, final in
             guard final else { return }
             onAttempt()
-            // A new take is a new answer: its words replace the notepad's,
+            // A new take is a new answer: its words replace the bubble's,
             // with what recognition plainly misheard put right (and shown).
             guard !recording.text.isEmpty else { return }
             let corrected = TranscriptCorrection.correct(recording.text, keyPhrase: request.keyword, chinese: chinese)
@@ -225,7 +221,7 @@ struct SpeakingAnswerPanel: View {
         }) { reason in PaywallView(reason: reason) }
         .onChange(of: answerFocused) { _, focused in
             guard focused else { return }
-            // The notepad comes up above the keyboard to write on.
+            // The answer bubble comes up above the keyboard to write on.
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(300))
                 if answerFocused { scrollTo(Self.padAnchor) }
@@ -373,43 +369,7 @@ struct SpeakingAnswerPanel: View {
         recording.start(hints: transcriptionHints)
     }
 
-    // MARK: The notepad
-
-    private var pad: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                CoachHeader(title: followUpQuestion == nil ? L.t("你的回答", "Your answer") : L.t("回答追問", "Your reply"), icon: "pencil.line")
-                Spacer()
-                if answerFocused {
-                    // The keyboard hides the Check key below; it moves up here.
-                    if provider.availability == .ready, hasText, !session.isWorking, !pendingSubmission {
-                        Button {
-                            guard canSubmitAnswer else { return }
-                            needsTranscriptReview = false
-                            submit()
-                        } label: {
-                            Label(L.t("批改", "Check"), systemImage: "sparkles")
-                                .font(.subheadline.weight(.bold))
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(!canSubmitAnswer)
-                        .accessibilityIdentifier("coach-submit")
-                    }
-                    Button { dismissKeyboard() } label: { Image(systemName: "keyboard.chevron.compact.down") }
-                        .buttonStyle(.borderless)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityLabel(L.t("收起鍵盤", "Dismiss keyboard"))
-                        .accessibilityIdentifier("coach-keyboard-done")
-                }
-            }
-            notepad
-            padTools
-            padStatus
-            checkArea
-        }
-        .modifier(AnswerPaper(kind: .sage, seed: 5))
-        .id(Self.padAnchor)
-    }
+    // MARK: The answer bubble
 
     /// The answer as the learner's chat bubble: the words just heard stay in
     /// it as they came, a tap edits them; replay, record again and whether
@@ -418,7 +378,7 @@ struct SpeakingAnswerPanel: View {
         VStack(alignment: .trailing, spacing: 10) {
             HStack(alignment: .bottom, spacing: 0) {
                 Spacer(minLength: 48)
-                answerEditor(ruled: false)
+                answerEditor()
                     .frame(minHeight: 44, maxHeight: 200)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 10)
@@ -462,13 +422,13 @@ struct SpeakingAnswerPanel: View {
         .id(Self.padAnchor)
     }
 
-    private func answerEditor(ruled: Bool) -> some View {
+    private func answerEditor() -> some View {
         let placeholder = live ? L.t("請說…", "Go ahead…")
             : chinese ? L.t("在這裡用中文寫下你的回答", "Write your answer in Chinese here")
             : L.t("在這裡用英文寫下你的回答", "Write your answer in English here")
         return PracticeAnswerEditor(text: $answer, focused: $answerFocused,
                                     editable: !live && recording.state != .finishing,
-                                    ruled: ruled,
+                                    ruled: false,
                                     onEdit: { text in
                                         if text != submittedAnswer { session.reset() }
                                         if !fixes.isEmpty { fixes = [] }
@@ -495,61 +455,6 @@ struct SpeakingAnswerPanel: View {
                 }
             }
 
-    }
-
-    private var notepad: some View {
-        let font = UIFont.preferredFont(forTextStyle: .body)
-        let editor = PracticeAnswerEditor(text: $answer, focused: $answerFocused,
-                                          editable: !live && recording.state != .finishing,
-                                          ruled: collage,
-                                          onEdit: { text in
-                                              if text != submittedAnswer { session.reset() }
-                                              // Edited by hand: the fixes are theirs now.
-                                              if !fixes.isEmpty { fixes = [] }
-                                              inputCommitFailed = false
-                                              Speaker.shared.stop()
-                                          }, onCommit: { finishInput(committedText: $0) },
-                                          committedOverride: {
-                                              #if DEBUG
-                                              return pendingSubmission ? provider.testingCommittedAnswer : nil
-                                              #else
-                                              return nil
-                                              #endif
-                                          })
-            .accessibilityLabel(L.t("你的回答", "Your answer"))
-            .accessibilityIdentifier("coach-answer")
-        let placeholder = live ? L.t("請說…", "Go ahead…")
-            : chinese ? L.t("在這裡用中文寫下你的回答", "Write your answer in Chinese here")
-            : L.t("在這裡用英文寫下你的回答", "Write your answer in English here")
-        return VStack(spacing: 0) {
-            if collage {
-                // The glued top of the pad, with its row of punched holes.
-                Rectangle()
-                    .fill(Palette.accent)
-                    .frame(height: 10)
-                    .overlay {
-                        HStack(spacing: 14) {
-                            ForEach(0..<9, id: \.self) { _ in Circle().fill(Collage.ink.opacity(0.45)).frame(width: 4, height: 4) }
-                        }
-                    }
-                    .accessibilityHidden(true)
-            }
-            editor
-                .frame(minHeight: 96, maxHeight: 200)
-                .overlay(alignment: .topLeading) {
-                    if answer.isEmpty {
-                        Text(placeholder)
-                            .foregroundStyle(.tertiary)
-                            .padding(.top, collage ? RuledTextView.firstLineTop(for: font) : 8)
-                            .padding(.leading, collage ? RuledTextView.textLeft : 5)
-                            .padding(.trailing, 10)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .background(collage ? PaperKind.ivory.color : Color.clear)
-        }
-        .overlay { if collage { Rectangle().strokeBorder(Collage.ink.opacity(0.55), lineWidth: 1) } }
     }
 
     /// Replay, record again, and whether the target word was used.
@@ -605,7 +510,7 @@ struct SpeakingAnswerPanel: View {
         }
     }
 
-    /// Progress and the rare manual step under the notepad.
+    /// Progress and the rare manual step under the answer.
     @ViewBuilder
     private var padStatus: some View {
         if recording.state == .requesting {
@@ -842,7 +747,7 @@ struct SpeakingAnswerPanel: View {
             .rotationEffect(.degrees(collage ? -0.8 : 0))
             .modifier(CoachArrival(order: feedback.corrections.count + 1))
         }
-        .modifier(AnswerPaper(kind: .ivory, tilt: 0.4, torn: [.top], seed: 6))
+        .modifier(CatChatBubble())
     }
 
     private func followUpOffer(_ feedback: SpeakingCoach.Feedback) -> some View {
@@ -878,10 +783,10 @@ struct SpeakingAnswerPanel: View {
             .accessibilityIdentifier("coach-answer-follow-up")
         }
         .modifier(CoachArrival(order: feedback.corrections.count + 2))
-        .modifier(AnswerPaper(kind: .peach, tilt: -0.5, torn: [.bottom], tape: true, seed: 8))
+        .modifier(CatChatBubble())
     }
 
-    /// While a follow-up is being answered, it sits above the notepad.
+    /// While a follow-up is being answered, it sits above the answer.
     private func followUpBanner(_ followUp: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
@@ -909,8 +814,8 @@ struct SpeakingAnswerPanel: View {
             .disabled(recording.busy || session.isBusy)
             .accessibilityIdentifier("coach-original-question")
         }
-        // Taped on like the cat's other notes, so it reads as one of them.
-        .modifier(AnswerPaper(kind: .peach, tilt: -0.4, torn: [.bottom], tape: true, seed: 3))
+        // The cat's question, as its other messages in the chat.
+        .modifier(CatChatBubble())
         .id(Self.topAnchor)
     }
 
@@ -1034,5 +939,24 @@ struct TypingText: View {
                     shown = String(text.prefix(shown.count + 1))
                 }
             }
+    }
+}
+
+
+/// What the cat says in the chat (its corrections, a tip, a follow-up): a
+/// message on its side with its face beside it, as the question was.
+private struct CatChatBubble: ViewModifier {
+    func body(content: Content) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Mascot(mood: .happy, size: 34)
+                .accessibilityHidden(true)
+            content
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.fill, in: BubbleShape(tail: .leading))
+            Spacer(minLength: 16)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

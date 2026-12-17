@@ -57,6 +57,15 @@ final class PlusModel {
     /// Set by the paywall sheet's host to show it from anywhere.
     var paywallReason: PaywallReason?
 
+    /// Paywalls open now, their welcome included. A paywall is a sheet of
+    /// the offer that opened it; an offer shown only to free learners would
+    /// vanish the moment the purchase goes through and take the sheet, and
+    /// its welcome, with it. While one is open the offers stay.
+    private(set) var paywallsOpen = 0
+    var holdsOffers: Bool { paywallsOpen > 0 }
+    func paywallOpened() { paywallsOpen += 1 }
+    func paywallClosed() { paywallsOpen = max(0, paywallsOpen - 1) }
+
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
     @ObservationIgnored private var accessRefreshTimer: Timer?
     @ObservationIgnored private var entitlementsLoaded = false
@@ -225,6 +234,15 @@ final class PlusModel {
     }
 
     private func buy(_ plan: PlusPlan, with action: PurchaseAction) async -> PurchaseOutcome {
+        #if DEBUG
+        // UI tests of what follows a purchase: the sample plans have no App
+        // Store product, so buying one simply turns Plus on.
+        if ProcessInfo.processInfo.arguments.contains("-uiTestingFakePurchase") {
+            storeSubscribed = true
+            refreshAccessState()
+            return .purchased
+        }
+        #endif
         guard let product = plan.product else { return .failed }
         // The purchase carries the account's id, so the App Store's record of
         // it (and its renewals) points back to this learner's account.

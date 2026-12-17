@@ -383,7 +383,7 @@ struct ClassicTodayView: View {
         .overlay(alignment: .topTrailing) {
             if !m.large {
                 StrollingCompanion(mood: mascotMood, size: m.mascot, lines: mascotLines,
-                                   greeting: guideTip?.text ?? insightHeadline ?? mascotGreeting, tip: guideTip ?? mascotTip,
+                                   greeting: bubbleGuide?.text ?? insightHeadline ?? mascotGreeting, tip: bubbleGuide ?? mascotTip,
                                    hop: greetingHops + tileTaps.values.reduce(0, +),
                                    range: m.standsOnCard ? max(0, heroWidth - m.mascot - 28) : 0,
                                    pause: tileTaps.values.reduce(0, +), onTap: { mascotChatOpen = true })
@@ -448,9 +448,6 @@ struct ClassicTodayView: View {
             let firstRound = model.progress.lastStudyDate == nil
             let current = firstRound ? stops.first : stops.first { $0.step == model.guideStep && $0.step != nil }
             GuideChecklist(stops: stops, current: current,
-                           line: firstRound
-                               ? L.t("先背第一組，背完我再帶你玩別的。", "Learn your first set; then I'll show you the rest.")
-                               : model.guideStep.map { $0.line(plus: plus.subscribed || AppRuntime.uiTesting) },
                            go: {
                                if firstRound {
                                    model.ensureStudySession(daySet: true)
@@ -654,6 +651,10 @@ struct ClassicTodayView: View {
         guard let step = model.guideStep else { return nil }
         return MascotTip(text: step.line(plus: plus.subscribed || AppRuntime.uiTesting)) { openGuide(step) }
     }
+
+    /// The suggestion in the cat's bubble only when the starter checklist
+    /// is hidden: with it showing, the bubble would say the same thing twice.
+    private var bubbleGuide: MascotTip? { model.guideStops == nil ? guideTip : nil }
 
     private func openGuide(_ step: GuideStep) {
         switch step {

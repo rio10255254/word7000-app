@@ -391,9 +391,10 @@ struct SpeakingSessionView: View {
             next = .words
             turns = []
             let candidates = model.speakingCandidates
-            // Conversation questions and example sentences, mixed.
+            // Open questions to answer in one's own words; example sentences
+            // only when too few words have a question.
             availableCount = candidates.count
-            var mixed = SpeakingPractice.mixedSession(from: candidates, recent: model.recentSpeakingIds, count: SpeakingPath.wordsPerStage)
+            var mixed = SpeakingPractice.openSession(from: candidates, recent: model.recentSpeakingIds, count: SpeakingPath.wordsPerStage)
             #if DEBUG
             // Promotional screenshots ask about one chosen word first, so a sample
             // answer fits the question.
@@ -413,7 +414,7 @@ struct SpeakingSessionView: View {
         revealed = false
         attempted = false
         translationTried = false
-        shadowing = true
+        shadowing = scenarioRef != nil
         shadowed = 0
         shadowedThisWord = false
         stageResult = nil
@@ -484,7 +485,10 @@ struct SpeakingSessionView: View {
         let card = card(at: index)
         let sentence = shadowSentence(card)
         let turn = scenarioRef == nil ? nil : turns[index]
-        if shadowing, !sentence.isEmpty {
+        // Only a role-play says its reply after the model first. Word speaking
+        // is open questions: the learner answers in their own words straight
+        // away, and the sample answer stays behind its key.
+        if shadowing, scenarioRef != nil, !sentence.isEmpty {
             VStack(spacing: 16) {
                 progressBar
                 ShadowStepView(
@@ -504,7 +508,7 @@ struct SpeakingSessionView: View {
                 .id("shadow-\(index)")
             }
         } else {
-            answerPage(at: index, card: card, builtOnSentence: !sentence.isEmpty)
+            answerPage(at: index, card: card, builtOnSentence: scenarioRef != nil && !sentence.isEmpty)
         }
     }
 
@@ -852,11 +856,13 @@ struct SpeakingSessionView: View {
         Speaker.shared.stop()
         attempted = false
         revealed = false
-        shadowing = true
+        shadowing = scenarioRef != nil
         shadowedThisWord = false
         index += 1
         if index >= count {
-            let result = SpeakingPath.Result(words: count, shadowed: shadowed, answered: answered)
+            // Word speaking has no model sentence to say: each answer counts
+            // for both, so every question answered still earns three stars.
+            let result = SpeakingPath.Result(words: count, shadowed: scenarioRef == nil ? answered : shadowed, answered: answered)
             model.finishSpeakingStage(scenarioRef.map(SpeakingScenarios.key), result: result)
             stageResult = result
             // WordCat Next: a cleared stage ends with one of today's words.

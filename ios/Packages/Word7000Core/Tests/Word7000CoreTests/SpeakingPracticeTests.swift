@@ -65,6 +65,19 @@ final class SpeakingPracticeTests: XCTestCase {
         XCTAssertTrue((first + second).contains { (Int($0.id.dropFirst()) ?? 0) > 100 })
     }
 
+    func testOpenQuestionsAreAllQuestionsWhileThereAreEnough() {
+        let open = SpeakingPractice.openSession(from: BundledWords.words, recent: [], count: 10, seed: "open")
+        XCTAssertEqual(open.count, 10)
+        XCTAssertEqual(Set(open.map(\.word.id)).count, 10)
+        XCTAssertTrue(open.allSatisfy { $0.activity == .questions && SpeakingPractice.entry(for: $0.word) != nil })
+        // Too few questions (a small scanned bank): examples make up the count.
+        let withQuestion = BundledWords.words.filter { SpeakingPractice.entry(for: $0) != nil }.prefix(2)
+        let withoutQuestion = BundledWords.words.filter { SpeakingPractice.entry(for: $0) == nil }.prefix(3)
+        let small = SpeakingPractice.openSession(from: Array(withQuestion + withoutQuestion), recent: [], count: 10, seed: "open")
+        XCTAssertEqual(small.map(\.activity), [.questions, .questions, .examples, .examples, .examples])
+        XCTAssertTrue(SpeakingPractice.openSession(from: [], recent: [], count: 10).isEmpty)
+    }
+
     func testOnePracticeMixesQuestionsAndExamples() {
         let mixed = SpeakingPractice.mixedSession(from: BundledWords.words, recent: [], count: 10, seed: "mixed")
         XCTAssertEqual(mixed.count, 10)

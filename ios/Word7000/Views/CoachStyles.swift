@@ -39,35 +39,20 @@ struct CoachArrival: ViewModifier {
     }
 }
 
-/// A section's title: in the collage a strip of label tape stuck on at an
-/// angle, otherwise the usual small heading.
+/// The heading of a part of the cat's message (its corrections): a small
+/// line in the accent, as the rest of the chat.
 struct CoachHeader: View {
-    @Environment(\.appStyle) private var appStyle
     var title: String
     var icon: String?
 
     var body: some View {
-        if appStyle == .collage {
-            HStack(spacing: 5) {
-                if let icon { Image(systemName: icon) }
-                Text(title)
-            }
-            .font(.display(.subheadline, weight: .bold))
-            .foregroundStyle(Collage.ink)
-            .lineLimit(1)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background { PaperSurface(kind: .mustard) }
-            .rotationEffect(.degrees(-1.5))
-        } else {
-            Label {
-                Text(title)
-            } icon: {
-                if let icon { Image(systemName: icon) }
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
+        Label {
+            Text(title)
+        } icon: {
+            if let icon { Image(systemName: icon) }
         }
+        .font(.subheadline.weight(.bold))
+        .foregroundStyle(Palette.accent)
     }
 }
 

@@ -600,6 +600,7 @@ struct SpeakingSessionView: View {
                             avatar: scenarioRef == nil,
                             onTranslate: { translationTried = true }
                         )
+                        .id("question-\(index)")
                         // What to answer, from the cat: in a word, and a word to use.
                         // Once there is an answer it goes, and the chat is just
                         // the question and the reply.
@@ -667,6 +668,14 @@ struct SpeakingSessionView: View {
                 // rather than being cut through mid-line.
                 .softTopScrollEdge(48)
                 .animation(reduceMotion ? nil : Motion.reveal, value: answeredHere)
+                // A new question comes into view at the top, the chat so far
+                // above it, rather than being pushed under the top edge by the
+                // record key below it.
+                .task(id: index) {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(reduceMotion ? nil : Motion.reveal) { proxy.scrollTo("question-\(index)", anchor: .top) }
+                }
                 .onChange(of: revealed) { _, shown in
                     guard shown else { return }
                     withAnimation(reduceMotion ? nil : Motion.reveal) { proxy.scrollTo("sample", anchor: .center) }

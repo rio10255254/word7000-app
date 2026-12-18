@@ -44,6 +44,9 @@ struct SpeakingAnswerPanel: View {
     @State private var paywall: PaywallReason?
 
     static let padAnchor = "answer-pad"
+    /// The record key under a chat: big enough to find at once, small enough
+    /// to leave the question in view above it.
+    static let micSize: CGFloat = 88
     static let feedbackAnchor = "answer-feedback"
     static let topAnchor = "answer-top"
 
@@ -290,7 +293,7 @@ struct SpeakingAnswerPanel: View {
                 if live && !reduceMotion {
                     Circle()
                         .stroke(Palette.miss.opacity(0.3), lineWidth: 3)
-                        .frame(width: 112, height: 112)
+                        .frame(width: Self.micSize, height: Self.micSize)
                         .scaleEffect(1.15 + CGFloat(recording.level) * 0.35)
                         .animation(.spring(response: 0.2, dampingFraction: 0.6), value: recording.level)
                 }
@@ -298,15 +301,15 @@ struct SpeakingAnswerPanel: View {
                     if live { recording.stop() } else { beginRecording() }
                 } label: {
                     Image(systemName: live ? "stop.fill" : "mic.fill")
-                        .font(.system(size: 40, weight: .semibold))
+                        .font(.system(size: 32, weight: .semibold))
                         .contentTransition(.symbolEffect(.replace))
                 }
-                .buttonStyle(MicKeyStyle(live: live))
+                .buttonStyle(MicKeyStyle(live: live, size: Self.micSize))
                 .disabled((recording.busy && !live) || session.isBusy)
                 .accessibilityLabel(live ? L.t("停止錄音", "Stop recording") : L.t("開始錄音", "Start recording"))
                 .accessibilityIdentifier("coach-record")
             }
-            .frame(height: 150)
+            .frame(height: Self.micSize + 34)
             if live {
                 CoachLevelMeter(level: Double(recording.level), reduceMotion: reduceMotion)
                     .accessibilityElement()

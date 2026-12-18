@@ -377,8 +377,6 @@ struct SpeakingAnswerPanel: View {
             HStack(alignment: .bottom, spacing: 0) {
                 Spacer(minLength: 48)
                 answerEditor()
-                    .frame(minHeight: 44, maxHeight: 200)
-                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(Palette.accent.opacity(answerFocused ? 0.2 : 0.14), in: BubbleShape(tail: .trailing))
@@ -457,34 +455,9 @@ struct SpeakingAnswerPanel: View {
 
     /// Replay, record again, and whether the target word was used.
     private var padTools: some View {
+        // Small, on the learner's side under their bubble: whether the word
+        // was used, then replay and record again.
         HStack(spacing: 10) {
-            if recording.hasRecording {
-                Button { recording.togglePlayback() } label: {
-                    Image(systemName: recording.state == .playing ? "stop.fill" : "play.fill")
-                        .contentTransition(.symbolEffect(.replace))
-                }
-                .buttonStyle(CoachDiscStyle(tint: Palette.accent))
-                .disabled(recording.busy && recording.state != .playing)
-                .accessibilityLabel(recording.state == .playing ? L.t("停止回放", "Stop playback") : L.t("回放", "Play"))
-                .accessibilityIdentifier("coach-play-recording")
-            }
-            Button {
-                if live { recording.stop() }
-                else { beginRecording() }
-            } label: {
-                Image(systemName: live ? "stop.fill" : (recording.hasRecording ? "arrow.counterclockwise" : "mic.fill"))
-                    .contentTransition(.symbolEffect(.replace))
-            }
-            .buttonStyle(CoachDiscStyle(tint: live ? Palette.miss : Palette.accent))
-            .disabled((recording.busy && !live) || session.isBusy)
-            .accessibilityLabel(live ? L.t("停止錄音", "Stop recording") : recording.hasRecording ? L.t("重錄", "Record again") : L.t("錄音", "Record"))
-            .accessibilityIdentifier("coach-retake")
-            if live {
-                Text("\(Int(recording.seconds))s")
-                    .font(.subheadline.weight(.semibold)).monospacedDigit()
-                    .foregroundStyle(Palette.miss)
-                    .accessibilityIdentifier("coach-recording-duration")
-            }
             Spacer(minLength: 4)
             if let reflection, hasText {
                 if answerEchoesQuestion {
@@ -505,6 +478,33 @@ struct SpeakingAnswerPanel: View {
                         .accessibilityIdentifier("coach-answer-check")
                 }
             }
+            if live {
+                Text("\(Int(recording.seconds))s")
+                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                    .foregroundStyle(Palette.miss)
+                    .accessibilityIdentifier("coach-recording-duration")
+            }
+            if recording.hasRecording {
+                Button { recording.togglePlayback() } label: {
+                    Image(systemName: recording.state == .playing ? "stop.fill" : "play.fill")
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 36))
+                .disabled(recording.busy && recording.state != .playing)
+                .accessibilityLabel(recording.state == .playing ? L.t("停止回放", "Stop playback") : L.t("回放", "Play"))
+                .accessibilityIdentifier("coach-play-recording")
+            }
+            Button {
+                if live { recording.stop() }
+                else { beginRecording() }
+            } label: {
+                Image(systemName: live ? "stop.fill" : (recording.hasRecording ? "arrow.counterclockwise" : "mic.fill"))
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .buttonStyle(CoachDiscStyle(tint: live ? Palette.miss : Palette.accent, size: 36))
+            .disabled((recording.busy && !live) || session.isBusy)
+            .accessibilityLabel(live ? L.t("停止錄音", "Stop recording") : recording.hasRecording ? L.t("重錄", "Record again") : L.t("錄音", "Record"))
+            .accessibilityIdentifier("coach-retake")
         }
     }
 

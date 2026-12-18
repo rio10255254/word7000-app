@@ -591,7 +591,8 @@ struct SpeakingSessionView: View {
                     VStack(spacing: 14) {
                         ChatHistory(lines: earlierLines(before: index))
                         TranslatableQuestion(
-                            caption: scenarioRef == nil ? L.t("傻貓", "Silly Cat") : turns[index].role.practised(mode),
+                            // Open questions show the cat's face beside the message instead of its name.
+                            caption: scenarioRef == nil ? nil : turns[index].role.practised(mode),
                             question: card.question,
                             pinyin: model.studyMode == .chinese ? ChineseDisplay.readablePinyin(ChineseDisplay.sentencePinyin(card.question)) : "",
                             translation: card.questionGloss,
@@ -642,8 +643,9 @@ struct SpeakingSessionView: View {
                             }
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
-                            .background(MascotBubble.cream, in: BubbleShape(tail: .leading))
-                            .environment(\.colorScheme, .light)
+                            // A lighter note than the question itself, in either theme.
+                            .background(Palette.accent.opacity(0.1), in: BubbleShape(tail: .leading))
+                            .overlay { BubbleShape(tail: .leading).stroke(Palette.accent.opacity(0.25), lineWidth: 1) }
                             Spacer(minLength: 24)
                         }
                         .modifier(ChatRise(step: 1, from: 20))

@@ -95,7 +95,7 @@ struct SpeakingSessionView: View {
 
     /// "Stage 3 · Restaurant", or word practice.
     private var stageTitle: String {
-        guard let ref = scenarioRef, let scenario = SpeakingScenarios.scenario(ref) else { return L.t("單字口說", "Word speaking") }
+        guard let ref = scenarioRef, let scenario = SpeakingScenarios.scenario(ref) else { return L.t("開放式問答", "Open questions") }
         let number = SpeakingScenarios.number(ref)
         return L.t("第 \(number) 關 · \(scenario.title.zh)", "Stage \(number) · \(scenario.title.en)")
     }
@@ -362,8 +362,8 @@ struct SpeakingSessionView: View {
     /// Everyday scenarios or word practice, side by side at the top.
     private var trackPicker: some View {
         ChoiceChips(options: [
-            ChoiceOption(value: false, title: L.t("生活情境", "Scenarios"), icon: "bubble.left.and.bubble.right.fill"),
-            ChoiceOption(value: true, title: L.t("單字口說", "Words"), icon: "textformat.abc"),
+            ChoiceOption(value: false, title: L.t("情境對話", "Role-play"), icon: "bubble.left.and.bubble.right.fill"),
+            ChoiceOption(value: true, title: L.t("開放式問答", "Open questions"), icon: "textformat.abc"),
         ], selection: scenarioRef == nil, identifier: "speaking-track") { words in
             guard words != (scenarioRef == nil) else { return }
             model.settings.speakingWordsTab = words
@@ -890,7 +890,7 @@ struct SpeakingSessionView: View {
             VStack(spacing: 4) {
                 Text(!result.cleared ? L.t("這關還沒過", "Not cleared yet")
                      : ref.map { L.t("第 \(SpeakingScenarios.number($0)) 關過關！", "Stage \(SpeakingScenarios.number($0)) cleared!") }
-                     ?? L.t("單字口說完成！", "Word speaking done!"))
+                     ?? L.t("開放式問答完成！", "Open questions done!"))
                     .font(.display(.title, weight: .bold))
                     .accessibilityIdentifier("speaking-stage-result")
                 if ref != nil {

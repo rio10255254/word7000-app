@@ -97,9 +97,9 @@ final class SpeakingCoachTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["speaking-role"].firstMatch.exists)
         snapshot(app, "speaking-scenario-question-en")
-        // Word speaking is the other tab.
+        // Open questions are the other tab.
         app.buttons["speaking-track-1"].tap()
-        wait(app.staticTexts["speaking-stage"], matching: "label == 'Word speaking'")
+        wait(app.staticTexts["speaking-stage"], matching: "label == 'Open questions'")
         XCTAssertFalse(app.buttons["speaking-scenarios"].exists, "The scenario list belongs to the scenario tab")
         XCTAssertTrue(app.buttons["speaking-filters"].exists)
         app.buttons["speaking-close"].tap()
@@ -111,7 +111,7 @@ final class SpeakingCoachTests: XCTestCase {
         let curtain = app.descendants(matching: .any)["speaking-stage-curtain"].firstMatch
         if curtain.exists { XCTAssertTrue(curtain.waitForNonExistence(timeout: 10)) }
         tap(app.buttons["speaking-track-1"], in: app)
-        wait(app.staticTexts["speaking-stage"], matching: "label == 'Word speaking'")
+        wait(app.staticTexts["speaking-stage"], matching: "label == 'Open questions'")
     }
 
     func testMockSuccessTypingCheckAndProgressInLightEnglishUI() {

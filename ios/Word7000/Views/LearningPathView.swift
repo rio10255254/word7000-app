@@ -66,7 +66,7 @@ struct LearningPathView: View {
                        identifier: "path-review-spelling") { scoped(index, .spelling) },
             WarmAction(title: L.t("小測驗", "Quiz"), icon: "checklist",
                        identifier: "path-review-quiz") { scoped(index, .quickExam) },
-            WarmAction(title: L.t("口說問答", "Speaking"), icon: "mic.fill",
+            WarmAction(title: L.t("開放式問答", "Open questions"), icon: "mic.fill",
                        detail: L.t("用這一章的字回答", "Answer with this chapter's words"),
                        identifier: "path-review-speaking") {
                 model.settings.speakingWordsTab = true

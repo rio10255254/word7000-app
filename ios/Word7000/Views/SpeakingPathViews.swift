@@ -279,7 +279,7 @@ struct ScenarioPickerView: View {
                 .padding(.bottom, 32)
             }
             .background { AmbientBackground(tint: TodayView.speakingTint) }
-            .navigationTitle(L.t("生活情境", "Everyday scenarios"))
+            .navigationTitle(L.t("情境對話", "Role-play"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

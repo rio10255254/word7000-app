@@ -532,7 +532,7 @@ struct ClassicTodayView: View {
     private var speakingDetail: String {
         let path = model.speakingPath
         if model.settings.speakingWordsTab == true, !path.clearedToday(model.today) {
-            return L.t("單字口說", "Word practice")
+            return L.t("開放式問答", "Open questions")
         }
         if path.clearedToday(model.today) {
             return L.t("今日已過關 ✓ 連續 \(path.currentStreak(today: model.today)) 天", "Done today ✓ \(path.currentStreak(today: model.today))-day streak")

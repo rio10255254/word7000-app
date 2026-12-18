@@ -73,12 +73,12 @@ struct PracticeView: View {
     private var speakingItems: [Item] {
         [
             Item(id: "practice-scenarios", icon: "bubble.left.and.text.bubble.right.fill", tint: TodayView.speakingTint,
-                 title: L.t("生活情境", "Scenarios"), detail: L.t("餐廳、商店、看醫生", "Restaurant, shop, doctor")) {
+                 title: L.t("情境對話", "Role-play"), detail: L.t("餐廳、商店、看醫生", "Restaurant, shop, doctor")) {
                 model.settings.speakingWordsTab = false
                 start(.speaking)
             },
             Item(id: "practice-word-speaking", icon: "mic.fill", tint: TodayView.speakingTint,
-                 title: L.t("單字口說", "Word speaking"), detail: L.t("用學過的字回答", "Answer with your words")) {
+                 title: L.t("開放式問答", "Open questions"), detail: L.t("用學過的字自由回答", "Answer freely with your words")) {
                 model.settings.speakingWordsTab = true
                 start(.speaking)
             },

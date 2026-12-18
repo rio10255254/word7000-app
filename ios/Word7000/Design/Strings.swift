@@ -45,8 +45,8 @@ enum L {
     static var quickQuiz: String { t("看字選意思", "Pick the meaning") }
     static var quizLength: String { t("10 題", "10 questions") }
     static var practiceStruggling: String { t("錯題本", "Missed words") }
-    static var speaking: String { t("口說練習", "Speaking practice") }
-    static var spelling: String { t("拼字練習", "Writing") }
+    static var speaking: String { t("口說", "Speaking") }
+    static var spelling: String { t("拼字", "Writing") }
     static func studyingBank(_ name: String) -> String { t("字庫：\(name)", "Word bank: \(name)") }
 
     // Study

@@ -293,7 +293,7 @@ struct ChapterPageView: View {
 
     private func title(_ node: TodayNode) -> String {
         switch node {
-        case .cards: L.t("翻卡", "Flip cards")
+        case .cards: L.t("翻卡", "Cards")
         case .spell: model.studyMode == .english ? L.t("拼字", "Spelling") : L.t("寫字", "Writing")
         case .quiz: L.t("考考看", "Quiz")
         case .speaking: L.t("口說", "Speaking")

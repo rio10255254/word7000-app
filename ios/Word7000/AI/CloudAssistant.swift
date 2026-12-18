@@ -147,26 +147,24 @@ enum CloudConsent {
     }
 }
 
-/// The one-time question before any text is sent to the online AI. Apple asks
-/// apps to get this agreement before sharing personal data with a third-party AI.
+/// The one-time question before any text is sent to the online AI, as the
+/// app's own small sheet with the cat (not the iPhone's grey alert). Apple
+/// asks apps to get this agreement before sharing personal data with a
+/// third-party AI; swiping it away answers nothing, so it is asked again.
 private struct CloudConsentAlert: ViewModifier {
     @Binding var isPresented: Bool
     var then: () -> Void
 
     func body(content: Content) -> some View {
-        content.alert(L.cloudConsentTitle, isPresented: $isPresented) {
-            Button(L.cloudConsentAllow) {
-                CloudConsent.allow()
-                then()
-            }
-            .keyboardShortcut(.defaultAction)
-            .accessibilityIdentifier("cloud-consent-allow")
-            Button(L.cloudConsentDecline, role: .cancel) {
-                CloudConsent.decline()
-                then()
-            }
-        } message: {
-            Text(L.cloudConsentMessage)
+        content.warmConfirm(isPresented: $isPresented, title: L.cloudConsentTitle, message: L.cloudConsentMessage,
+                            confirmTitle: L.cloudConsentAllow, confirmIdentifier: "cloud-consent-allow",
+                            cancelTitle: L.cloudConsentDecline, mood: .happy,
+                            cancelAction: {
+                                CloudConsent.decline()
+                                then()
+                            }) {
+            CloudConsent.allow()
+            then()
         }
     }
 }

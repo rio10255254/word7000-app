@@ -26,11 +26,12 @@ extension View {
     func warmConfirm(isPresented: Binding<Bool>, title: String, message: String? = nil,
                      confirmTitle: String, destructive: Bool = false, confirmIdentifier: String? = nil,
                      cancelTitle: String? = nil, mood: Mascot.Mood = .encourage,
+                     cancelAction: (() -> Void)? = nil,
                      action: @escaping () -> Void) -> some View {
         modifier(WarmConfirmModifier(isPresented: isPresented, title: title, message: message,
                                      confirmTitle: confirmTitle, destructive: destructive,
                                      confirmIdentifier: confirmIdentifier, cancelTitle: cancelTitle ?? L.cancel,
-                                     mood: mood, action: action))
+                                     mood: mood, cancelAction: cancelAction, action: action))
     }
 
     /// A short list of things to do, as big cards in a small sheet: what a
@@ -60,12 +61,15 @@ private struct WarmConfirmModifier: ViewModifier {
     let confirmIdentifier: String?
     let cancelTitle: String
     let mood: Mascot.Mood
+    /// Run once the sheet has gone after the cancel key (not a swipe away).
+    let cancelAction: (() -> Void)?
     let action: () -> Void
     /// The action to run once the sheet has gone.
     @State private var pending: (() -> Void)? = nil
 
     init(isPresented: Binding<Bool>, title: String, message: String?, confirmTitle: String, destructive: Bool,
-         confirmIdentifier: String?, cancelTitle: String, mood: Mascot.Mood, action: @escaping () -> Void) {
+         confirmIdentifier: String?, cancelTitle: String, mood: Mascot.Mood, cancelAction: (() -> Void)?,
+         action: @escaping () -> Void) {
         _isPresented = isPresented
         self.title = title
         self.message = message
@@ -74,6 +78,7 @@ private struct WarmConfirmModifier: ViewModifier {
         self.confirmIdentifier = confirmIdentifier
         self.cancelTitle = cancelTitle
         self.mood = mood
+        self.cancelAction = cancelAction
         self.action = action
     }
 
@@ -89,7 +94,10 @@ private struct WarmConfirmModifier: ViewModifier {
                                  pending = action
                                  isPresented = false
                              },
-                             cancel: { isPresented = false })
+                             cancel: {
+                                 pending = cancelAction
+                                 isPresented = false
+                             })
         }
     }
 

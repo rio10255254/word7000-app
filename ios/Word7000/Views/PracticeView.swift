@@ -44,8 +44,8 @@ struct PracticeView: View {
         })
         // Both languages: a learner of Chinese is asked in the Chinese sentence.
         items.append(Item(id: "practice-exam-style", icon: "checklist", tint: Palette.chinese,
-                          title: L.t("考 10 題", "10 exam questions"),
-                          detail: model.examStyleName) {
+                          title: L.t("考考看", "Quiz"),
+                          detail: L.t("\(model.examStyleName) · 10 題", "\(model.examStyleName) · 10 questions")) {
             start(.quickExam)
         })
         items.append(Item(id: "practice-meaning", icon: "list.bullet.rectangle", tint: Palette.known,
@@ -62,7 +62,7 @@ struct PracticeView: View {
         // hole in the grid. The pair is made up with another set of cards.
         if (items.count - 1) % 2 == 1 {
             items.append(Item(id: "practice-cards", icon: "rectangle.on.rectangle.angled", tint: Palette.accent,
-                              title: L.t("翻卡", "Flip cards"), detail: L.t("再背一組", "One more set")) {
+                              title: L.t("翻卡", "Cards"), detail: L.t("再背一組", "One more set")) {
                 model.startStudySession()
                 start(.study)
             })

@@ -557,7 +557,7 @@ struct ClassicTodayView: View {
                                          tint: Palette.accent, title: L.spelling,
                                          detail: L.t("\(Spelling.sessionLength) 題", "\(Spelling.sessionLength) words")) { start(.spelling) })
         }
-        items.append(ClassicTileItem(id: "today-exam", icon: "timer", tint: Palette.review, title: L.t("模擬考", "Exam"),
+        items.append(ClassicTileItem(id: "today-exam", icon: "timer", tint: Palette.review, title: L.t("模擬考", "Mock exam"),
                                      detail: L.t("限時 \(ExamView.minutes) 分鐘", "\(ExamView.minutes) min timed"),
                                      locked: plus.decide(.examPractice) != .allowed) { start(.exam) })
         return items
@@ -689,7 +689,7 @@ struct ClassicTodayView: View {
     private var mascotLines: [String] {
         model.goalDone
             ? [L.t("好啦，你很棒。滿意了吧？", "Fine, you're great. Happy now?"),
-               L.t("要不要順便測驗？還是怕了？", "Quick quiz? Or are you scared?"),
+               L.t("要不要順便選選看意思？還是怕了？", "Pick a few meanings? Or are you scared?"),
                L.t("明天同一時間，我會來找你。", "Same time tomorrow. I'll find you."),
                L.t("今天表現……還可以啦。不要跟別人說我誇你。", "Today was… okay. Don't tell anyone I said that.")]
             : catLines.contextLines + (catLines.pack?.nudge ?? []) + [L.t("我阿嬤背得都比你快。", "My grandma learns faster than you."),

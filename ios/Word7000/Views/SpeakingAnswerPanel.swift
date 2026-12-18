@@ -472,16 +472,19 @@ struct SpeakingAnswerPanel: View {
                         .foregroundStyle(Palette.miss)
                         .accessibilityIdentifier("coach-recording-duration")
                 }
-                if recording.hasRecording {
+                if recording.hasRecording, !answerFocused {
                     Button { recording.togglePlayback() } label: {
                         Image(systemName: recording.state == .playing ? "stop.fill" : "play.fill")
                             .contentTransition(.symbolEffect(.replace))
                     }
                     .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 36))
+                    .transition(Self.toolArrival)
                     .disabled(recording.busy && recording.state != .playing)
                     .accessibilityLabel(recording.state == .playing ? L.t("停止回放", "Stop playback") : L.t("回放", "Play"))
                     .accessibilityIdentifier("coach-play-recording")
                 }
+                // Typing needs no record key; it comes back with the keyboard gone.
+                if !answerFocused || live {
                 Button {
                     if live { recording.stop() }
                     else { beginRecording() }
@@ -490,20 +493,31 @@ struct SpeakingAnswerPanel: View {
                         .contentTransition(.symbolEffect(.replace))
                 }
                 .buttonStyle(CoachDiscStyle(tint: live ? Palette.miss : Palette.accent, size: 36))
+                .transition(Self.toolArrival)
                 .disabled((recording.busy && !live) || session.isBusy)
                 .accessibilityLabel(live ? L.t("停止錄音", "Stop recording") : recording.hasRecording ? L.t("重錄", "Record again") : L.t("錄音", "Record"))
                 .accessibilityIdentifier("coach-retake")
+                }
                 if answerFocused {
                     // Typing: put the keyboard away, on the same row as Check.
                     Button { dismissKeyboard() } label: { Image(systemName: "keyboard.chevron.compact.down") }
                         .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 36))
                         .accessibilityLabel(L.t("收起鍵盤", "Dismiss keyboard"))
                         .accessibilityIdentifier("coach-keyboard-done")
+                        .transition(Self.toolArrival)
                 }
                 checkKey
             }
         }
+        // Each key comes in when it is of use and goes when it is not.
+        .animation(reduceMotion ? nil : Motion.reveal, value: answerFocused)
+        .animation(reduceMotion ? nil : Motion.reveal, value: hasText)
+        .animation(reduceMotion ? nil : Motion.reveal, value: recording.hasRecording)
+        .animation(reduceMotion ? nil : Motion.reveal, value: askedForThisAnswer)
     }
+
+    /// How a key of the tools row arrives: it grows in from small.
+    private static let toolArrival = AnyTransition.opacity.combined(with: .scale(scale: 0.6))
 
     /// Check, as the chat's send key: strong for a new answer, quiet for one
     /// already checked, and with Premium's mark where it leads to subscribing.
@@ -521,6 +535,7 @@ struct SpeakingAnswerPanel: View {
                 }
                 .buttonStyle(ChatSendStyle(prominent: !askedForThisAnswer))
                 .disabled(!canSubmitAnswer)
+                .transition(Self.toolArrival)
                 .accessibilityIdentifier("coach-submit")
             } else if premiumUnlocksChecking, !answerFocused {
                 Button {

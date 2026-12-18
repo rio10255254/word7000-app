@@ -43,6 +43,8 @@ struct SpeakingSessionView: View {
     /// hint showing how is put away until the next practice.
     @State private var translationTried = false
     /// The current item is on its first step, saying the model sentence.
+    /// The keyboard is up: the bottom keys make way for the chat.
+    @State private var keyboardUp = false
     @State private var shadowing = true
     /// Model sentences said well enough in this stage.
     @State private var shadowed = 0
@@ -683,16 +685,21 @@ struct SpeakingSessionView: View {
                     withAnimation(reduceMotion ? nil : Motion.reveal) { proxy.scrollTo("sample", anchor: .center) }
                 }
             }
+            // Put away while typing, so the chat keeps the room above the
+            // keyboard; it slides back when the keyboard goes.
+            if !keyboardUp {
             ButtonRow {
-                Button {
-                    withAnimation(reduceMotion ? nil : Motion.reveal) { revealed.toggle() }
-                } label: {
-                    Text(revealed ? L.t("收起參考", "Hide sample") : L.showSample)
-                        .font(.headline).frame(maxWidth: .infinity)
+                // Only where there is a sample to show.
+                if !card.referenceAnswer.isEmpty, !examplesOnly {
+                    Button {
+                        withAnimation(reduceMotion ? nil : Motion.reveal) { revealed.toggle() }
+                    } label: {
+                        Text(revealed ? L.t("收起參考", "Hide sample") : L.showSample)
+                            .font(.headline).frame(maxWidth: .infinity)
+                    }
+                    .secondaryAction()
+                    .accessibilityIdentifier("speaking-show-reference")
                 }
-                .secondaryAction()
-                .disabled(card.referenceAnswer.isEmpty || examplesOnly)
-                .accessibilityIdentifier("speaking-show-reference")
                 Button {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     withAnimation(reduceMotion ? nil : Motion.swap) { next() }
@@ -707,7 +714,12 @@ struct SpeakingSessionView: View {
                 .modifier(NextKey(attempted: attempted))
                 .accessibilityIdentifier("speaking-next")
             }
+            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+            }
         }
+        .animation(reduceMotion ? nil : Motion.reveal, value: keyboardUp)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
     }
 
     /// The sample reply, on the learner's side of the chat with a dashed edge:

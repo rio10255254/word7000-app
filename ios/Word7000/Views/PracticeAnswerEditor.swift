@@ -16,6 +16,17 @@ struct PracticeAnswerEditor: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
+    /// As tall as its text for the width it is given, so a chat bubble grows
+    /// with the answer instead of cutting its last line; a long answer
+    /// scrolls inside the bubble past `maxHeight`.
+    var maxHeight: CGFloat = 220
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite, width > 0 else { return nil }
+        let fitting = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: min(max(fitting.height.rounded(.up), 40), maxHeight))
+    }
+
     func makeUIView(context: Context) -> UITextView {
         let view = RuledTextView()
         view.ruled = ruled

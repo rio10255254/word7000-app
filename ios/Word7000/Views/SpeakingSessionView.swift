@@ -43,6 +43,8 @@ struct SpeakingSessionView: View {
     /// hint showing how is put away until the next practice.
     @State private var translationTried = false
     /// The current item is on its first step, saying the model sentence.
+    /// The keyboard is up: the bottom keys make way for the chat.
+    @State private var keyboardUp = false
     @State private var shadowing = true
     /// Model sentences said well enough in this stage.
     @State private var shadowed = 0
@@ -93,7 +95,7 @@ struct SpeakingSessionView: View {
 
     /// "Stage 3 · Restaurant", or word practice.
     private var stageTitle: String {
-        guard let ref = scenarioRef, let scenario = SpeakingScenarios.scenario(ref) else { return L.t("單字口說", "Word speaking") }
+        guard let ref = scenarioRef, let scenario = SpeakingScenarios.scenario(ref) else { return L.t("開放式問答", "Open questions") }
         let number = SpeakingScenarios.number(ref)
         return L.t("第 \(number) 關 · \(scenario.title.zh)", "Stage \(number) · \(scenario.title.en)")
     }
@@ -360,8 +362,8 @@ struct SpeakingSessionView: View {
     /// Everyday scenarios or word practice, side by side at the top.
     private var trackPicker: some View {
         ChoiceChips(options: [
-            ChoiceOption(value: false, title: L.t("生活情境", "Scenarios"), icon: "bubble.left.and.bubble.right.fill"),
-            ChoiceOption(value: true, title: L.t("單字口說", "Words"), icon: "textformat.abc"),
+            ChoiceOption(value: false, title: L.t("情境對話", "Role-play"), icon: "bubble.left.and.bubble.right.fill"),
+            ChoiceOption(value: true, title: L.t("開放式問答", "Open questions"), icon: "textformat.abc"),
         ], selection: scenarioRef == nil, identifier: "speaking-track") { words in
             guard words != (scenarioRef == nil) else { return }
             model.settings.speakingWordsTab = words
@@ -574,6 +576,11 @@ struct SpeakingSessionView: View {
     /// the newest message with what to say under it, and the answer is
     /// written or spoken in the box at the end; the keys stay at the bottom.
     /// Moving on adds the next lines below instead of turning a page.
+    /// Something has been said or written for this item: the hint gives way.
+    private var answeredHere: Bool {
+        attempted || !coachAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     private func chatAnswerPage(at index: Int, card: ConversationPromptCard) -> some View {
         let examplesOnly = scenarioRef == nil && isExample(words[index])
         return VStack(spacing: 12) {
@@ -586,18 +593,29 @@ struct SpeakingSessionView: View {
                     VStack(spacing: 14) {
                         ChatHistory(lines: earlierLines(before: index))
                         TranslatableQuestion(
-                            caption: scenarioRef == nil ? L.t("傻貓", "Silly Cat") : turns[index].role.practised(mode),
+                            // Open questions show the cat's face beside the message instead of its name.
+                            caption: scenarioRef == nil ? nil : turns[index].role.practised(mode),
                             question: card.question,
                             pinyin: model.studyMode == .chinese ? ChineseDisplay.readablePinyin(ChineseDisplay.sentencePinyin(card.question)) : "",
                             translation: card.questionGloss,
                             language: speakLanguage,
                             showsHint: !translationTried,
+                            avatar: scenarioRef == nil,
                             onTranslate: { translationTried = true }
                         )
+                        .id("question-\(index)")
                         // What to answer, from the cat: in a word, and a word to use.
+                        // Once there is an answer it goes, and the chat is just
+                        // the question and the reply.
+                        if !answeredHere {
                         HStack(alignment: .top, spacing: 8) {
-                            Mascot(mood: .happy, size: 40)
-                                .accessibilityHidden(true)
+                            if scenarioRef == nil {
+                                // Open questions: the cat asked just above, so its face is not repeated.
+                                Color.clear.frame(width: 40, height: 1)
+                            } else {
+                                Mascot(mood: .happy, size: 40)
+                                    .accessibilityHidden(true)
+                            }
                             VStack(alignment: .leading, spacing: 6) {
                                 // A word with no question builds on its example: shown first, with its translation.
                                 if examplesOnly, !card.referenceAnswer.isEmpty {
@@ -619,7 +637,7 @@ struct SpeakingSessionView: View {
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(Palette.ink)
                                     .fixedSize(horizontal: false, vertical: true)
-                                if !card.keyword.isEmpty {
+                                if !card.keyword.isEmpty, !card.questionSupport.localizedCaseInsensitiveContains(card.keyword) {
                                     Label(L.t("試著用「\(card.keyword)」", "Try using \u{201C}\(card.keyword)\u{201D}"), systemImage: "lightbulb.fill")
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(Palette.accent)
@@ -627,13 +645,16 @@ struct SpeakingSessionView: View {
                             }
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
-                            .background(MascotBubble.cream, in: BubbleShape(tail: .leading))
-                            .environment(\.colorScheme, .light)
+                            // A lighter note than the question itself, in either theme.
+                            .background(Palette.accent.opacity(0.1), in: BubbleShape(tail: .leading))
+                            .overlay { BubbleShape(tail: .leading).stroke(Palette.accent.opacity(0.25), lineWidth: 1) }
                             Spacer(minLength: 24)
                         }
                         .modifier(ChatRise(step: 1, from: 20))
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("speaking-support")
+                        .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
+                        }
                         if revealed, !examplesOnly, !card.referenceAnswer.isEmpty {
                             sampleBubble(card)
                                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
@@ -650,21 +671,35 @@ struct SpeakingSessionView: View {
                 // A deep fade: earlier lines melt away under the steps
                 // rather than being cut through mid-line.
                 .softTopScrollEdge(48)
+                .animation(reduceMotion ? nil : Motion.reveal, value: answeredHere)
+                // A new question comes into view at the top, the chat so far
+                // above it, rather than being pushed under the top edge by the
+                // record key below it.
+                .task(id: index) {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(reduceMotion ? nil : Motion.reveal) { proxy.scrollTo("question-\(index)", anchor: .top) }
+                }
                 .onChange(of: revealed) { _, shown in
                     guard shown else { return }
                     withAnimation(reduceMotion ? nil : Motion.reveal) { proxy.scrollTo("sample", anchor: .center) }
                 }
             }
+            // Put away while typing, so the chat keeps the room above the
+            // keyboard; it slides back when the keyboard goes.
+            if !keyboardUp {
             ButtonRow {
-                Button {
-                    withAnimation(reduceMotion ? nil : Motion.reveal) { revealed.toggle() }
-                } label: {
-                    Text(revealed ? L.t("收起參考", "Hide sample") : L.showSample)
-                        .font(.headline).frame(maxWidth: .infinity)
+                // Only where there is a sample to show.
+                if !card.referenceAnswer.isEmpty, !examplesOnly {
+                    Button {
+                        withAnimation(reduceMotion ? nil : Motion.reveal) { revealed.toggle() }
+                    } label: {
+                        Text(revealed ? L.t("收起參考", "Hide sample") : L.showSample)
+                            .font(.headline).frame(maxWidth: .infinity)
+                    }
+                    .secondaryAction()
+                    .accessibilityIdentifier("speaking-show-reference")
                 }
-                .secondaryAction()
-                .disabled(card.referenceAnswer.isEmpty || examplesOnly)
-                .accessibilityIdentifier("speaking-show-reference")
                 Button {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     withAnimation(reduceMotion ? nil : Motion.swap) { next() }
@@ -679,7 +714,12 @@ struct SpeakingSessionView: View {
                 .modifier(NextKey(attempted: attempted))
                 .accessibilityIdentifier("speaking-next")
             }
+            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+            }
         }
+        .animation(reduceMotion ? nil : Motion.reveal, value: keyboardUp)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
     }
 
     /// The sample reply, on the learner's side of the chat with a dashed edge:
@@ -850,7 +890,7 @@ struct SpeakingSessionView: View {
             VStack(spacing: 4) {
                 Text(!result.cleared ? L.t("這關還沒過", "Not cleared yet")
                      : ref.map { L.t("第 \(SpeakingScenarios.number($0)) 關過關！", "Stage \(SpeakingScenarios.number($0)) cleared!") }
-                     ?? L.t("單字口說完成！", "Word speaking done!"))
+                     ?? L.t("開放式問答完成！", "Open questions done!"))
                     .font(.display(.title, weight: .bold))
                     .accessibilityIdentifier("speaking-stage-result")
                 if ref != nil {
@@ -990,6 +1030,8 @@ private struct TranslatableQuestion: View {
     let translation: String?
     let language: String
     let showsHint: Bool
+    /// Open questions: the cat asks, its face beside the message.
+    var avatar = false
     let onTranslate: () -> Void
 
     @State private var translated = false
@@ -997,7 +1039,11 @@ private struct TranslatableQuestion: View {
     private var canTranslate: Bool { !(translation ?? "").isEmpty }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: 8) {
+            if avatar {
+                Mascot(mood: .happy, size: 40)
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 if let caption {
                     Text(caption).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
@@ -1005,7 +1051,7 @@ private struct TranslatableQuestion: View {
                 }
                 ZStack(alignment: .topLeading) {
                     if translated, let translation {
-                        Text(translation).font(.title2.weight(.semibold)).lineSpacing(4)
+                        Text(translation).font(.title3.weight(.semibold)).lineSpacing(3)
                             .foregroundStyle(Palette.accent)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("speaking-question-gloss")
@@ -1013,7 +1059,7 @@ private struct TranslatableQuestion: View {
                             .transition(flip(from: -90))
                     } else {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(question).font(.title2.weight(.semibold)).lineSpacing(4)
+                            Text(question).font(.title3.weight(.semibold)).lineSpacing(3)
                                 .accessibilityIdentifier("speaking-question")
                                 .accessibilityAction(named: L.t("看中文翻譯", "Show in English")) { toggle() }
                             if !pinyin.isEmpty {
@@ -1025,6 +1071,12 @@ private struct TranslatableQuestion: View {
                         .transition(flip(from: -90))
                     }
                 }
+                // Hear it, and see it translated: small keys inside the message.
+                HStack(spacing: 12) {
+                    SpeakButton(text: question, language: language)
+                    if canTranslate { translateKey }
+                }
+                .padding(.top, 2)
             }
             // The question is what the other person says: a chat bubble on the left.
             .padding(.horizontal, 16)
@@ -1032,11 +1084,7 @@ private struct TranslatableQuestion: View {
             .background(Palette.fill, in: BubbleShape(tail: .leading))
             .contentShape(Rectangle())
             .onTapGesture { toggle() }
-            VStack(spacing: 14) {
-                SpeakButton(text: question, language: language)
-                if canTranslate { translateKey }
-            }
-            Spacer(minLength: 0)
+            Spacer(minLength: 24)
         }
         .sensoryFeedback(.selection, trigger: translated) { _, _ in model.settings.hapticsEnabled ?? true }
     }
@@ -1048,9 +1096,9 @@ private struct TranslatableQuestion: View {
     private var translateKey: some View {
         Button { toggle() } label: {
             Image(systemName: translated ? "character.bubble.fill" : "character.bubble")
-                .font(.title2)
+                .font(.title3)
                 .foregroundStyle(Palette.accent)
-                .frame(width: 40, height: 40)
+                .frame(width: 36, height: 36)
                 .background {
                     if hintVisible {
                         Circle().fill(Palette.accent.opacity(0.14))

@@ -39,35 +39,20 @@ struct CoachArrival: ViewModifier {
     }
 }
 
-/// A section's title: in the collage a strip of label tape stuck on at an
-/// angle, otherwise the usual small heading.
+/// The heading of a part of the cat's message (its corrections): a small
+/// line in the accent, as the rest of the chat.
 struct CoachHeader: View {
-    @Environment(\.appStyle) private var appStyle
     var title: String
     var icon: String?
 
     var body: some View {
-        if appStyle == .collage {
-            HStack(spacing: 5) {
-                if let icon { Image(systemName: icon) }
-                Text(title)
-            }
-            .font(.display(.subheadline, weight: .bold))
-            .foregroundStyle(Collage.ink)
-            .lineLimit(1)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background { PaperSurface(kind: .mustard) }
-            .rotationEffect(.degrees(-1.5))
-        } else {
-            Label {
-                Text(title)
-            } icon: {
-                if let icon { Image(systemName: icon) }
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
+        Label {
+            Text(title)
+        } icon: {
+            if let icon { Image(systemName: icon) }
         }
+        .font(.subheadline.weight(.bold))
+        .foregroundStyle(Palette.accent)
     }
 }
 
@@ -75,9 +60,10 @@ struct CoachHeader: View {
 /// with a hard ink shadow it is pressed onto; a plain icon in leather.
 struct CoachDiscStyle: ButtonStyle {
     var tint: Color
+    var size: CGFloat = 44
 
     func makeBody(configuration: Configuration) -> some View {
-        CoachDisc(configuration: configuration, tint: tint)
+        CoachDisc(configuration: configuration, tint: tint, size: size)
     }
 }
 
@@ -86,6 +72,7 @@ private struct CoachDisc: View {
     @Environment(\.isEnabled) private var isEnabled
     let configuration: ButtonStyleConfiguration
     var tint: Color
+    var size: CGFloat
 
     var body: some View {
         let pressed = configuration.isPressed
@@ -93,20 +80,22 @@ private struct CoachDisc: View {
             configuration.label
                 .font(.headline)
                 .foregroundStyle(tint)
-                .frame(width: 44, height: 44)
+                .frame(width: size, height: size)
                 .background { Circle().fill(PaperKind.ivory.color).overlay { Circle().strokeBorder(Collage.ink.opacity(0.85), lineWidth: 1.5) } }
                 .background { Circle().fill(Collage.ink.opacity(0.8)).offset(x: pressed ? 0 : 2.5, y: pressed ? 0 : 2.5) }
                 .offset(x: pressed ? 2.5 : 0, y: pressed ? 2.5 : 0)
                 .opacity(isEnabled ? 1 : 0.45)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Circle())
         } else {
             configuration.label
                 .font(.headline)
                 .foregroundStyle(tint)
-                .frame(width: 44, height: 44)
+                .frame(width: size, height: size)
                 .background(tint.opacity(0.12), in: Circle())
                 .opacity(isEnabled ? (pressed ? 0.5 : 1) : 0.45)
-                .contentShape(Circle())
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
     }
 }

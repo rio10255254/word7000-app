@@ -44,6 +44,9 @@ struct SpeakingAnswerPanel: View {
     @State private var paywall: PaywallReason?
 
     static let padAnchor = "answer-pad"
+    /// The record key under a chat: big enough to find at once, small enough
+    /// to leave the question in view above it.
+    static let micSize: CGFloat = 88
     static let feedbackAnchor = "answer-feedback"
     static let topAnchor = "answer-top"
 
@@ -123,9 +126,11 @@ struct SpeakingAnswerPanel: View {
             }
             if showsPrivacy {
                 Text(privacyNote)
-                    .font(.caption)
+                    .font(.caption2)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("coach-privacy")
             }
         }
@@ -286,11 +291,25 @@ struct SpeakingAnswerPanel: View {
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .bottomTrailing)))
             }
+            // The composer: type on the left, speak in the middle, balanced on
+            // the right, as a chat's input bar sits under its messages.
+            HStack(spacing: 28) {
+                Button {
+                    typing = true
+                    answerFocused = true
+                } label: {
+                    Image(systemName: "keyboard")
+                }
+                .buttonStyle(CoachDiscStyle(tint: Palette.accent))
+                .opacity(live ? 0 : 1)
+                .disabled(live)
+                .accessibilityLabel(L.t("改用打字", "Type instead"))
+                .accessibilityIdentifier("coach-type-instead")
             ZStack {
                 if live && !reduceMotion {
                     Circle()
                         .stroke(Palette.miss.opacity(0.3), lineWidth: 3)
-                        .frame(width: 112, height: 112)
+                        .frame(width: Self.micSize, height: Self.micSize)
                         .scaleEffect(1.15 + CGFloat(recording.level) * 0.35)
                         .animation(.spring(response: 0.2, dampingFraction: 0.6), value: recording.level)
                 }
@@ -298,15 +317,17 @@ struct SpeakingAnswerPanel: View {
                     if live { recording.stop() } else { beginRecording() }
                 } label: {
                     Image(systemName: live ? "stop.fill" : "mic.fill")
-                        .font(.system(size: 40, weight: .semibold))
+                        .font(.system(size: 32, weight: .semibold))
                         .contentTransition(.symbolEffect(.replace))
                 }
-                .buttonStyle(MicKeyStyle(live: live))
+                .buttonStyle(MicKeyStyle(live: live, size: Self.micSize))
                 .disabled((recording.busy && !live) || session.isBusy)
                 .accessibilityLabel(live ? L.t("停止錄音", "Stop recording") : L.t("開始錄音", "Start recording"))
                 .accessibilityIdentifier("coach-record")
             }
-            .frame(height: 150)
+            .frame(width: Self.micSize + 30, height: Self.micSize + 30)
+                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+            }
             if live {
                 CoachLevelMeter(level: Double(recording.level), reduceMotion: reduceMotion)
                     .accessibilityElement()
@@ -319,20 +340,12 @@ struct SpeakingAnswerPanel: View {
                     .contentTransition(.numericText(value: recording.seconds))
                     .accessibilityIdentifier("coach-recording-duration")
             }
-            Text(live ? L.t("說完再按一下", "Tap again when you're done") : L.t("按一下開始說", "Tap and say your answer"))
-                .font(.headline)
+            Text(live ? L.t("說完再按一下", "Tap again when you're done")
+                 : L.t("按一下開始說，或點鍵盤打字", "Tap to speak, or the keyboard to type"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
                 .contentTransition(.opacity)
-            if !live {
-                Button {
-                    typing = true
-                    answerFocused = true
-                } label: {
-                    Text(L.t("不想說出來？改用打字", "Rather not speak? Type instead"))
-                        .font(.subheadline.weight(.semibold))
-                }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("coach-type-instead")
-            }
             recorderMessages
         }
         .frame(maxWidth: .infinity)
@@ -377,8 +390,6 @@ struct SpeakingAnswerPanel: View {
             HStack(alignment: .bottom, spacing: 0) {
                 Spacer(minLength: 48)
                 answerEditor()
-                    .frame(minHeight: 44, maxHeight: 200)
-                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(Palette.accent.opacity(answerFocused ? 0.2 : 0.14), in: BubbleShape(tail: .trailing))
@@ -386,32 +397,6 @@ struct SpeakingAnswerPanel: View {
                         BubbleShape(tail: .trailing)
                             .stroke(Palette.accent.opacity(answerFocused ? 0.5 : 0), lineWidth: 1.5)
                     }
-            }
-            // While typing, Check sits right under the bubble: the chat keeps its
-            // end in view, and on a small phone (iPhone SE) the space left above
-            // the keyboard was too short to show it above the bubble.
-            if answerFocused {
-                HStack(spacing: 16) {
-                    Spacer()
-                    if provider.availability == .ready, hasText, !session.isWorking, !pendingSubmission {
-                        Button {
-                            guard canSubmitAnswer else { return }
-                            needsTranscriptReview = false
-                            submit()
-                        } label: {
-                            Label(L.t("批改", "Check"), systemImage: "sparkles")
-                                .font(.subheadline.weight(.bold))
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(!canSubmitAnswer)
-                        .accessibilityIdentifier("coach-submit")
-                    }
-                    Button { dismissKeyboard() } label: { Image(systemName: "keyboard.chevron.compact.down") }
-                        .buttonStyle(.borderless)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityLabel(L.t("收起鍵盤", "Dismiss keyboard"))
-                        .accessibilityIdentifier("coach-keyboard-done")
-                }
             }
             padTools
             padStatus
@@ -457,35 +442,9 @@ struct SpeakingAnswerPanel: View {
 
     /// Replay, record again, and whether the target word was used.
     private var padTools: some View {
-        HStack(spacing: 10) {
-            if recording.hasRecording {
-                Button { recording.togglePlayback() } label: {
-                    Image(systemName: recording.state == .playing ? "stop.fill" : "play.fill")
-                        .contentTransition(.symbolEffect(.replace))
-                }
-                .buttonStyle(CoachDiscStyle(tint: Palette.accent))
-                .disabled(recording.busy && recording.state != .playing)
-                .accessibilityLabel(recording.state == .playing ? L.t("停止回放", "Stop playback") : L.t("回放", "Play"))
-                .accessibilityIdentifier("coach-play-recording")
-            }
-            Button {
-                if live { recording.stop() }
-                else { beginRecording() }
-            } label: {
-                Image(systemName: live ? "stop.fill" : (recording.hasRecording ? "arrow.counterclockwise" : "mic.fill"))
-                    .contentTransition(.symbolEffect(.replace))
-            }
-            .buttonStyle(CoachDiscStyle(tint: live ? Palette.miss : Palette.accent))
-            .disabled((recording.busy && !live) || session.isBusy)
-            .accessibilityLabel(live ? L.t("停止錄音", "Stop recording") : recording.hasRecording ? L.t("重錄", "Record again") : L.t("錄音", "Record"))
-            .accessibilityIdentifier("coach-retake")
-            if live {
-                Text("\(Int(recording.seconds))s")
-                    .font(.subheadline.weight(.semibold)).monospacedDigit()
-                    .foregroundStyle(Palette.miss)
-                    .accessibilityIdentifier("coach-recording-duration")
-            }
-            Spacer(minLength: 4)
+        // On the learner's side under their bubble: whether the word was
+        // used, then replay, record again and Check, as a chat's send key.
+        VStack(alignment: .trailing, spacing: 8) {
             if let reflection, hasText {
                 if answerEchoesQuestion {
                     Label(L.t("像是把題目念了一遍", "Sounds like the question"), systemImage: "exclamationmark.circle")
@@ -504,6 +463,98 @@ struct SpeakingAnswerPanel: View {
                         }
                         .accessibilityIdentifier("coach-answer-check")
                 }
+            }
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
+                if live {
+                    Text("\(Int(recording.seconds))s")
+                        .font(.subheadline.weight(.semibold)).monospacedDigit()
+                        .foregroundStyle(Palette.miss)
+                        .accessibilityIdentifier("coach-recording-duration")
+                }
+                if recording.hasRecording, !answerFocused {
+                    Button { recording.togglePlayback() } label: {
+                        Image(systemName: recording.state == .playing ? "stop.fill" : "play.fill")
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                    .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 36))
+                    .transition(Self.toolArrival)
+                    .disabled(recording.busy && recording.state != .playing)
+                    .accessibilityLabel(recording.state == .playing ? L.t("停止回放", "Stop playback") : L.t("回放", "Play"))
+                    .accessibilityIdentifier("coach-play-recording")
+                }
+                // Typing needs no record key; it comes back with the keyboard gone.
+                if !answerFocused || live {
+                Button {
+                    if live { recording.stop() }
+                    else { beginRecording() }
+                } label: {
+                    Image(systemName: live ? "stop.fill" : (recording.hasRecording ? "arrow.counterclockwise" : "mic.fill"))
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .buttonStyle(CoachDiscStyle(tint: live ? Palette.miss : Palette.accent, size: 36))
+                .transition(Self.toolArrival)
+                .disabled((recording.busy && !live) || session.isBusy)
+                .accessibilityLabel(live ? L.t("停止錄音", "Stop recording") : recording.hasRecording ? L.t("重錄", "Record again") : L.t("錄音", "Record"))
+                .accessibilityIdentifier("coach-retake")
+                }
+                if answerFocused {
+                    // Typing: put the keyboard away, on the same row as Check.
+                    Button { dismissKeyboard() } label: { Image(systemName: "keyboard.chevron.compact.down") }
+                        .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 36))
+                        .accessibilityLabel(L.t("收起鍵盤", "Dismiss keyboard"))
+                        .accessibilityIdentifier("coach-keyboard-done")
+                        .transition(Self.toolArrival)
+                }
+                checkKey
+            }
+        }
+        // Each key comes in when it is of use and goes when it is not.
+        .animation(reduceMotion ? nil : Motion.reveal, value: answerFocused)
+        .animation(reduceMotion ? nil : Motion.reveal, value: hasText)
+        .animation(reduceMotion ? nil : Motion.reveal, value: recording.hasRecording)
+        .animation(reduceMotion ? nil : Motion.reveal, value: askedForThisAnswer)
+    }
+
+    /// How a key of the tools row arrives: it grows in from small.
+    private static let toolArrival = AnyTransition.opacity.combined(with: .scale(scale: 0.6))
+
+    /// Check, as the chat's send key: strong for a new answer, quiet for one
+    /// already checked, and with Premium's mark where it leads to subscribing.
+    @ViewBuilder
+    private var checkKey: some View {
+        if hasText, !session.isWorking, !pendingSubmission {
+            if provider.availability == .ready {
+                Button {
+                    guard canSubmitAnswer else { return }
+                    needsTranscriptReview = false
+                    submit()
+                } label: {
+                    Label(askedForThisAnswer ? L.t("再批改", "Check again") : L.t("批改", "Check"),
+                          systemImage: askedForThisAnswer ? "arrow.clockwise" : "sparkles")
+                }
+                .buttonStyle(ChatSendStyle(prominent: !askedForThisAnswer))
+                .disabled(!canSubmitAnswer)
+                .transition(Self.toolArrival)
+                .accessibilityIdentifier("coach-submit")
+            } else if premiumUnlocksChecking, !answerFocused {
+                Button {
+                    needsTranscriptReview = false
+                    checkAfterSubscribing = true
+                    Speaker.shared.stop()
+                    paywall = .speakingCoach
+                } label: {
+                    HStack(spacing: 6) {
+                        Label(L.t("批改", "Check"), systemImage: "sparkles")
+                        Text("Premium")
+                            .font(.caption2.weight(.heavy))
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(.white.opacity(0.25), in: Capsule())
+                    }
+                }
+                .buttonStyle(ChatSendStyle(prominent: true))
+                .disabled(answer.count > SpeakingCoach.maximumAnswerCharacters)
+                .accessibilityIdentifier("coach-premium-check")
             }
         }
     }
@@ -557,40 +608,44 @@ struct SpeakingAnswerPanel: View {
     private var checkArea: some View {
         if provider.availability == .ready {
             if session.isWorking || pendingSubmission {
-                HStack(spacing: 8) {
-                    if pendingSubmission || reduceMotion {
-                        ProgressView()
-                    } else {
-                        Image(systemName: "sparkles")
-                            .foregroundStyle(Palette.accent)
-                            .symbolEffect(.variableColor.iterative.reversing, options: .repeating)
-                            .accessibilityHidden(true)
+                // The cat at work, as a message on its side of the chat.
+                HStack(alignment: .center, spacing: 8) {
+                    Mascot(mood: .thinking, size: 34)
+                        .accessibilityHidden(true)
+                    HStack(spacing: 8) {
+                        if pendingSubmission || reduceMotion {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "sparkles")
+                                .foregroundStyle(Palette.accent)
+                                .symbolEffect(.variableColor.iterative.reversing, options: .repeating)
+                                .accessibilityHidden(true)
+                        }
+                        Text(pendingSubmission ? L.t("正在完成輸入…", "Finishing input…") : L.t("傻貓批改中…", "Silly Cat is checking…"))
+                            .font(.subheadline)
                     }
-                    Text(pendingSubmission ? L.t("正在完成輸入…", "Finishing input…") : L.t("傻貓批改中…", "Silly Cat is checking…"))
-                        .font(.subheadline)
-                    Spacer()
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(Palette.fill, in: BubbleShape(tail: .leading))
+                    Spacer(minLength: 8)
                     Button(L.t("取消", "Cancel")) { pendingSubmission = false; session.cancel() }
+                        .font(.subheadline.weight(.semibold))
                         .buttonStyle(.borderless)
+                        .frame(minHeight: 44)
                         .accessibilityIdentifier("coach-cancel")
                 }
-                .frame(minHeight: 44)
-            } else if hasText, !answerFocused {
-                Button {
-                    guard canSubmitAnswer else { return }
-                    needsTranscriptReview = false
-                    submit()
-                } label: {
-                    Label(askedForThisAnswer ? L.t("再批改一次", "Check again") : L.t("批改", "Check my answer"),
-                          systemImage: askedForThisAnswer ? "arrow.clockwise" : "sparkles")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                }
-                .modifier(CheckKey(again: askedForThisAnswer))
-                .disabled(!canSubmitAnswer)
-                .accessibilityIdentifier("coach-submit")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .transition(.opacity)
             }
         } else if premiumUnlocksChecking {
-            if hasText, !answerFocused { premiumCheckKey }
+            if hasText, !answerFocused {
+                Text(premiumNote)
+                    .font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .accessibilityIdentifier("coach-premium-note")
+            }
         } else if hasText || recording.hasRecording {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .top) {
@@ -623,36 +678,6 @@ struct SpeakingAnswerPanel: View {
     private var premiumUnlocksChecking: Bool {
         provider.availability != .paused && !plus.subscribed
             && IntelligenceSettings.shared.coachAllowed && IntelligenceSettings.shared.cloudOffered
-    }
-
-    private var premiumCheckKey: some View {
-        VStack(spacing: 8) {
-            Button {
-                needsTranscriptReview = false
-                checkAfterSubscribing = true
-                Speaker.shared.stop()
-                paywall = .speakingCoach
-            } label: {
-                HStack(spacing: 8) {
-                    Label(L.t("批改", "Check my answer"), systemImage: "sparkles")
-                    Text("Premium")
-                        .font(.caption.weight(.heavy))
-                        .padding(.horizontal, 7).padding(.vertical, 2)
-                        .background(.white.opacity(0.25), in: Capsule())
-                }
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-            }
-            .prominentAction()
-            .disabled(answer.count > SpeakingCoach.maximumAnswerCharacters)
-            .accessibilityIdentifier("coach-premium-check")
-            Text(premiumNote)
-                .font(.footnote).foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("coach-premium-note")
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private var premiumNote: String {
@@ -768,10 +793,9 @@ struct SpeakingAnswerPanel: View {
                 SpeakButton(text: feedback.followUp, language: answerLanguage).disabled(recording.busy)
             }
             Button { answerFollowUp(feedback.followUp, translation: feedback.followUpTranslation) } label: {
-                Label(L.t("回答這個追問", "Answer this follow-up"), systemImage: "mic.fill")
-                    .font(.subheadline.weight(.semibold))
+                Label(L.t("回答這個追問", "Answer this follow-up"), systemImage: "arrowshape.turn.up.left.fill")
             }
-            .modifier(CheckKey(again: true))
+            .buttonStyle(ChatSendStyle(prominent: false))
             .fixedSize()
             .disabled(recording.busy || session.isBusy)
             .accessibilityIdentifier("coach-answer-follow-up")
@@ -906,11 +930,34 @@ struct SpeakingAnswerPanel: View {
 }
 
 /// The Check key: prominent the first time, quieter for "check again".
-private struct CheckKey: ViewModifier {
-    var again: Bool
+/// A chat's send key: a capsule in the accent for a new answer, a quiet
+/// tint for one already checked. It keeps a 44-point target.
+private struct ChatSendStyle: ButtonStyle {
+    var prominent: Bool
 
-    func body(content: Content) -> some View {
-        if again { content.secondaryAction() } else { content.prominentAction() }
+    func makeBody(configuration: Configuration) -> some View {
+        ChatSendKey(configuration: configuration, prominent: prominent)
+    }
+}
+
+private struct ChatSendKey: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let configuration: ButtonStyleConfiguration
+    let prominent: Bool
+
+    var body: some View {
+        configuration.label
+            .font(.subheadline.weight(.bold))
+            .lineLimit(1)
+            .foregroundStyle(prominent ? Color.white : Palette.accent)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 38)
+            .background(prominent ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(Palette.accent.opacity(0.14)), in: Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.45)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .frame(minHeight: 44)
+            .contentShape(Capsule())
     }
 }
 

@@ -60,11 +60,11 @@ struct LearningPathView: View {
     /// read: cards, writing, a quiz and speaking, all on its own words.
     private func reviewActions(_ index: Int) -> [WarmAction] {
         [
-            WarmAction(title: L.t("翻卡複習", "Flashcards"), icon: "rectangle.on.rectangle.angled",
+            WarmAction(title: L.t("翻卡", "Cards"), icon: "rectangle.on.rectangle.angled",
                        identifier: "path-review-cards") { review(index) },
-            WarmAction(title: model.studyMode == .english ? L.t("拼字", "Spelling") : L.t("寫寫看", "Writing"), icon: "pencil.line",
+            WarmAction(title: model.studyMode == .english ? L.t("拼字", "Spelling") : L.t("寫字", "Writing"), icon: "pencil.line",
                        identifier: "path-review-spelling") { scoped(index, .spelling) },
-            WarmAction(title: L.t("小測驗", "Quiz"), icon: "checklist",
+            WarmAction(title: L.t("考考看", "Quiz"), icon: "checklist",
                        identifier: "path-review-quiz") { scoped(index, .quickExam) },
             WarmAction(title: L.t("開放式問答", "Open questions"), icon: "mic.fill",
                        detail: L.t("用這一章的字回答", "Answer with this chapter's words"),

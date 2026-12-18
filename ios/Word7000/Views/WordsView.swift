@@ -102,6 +102,8 @@ struct WordsView: View {
         }
         .warmList()
         .navigationTitle(L.tabWords)
+        // A large title, as on Practice, Language learning and Me.
+        .navigationBarTitleDisplayMode(.large)
         .navigationDestination(for: WordEntry.self) { word in
             WordDetailView(word: word)
         }

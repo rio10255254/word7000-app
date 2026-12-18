@@ -369,7 +369,7 @@ struct SpellingSessionView: View {
                     .popIn(delay: 0.5)
             }
             .entrance(0)
-            Text(L.t("拼字練習完成", "Writing complete")).font(.display(.title, weight: .bold))
+            Text(L.t("拼字完成！", "Writing done!")).font(.display(.title, weight: .bold))
                 .entrance(1)
             Text(missedIds.isEmpty ? L.quizPerfect : L.quizMissedHint(missedIds.count))
                 .foregroundStyle(.secondary)

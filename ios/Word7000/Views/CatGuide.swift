@@ -30,7 +30,7 @@ enum GuideStep: String, CaseIterable, Sendable {
     /// without it.
     func line(plus: Bool) -> String {
         switch self {
-        case .quiz: L.t("背完了？來個小測驗，看你是真記得還是假記得。", "Done? Quick quiz: let's see if it actually stuck.")
+        case .quiz: L.t("背完了？來選選看意思，看你是真記得還是假記得。", "Done? Pick a few meanings: let's see if it actually stuck.")
         case .speaking: L.t("光認得不夠，開口說說看。點這裡，我聽著。", "Recognizing isn't enough. Say it out loud; tap here, I'm listening.")
         case .spelling: L.t("拼得出來才算真的會。來拼拼看？", "Write it in Chinese and you really know it. Characters or pinyin, give it a go?")
         case .exam: plus

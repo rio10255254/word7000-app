@@ -717,7 +717,7 @@ private struct ProfileCard: View {
         } label: {
             // "Manage subscription" was cut short beside Sign in: here it is
             // "Subscription" (the Chinese 管理訂閱 fits).
-            Label(paying ? L.t("管理訂閱", "Subscription") : plus.access == .expired ? P.unlockPlus : P.upgradePlus, systemImage: "sparkles")
+            Label(paying ? L.t("管理訂閱", "Subscription") : P.upgradePlus, systemImage: "sparkles")
                 .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity)
         }

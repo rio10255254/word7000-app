@@ -398,31 +398,6 @@ struct SpeakingAnswerPanel: View {
                             .stroke(Palette.accent.opacity(answerFocused ? 0.5 : 0), lineWidth: 1.5)
                     }
             }
-            // While typing, Check sits right under the bubble: the chat keeps its
-            // end in view, and on a small phone (iPhone SE) the space left above
-            // the keyboard was too short to show it above the bubble.
-            if answerFocused {
-                HStack(spacing: 16) {
-                    Spacer()
-                    if provider.availability == .ready, hasText, !session.isWorking, !pendingSubmission {
-                        Button {
-                            guard canSubmitAnswer else { return }
-                            needsTranscriptReview = false
-                            submit()
-                        } label: {
-                            Label(L.t("批改", "Check"), systemImage: "sparkles")
-                        }
-                        .buttonStyle(ChatSendStyle(prominent: true))
-                        .disabled(!canSubmitAnswer)
-                        .accessibilityIdentifier("coach-submit")
-                    }
-                    Button { dismissKeyboard() } label: { Image(systemName: "keyboard.chevron.compact.down") }
-                        .buttonStyle(.borderless)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityLabel(L.t("收起鍵盤", "Dismiss keyboard"))
-                        .accessibilityIdentifier("coach-keyboard-done")
-                }
-            }
             padTools
             padStatus
             checkArea
@@ -518,6 +493,13 @@ struct SpeakingAnswerPanel: View {
                 .disabled((recording.busy && !live) || session.isBusy)
                 .accessibilityLabel(live ? L.t("停止錄音", "Stop recording") : recording.hasRecording ? L.t("重錄", "Record again") : L.t("錄音", "Record"))
                 .accessibilityIdentifier("coach-retake")
+                if answerFocused {
+                    // Typing: put the keyboard away, on the same row as Check.
+                    Button { dismissKeyboard() } label: { Image(systemName: "keyboard.chevron.compact.down") }
+                        .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 36))
+                        .accessibilityLabel(L.t("收起鍵盤", "Dismiss keyboard"))
+                        .accessibilityIdentifier("coach-keyboard-done")
+                }
                 checkKey
             }
         }
@@ -527,7 +509,7 @@ struct SpeakingAnswerPanel: View {
     /// already checked, and with Premium's mark where it leads to subscribing.
     @ViewBuilder
     private var checkKey: some View {
-        if hasText, !answerFocused, !session.isWorking, !pendingSubmission {
+        if hasText, !session.isWorking, !pendingSubmission {
             if provider.availability == .ready {
                 Button {
                     guard canSubmitAnswer else { return }
@@ -540,7 +522,7 @@ struct SpeakingAnswerPanel: View {
                 .buttonStyle(ChatSendStyle(prominent: !askedForThisAnswer))
                 .disabled(!canSubmitAnswer)
                 .accessibilityIdentifier("coach-submit")
-            } else if premiumUnlocksChecking {
+            } else if premiumUnlocksChecking, !answerFocused {
                 Button {
                     needsTranscriptReview = false
                     checkAfterSubscribing = true

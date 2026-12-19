@@ -327,6 +327,32 @@ final class SpeakingCoachTests: XCTestCase {
         }
     }
 
+    /// Learning Chinese without Premium: "Check · Premium" is the longest key,
+    /// and comes with replay and record again after a take; none of its
+    /// words may be squeezed away.
+    func testPremiumCheckKeyReadsWellWhenLearningChinese() {
+        for large in [false, true] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-uiTestingReset", "-uiTestingLight", "-uiTestingSampleProgress", "-uiTestingFakePlans",
+                                   "-uiTestingCoach", "unavailable", "-uiTestingRecording", "-uiTestingChineseMode"]
+            if large { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"] }
+            app.launch()
+            XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
+            openSpeaking(app)
+            tap(app.buttons["coach-record"], in: app)
+            app.buttons["coach-record"].tap()
+            let premium = app.buttons["coach-premium-check"]
+            reveal(premium, in: app)
+            XCTAssertTrue(app.buttons["coach-play-recording"].exists, "A take brings replay beside the key")
+            for key in [app.buttons["coach-play-recording"], app.buttons["coach-retake"]] where key.exists {
+                XCTAssertFalse(key.frame.intersects(premium.frame), "\(key.identifier) overlaps Check")
+            }
+            XCTAssertLessThanOrEqual(premium.frame.maxX, app.frame.maxX)
+            snapshot(app, "coach-zh-learner-premium-check" + (large ? "-xxxl" : ""))
+            app.terminate()
+        }
+    }
+
     func testNativeRecorderPermissionTimerPlaybackAndCleanup() {
         let app = launch(englishUI: true)
         openSpeaking(app)

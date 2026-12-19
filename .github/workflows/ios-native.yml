@@ -287,6 +287,13 @@ jobs:
           xcrun simctl spawn "$SIMULATOR_UDID" log show --last 10m --style compact \
             --predicate 'process CONTAINS "Photos" OR process CONTAINS "photolibrary"' \
             > "$RUNNER_TEMP/screenshots/photos-system.log" 2>/dev/null || true
+          # A test that ends with the app gone needs the crash report to say why.
+          for report in "$HOME"/Library/Logs/DiagnosticReports/Word7000*; do
+            [ -f "$report" ] && cp "$report" "$RUNNER_TEMP/screenshots/crash-$(basename "$report").txt"
+          done
+          xcrun simctl spawn "$SIMULATOR_UDID" log show --last 10m --style compact \
+            --predicate 'process == "Word7000" AND (messageType == error OR messageType == fault)' \
+            > "$RUNNER_TEMP/screenshots/app-errors.log" 2>/dev/null || true
           ls -la "$RUNNER_TEMP/screenshots"
           tail -n 80 "$RUNNER_TEMP/xcodebuild.log" > "$RUNNER_TEMP/screenshots/xcodebuild-tail.txt" 2>/dev/null || true
           grep -E "error:" "$RUNNER_TEMP/xcodebuild.log" | head -100 > "$RUNNER_TEMP/screenshots/errors.txt" 2>/dev/null || true

@@ -42,10 +42,13 @@ struct Mascot: View {
     /// when it began, in `timeIntervalSinceReferenceDate` seconds.
     var antic: MascotAntic? = nil
     var anticStart: Double = 0
+    /// Sits still, like under Reduce Motion: beside a text box in a Form,
+    /// where iOS 18 would lay the box out off the main thread while drawing it.
+    var still = false
 
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     /// Still under Reduce Motion, and for the store art's cut-outs.
-    private var reduceMotion: Bool { systemReduceMotion || AppRuntime.mascotPoster != nil }
+    private var reduceMotion: Bool { still || systemReduceMotion || AppRuntime.mascotPoster != nil }
     @Environment(\.colorScheme) private var colorScheme
     /// Hops of its own, when it turns happy or starts cheering.
     @State private var moodHops = 0

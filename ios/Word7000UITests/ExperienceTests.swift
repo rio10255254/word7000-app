@@ -478,7 +478,11 @@ final class ExperienceTests: XCTestCase {
         text.typeText("The card froze on the second word")
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: send)
         // The toolbar's button can take a moment to catch up with the text on a busy simulator.
-        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 15), .completed, "writing something lets it be sent")
+        if XCTWaiter.wait(for: [enabled], timeout: 15) != .completed {
+            snapshot(app, "report-problem-stuck")
+            XCTFail("writing something lets it be sent — app state \(app.state.rawValue), text \(String(describing: text.value)), keyboards \(app.keyboards.count)\n\(app.debugDescription)")
+            return
+        }
         snapshot(app, "report-problem")
         app.buttons["report-close"].tap()
         XCTAssertTrue(report.waitForExistence(timeout: 5))

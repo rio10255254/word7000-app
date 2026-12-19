@@ -313,6 +313,11 @@ final class SpeakingCoachTests: XCTestCase {
             let check = app.buttons["coach-submit"]
             reveal(check, in: app)
             XCTAssertTrue(check.label.contains("Check"), check.label)
+            // Replay and record again sit beside Check, never over it.
+            for key in [app.buttons["coach-play-recording"], app.buttons["coach-retake"]] where key.exists {
+                XCTAssertFalse(key.frame.intersects(check.frame), "\(key.identifier) overlaps Check")
+            }
+            XCTAssertLessThanOrEqual(check.frame.maxX, app.frame.maxX)
             snapshot(app, "coach-zh-learner-check" + (large ? "-xxxl" : ""))
             tap(check, in: app)
             XCTAssertTrue(app.staticTexts["coach-rewrite"].waitForExistence(timeout: 5))

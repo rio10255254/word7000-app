@@ -189,6 +189,18 @@ public struct SupabaseError: Error, Equatable, Sendable {
         return lower.range(of: #"already (linked|registered)|identity.*another user"#, options: .regularExpression) != nil
     }
 
+    /// Linking a guest to Sign in with Apple found the account already there:
+    /// the Apple ID belongs to another user ("identity_already_exists"), or its
+    /// email does ("email_exists": "A user with this email address has already
+    /// been registered", e.g. an account made with Google or email in the old
+    /// app). Either way the answer is to sign into that account instead.
+    public var isAccountAlreadyThere: Bool {
+        if isIdentityAlreadyLinked { return true }
+        if code == "email_exists" || code == "user_already_exists" { return true }
+        let lower = message.lowercased()
+        return lower.range(of: #"already (been )?registered|already exists"#, options: .regularExpression) != nil
+    }
+
     static func from(status: Int, data: Data) -> SupabaseError {
         let object = (try? JSONDecoder().decode([String: JSONValue].self, from: data)) ?? [:]
         func text(_ key: String) -> String? {

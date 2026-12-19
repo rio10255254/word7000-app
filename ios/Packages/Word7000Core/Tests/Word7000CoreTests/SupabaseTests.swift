@@ -130,6 +130,20 @@ final class SupabaseTests: XCTestCase {
         }
     }
 
+    func testAnAppleIDWhoseEmailIsTakenCountsAsAnExistingAccount() {
+        // What GoTrue answers when a guest links an Apple ID whose email
+        // already belongs to an account (made with Google or email earlier).
+        let taken = SupabaseError.from(status: 400, data: Data(#"{"code":400,"error_code":"email_exists","msg":"A user with this email address has already been registered"}"#.utf8))
+        XCTAssertEqual(taken.code, "email_exists")
+        XCTAssertTrue(taken.isAccountAlreadyThere)
+        XCTAssertFalse(taken.isIdentityAlreadyLinked)
+        XCTAssertTrue(SupabaseError(status: 422, code: nil, message: "User already registered").isAccountAlreadyThere)
+        XCTAssertTrue(SupabaseError(status: 422, code: "identity_already_exists", message: "Identity is already linked").isAccountAlreadyThere)
+        XCTAssertTrue(SupabaseError(status: 400, code: nil, message: "A user with this email address has already been registered").isAccountAlreadyThere)
+        XCTAssertFalse(SupabaseError(status: 400, code: "bad_jwt", message: "invalid JWT").isAccountAlreadyThere)
+        XCTAssertFalse(SupabaseError(status: 500, code: nil, message: "HTTP 500").isAccountAlreadyThere)
+    }
+
     func testOAuthCallbackParsing() {
         let url = URL(string: "word7000://auth/callback?code=c1#access_token=a&refresh_token=r&error_description=Nope%20here")!
         let parsed = AuthCallback(url: url)

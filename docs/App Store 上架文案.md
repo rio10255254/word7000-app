@@ -70,11 +70,12 @@ AI 家教（口說批改、單字解說與提問、AI 拍照掃描、學習分�
 **這個版本的新功能**（4000 字內）
 更輕鬆上手：
 ・第一次使用的程度測驗不再考拼字，不想測也可以直接跳過
-・練口說時可以選情境對話或開放式問答
+・練口說時可以選情境對話或開放式問答，對話都改成聊天室的樣子
 ・讀完的章節也能用翻卡、拼字、測驗、口說四種方式複習
 ・跟讀時翻譯按鈕更好找
 ・拍照掃描會顯示是線上 AI 還是手機在讀，表頭不會再被當成單字
 ・修正單字卡偶爾卡住、按鈕按不下去的問題
+・修正之前登入過的人再用 Apple 登入時，顯示帳號已被註冊的問題
 
 ## English (U.S.)
 
@@ -140,11 +141,12 @@ Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 **What's New** (4000)
 Easier to get going:
 • The first-launch level check has no spelling, and you can skip it outright
-• Speaking lets you choose a role-play or open questions
+• Speaking lets you choose a role-play or open questions, now laid out as a chat
 • Chapters you've read can be reviewed with cards, spelling, a quiz or speaking
 • The translation key on a speaking turn is easier to spot
 • Photo scanning says whether online AI or your iPhone is reading, and headings are no longer read as words
 • Fixed flashcards that sometimes got stuck with keys that would not respond
+• Fixed Sign in with Apple saying "already registered" for people who had signed in before
 
 ## 給審查人員的說明（App Review Notes）
 

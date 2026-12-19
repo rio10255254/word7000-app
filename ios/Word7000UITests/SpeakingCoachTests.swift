@@ -297,6 +297,31 @@ final class SpeakingCoachTests: XCTestCase {
         XCTAssertFalse(app.buttons["coach-play-recording"].exists, "A new question starts without the old take")
     }
 
+    /// Learning Chinese: the Check key keeps its words readable beside replay
+    /// and record again, before and after checking, also with large text.
+    func testCheckKeyReadsWellWhenLearningChinese() {
+        for large in [false, true] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-uiTestingReset", "-uiTestingLight", "-uiTestingSampleProgress", "-uiTestingFakePlans",
+                                   "-uiTestingCoach", "success", "-uiTestingRecording", "-uiTestingChineseMode"]
+            if large { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"] }
+            app.launch()
+            XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
+            openSpeaking(app)
+            tap(app.buttons["coach-record"], in: app)
+            app.buttons["coach-record"].tap()
+            let check = app.buttons["coach-submit"]
+            reveal(check, in: app)
+            XCTAssertTrue(check.label.contains("Check"), check.label)
+            snapshot(app, "coach-zh-learner-check" + (large ? "-xxxl" : ""))
+            tap(check, in: app)
+            XCTAssertTrue(app.staticTexts["coach-rewrite"].waitForExistence(timeout: 5))
+            reveal(check, in: app, scrollingUp: true)
+            snapshot(app, "coach-zh-learner-check-again" + (large ? "-xxxl" : ""))
+            app.terminate()
+        }
+    }
+
     func testNativeRecorderPermissionTimerPlaybackAndCleanup() {
         let app = launch(englishUI: true)
         openSpeaking(app)

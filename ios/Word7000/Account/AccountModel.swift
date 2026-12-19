@@ -462,13 +462,22 @@ final class AccountModel {
         do {
             var newSession: AuthSession
             if let current = session, current.user.anonymous {
-                let guest = try await validSession(client: client, current)
-                do {
-                    newSession = try await client.signInWithIdToken(provider: "apple", idToken: idToken, nonce: rawNonce, accessToken: authorizationCode, linkTo: guest)
-                } catch let error as SupabaseError where error.isIdentityAlreadyLinked {
-                    // This Apple ID already has an account: the guest's progress moves
-                    // into it, so the guest no longer counts as a person of its own.
-                    try? await client.retireGuest(session: guest)
+                // A guest whose sign-in can no longer be refreshed (gone, or
+                // signed out elsewhere) is no reason to fail: sign in plainly.
+                let guest = try? await validSession(client: client, current)
+                if let guest {
+                    do {
+                        newSession = try await client.signInWithIdToken(provider: "apple", idToken: idToken, nonce: rawNonce, accessToken: authorizationCode, linkTo: guest)
+                    } catch let error as SupabaseError where error.isAccountAlreadyThere {
+                        // This Apple ID (or its email) already has an account, e.g.
+                        // someone signing in again after signing out or reinstalling:
+                        // sign into that account and carry the guest's progress over.
+                        newSession = try await client.signInWithIdToken(provider: "apple", idToken: idToken, nonce: rawNonce, accessToken: authorizationCode)
+                        // The guest no longer counts as a person of its own, unless
+                        // it turned out to be the very account (already linked).
+                        if newSession.user.id != guest.user.id { try? await client.retireGuest(session: guest) }
+                    }
+                } else {
                     newSession = try await client.signInWithIdToken(provider: "apple", idToken: idToken, nonce: rawNonce, accessToken: authorizationCode)
                 }
             } else {
@@ -491,12 +500,27 @@ final class AccountModel {
                 _ = try? await client.storeAppleAuthorizationCode(authorizationCode, session: newSession)
             }
         } catch {
-            fail(error, fallback: A.appleFailed)
+            Usage.log("sign_in_failed", "server_\((error as? SupabaseError)?.code ?? "\((error as? SupabaseError)?.status ?? 0)")")
+            failSigningIn(error)
         }
     }
 
     private func fail(_ error: Error, fallback: String) {
         let text = (error as? SupabaseError)?.message ?? fallback
+        status = .error(text)
+        message = text
+    }
+
+    /// The server's own words are English and technical: say what they mean.
+    private func failSigningIn(_ error: Error) {
+        let text: String
+        if let error = error as? SupabaseError {
+            text = error.isAccountAlreadyThere ? A.appleAccountConflict : A.appleFailed
+        } else if error is URLError {
+            text = A.appleOffline
+        } else {
+            text = A.appleFailed
+        }
         status = .error(text)
         message = text
     }
@@ -691,6 +715,8 @@ enum A {
     static var signingIn: String { L.t("登入中…", "Signing in…") }
     static var signInFailed: String { L.t("登入失敗，請再試一次", "Sign-in failed. Please try again.") }
     static var appleFailed: String { L.t("Apple 登入失敗，請再試一次", "Sign in with Apple failed. Please try again.") }
+    static var appleAccountConflict: String { L.t("這個 Apple ID 已經有單字貓帳號，但這次沒能接上。請再按一次「使用 Apple 登入」，會直接登入原本的帳號。", "This Apple ID already has a WordCat account, but signing in to it didn't finish. Tap Sign in with Apple again to sign in to that account.") }
+    static var appleOffline: String { L.t("沒有連上網路，Apple 登入沒有完成。連上網路後再試一次。", "You're offline, so Sign in with Apple didn't finish. Try again once you're online.") }
     static var appleUnavailable: String { L.t("Apple 登入沒有完成，請再按一次。一直不行的話，到「設定」確認已登入 Apple 帳號並連上網路。", "Sign in with Apple didn't finish. Try again; if it keeps failing, check you're signed in to your Apple Account in Settings and online.") }
     static var cancelled: String { L.t("已取消登入", "Sign-in cancelled") }
     static var signedOut: String { L.t("已登出", "Signed out") }

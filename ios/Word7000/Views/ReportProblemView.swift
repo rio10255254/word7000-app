@@ -73,20 +73,14 @@ struct ReportProblemView: View {
                 }
 
                 Section {
-                    ZStack(alignment: .topLeading) {
-                        if text.isEmpty {
-                            Text(L.t("發生了什麼事？在哪個畫面、做了什麼？", "What happened? On which screen, doing what?"))
-                                .foregroundStyle(Palette.tertiaryLabel)
-                                .padding(.top, 8)
-                                .padding(.leading, 5)
-                                .allowsHitTesting(false)
-                        }
-                        TextEditor(text: $text)
-                            .frame(minHeight: 120)
-                            .focused($typing)
-                            .scrollContentBackground(.hidden)
-                            .accessibilityIdentifier("report-text")
-                    }
+                    // A growing text field, not a TextEditor: on iOS 18 the
+                    // TextEditor in this Form was laid out off the main thread
+                    // while typing, and the app quit.
+                    TextField(L.t("發生了什麼事？在哪個畫面、做了什麼？", "What happened? On which screen, doing what?"),
+                              text: $text, axis: .vertical)
+                        .lineLimit(5...12)
+                        .focused($typing)
+                        .accessibilityIdentifier("report-text")
                     PhotosPicker(selection: $picked, maxSelectionCount: 3, matching: .images) {
                         Label(images.isEmpty ? L.t("附上截圖（選填）", "Add screenshots (optional)")
                                              : L.t("已附 \(images.count) 張截圖", "\(images.count) screenshots added"),

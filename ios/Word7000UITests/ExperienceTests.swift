@@ -472,13 +472,16 @@ final class ExperienceTests: XCTestCase {
         XCTAssertTrue(app.buttons["report-kind-0"].isSelected, "a bug by default")
         app.buttons["report-kind-2"].tap()
         XCTAssertTrue(app.buttons["report-kind-2"].isSelected)
-        let text = app.textViews["report-text"]
+        let text = app.descendants(matching: .any)["report-text"].firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 5))
         text.tap()
         text.typeText("The card froze on the second word")
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: send)
         // The toolbar's button can take a moment to catch up with the text on a busy simulator.
-        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 15), .completed, "writing something lets it be sent")
+        // On iOS 18 the app used to quit here, mid-typing (see ReportProblemView's cat).
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 15), .completed,
+                       "writing something lets it be sent (app state \(app.state.rawValue))")
+        XCTAssertEqual(app.state, .runningForeground, "typing a report keeps the app open")
         snapshot(app, "report-problem")
         app.buttons["report-close"].tap()
         XCTAssertTrue(report.waitForExistence(timeout: 5))

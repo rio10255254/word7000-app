@@ -26,6 +26,13 @@ final class TourTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["mascot-chat-input"].waitForExistence(timeout: 10))
         sleep(2)
         snap(app, "cat-chat")
+        // Typing beside the moving cat keeps the app open (it did not, on
+        // iOS 18, in the report sheet's Form).
+        let input = app.descendants(matching: .any)["mascot-chat-input"]
+        input.tap()
+        input.typeText("Hello cat, how are you today")
+        sleep(2)
+        XCTAssertEqual(app.state, .runningForeground, "typing to the cat keeps the app open")
     }
 
     private func tour(_ look: [String]) {

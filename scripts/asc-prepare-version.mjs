@@ -177,6 +177,30 @@ await step('App 資訊', async () => {
       done(`${locale}：名稱「${l.name}」、副標題「${l.subtitle}」、隱私權網址${row ? '已更新' : '已新增這個語言'}`);
     });
   }
+  // Questions Apple added to the age rating questionnaire after the first
+  // release. WordCat has neither: no dating or relationship content, and no
+  // location at all (the app never asks for it). Only unanswered questions
+  // are filled; an answer someone gave in App Store Connect is kept.
+  await step('年齡分級', async () => {
+    const age = (await get(`/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
+    const answers = { datingAndRelationships: [false, 'NONE'], sharedLocation: [false, 'NONE'] };
+    const open = Object.keys(answers).filter((key) => key in (age.attributes ?? {}) && age.attributes[key] === null);
+    if (!open.length) { skip('年齡分級：這兩題已經回答過'); return; }
+    for (const key of open) {
+      // The API gives no type for a new question: a yes/no one takes false, a
+      // how-often one takes NONE.
+      let saved = false, lastError;
+      for (const value of answers[key]) {
+        try {
+          await api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: { [key]: value } } });
+          done(`年齡分級：${key} 答「${value === false ? '否' : '無'}」`);
+          saved = true;
+          break;
+        } catch (error) { lastError = error; }
+      }
+      if (!saved) throw lastError;
+    }
+  });
 });
 
 // ---- Store text and screenshots per language ----------------------------------

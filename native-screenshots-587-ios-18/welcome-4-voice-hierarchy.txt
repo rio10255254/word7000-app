@@ -1,0 +1,120 @@
+Attributes: Application, 0x110f27680, pid: 72929, label: 'WordCat'
+Element subtree:
+ →Application, 0x110f27680, pid: 72929, label: 'WordCat'
+    Window (Main), 0x110f211f0, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x1017de160, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x1017b99c0, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x10179f4c0, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x1017b3120, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x1017b95a0, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x1017b9180, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x1017b8d60, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x1017a1a00, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x1017e8dc0, {{0.0, 0.0}, {375.0, 667.0}}
+                        Other, 0x1017cc190, {{0.0, 0.0}, {380.7, 667.0}}
+                          Image, 0x1017d10f0, {{0.0, 0.0}, {375.0, 667.0}}, label: 'PaperGrain'
+                          Image, 0x1017e7d40, {{265.3, 209.2}, {115.3, 376.0}}, label: 'PaperGrain'
+                          Image, 0x1017b9de0, {{16.0, 203.5}, {343.0, 371.5}}, label: 'PaperGrain'
+                          Other, 0x1017b9f00, {{16.0, 515.0}, {110.0, 60.0}}
+                          Other, 0x1017ba430, {{33.0, 189.8}, {64.0, 27.4}}
+                          StaticText, 0x1017ba550, {{36.0, 221.5}, {130.5, 18.0}}, label: '今天的單字 · 第 1 章'
+                          Other, 0x1017ba670, {{131.6, 247.6}, {111.8, 111.9}}, label: '今天 0 / 20 個字'
+                            Other, 0x1017ba790, {{131.6, 247.6}, {111.8, 111.8}}, value: 0%
+                            Image, 0x1017ba8b0, {{164.0, 284.0}, {46.5, 39.5}}, identifier: 'rectangle.on.rectangle.angled', label: '學習字卡'
+                            StaticText, 0x1017ba9d0, {{173.2, 333.7}, {28.5, 14.5}}, label: '0/20'
+                          StaticText, 0x1017baaf0, {{168.0, 367.5}, {39.0, 23.5}}, label: '翻卡'
+                          StaticText, 0x1017e8060, {{149.5, 397.0}, {76.0, 20.5}}, label: '20 個新字'
+                          Button, 0x1017e8180, {{48.2, 427.7}, {47.5, 61.3}}, identifier: 'today-node-cards', label: '翻卡'
+                            Image, 0x1017e82a0, {{60.1, 441.2}, {24.3, 20.5}}, identifier: 'rectangle.on.rectangle.angled', label: '學習字卡'
+                            StaticText, 0x1017e83c0, {{63.2, 478.5}, {17.0, 10.5}}, label: '翻卡'
+                          Button, 0x1017e84e0, {{127.0, 429.5}, {44.0, 59.5}}, identifier: 'today-spelling', label: '拼字'
+                            Image, 0x1017e8600, {{139.0, 443.0}, {18.5, 17.5}}, identifier: 'pencil.line', label: 'pencil.line'
+                            StaticText, 0x1017e8720, {{140.5, 478.5}, {17.0, 10.5}}, label: '拼字'
+                          Button, 0x1017e8840, {{204.5, 429.5}, {44.0, 59.5}}, identifier: 'today-quiz', label: '考考看'
+                            Image, 0x1017e8960, {{217.0, 443.5}, {19.0, 16.5}}, identifier: 'checklist', label: 'checklist'
+                            StaticText, 0x1017e8a80, {{213.5, 478.5}, {25.5, 10.5}}, label: '考考看'
+                          Button, 0x1017ce390, {{281.5, 429.5}, {44.0, 59.5}}, identifier: 'today-speaking', label: '口說'
+                            Image, 0x1017ce4b0, {{297.0, 442.5}, {13.5, 18.0}}, identifier: 'mic.fill', label: '麥克風'
+                            StaticText, 0x1017ce5d0, {{295.0, 478.5}, {17.0, 10.5}}, label: '口說'
+                          Button, 0x1017ce6f0, {{36.0, 501.0}, {303.0, 52.0}}, identifier: 'today-start', label: '開始翻卡'
+                            StaticText, 0x1017ce810, {{132.8, 515.0}, {77.0, 24.0}}, label: '開始翻卡'
+                            Image, 0x1017ce930, {{220.5, 519.0}, {19.5, 16.5}}, identifier: 'arrow.right', label: '向右'
+                          Button, 0x1017cea50, {{272.2, 146.7}, {75.6, 75.6}}, identifier: 'today-mascot', label: '傻貓'
+                            Other, 0x1017ceb70, {{272.2, 146.7}, {75.6, 75.6}}
+                          StaticText, 0x1017cec90, {{16.0, 28.0}, {80.0, 33.5}}, label: '晚安！'
+                          Image, 0x1017cedb0, {{17.0, 80.0}, {21.0, 17.0}}, identifier: 'sunset.fill', label: '日落'
+                          StaticText, 0x1017ceed0, {{43.0, 79.5}, {97.0, 18.0}}, label: '12月19日 週六'
+                          Button, 0x1017ceff0, {{226.0, 69.5}, {58.5, 38.0}}, identifier: 'today-streak', label: '連續 0 天'
+                            Button, 0x1017cf110, {{226.0, 69.5}, {58.5, 38.0}}, label: '0'
+                              Image, 0x1017cf230, {{226.0, 69.5}, {58.5, 38.0}}, label: 'PaperGrain'
+                              Image, 0x1017cf350, {{239.5, 79.0}, {15.0, 19.0}}, identifier: 'flame.fill', label: '火焰'
+                              StaticText, 0x1017cf470, {{260.0, 78.2}, {12.5, 20.5}}, label: '0'
+                          Button, 0x1017cf590, {{292.5, 69.5}, {66.5, 38.0}}, identifier: 'today-shelf', label: '已會 0 個字'
+                            Button, 0x1017cf6b0, {{292.5, 69.5}, {66.5, 38.0}}, label: '0'
+                              Image, 0x1017cf7d0, {{292.5, 69.5}, {66.5, 38.0}}, label: 'PaperGrain'
+                              Image, 0x1017cf8f0, {{306.5, 79.0}, {23.5, 19.0}}, identifier: 'books.vertical.fill', label: '書架'
+                              StaticText, 0x1017cfa10, {{336.0, 78.2}, {11.0, 20.5}}, label: '0'
+                TabBar, 0x1017cfb30, {{0.0, 618.0}, {375.0, 49.0}}, label: 'Tab Bar'
+                  Button, 0x1017cfc50, {{2.0, 619.0}, {90.0, 48.0}}, identifier: 'sun.max.fill', label: '今天', Selected
+                    Image, 0x1017cfd70, {{32.5, 621.5}, {29.0, 29.5}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                  Button, 0x1017cfe90, {{96.0, 619.0}, {90.0, 48.0}}, identifier: 'dumbbell.fill', label: '練習'
+                  Button, 0x1017cffb0, {{190.0, 619.0}, {89.0, 48.0}}, identifier: 'books.vertical.fill', label: '單字'
+                  Button, 0x1017d00d0, {{283.0, 619.0}, {90.0, 48.0}}, identifier: 'person.crop.circle.fill', label: '我'
+              Other, 0x1017d01f0, {{0.0, 20.0}, {375.0, 647.0}}
+      Other, 0x1017d0310, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x1017d0430, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x1017d0550, {{0.0, 0.0}, {375.0, 667.0}}
+            Image, 0x1017d0670, {{0.0, 0.0}, {375.0, 667.0}}, label: 'PaperGrain'
+            Button, 0x1017d0790, {{8.0, 20.0}, {44.0, 44.0}}, identifier: 'chevron.left', label: '上一步', Disabled
+            Other, 0x1017d08b0, {{60.0, 30.0}, {255.0, 24.2}}, label: '你的計畫', value: 20%
+              StaticText, 0x1017d09d0, {{105.8, 40.8}, {33.0, 13.5}}, label: '認識你'
+              StaticText, 0x1017d0af0, {{230.8, 40.8}, {44.0, 13.5}}, label: '你的計畫'
+            ScrollView, 0x1017d0c10, {{0.0, 64.0}, {375.0, 603.0}}
+              Other, 0x1017d0d30, {{0.0, 64.0}, {375.0, 941.5}}
+                StaticText, 0x1017e9500, {{120.0, 84.0}, {202.5, 86.5}}, label: '最後一件事：我的聲音可以更像真人。iPhone 的好聲音要你自己下載一次，免費。'
+                StaticText, 0x1017e9620, {{16.0, 202.5}, {343.0, 581.0}}, identifier: 'welcome-voice-steps', label: '1, 按下面的「打開設定」，會先到單字貓自己的頁面。按左上角「‹ 設定」回到最上層。, 設定, 單字貓, 2, 往下滑，點「輔助使用」, 輔助使用, 3, 點「朗讀內容」，再點「聲音」, 朗讀內容, 聲音, 4, 點「英文」→「Ava」，下載「優質」那個, Ava（優質）, 5, 回到單字貓。下載好我會自動換上，不用再設定。, 找不到？在設定最上面的搜尋欄打「朗讀內容」。檔案有點大，建議連 Wi-Fi，背景下載時可以先學。'
+                  StaticText, 0x1017e9910, {{41.0, 222.5}, {8.0, 18.0}}, label: '1'
+                  StaticText, 0x1017e9a30, {{68.0, 221.5}, {268.0, 58.0}}, label: '按下面的「打開設定」，會先到單字貓自己的頁面。按左上角「‹ 設定」回到最上層。'
+                  Image, 0x1017e9b50, {{85.0, 301.5}, {8.0, 13.5}}, identifier: 'chevron.left', label: 'Back'
+                  StaticText, 0x1017e9c70, {{98.0, 299.5}, {30.0, 18.0}}, label: '設定'
+                  StaticText, 0x1017e9d90, {{178.0, 299.5}, {45.0, 18.0}}, label: '單字貓'
+                  StaticText, 0x1017e9eb0, {{40.0, 347.5}, {10.0, 18.0}}, label: '2'
+                  StaticText, 0x1017e9fd0, {{68.0, 346.5}, {164.0, 18.0}}, label: '往下滑，點「輔助使用」'
+                  Image, 0x1017ea0f0, {{86.0, 387.0}, {12.5, 12.5}}, identifier: 'accessibility', label: 'accessibility'
+                  StaticText, 0x1017cb730, {{114.0, 384.5}, {60.0, 18.0}}, label: '輔助使用'
+                  Image, 0x1017cb850, {{318.0, 388.0}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Forward'
+                  StaticText, 0x1017cb970, {{39.8, 432.5}, {10.5, 18.0}}, label: '3'
+                  StaticText, 0x1017cba90, {{68.0, 431.5}, {208.5, 18.0}}, label: '點「朗讀內容」，再點「聲音」'
+                  Image, 0x1017cbbb0, {{85.5, 472.0}, {13.5, 13.0}}, identifier: 'text.bubble.fill', label: 'Comment Lines'
+                  StaticText, 0x1017cbcd0, {{114.0, 469.5}, {60.0, 18.0}}, label: '朗讀內容'
+                  Image, 0x1017cbdf0, {{318.0, 473.0}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Forward'
+                  StaticText, 0x1017a3f20, {{80.0, 514.5}, {30.0, 18.0}}, label: '聲音'
+                  Image, 0x1017a4040, {{318.0, 518.0}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Forward'
+                  StaticText, 0x1017a4160, {{39.8, 559.5}, {10.5, 18.0}}, label: '4'
+                  StaticText, 0x1017a4280, {{68.0, 558.5}, {248.0, 38.0}}, label: '點「英文」→「Ava」，下載「優質」那個'
+                  StaticText, 0x1017a43a0, {{80.0, 616.5}, {84.5, 18.0}}, label: 'Ava（優質）'
+                  Image, 0x1017a44c0, {{302.0, 615.0}, {21.5, 21.0}}, identifier: 'icloud.and.arrow.down', label: 'Icloud Download'
+                  StaticText, 0x1017a45e0, {{39.8, 664.5}, {10.5, 18.0}}, label: '5'
+                  StaticText, 0x1017a4700, {{68.0, 663.5}, {268.0, 38.0}}, label: '回到單字貓。下載好我會自動換上，不用再設定。'
+                  Image, 0x1017a4820, {{33.5, 716.5}, {12.5, 13.0}}, identifier: 'magnifyingglass', label: 'Search'
+                  StaticText, 0x1017a4940, {{33.5, 715.5}, {306.0, 52.0}}, label: '找不到？在設定最上面的搜尋欄打「朗讀內容」。檔案有點大，建議連 Wi-Fi，背景下載時可以先學。'
+                Button, 0x1017a4c60, {{16.0, 803.5}, {343.0, 50.0}}, identifier: 'welcome-voice-preview', label: '聽聽現在的聲音'
+                  Image, 0x1017a4d80, {{16.0, 803.5}, {343.0, 50.0}}, label: 'PaperGrain'
+                  Image, 0x1017a4ea0, {{114.5, 820.5}, {20.0, 15.5}}, identifier: 'speaker.wave.2.fill', label: 'Volume High'
+                  StaticText, 0x1017a4fc0, {{16.0, 803.5}, {343.0, 50.0}}, label: '聽聽現在的聲音'
+                Button, 0x1017a50e0, {{16.0, 877.5}, {343.0, 50.0}}, identifier: 'welcome-voice-settings', label: '打開設定'
+                  Image, 0x1017a5200, {{16.0, 877.5}, {343.0, 50.0}}, label: 'PaperGrain'
+                  Image, 0x1017a5320, {{140.5, 893.0}, {19.0, 19.0}}, identifier: 'gear', label: 'Settings'
+                  StaticText, 0x1017a5440, {{16.0, 877.5}, {343.0, 50.0}}, label: '打開設定'
+                Button, 0x1017a5560, {{120.5, 950.5}, {134.0, 18.0}}, identifier: 'welcome-voice-done', label: '先開始，晚點再下載'
+              Other, 0x1017a26a0, {{342.0, 64.0}, {30.0, 603.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                Other, 0x1017a27c0, {{369.0, 139.5}, {3.0, 524.5}}
+              Other, 0x1017a28e0, {{342.0, 64.0}, {30.0, 603.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                Other, 0x1017a2a00, {{369.0, 139.5}, {3.0, 524.5}}
+Path to element:
+ →Application, 0x110f27680, pid: 72929, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x1030763e0, pid: 72929, label: 'WordCat'
+  }

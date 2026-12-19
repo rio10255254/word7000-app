@@ -1,0 +1,122 @@
+Attributes: Application, 0x111d9baa0, pid: 75936, label: 'WordCat'
+Element subtree:
+ →Application, 0x111d9baa0, pid: 75936, label: 'WordCat'
+    Window (Main), 0x111d9bbc0, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x111d9bf80, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x111d9c0a0, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x111d9bce0, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x111d9be00, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x111d9c1c0, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x111d9c2e0, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x111d9c400, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x111d9c520, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x111d9c640, {{0.0, 0.0}, {375.0, 667.0}}
+                        Other, 0x111d9c760, {{0.0, 0.0}, {375.0, 667.0}}
+                          Other, 0x111d9c880, {{0.0, 0.0}, {375.0, 667.0}}
+                            NavigationBar, 0x111d9c9a0, {{0.0, 20.0}, {375.0, 44.0}}, identifier: '建議'
+                              Button, 0x111d9cac0, {{0.0, 20.0}, {80.0, 44.0}}, label: 'Words'
+                              StaticText, 0x111d9cbe0, {{170.5, 32.0}, {34.0, 20.5}}, label: '建議'
+                              Other, 0x111d9cd00, {{269.5, 25.5}, {45.5, 33.5}}, identifier: 'word-add-to-bank', label: 'Add to bank'
+                                Other, 0x111d9ce20, {{269.5, 25.5}, {45.5, 33.5}}
+                                  Button, 0x111d9cf40, {{269.5, 25.5}, {45.5, 33.5}}, identifier: 'word-add-to-bank', label: 'Add to bank'
+                              Other, 0x111d9d060, {{323.0, 24.5}, {36.0, 35.0}}, identifier: 'star', label: 'Save'
+                                Other, 0x111d9d180, {{323.0, 24.5}, {36.0, 35.0}}
+                                  Button, 0x111d9d2a0, {{323.0, 24.5}, {36.0, 35.0}}, identifier: 'star', label: 'Save'
+                            Other, 0x111d9d3c0, {{0.0, 0.0}, {375.0, 667.0}}
+                              Other, 0x111d9d4e0, {{0.0, 0.0}, {375.0, 667.0}}
+                                Other, 0x111d9d600, {{0.0, 0.0}, {375.0, 667.0}}
+                                  Other, 0x111d9d720, {{0.0, 0.0}, {375.0, 667.0}}
+                                    Image, 0x111d9d840, {{0.0, 0.0}, {375.0, 667.0}}, label: 'PaperGrain'
+                                    CollectionView, 0x111d9d960, {{0.0, 0.0}, {375.0, 667.0}}
+                                      Other, 0x111d9da80, {{-16.0, -1270.0}, {407.0, 1590.0}}
+                                      Cell, 0x111d9dba0, {{16.0, 99.0}, {343.0, 203.5}}
+                                        Other, 0x111d9dcc0, {{16.0, 99.0}, {343.0, 203.5}}
+                                          Other, 0x111d9dde0, {{16.0, 99.0}, {343.0, 203.5}}
+                                            Other, 0x111d9df00, {{16.0, 99.0}, {343.0, 203.5}}
+                                        Other, 0x111d9e020, {{16.0, 99.0}, {343.0, 203.5}}
+                                          Other, 0x111d9e140, {{16.0, 99.0}, {343.0, 203.5}}
+                                            Other, 0x111d9e260, {{16.0, 99.0}, {343.0, 203.5}}
+                                              Image, 0x111d9e380, {{30.8, 119.8}, {313.3, 173.8}}, label: 'PaperGrain'
+                                              StaticText, 0x111d9e4a0, {{159.6, 143.4}, {72.6, 46.5}}, label: '建議'
+                                              StaticText, 0x111d9e5c0, {{171.6, 195.0}, {49.8, 24.7}}, label: 'jiàn yì'
+                                              Button, 0x111d9e6e0, {{186.0, 238.7}, {22.2, 17.8}}, identifier: 'speaker.wave.2.fill', label: 'Pronounce'
+                                              Other, 0x111d9e800, {{153.5, 108.8}, {65.7, 26.4}}
+                                      Other, 0x111d9e920, {{-16.0, 320.0}, {407.0, 157.0}}
+                                      Cell, 0x111d9ea40, {{16.0, 320.0}, {343.0, 39.0}}
+                                        Other, 0x111d9eb60, {{16.0, 320.0}, {343.0, 39.0}}
+                                        Other, 0x111d9ec80, {{16.0, 320.0}, {343.0, 39.0}}
+                                          Other, 0x111d9eda0, {{16.0, 320.0}, {343.0, 39.0}}
+                                            Other, 0x111d9eec0, {{16.0, 320.0}, {343.0, 39.0}}
+                                              StaticText, 0x111d9efe0, {{16.0, 320.0}, {343.0, 39.0}}, label: 'Meaning'
+                                      Cell, 0x111d9f100, {{16.0, 359.0}, {343.0, 100.5}}
+                                        Other, 0x111d9f220, {{16.0, 359.0}, {343.0, 100.5}}
+                                          Other, 0x111d9f340, {{16.0, 359.0}, {343.0, 100.5}}
+                                            Other, 0x111d9f460, {{16.0, 359.0}, {343.0, 100.5}}
+                                              Image, 0x111d9f580, {{16.0, 359.0}, {343.0, 100.5}}, label: 'PaperGrain'
+                                        Other, 0x111d9f6a0, {{16.0, 359.0}, {343.0, 100.5}}
+                                          Other, 0x111d9f7c0, {{16.0, 359.0}, {343.0, 100.5}}
+                                            Other, 0x111d9f8e0, {{16.0, 359.0}, {343.0, 100.5}}
+                                              StaticText, 0x111d9fa00, {{32.0, 374.0}, {52.0, 18.0}}, label: 'English'
+                                              StaticText, 0x111d9fb20, {{32.0, 396.0}, {255.5, 24.0}}, label: 'to suggest; to recommend'
+                                              StaticText, 0x111d9fc40, {{32.0, 424.0}, {12.5, 20.5}}, label: 'v.'
+                                      Other, 0x111d9fd60, {{-16.0, 477.0}, {407.0, 149.0}}
+                                      Cell, 0x111d9fe80, {{16.0, 477.0}, {343.0, 39.0}}
+                                        Other, 0x111d9ffa0, {{16.0, 477.0}, {343.0, 39.0}}
+                                        Other, 0x111da00c0, {{16.0, 477.0}, {343.0, 39.0}}
+                                          Other, 0x111da01e0, {{16.0, 477.0}, {343.0, 39.0}}
+                                            Other, 0x111da0300, {{16.0, 477.0}, {343.0, 39.0}}
+                                              StaticText, 0x111da0420, {{16.0, 477.0}, {343.0, 39.0}}, label: 'Example'
+                                      Cell, 0x111da0540, {{16.0, 516.0}, {343.0, 92.5}}
+                                        Other, 0x111da0660, {{16.0, 516.0}, {343.0, 92.5}}
+                                          Other, 0x111da0780, {{16.0, 516.0}, {343.0, 92.5}}
+                                            Other, 0x111da08a0, {{16.0, 516.0}, {343.0, 92.5}}
+                                              Image, 0x111da09c0, {{16.0, 516.0}, {343.0, 92.5}}, label: 'PaperGrain'
+                                        Other, 0x111da0ae0, {{16.0, 516.0}, {343.0, 92.5}}
+                                          Other, 0x111da0c00, {{16.0, 516.0}, {343.0, 92.5}}
+                                            Other, 0x111da0d20, {{16.0, 516.0}, {343.0, 92.5}}
+                                              StaticText, 0x111da0e40, {{32.0, 531.0}, {152.0, 20.5}}, label: '我建議你早點出門。'
+                                              StaticText, 0x111da0f60, {{32.0, 555.5}, {183.5, 16.0}}, label: 'wǒ jiàn yì nǐ zǎo diǎn chū mén.'
+                                              StaticText, 0x111da1080, {{32.0, 575.5}, {172.0, 18.0}}, label: 'I suggest you leave early.'
+                                      Other, 0x111da11a0, {{-16.0, 626.0}, {407.0, 1505.0}}
+                                      Cell, 0x111da12c0, {{16.0, 626.0}, {343.0, 39.0}}
+                                        Other, 0x111da13e0, {{16.0, 626.0}, {343.0, 39.0}}
+                                        Other, 0x111da1500, {{16.0, 626.0}, {343.0, 39.0}}
+                                          Other, 0x111da1620, {{16.0, 626.0}, {343.0, 39.0}}
+                                            Other, 0x111da1740, {{16.0, 626.0}, {343.0, 39.0}}
+                                              StaticText, 0x111da1860, {{16.0, 626.0}, {343.0, 39.0}}, label: 'Progress'
+                                      Cell, 0x111da1980, {{16.0, 665.0}, {343.0, 112.0}}
+                                        Other, 0x111da1aa0, {{16.0, 665.0}, {343.0, 112.0}}
+                                          Other, 0x111da1bc0, {{16.0, 665.0}, {343.0, 112.0}}
+                                            Other, 0x111da1ce0, {{16.0, 665.0}, {343.0, 112.0}}
+                                              Image, 0x111da1e00, {{16.0, 665.0}, {343.0, 112.0}}, label: 'PaperGrain'
+                                        Other, 0x111da1f20, {{16.0, 665.0}, {343.0, 112.0}}
+                                          Other, 0x111da2040, {{16.0, 665.0}, {343.0, 112.0}}
+                                            Other, 0x111da2160, {{16.0, 665.0}, {343.0, 112.0}}
+                                              StaticText, 0x111da2280, {{16.0, 665.0}, {343.0, 112.0}}, identifier: 'word-progress', label: 'New, Chapter 8 · A2, Not studied yet'
+                                                StaticText, 0x111da23a0, {{42.0, 689.8}, {26.0, 14.5}}, label: 'New'
+                                                Other, 0x111da24c0, {{87.8, 684.5}, {31.0, 27.0}}
+                                                StaticText, 0x111da25e0, {{243.5, 688.0}, {99.5, 18.0}}, label: 'Chapter 8 · A2'
+                                                Other, 0x111da2700, {{32.0, 725.2}, {311.0, 3.6}}
+                                                StaticText, 0x111da2820, {{32.0, 742.0}, {105.0, 18.0}}, label: 'Not studied yet'
+                                      Other, 0x111da2940, {{342.0, 64.0}, {30.0, 554.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x111da2a60, {{369.0, 608.0}, {3.0, 7.0}}
+                                      Other, 0x111da2b80, {{342.0, 64.0}, {30.0, 554.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                                        Other, 0x111da2ca0, {{369.0, 608.0}, {3.0, 7.0}}
+                TabBar, 0x111da2dc0, {{0.0, 618.0}, {375.0, 49.0}}, label: 'Tab Bar'
+                  Button, 0x111da2ee0, {{2.0, 619.0}, {90.0, 48.0}}, identifier: 'sun.max.fill', label: 'Today'
+                  Button, 0x111da3000, {{96.0, 619.0}, {90.0, 48.0}}, identifier: 'dumbbell.fill', label: 'Practice'
+                  Button, 0x111da3120, {{190.0, 619.0}, {89.0, 48.0}}, identifier: 'books.vertical.fill', label: 'Words', Selected
+                    Image, 0x111da3240, {{217.5, 621.5}, {33.5, 29.5}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                  Button, 0x111da3360, {{283.0, 619.0}, {90.0, 48.0}}, identifier: 'person.crop.circle.fill', label: 'Me'
+              Other, 0x111da3480, {{0.0, 20.0}, {375.0, 647.0}}
+    Window, 0x111da35a0, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x111da36c0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x111da37e0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x111da3900, {{0.0, 667.0}, {375.0, 216.0}}
+Path to element:
+ →Application, 0x111d9baa0, pid: 75936, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x1111a0e80, pid: 75936, label: 'WordCat'
+  }

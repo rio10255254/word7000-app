@@ -1,0 +1,152 @@
+Attributes: Application, 0x11704a540, pid: 76698, label: 'WordCat'
+Element subtree:
+ →Application, 0x11704a540, pid: 76698, label: 'WordCat'
+    Window (Main), 0x103fa43f0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x103fbebd0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x103fc4e00, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x103fbea80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x103fa4510, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x103fc4f20, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x103f78200, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x103f78320, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x103f79980, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x103f79aa0, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x103f79bc0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x103f79ce0, {{0.0, 0.0}, {402.0, 874.0}}
+                            NavigationBar, 0x103f79e00, {{0.0, 62.0}, {402.0, 106.0}}, identifier: '練習'
+                              StaticText, 0x103ff83e0, {{16.0, 119.7}, {64.7, 40.7}}, label: '練習'
+                            Other, 0x103ff8500, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x103ff8620, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x103ff8740, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x103ff8860, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Image, 0x103ff7f60, {{0.0, 0.0}, {402.0, 874.0}}, label: 'PaperGrain'
+                                    Button, 0x103ff8080, {{16.0, 176.0}, {370.0, 90.7}}, identifier: 'practice-missed', label: '現在最值得練、錯題本、8 個還不熟'
+                                      Image, 0x103ff81a0, {{299.7, 181.6}, {100.6, 95.6}}, label: 'PaperGrain'
+                                      Image, 0x103fd27c0, {{16.0, 176.0}, {370.0, 90.7}}, label: 'PaperGrain'
+                                      Other, 0x103fd28e0, {{16.0, 206.7}, {110.0, 60.0}}
+                                      Other, 0x103fd2a00, {{33.0, 162.3}, {64.0, 27.4}}
+                                      Image, 0x103fd2b20, {{50.0, 209.3}, {19.7, 24.0}}, identifier: 'arrow.counterclockwise', label: 'arrow.counterclockwise'
+                                      StaticText, 0x103fd2c40, {{100.0, 190.0}, {71.7, 14.3}}, label: '現在最值得練'
+                                      StaticText, 0x103fd2d60, {{100.0, 206.3}, {63.0, 26.3}}, label: '錯題本'
+                                      StaticText, 0x103fd2e80, {{100.0, 234.7}, {73.3, 18.0}}, label: '8 個還不熟'
+                                      Image, 0x103fd2fa0, {{335.3, 206.3}, {30.0, 30.0}}, identifier: 'arrow.right.circle.fill', label: '箭頭向右圓圈'
+                                    StaticText, 0x103fd30c0, {{20.0, 284.7}, {34.0, 20.3}}, label: '單字'
+                                    Button, 0x103fd31e0, {{16.0, 315.0}, {180.0, 132.0}}, identifier: 'practice-spell', label: '拼字、看中文拼出句中字'
+                                      Image, 0x103fd3300, {{15.5, 314.4}, {180.9, 133.3}}, label: 'PaperGrain'
+                                      Image, 0x103fd3420, {{127.1, 312.0}, {73.4, 69.9}}, identifier: 'pencil.line', label: 'pencil.line'
+                                      Image, 0x11704a120, {{40.5, 340.9}, {23.1, 21.5}}, identifier: 'pencil.line', label: 'pencil.line'
+                                      StaticText, 0x117049d00, {{29.8, 393.8}, {34.1, 20.6}}, label: '拼字'
+                                      StaticText, 0x1170498e0, {{29.6, 418.1}, {95.8, 15.0}}, label: '看中文拼出句中字'
+                                    Button, 0x117048940, {{206.0, 315.0}, {180.0, 132.0}}, identifier: 'practice-exam-style', label: '考考看、學測題型 · 10 題'
+                                      Image, 0x11704b1e0, {{205.7, 314.5}, {180.7, 132.9}}, label: 'PaperGrain'
+                                      Image, 0x11704b300, {{314.9, 310.3}, {74.5, 67.8}}, identifier: 'checklist', label: 'checklist'
+                                      Image, 0x11704b420, {{231.1, 342.2}, {23.4, 20.5}}, identifier: 'checklist', label: 'checklist'
+                                      StaticText, 0x11704b540, {{220.1, 394.5}, {50.8, 20.6}}, label: '考考看'
+                                      StaticText, 0x11704b660, {{220.2, 418.6}, {86.7, 14.8}}, label: '學測題型 · 10 題'
+                                    Button, 0x11704b780, {{16.0, 457.0}, {180.0, 132.0}}, identifier: 'practice-meaning', label: '看字選意思、快速四選一'
+                                      Image, 0x11704b8a0, {{15.4, 456.2}, {181.1, 133.6}}, label: 'PaperGrain'
+                                      Image, 0x11704b9c0, {{126.1, 453.5}, {73.1, 62.4}}, identifier: 'list.bullet.rectangle', label: 'list.bullet.rectangle'
+                                      Image, 0x11704bae0, {{41.5, 484.1}, {23.5, 18.9}}, identifier: 'list.bullet.rectangle', label: 'list.bullet.rectangle'
+                                      StaticText, 0x11704bc00, {{29.7, 535.7}, {84.5, 21.1}}, label: '看字選意思'
+                                      StaticText, 0x11704bd20, {{29.5, 560.0}, {59.8, 14.9}}, label: '快速四選一'
+                                    Button, 0x11704be40, {{206.0, 457.0}, {180.0, 132.0}}, identifier: 'practice-mock', label: '模擬考、限時 15 分鐘'
+                                      Image, 0x11704bf60, {{205.5, 456.4}, {180.9, 133.3}}, label: 'PaperGrain'
+                                      Image, 0x11704c080, {{324.0, 452.8}, {67.5, 67.5}}, identifier: 'timer', label: '計時器'
+                                      Image, 0x11704c1a0, {{232.4, 484.0}, {20.8, 20.8}}, identifier: 'timer', label: '計時器'
+                                      StaticText, 0x11704c2c0, {{220.1, 536.5}, {50.8, 20.7}}, label: '模擬考'
+                                      StaticText, 0x11704c3e0, {{220.3, 560.7}, {67.8, 14.8}}, label: '限時 15 分鐘'
+                                    StaticText, 0x11704c540, {{20.0, 607.0}, {34.0, 20.3}}, label: '口說'
+                                    Button, 0x11704c660, {{16.0, 637.3}, {180.0, 132.0}}, identifier: 'practice-scenarios', label: '情境對話、餐廳、商店、看醫生'
+                                      Image, 0x11704c780, {{15.5, 636.7}, {180.9, 133.3}}, label: 'PaperGrain'
+                                      Image, 0x11704c8a0, {{106.7, 631.5}, {98.0, 83.0}}, identifier: 'bubble.left.and.text.bubble.right.fill', label: 'bubble.left.and.text.bubble.right.fill'
+                                      Image, 0x11704c9c0, {{38.5, 661.5}, {31.2, 24.9}}, identifier: 'bubble.left.and.text.bubble.right.fill', label: 'bubble.left.and.text.bubble.right.fill'
+                                      StaticText, 0x11704cae0, {{29.8, 716.1}, {67.8, 20.8}}, label: '情境對話'
+                                      StaticText, 0x11704cc00, {{29.6, 740.5}, {107.4, 15.1}}, label: '餐廳、商店、看醫生'
+                                    Button, 0x11704cd20, {{206.0, 637.3}, {180.0, 132.0}}, identifier: 'practice-word-speaking', label: '開放式問答、用學過的字自由回答'
+                                      Image, 0x11704ce40, {{205.5, 636.7}, {180.9, 133.3}}, label: 'PaperGrain'
+                                      Image, 0x11704cf60, {{332.5, 634.2}, {56.6, 70.3}}, identifier: 'mic.fill', label: '麥克風'
+                                      Image, 0x1042fed30, {{234.7, 663.6}, {16.5, 22.4}}, identifier: 'mic.fill', label: '麥克風'
+                                      StaticText, 0x11704d080, {{220.1, 716.6}, {84.5, 20.9}}, label: '開放式問答'
+                                      StaticText, 0x11704d1a0, {{220.3, 740.8}, {107.4, 15.1}}, label: '用學過的字自由回答'
+                            Other, 0x11704d2c0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x11704d3e0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11704d500, {{0.0, 791.0}, {402.0, 83.0}}
+                  Other, 0x11704d620, {{0.0, 0.0}, {402.0, 874.0}}
+                    TabBar, 0x11704d740, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x11704d860, {{21.0, 791.0}, {360.0, 62.0}}
+                        Other, 0x11704d980, {{21.0, 791.0}, {98.0, 54.0}}
+                        Other, 0x11704daa0, {{21.0, 791.0}, {360.0, 62.0}}
+                          Button, 0x11704dbc0, {{25.0, 795.0}, {98.0, 54.0}}, identifier: 'sun.max.fill', label: '今天'
+                            Image, 0x11704dce0, {{60.0, 800.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x11704de00, {{109.7, 795.0}, {98.0, 54.0}}, identifier: 'dumbbell.fill', label: '練習', Selected
+                            Image, 0x11704df20, {{141.7, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                          Button, 0x11704e040, {{194.3, 795.0}, {98.0, 54.0}}, identifier: 'books.vertical.fill', label: '單字'
+                            Image, 0x11704e160, {{226.3, 800.0}, {33.3, 29.3}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                          Button, 0x11704e280, {{279.0, 795.0}, {98.0, 54.0}}, identifier: 'person.crop.circle.fill', label: '我'
+                            Image, 0x11704e3a0, {{314.0, 801.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x11704e4c0, {{109.7, 795.0}, {98.0, 54.0}}
+                          Other, 0x11704e5e0, {{109.7, 795.0}, {98.0, 54.0}}
+                            Other, 0x11704e700, {{109.7, 795.0}, {98.0, 54.0}}
+                            Other, 0x11704e820, {{109.7, 795.0}, {98.0, 54.0}}
+                              Other, 0x11704e940, {{109.7, 795.0}, {98.0, 54.0}}
+                                Other, 0x11704ea60, {{109.7, 795.0}, {98.0, 54.0}}
+                                  Other, 0x11704eb80, {{109.7, 795.0}, {98.0, 54.0}}
+                                Other, 0x11704eca0, {{109.7, 795.0}, {98.0, 54.0}}
+                              Other, 0x11704edc0, {{109.7, 795.0}, {98.0, 54.0}}
+                  Other, 0x11704eee0, {{0.0, 791.0}, {402.0, 83.0}}
+                    Other, 0x11704f000, {{0.0, 791.0}, {402.0, 83.0}}
+                      Other, 0x11704f120, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x11704f240, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x11704f360, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x11704f480, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x11704f5a0, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x11704f6c0, {{0.0, 791.0}, {402.0, 83.0}}
+              Other, 0x11704f7e0, {{0.0, 62.0}, {402.0, 778.0}}
+      Other, 0x11704f900, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11704fa20, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x11704fb40, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11704fc60, {{0.0, 0.0}, {402.0, 874.0}}
+              NavigationBar, 0x11704fd80, {{0.0, 62.0}, {402.0, 54.0}}, identifier: '_TtGC7SwiftUI32NavigationStackHosting'
+                Other, 0x11704fea0, {{20.0, 66.0}, {36.0, 36.0}}, identifier: 'study-close', label: '關閉'
+                  Other, 0x11704ffc0, {{20.0, 66.0}, {36.0, 36.0}}
+                    Button, 0x1170500e0, {{24.7, 66.0}, {26.7, 36.0}}, identifier: 'study-close', label: '關閉'
+                Other, 0x117050200, {{185.3, 75.0}, {31.0, 18.0}}
+                  Other, 0x117050320, {{185.3, 75.0}, {31.0, 18.0}}
+                    StaticText, 0x103fd3540, {{185.3, 75.0}, {31.0, 18.0}}, identifier: 'study-position', label: '1 / 8'
+                Button, 0x103fd3660, {{278.0, 66.0}, {48.0, 36.0}}, identifier: 'study-auto-reveal', label: '直接顯示中文', value: 0
+                Other, 0x103fd3780, {{342.0, 66.0}, {40.0, 36.0}}, identifier: 'study-undo', label: '復原上一張'
+                  Other, 0x103fd38a0, {{342.0, 66.0}, {40.0, 36.0}}
+                    Button, 0x103fd39c0, {{342.0, 66.0}, {40.0, 36.0}}, identifier: 'study-undo', label: '復原上一張', Disabled
+              Other, 0x103fc6be0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x103fc6d00, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x103fc6e20, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x103fc6f40, {{0.0, 0.0}, {402.0, 874.0}}
+                      Image, 0x103fc7060, {{0.0, 0.0}, {402.0, 874.0}}, label: 'PaperGrain'
+                      Other, 0x103fc7180, {{16.0, 138.3}, {370.0, 6.0}}
+                      Other, 0x103fc72a0, {{18.1, 117.3}, {29.3, 25.7}}
+                      Image, 0x103fc73c0, {{20.2, 162.5}, {361.5, 619.4}}, label: 'PaperGrain'
+                      Image, 0x103fc74e0, {{11.8, 157.8}, {378.4, 610.8}}, identifier: 'study-card', label: 'PaperGrain'
+                      StaticText, 0x1166a7510, {{58.3, 196.6}, {36.2, 14.8}}, identifier: 'study-card', label: '還不熟'
+                      StaticText, 0x11660fd10, {{110.3, 195.9}, {36.5, 14.8}}, identifier: 'study-card', label: '第 1 章'
+                      Button, 0x1042fe9d0, {{279.2, 190.6}, {22.3, 21.3}}, identifier: 'study-card', label: '收藏'
+                      Button, 0x1042feaf0, {{329.2, 191.5}, {22.2, 17.6}}, identifier: 'study-card', label: '發音'
+                      ScrollView, 0x1166f3770, {{48.7, 222.1}, {321.3, 526.0}}, identifier: 'study-card'
+                        Other, 0x1166f3890, {{48.7, 222.1}, {321.3, 526.0}}
+                          StaticText, 0x1166f39b0, {{177.3, 426.5}, {63.0, 51.2}}, identifier: 'study-prompt', label: 'my'
+                          StaticText, 0x1166f3ad0, {{188.0, 486.9}, {43.0, 24.6}}, identifier: 'study-pinyin-text', label: '/mai/'
+                      Image, 0x1166f3bf0, {{156.9, 722.1}, {14.9, 17.2}}, identifier: 'study-card', label: 'hand.tap'
+                      StaticText, 0x1166f3d10, {{156.9, 721.1}, {112.9, 19.2}}, identifier: 'study-card', label: '點一下看答案'
+                      Other, 0x1166f3e30, {{159.4, 148.9}, {74.7, 22.8}}, identifier: 'study-card'
+                      Button, 0x1166f3f50, {{16.0, 782.0}, {370.0, 50.0}}, identifier: 'study-show-answer', label: '看答案'
+                        Image, 0x1166f4070, {{16.0, 782.0}, {370.0, 50.0}}, label: 'PaperGrain'
+                        StaticText, 0x1166f4190, {{16.0, 782.0}, {370.0, 50.0}}, label: '看答案'
+              Other, 0x117050440, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x117050560, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x117050680, {{0.0, 62.0}, {402.0, 778.0}}
+Path to element:
+ →Application, 0x11704a540, pid: 76698, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x109207820, pid: 76698, label: 'WordCat'
+  }

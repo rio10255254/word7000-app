@@ -1,0 +1,231 @@
+Attributes: Application, 0x10ae21180, pid: 7066, label: 'WordCat'
+Element subtree:
+ →Application, 0x10ae21180, pid: 7066, label: 'WordCat'
+    Window (Main), 0x10ae22bc0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10ae21b80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10ae212c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10ae20140, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10ae20640, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10ae21400, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10ae22440, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10ae20dc0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10ae208c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x10ae21680, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x10ae23480, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x10ae20780, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x10ae22f80, {{0.0, 0.0}, {402.0, 874.0}}
+                            NavigationBar, 0x10ae22a80, {{0.0, 62.0}, {402.0, 54.0}}, identifier: '單字'
+                              SearchField, 0x10ae203c0, {{16.0, 62.0}, {315.0, 44.0}}, label: '搜尋英文、中文或例句', placeholderValue: '搜尋英文、中文或例句', value: capture, Keyboard Focused
+                                Image, 0x10ae20500, {{28.0, 74.0}, {20.7, 19.3}}, identifier: 'magnifyingglass', label: 'Search'
+                                Button, 0x10ae21040, {{296.7, 73.7}, {20.0, 20.0}}, label: 'Clear text'
+                              Button, 0x10ae23840, {{342.0, 62.0}, {44.0, 44.0}}, label: 'Close'
+                            Other, 0x10ae23c00, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x10ae20280, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x10ae21a40, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x10ae20b40, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Image, 0x10ae22580, {{0.0, 0.0}, {402.0, 874.0}}, label: 'PaperGrain'
+                                    CollectionView, 0x10ae22080, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x10ae22e40, {{-16.0, -1632.0}, {434.0, 3908.0}}
+                                      Other, 0x10ae22800, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x10ae21900, {{0.0, 0.0}, {402.0, 156.0}}
+                                        Other, 0x10b896800, {{0.0, 586.0}, {402.0, 155.0}}
+                                      Other, 0x10b897d40, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Cell, 0x10b897700, {{16.0, 116.0}, {370.0, 40.3}}
+                                        Other, 0x10b896d00, {{16.0, 116.0}, {370.0, 40.3}}
+                                        Other, 0x10b897ac0, {{16.0, 116.0}, {370.0, 40.3}}
+                                          Other, 0x10b896a80, {{16.0, 116.0}, {370.0, 40.3}}
+                                            Other, 0x10b897840, {{16.0, 116.0}, {370.0, 40.3}}
+                                              StaticText, 0x10b2eaa80, {{36.0, 126.0}, {34.0, 20.3}}, label: '全部'
+                                              StaticText, 0x10b2e9f40, {{334.0, 126.0}, {32.0, 20.3}}, label: '5 個'
+                                      Cell, 0x10b2e9cc0, {{16.0, 156.3}, {370.0, 70.3}}
+                                        Other, 0x10b2e9a40, {{16.0, 156.3}, {370.0, 70.3}}
+                                          Other, 0x10b2e9e00, {{16.0, 156.3}, {370.0, 70.3}}
+                                            Other, 0x10b2ea6c0, {{16.0, 156.3}, {370.0, 70.3}}
+                                              Other, 0x10b2ea940, {{16.0, 156.3}, {370.0, 70.3}}
+                                                Image, 0x10b2ea1c0, {{16.0, 156.3}, {370.0, 70.3}}, label: 'PaperGrain'
+                                        Other, 0x10b2eb840, {{16.0, 156.3}, {370.0, 70.3}}
+                                          Other, 0x10b2e9040, {{16.0, 156.3}, {370.0, 70.3}}
+                                            Other, 0x10b2eb5c0, {{16.0, 156.3}, {370.0, 70.3}}
+                                              Button, 0x10b2ea300, {{16.0, 156.3}, {370.0, 70.3}}, label: '新字、capture、拍下'
+                                                StaticText, 0x10b2e8140, {{64.0, 171.3}, {63.3, 20.3}}, label: 'capture'
+                                                Image, 0x10b2e8000, {{38.0, 185.3}, {12.3, 12.3}}, identifier: 'circle', label: '新字'
+                                                Image, 0x10b2e88c0, {{356.7, 185.7}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                                                StaticText, 0x10b2ea080, {{64.0, 193.7}, {30.0, 18.0}}, label: '拍下'
+                                      Cell, 0x10b2eae40, {{16.0, 226.7}, {370.0, 70.3}}
+                                        Other, 0x10b2e8780, {{16.0, 226.7}, {370.0, 70.3}}
+                                          Other, 0x10b2ebac0, {{16.0, 226.7}, {370.0, 70.3}}
+                                            Other, 0x10b2e8b40, {{16.0, 226.7}, {370.0, 70.3}}
+                                              Other, 0x10b2eb700, {{16.0, 226.7}, {370.0, 70.3}}
+                                                Image, 0x10b2ebc00, {{16.0, 226.7}, {370.0, 70.3}}, label: 'PaperGrain'
+                                        Other, 0x10b2e9b80, {{16.0, 226.7}, {370.0, 70.3}}
+                                          Other, 0x10b2eb200, {{16.0, 226.7}, {370.0, 70.3}}
+                                            Other, 0x10b2e9900, {{16.0, 226.7}, {370.0, 70.3}}
+                                              Button, 0x10b2eabc0, {{16.0, 226.7}, {370.0, 70.3}}, label: '新字、accidental、意外的'
+                                                StaticText, 0x10b2ea440, {{64.0, 241.7}, {85.7, 20.3}}, label: 'accidental'
+                                                Image, 0x10b2e8640, {{38.0, 255.7}, {12.3, 12.3}}, identifier: 'circle', label: '新字'
+                                                Image, 0x10b2eb0c0, {{356.7, 256.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                                                StaticText, 0x10b2e97c0, {{64.0, 264.0}, {44.7, 18.0}}, label: '意外的'
+                                      Cell, 0x10b2ebe80, {{16.0, 297.0}, {370.0, 70.3}}
+                                        Other, 0x10b2e8a00, {{16.0, 297.0}, {370.0, 70.3}}
+                                          Other, 0x10b2e8280, {{16.0, 297.0}, {370.0, 70.3}}
+                                            Other, 0x10b2e83c0, {{16.0, 297.0}, {370.0, 70.3}}
+                                              Other, 0x10b2ebd40, {{16.0, 297.0}, {370.0, 70.3}}
+                                                Image, 0x10b2e9680, {{16.0, 297.0}, {370.0, 70.3}}, label: 'PaperGrain'
+                                        Other, 0x10b2ead00, {{16.0, 297.0}, {370.0, 70.3}}
+                                          Other, 0x10b2e92c0, {{16.0, 297.0}, {370.0, 70.3}}
+                                            Other, 0x10b2ea580, {{16.0, 297.0}, {370.0, 70.3}}
+                                              Button, 0x10b2eaf80, {{16.0, 297.0}, {370.0, 70.3}}, label: '新字、glory、榮景'
+                                                StaticText, 0x10b2eb480, {{64.0, 312.0}, {43.0, 20.3}}, label: 'glory'
+                                                Image, 0x10b2e9540, {{38.0, 326.0}, {12.3, 12.3}}, identifier: 'circle', label: '新字'
+                                                StaticText, 0x10b2e8c80, {{64.0, 334.3}, {30.0, 18.0}}, label: '榮景'
+                                                Image, 0x10b2ea800, {{356.7, 326.3}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                                      Cell, 0x10b2e8f00, {{16.0, 367.3}, {370.0, 70.3}}
+                                        Other, 0x10b2eb980, {{16.0, 367.3}, {370.0, 70.3}}
+                                          Other, 0x10afc30c0, {{16.0, 367.3}, {370.0, 70.3}}
+                                            Other, 0x10afc0a00, {{16.0, 367.3}, {370.0, 70.3}}
+                                              Other, 0x10afc3d40, {{16.0, 367.3}, {370.0, 70.3}}
+                                                Image, 0x10afc26c0, {{16.0, 367.3}, {370.0, 70.3}}, label: 'PaperGrain'
+                                        Other, 0x10afc3340, {{16.0, 367.3}, {370.0, 70.3}}
+                                          Other, 0x10afc0dc0, {{16.0, 367.3}, {370.0, 70.3}}
+                                            Other, 0x10afc35c0, {{16.0, 367.3}, {370.0, 70.3}}
+                                              Button, 0x10afc0640, {{16.0, 367.3}, {370.0, 70.3}}, label: '新字、recorder、錄音機'
+                                                StaticText, 0x10afc1180, {{64.0, 382.3}, {71.3, 20.3}}, label: 'recorder'
+                                                Image, 0x10afc0500, {{38.0, 396.3}, {12.3, 12.3}}, identifier: 'circle', label: '新字'
+                                                Image, 0x10afc3700, {{356.7, 396.7}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                                                StaticText, 0x10afc3e80, {{64.0, 404.7}, {44.7, 18.0}}, label: '錄音機'
+                                      Cell, 0x10afc2a80, {{16.0, 437.7}, {370.0, 70.3}}
+                                        Other, 0x10afc2f80, {{16.0, 437.7}, {370.0, 70.3}}
+                                          Other, 0x10afc0780, {{16.0, 437.7}, {370.0, 70.3}}
+                                            Other, 0x10afc3c00, {{16.0, 437.7}, {370.0, 70.3}}
+                                              Other, 0x10afc2080, {{16.0, 437.7}, {370.0, 70.3}}
+                                                Image, 0x10afc08c0, {{16.0, 437.7}, {370.0, 70.3}}, label: 'PaperGrain'
+                                        Other, 0x10afc1b80, {{16.0, 437.7}, {370.0, 70.3}}
+                                          Other, 0x10afc3980, {{16.0, 437.7}, {370.0, 70.3}}
+                                            Other, 0x10afc1a40, {{16.0, 437.7}, {370.0, 70.3}}
+                                              Button, 0x10afc03c0, {{16.0, 437.7}, {370.0, 70.3}}, label: '新字、recording、錄音'
+                                                StaticText, 0x10afc1040, {{64.0, 452.7}, {80.7, 20.3}}, label: 'recording'
+                                                Image, 0x10afc17c0, {{38.0, 466.7}, {12.3, 12.3}}, identifier: 'circle', label: '新字'
+                                                Image, 0x10afc3840, {{356.7, 467.0}, {7.0, 12.0}}, identifier: 'chevron.forward'
+                                                StaticText, 0x10afc0280, {{64.0, 475.0}, {30.0, 18.0}}, label: '錄音'
+                                      Other, 0x10afc2bc0, {{369.0, 116.0}, {30.0, 430.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x10afc12c0, {{396.0, 119.0}, {3.0, 36.0}}
+                                      Other, 0x10afc1f40, {{369.0, 116.0}, {30.0, 430.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x10afc2940, {{396.0, 119.0}, {3.0, 36.0}}
+                                Other, 0x10afc2800, {{0.0, 0.0}, {402.0, 874.0}}
+                                  Other, 0x10afc0c80, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x10afc2e40, {{0.0, 0.0}, {402.0, 874.0}}
+                            Toolbar, 0x10afc0b40, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                              Other, 0x10afc1e00, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10afc2300, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10afc3200, {{0.0, 791.0}, {402.0, 83.0}}
+                    Other, 0x10afc1900, {{0.0, 0.0}, {402.0, 874.0}}
+                      TabBar, 0x10afc2d00, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+                        Other, 0x10afc2440, {{21.0, 791.0}, {360.0, 62.0}}
+                          Other, 0x10afc1cc0, {{21.0, 791.0}, {98.0, 54.0}}
+                          Other, 0x10afc0000, {{21.0, 791.0}, {360.0, 62.0}}
+                            Button, 0x10b2ed900, {{25.0, 795.0}, {98.0, 54.0}}, identifier: 'sun.max.fill', label: '今天'
+                              Image, 0x10b2ee080, {{59.7, 800.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                            Button, 0x10b2eda40, {{109.7, 795.0}, {98.0, 54.0}}, identifier: 'dumbbell.fill', label: '練習'
+                              Image, 0x10b2ef200, {{141.3, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'Dumbbell weight, filled'
+                            Button, 0x10b2ef980, {{194.3, 795.0}, {98.0, 54.0}}, identifier: 'books.vertical.fill', label: '單字', Selected
+                              Image, 0x10b2ef340, {{226.7, 800.0}, {33.3, 29.3}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                            Button, 0x10b2ef0c0, {{279.0, 795.0}, {98.0, 54.0}}, identifier: 'person.crop.circle.fill', label: '我'
+                              Image, 0x10b2ec280, {{314.3, 801.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                          Other, 0x10b2eea80, {{21.0, 791.0}, {360.0, 62.0}}
+                          Other, 0x10b2ed040, {{194.3, 795.0}, {98.0, 54.0}}
+                            Other, 0x10b2ef700, {{194.3, 795.0}, {98.0, 54.0}}
+                              Other, 0x10b2ecdc0, {{194.3, 795.0}, {98.0, 54.0}}
+                              Other, 0x10b2edb80, {{194.3, 795.0}, {98.0, 54.0}}
+                                Other, 0x10b2ed180, {{194.3, 795.0}, {98.0, 54.0}}
+                                  Other, 0x10b2ee300, {{194.3, 795.0}, {98.0, 54.0}}
+                                    Other, 0x10b2eed00, {{194.3, 795.0}, {98.0, 54.0}}
+                                  Other, 0x10b2ef840, {{194.3, 795.0}, {98.0, 54.0}}
+                                Other, 0x10b2ee940, {{194.3, 795.0}, {98.0, 54.0}}
+                    Other, 0x10b2eebc0, {{0.0, 791.0}, {402.0, 83.0}}
+                      Other, 0x10b2ecc80, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x10b2eca00, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x10b2ed680, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x10b2ec780, {{0.0, 791.0}, {402.0, 83.0}}
+                              Other, 0x10b2ee6c0, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x10b2ecb40, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x10b2ed540, {{0.0, 791.0}, {402.0, 83.0}}
+              Other, 0x10b2ee1c0, {{0.0, 62.0}, {402.0, 484.0}}
+    Window, 0x10b2eef80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10b2efac0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10b2ec8c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10b2ee580, {{0.0, 546.0}, {402.0, 328.0}}
+          Other, 0x10b2ef5c0, {{0.0, 546.0}, {402.0, 328.0}}, identifier: 'inputView'
+    Window, 0x10b2ef480, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10b2ec140, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10b2ede00, {{0.0, 546.0}, {402.0, 328.0}}
+          Other, 0x10b2ec640, {{0.0, 546.0}, {402.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x10b2ee800, {{0.0, 546.0}, {402.0, 44.0}}
+              Other, 0x10b2efd40, {{0.0, 546.0}, {402.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x10b2efc00, {{0.0, -54.0}, {402.0, 1244.0}}
+                  ScrollView, 0x10b2edf40, {{0.0, 546.0}, {402.0, 44.0}}
+                Other, 0x10b2ec3c0, {{0.0, 546.0}, {402.0, 44.0}}
+                  Other, 0x10b2edcc0, {{0.0, 546.0}, {402.0, 44.0}}
+                    Other, 0x10b2eee40, {{0.0, 546.0}, {402.0, 44.0}}, label: 'Typing Predictions'
+                      Other, 0x10b2ee440, {{0.0, 546.0}, {402.0, 44.0}}
+                        Other, 0x10b2efe80, {{0.0, 546.0}, {402.0, 44.0}}
+                          Button, 0x10b2ec000, {{0.0, 546.0}, {134.0, 44.0}}
+                          Button, 0x10bb34000, {{134.0, 546.0}, {134.0, 44.0}}
+                          Button, 0x10bb34140, {{268.0, 546.0}, {134.0, 44.0}}
+          Other, 0x10bb34280, {{0.0, 546.0}, {402.0, 329.0}}
+            Other, 0x10bb343c0, {{0.0, 546.0}, {402.0, 329.0}}
+              Other, 0x10bb34500, {{0.0, 546.0}, {402.0, 329.0}}
+          Other, 0x10bb34640, {{0.0, 590.0}, {402.0, 226.0}}
+            Keyboard, 0x10bb34780, {{0.0, 590.0}, {402.0, 226.0}}
+              Other, 0x10bb348c0, {{0.0, 590.0}, {402.0, 226.0}}
+                Other, 0x10bb34a00, {{0.0, 590.0}, {402.0, 226.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x10bb34b40, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10bb34c80, {{4.7, 597.0}, {39.3, 54.0}}, label: 'q'
+                  Key, 0x10bb34dc0, {{44.0, 597.0}, {39.7, 54.0}}, label: 'w'
+                  Key, 0x10bb34f00, {{83.7, 597.0}, {39.3, 54.0}}, label: 'e'
+                  Key, 0x10bb35040, {{123.0, 597.0}, {39.7, 54.0}}, label: 'r'
+                  Key, 0x10bb35180, {{162.7, 597.0}, {39.3, 54.0}}, label: 't'
+                  Key, 0x10bb352c0, {{202.0, 597.0}, {39.7, 54.0}}, label: 'y'
+                  Key, 0x10bb35400, {{241.7, 597.0}, {39.3, 54.0}}, label: 'u'
+                  Key, 0x10bb35540, {{281.0, 597.0}, {39.7, 54.0}}, label: 'i'
+                  Key, 0x10bb35680, {{320.7, 597.0}, {39.3, 54.0}}, label: 'o'
+                  Key, 0x10bb357c0, {{360.0, 597.0}, {39.7, 54.0}}, label: 'p'
+                  Key, 0x10bb35900, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x10bb35a40, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10bb35b80, {{24.3, 651.0}, {39.3, 54.0}}, label: 'a'
+                  Key, 0x10bb35cc0, {{63.7, 651.0}, {39.7, 54.0}}, label: 's'
+                  Key, 0x10bb35e00, {{103.3, 651.0}, {39.3, 54.0}}, label: 'd'
+                  Key, 0x10bb35f40, {{142.7, 651.0}, {39.7, 54.0}}, label: 'f'
+                  Key, 0x10bb36080, {{182.3, 651.0}, {39.3, 54.0}}, label: 'g'
+                  Key, 0x10bb361c0, {{221.7, 651.0}, {39.7, 54.0}}, label: 'h'
+                  Key, 0x10bb36300, {{261.3, 651.0}, {39.3, 54.0}}, label: 'j'
+                  Key, 0x10bb36440, {{300.7, 651.0}, {39.7, 54.0}}, label: 'k'
+                  Key, 0x10bb36580, {{340.3, 651.0}, {39.3, 54.0}}, label: 'l'
+                  Key, 0x10bb366c0, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x10bb36800, {{4.7, 705.0}, {51.3, 54.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x10bb36940, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x10bb36a80, {{63.7, 705.0}, {39.7, 54.0}}, label: 'z'
+                  Key, 0x10bb36bc0, {{103.3, 705.0}, {39.3, 54.0}}, label: 'x'
+                  Key, 0x10bb36d00, {{142.7, 705.0}, {39.7, 54.0}}, label: 'c'
+                  Key, 0x10bb36e40, {{182.3, 705.0}, {39.3, 54.0}}, label: 'v'
+                  Key, 0x10bb36f80, {{221.7, 705.0}, {39.7, 54.0}}, label: 'b'
+                  Key, 0x10bb370c0, {{261.3, 705.0}, {39.3, 54.0}}, label: 'n'
+                  Key, 0x10bb37200, {{300.7, 705.0}, {39.7, 54.0}}, label: 'm'
+                  Key, 0x10bb37340, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x10bb37480, {{348.0, 705.0}, {51.7, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x10bb375c0, {{4.7, 759.0}, {98.7, 54.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x10bb37700, {{103.3, 759.0}, {197.3, 54.0}}, identifier: 'space', label: 'space'
+                  Button, 0x10bb37840, {{300.7, 759.0}, {99.0, 54.0}}, identifier: 'Search', label: 'search'
+          Other, 0x10bb37980, {{0.0, 590.0}, {402.0, 284.0}}
+            Button, 0x10bb37ac0, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x10bb37c00, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x10bb37d40, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x10bb37e80, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x10b328000, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x10b328140, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x10ae21180, pid: 7066, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x10b328280, pid: 7066, label: 'WordCat'
+  }

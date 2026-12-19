@@ -1,0 +1,41 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-19 17:30:05.175 Df Photos[6290:54702] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Checking Memory Creation availability
+2026-12-19 17:30:05.558 Df Photos[6290:54767] [com.apple.iCloudQuota:core] In-app message: iCloud Reachability changed to YES
+2026-12-19 17:30:07.065 Df Photos[6290:52df4] [com.apple.photos.ui:UI] PXNetworkStatusMonitor { type:wired isConstrained:NO isExpensive:NO } status:satisfied
+2026-12-19 17:30:07.065 Df Photos[6290:54767] [com.apple.iCloudQuota:core] In-app message: iCloud Reachability changed to YES
+2026-12-19 17:30:07.117 A  Photos[6290:54767] (Accounts) accounts/accounts-with-types-sync
+2026-12-19 17:30:07.443 Df Photos[6290:52df4] [com.apple.photos.ui:UI] PXNetworkStatusMonitor { type:wired isConstrained:NO isExpensive:NO } status:satisfied
+2026-12-19 17:30:08.274 Df Photos[6290:54702] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Apple Intelligence availability for device language code en is restricted
+2026-12-19 17:30:08.274 Df Photos[6290:54702] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons: [siriAssetIsNotReady, assetIsNotReady]
+2026-12-19 17:30:08.274 Df Photos[6290:54702] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] greymatterRestrictedReasons has .policyLimited? <private>
+2026-12-19 17:30:08.274 Df Photos[6290:54702] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Is policyLimited? <private>
+2026-12-19 17:30:08.274 Df Photos[6290:54702] [com.apple.photos.intelligence:MemoryCreationAvailabilityMonitor] Device is unavailable for Memory Creation: 🔄 Unavailable: Device is eligible to use MC but waiting on resource downloads 
+
+    [✅] Enough storage to run Apple Intelligence features
+    [❌] Apple Intelligence model assets finished downloading
+    [❌] Apple Intelligence Siri assets finished downloading 
+    [✅] Regional safety assets are up-to-date
+    [Not run] Shared Library enabled and "Both Libraries" option selected
+2026-12-19 17:30:08.275 Df Photos[6290:54767] [com.apple.xpc:connection] [0x100ce9670] activating connection: mach=true listener=false peer=false name=com.apple.accountsd.accountmanager
+2026-12-19 17:31:10.291 Df Photos[6290:52df4] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:31:10.434 Df Photos[6290:54767] [com.apple.iCloudQuota:core] Last in-app message: (null).
+New in-app message: (null)
+2026-12-19 17:31:10.434 Df Photos[6290:54767] [com.apple.iCloudQuota:core] In-app messages skipping notification for message because there has been no change to message: (null)
+2026-12-19 17:31:10.434 Df Photos[6290:54767] [com.apple.xpc:connection] [0x100ce9670] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-19 17:31:10.434 A  Photos[6290:54767] (Accounts) accounts/accounts-with-types-sync
+2026-12-19 17:31:10.448 Df Photos[6290:54767] [com.apple.xpc:connection] [0x100f10110] activating connection: mach=true listener=false peer=false name=com.apple.accountsd.accountmanager
+2026-12-19 17:31:10.927 Df Photos[6290:54767] [com.apple.iCloudQuota:core] Last in-app message: (null).
+New in-app message: (null)
+2026-12-19 17:31:10.928 Df Photos[6290:54767] [com.apple.iCloudQuota:core] In-app messages skipping notification for message because there has been no change to message: (null)
+2026-12-19 17:31:10.929 Df Photos[6290:54767] [com.apple.accounts:core] "The connection to ACDAccountStore was invalidated."
+2026-12-19 17:31:58.784 Df Photos[6290:52df4] [com.apple.xpc:connection] [0x100f10110] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-19 17:32:37.050 Df Photos[6290:580e3] [com.apple.accounts:core] "The connection to ACDAccountStore was invalidated."
+2026-12-19 17:32:57.074 Df Photos[6290:52df4] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:34:48.165 Df Photos[6290:594d8] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:36:02.463 Df Photos[6290:594d8] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:36:18.218 Df Photos[6290:5d40b] [com.apple.xpc:connection] [0x100f0b260] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-19 17:36:38.394 Df PhotosPosterProvider[4986:13ea6] [com.apple.xpc:connection] [0x10120e0d0] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-19 17:36:38.447 E  PhotosPosterProvider[4986:13ea6] [com.apple.contacts:Contacts] Error: service connection to com.apple.contactsd was interrupted
+2026-12-19 17:37:05.482 Df Photos[6290:5d40b] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:38:08.503 Df Photos[6290:5d40b] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:39:12.191 Df Photos[6290:5d40b] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new

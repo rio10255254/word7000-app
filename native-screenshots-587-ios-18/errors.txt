@@ -1,0 +1,1 @@
+/Users/runner/work/word7000-app/word7000-app/ios/Word7000UITests/ExperienceTests.swift:481: error: -[Word7000UITests.ExperienceTests testReportAProblemIsOneTapFromMe] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - writing something lets it be sent

@@ -1,0 +1,80 @@
+    t =   124.35s     Find the Button (First Match)
+    t =   124.39s     Check for interrupting elements affecting "books.vertical.fill" Button
+    t =   124.43s     Synthesize event
+    t =   124.74s     Wait for com.rio.word7000 to idle
+    t =   128.03s Find the Target Application 'com.rio.word7000'
+    t =   128.52s Added attachment named 'words'
+    t =   128.52s Waiting 5.0s for Cell (Element at index 2) to exist
+    t =   129.56s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (Element at index 2)`
+    t =   129.57s         Checking existence of `Cell (Element at index 2)`
+    t =   129.67s Tap Cell (Element at index 2)
+    t =   129.67s     Wait for com.rio.word7000 to idle
+    t =   129.68s     Find the Cell (Element at index 2)
+    t =   129.86s     Check for interrupting elements affecting Cell
+    t =   130.10s     Synthesize event
+    t =   130.45s     Wait for com.rio.word7000 to idle
+    t =   131.75s Find the Target Application 'com.rio.word7000'
+    t =   132.32s Added attachment named 'word-detail'
+    t =   132.32s Tap Button (Element at index 0)
+    t =   132.32s     Wait for com.rio.word7000 to idle
+    t =   132.33s     Find the Button (Element at index 0)
+    t =   132.45s     Check for interrupting elements affecting "BackButton" Button
+    t =   132.55s     Synthesize event
+    t =   132.90s     Wait for com.rio.word7000 to idle
+    t =   133.63s Waiting 5.0s for Button (First Match) to exist
+    t =   134.68s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   134.69s         Checking existence of `Button (First Match)`
+    t =   134.72s Tap Button (First Match)
+    t =   134.72s     Wait for com.rio.word7000 to idle
+    t =   134.73s     Find the Button (First Match)
+    t =   134.76s     Check for interrupting elements affecting "person.crop.circle.fill" Button
+    t =   134.86s     Synthesize event
+    t =   135.19s     Wait for com.rio.word7000 to idle
+    t =   138.58s Find the Target Application 'com.rio.word7000'
+    t =   139.15s Added attachment named 'me'
+    t =   139.17s Swipe up Target Application 'com.rio.word7000'
+    t =   139.17s     Wait for com.rio.word7000 to idle
+    t =   139.17s     Find the Target Application 'com.rio.word7000'
+    t =   139.26s     Check for interrupting elements affecting "WordCat" Application
+    t =   139.39s     Synthesize event
+    t =   139.84s     Wait for com.rio.word7000 to idle
+    t =   142.08s Find the Target Application 'com.rio.word7000'
+    t =   143.04s Added attachment named 'me-more'
+    t =   143.05s Swipe up Target Application 'com.rio.word7000'
+    t =   143.05s     Wait for com.rio.word7000 to idle
+    t =   143.06s     Find the Target Application 'com.rio.word7000'
+    t =   143.32s     Check for interrupting elements affecting "WordCat" Application
+    t =   143.53s     Synthesize event
+    t =   143.99s     Wait for com.rio.word7000 to idle
+    t =   145.48s Find the Target Application 'com.rio.word7000'
+    t =   146.00s Added attachment named 'me-end'
+    t =   146.01s Find the "me-settings" Button
+    t =   146.30s Find the "me-settings" Button
+    t =   146.51s Find the "me-settings" Button
+    t =   146.68s Checking existence of `"me-settings" Button`
+    t =   146.80s Tap "me-settings" Button
+    t =   146.80s     Wait for com.rio.word7000 to idle
+    t =   146.81s     Find the "me-settings" Button
+    t =   146.98s     Check for interrupting elements affecting "me-settings" Button
+    t =   147.16s     Synthesize event
+    t =   147.47s     Wait for com.rio.word7000 to idle
+    t =   148.89s Find the Target Application 'com.rio.word7000'
+    t =   149.65s Added attachment named 'settings'
+    t =   149.67s Tear Down
+Test Case '-[Word7000UITests.TourTests testEveryPageDarkCollage]' passed (150.802 seconds).
+Test Suite 'TourTests' passed at 2026-12-19 17:39:17.670.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 326.749 (326.751) seconds
+Test Suite 'Word7000UITests.xctest' passed at 2026-12-19 17:39:17.671.
+	 Executed 55 tests, with 0 failures (0 unexpected) in 3570.260 (3570.322) seconds
+Test Suite 'Selected tests' passed at 2026-12-19 17:39:17.673.
+	 Executed 55 tests, with 0 failures (0 unexpected) in 3570.260 (3570.324) seconds
+2026-12-19 17:39:48.952 xcodebuild[16717:50783] [MT] IDETestOperationsObserverDebug: 3615.446 elapsed -- Testing started completed.
+2026-12-19 17:39:48.953 xcodebuild[16717:50783] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-19 17:39:48.953 xcodebuild[16717:50783] [MT] IDETestOperationsObserverDebug: 3615.446 sec, +3615.446 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/Word7000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

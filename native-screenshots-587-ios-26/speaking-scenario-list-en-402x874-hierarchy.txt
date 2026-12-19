@@ -1,0 +1,387 @@
+Attributes: Application, 0x10749beb0, pid: 7681, label: 'WordCat'
+Element subtree:
+ →Application, 0x10749beb0, pid: 7681, label: 'WordCat'
+    Window (Main), 0x107470a00, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x107470f70, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x107471090, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x107470e20, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1074a2310, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1074711b0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1074712d0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1074713f0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x107471510, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x107471630, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x107471750, {{0.0, 0.0}, {409.3, 874.0}}
+                          Image, 0x107471870, {{0.0, 0.0}, {402.0, 874.0}}, label: 'PaperGrain'
+                          Image, 0x107471990, {{290.7, 246.5}, {118.6, 438.8}}, label: 'PaperGrain'
+                          Image, 0x107471ab0, {{16.0, 240.7}, {370.0, 434.3}}, label: 'PaperGrain'
+                          Other, 0x107471bd0, {{16.0, 615.0}, {110.0, 60.0}}
+                          Other, 0x107471cf0, {{33.0, 227.0}, {64.0, 27.4}}
+                          StaticText, 0x107471e10, {{36.0, 258.7}, {189.0, 18.0}}, label: 'Today's words · chapter 1'
+                          Other, 0x107471f30, {{108.8, 268.5}, {184.4, 184.4}}, label: '7 of 20 words today'
+                            Other, 0x107472050, {{108.8, 268.5}, {184.4, 184.4}}, value: 35%
+                            Image, 0x107472170, {{171.0, 336.0}, {59.0, 49.7}}, identifier: 'rectangle.on.rectangle.angled', label: 'Study Cards'
+                            StaticText, 0x107472290, {{186.8, 401.0}, {28.3, 14.3}}, label: '7/20'
+                          StaticText, 0x1074723b0, {{118.3, 444.7}, {165.3, 28.7}}, label: 'Flip the cards'
+                          StaticText, 0x1074724d0, {{127.2, 479.3}, {147.7, 20.3}}, label: '7 to review · 6 new'
+                          Button, 0x1074725f0, {{51.2, 515.9}, {47.5, 61.1}}, identifier: 'today-node-cards', label: 'Cards'
+                            Image, 0x107472710, {{62.8, 529.6}, {24.5, 20.5}}, identifier: 'rectangle.on.rectangle.angled', label: 'Study Cards'
+                            StaticText, 0x107472830, {{61.3, 566.7}, {27.3, 10.3}}, label: 'Cards'
+                          Button, 0x107472950, {{137.0, 517.7}, {44.0, 59.3}}, identifier: 'today-spelling', label: 'Write'
+                            Image, 0x107472a70, {{149.0, 531.0}, {18.7, 17.3}}, identifier: 'pencil.line', label: 'pencil.line'
+                            StaticText, 0x107472b90, {{146.5, 566.7}, {25.0, 10.3}}, label: 'Write'
+                          Button, 0x107472cb0, {{221.0, 517.7}, {44.0, 59.3}}, identifier: 'today-quiz', label: 'Quiz'
+                            Image, 0x107472dd0, {{233.7, 531.7}, {18.7, 16.3}}, identifier: 'checklist', label: 'checklist'
+                            StaticText, 0x107472ef0, {{232.7, 566.7}, {20.7, 10.3}}, label: 'Quiz'
+                          Button, 0x107473010, {{305.0, 517.7}, {44.0, 59.3}}, identifier: 'today-speaking', label: 'Speak'
+                            Image, 0x107473130, {{320.3, 530.7}, {13.3, 18.0}}, identifier: 'mic.fill', label: 'Microphone'
+                            StaticText, 0x107473250, {{312.8, 566.7}, {28.3, 10.3}}, label: 'Speak'
+                          Button, 0x1134cfa20, {{36.0, 595.0}, {330.0, 58.0}}, identifier: 'today-start', label: 'Keep flipping'
+                            StaticText, 0x1134d3460, {{120.7, 612.0}, {128.3, 24.0}}, label: 'Keep flipping'
+                            Image, 0x1134d4f20, {{259.3, 616.0}, {19.7, 16.3}}, identifier: 'arrow.right', label: 'Right'
+                          Button, 0x1134d48e0, {{299.2, 183.9}, {75.6, 75.6}}, identifier: 'today-mascot', label: 'Silly Cat'
+                            Other, 0x1134d44c0, {{299.2, 183.9}, {75.6, 75.6}}
+                          Button, 0x1134d40a0, {{16.0, 699.0}, {370.0, 76.0}}, identifier: 'today-review', label: 'Missed words, 8 still shaky'
+                            Image, 0x1134d3c80, {{15.6, 697.1}, {370.8, 79.9}}, label: 'PaperGrain'
+                            Other, 0x1134d3860, {{172.9, 687.9}, {55.4, 24.3}}
+                            Image, 0x1134d2e20, {{47.0, 726.3}, {18.0, 21.7}}, identifier: 'arrow.counterclockwise', label: 'arrow.counterclockwise'
+                            StaticText, 0x1134d2a00, {{94.0, 715.0}, {135.0, 24.0}}, label: 'Missed words'
+                            StaticText, 0x1134d25e0, {{94.0, 741.0}, {81.0, 18.0}}, label: '8 still shaky'
+                            Image, 0x1134d1fa0, {{360.0, 729.7}, {9.0, 15.0}}, identifier: 'chevron.right', label: 'Forward'
+                          StaticText, 0x1134cea20, {{16.0, 70.0}, {151.0, 33.7}}, label: 'Afternoon!'
+                          Image, 0x1134d0860, {{16.7, 122.3}, {21.0, 17.0}}, identifier: 'sunset.fill', label: 'Sunset'
+                          StaticText, 0x1134d5340, {{42.3, 123.5}, {67.0, 14.3}}, label: 'Sat, Dec 19'
+                          Button, 0x1134d5460, {{245.3, 111.7}, {55.3, 38.0}}, identifier: 'today-streak', label: '2-day streak'
+                            Button, 0x1134d5580, {{245.3, 111.7}, {55.3, 38.0}}, label: '2'
+                              Image, 0x1134d56a0, {{245.3, 111.7}, {55.3, 38.0}}, label: 'PaperGrain'
+                              Image, 0x1134d57c0, {{258.7, 121.3}, {15.0, 19.0}}, identifier: 'flame.fill', label: 'Flame'
+                              StaticText, 0x1134d58e0, {{279.0, 120.5}, {9.7, 20.3}}, label: '2'
+                          Button, 0x1134d5a00, {{308.7, 111.7}, {77.3, 38.0}}, identifier: 'today-shelf', label: '47 words known'
+                            Button, 0x1134d5b20, {{308.7, 111.7}, {77.3, 38.0}}, label: '47'
+                              Image, 0x1134d5c40, {{308.7, 111.7}, {77.3, 38.0}}, label: 'PaperGrain'
+                              Image, 0x1134d5d60, {{322.7, 121.3}, {23.3, 19.0}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                              StaticText, 0x1134d5e80, {{352.0, 120.5}, {22.0, 20.3}}, label: '47'
+                Other, 0x1134d5fa0, {{0.0, 791.0}, {402.0, 83.0}}
+                  Other, 0x1134d60c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    TabBar, 0x1134d61e0, {{0.0, 791.0}, {402.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x1134d6300, {{21.0, 791.0}, {360.0, 62.0}}
+                        Other, 0x107158be0, {{21.0, 791.0}, {98.0, 54.0}}
+                        Other, 0x107157870, {{21.0, 791.0}, {360.0, 62.0}}
+                          Button, 0x107157450, {{25.0, 795.0}, {98.0, 54.0}}, identifier: 'sun.max.fill', label: 'Today', Selected
+                            Image, 0x1071597d0, {{60.0, 800.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x1071598f0, {{109.7, 795.0}, {98.0, 54.0}}, identifier: 'dumbbell.fill', label: 'Practice'
+                            Image, 0x107159a10, {{141.7, 804.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                          Button, 0x107159b30, {{194.3, 795.0}, {98.0, 54.0}}, identifier: 'books.vertical.fill', label: 'Words'
+                            Image, 0x107159c50, {{226.3, 800.0}, {33.3, 29.3}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                          Button, 0x107159d70, {{279.0, 795.0}, {98.0, 54.0}}, identifier: 'person.crop.circle.fill', label: 'Me'
+                            Image, 0x107159e90, {{314.0, 801.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x1134d6420, {{25.0, 795.0}, {98.0, 54.0}}
+                          Other, 0x1134d6540, {{25.0, 795.0}, {98.0, 54.0}}
+                            Other, 0x1134d6660, {{25.0, 795.0}, {98.0, 54.0}}
+                            Other, 0x1134d6780, {{25.0, 795.0}, {98.0, 54.0}}
+                              Other, 0x1134d68a0, {{25.0, 795.0}, {98.0, 54.0}}
+                                Other, 0x1134d69c0, {{25.0, 795.0}, {98.0, 54.0}}
+                                  Other, 0x1134d6ae0, {{25.0, 795.0}, {98.0, 54.0}}
+                                Other, 0x1134d6c00, {{25.0, 795.0}, {98.0, 54.0}}
+                              Other, 0x1134d6d20, {{25.0, 795.0}, {98.0, 54.0}}
+                  Other, 0x1134d6e40, {{0.0, 791.0}, {402.0, 83.0}}
+                    Other, 0x1134d6f60, {{0.0, 791.0}, {402.0, 83.0}}
+                      Other, 0x1134d7080, {{0.0, 791.0}, {402.0, 83.0}}
+                        Other, 0x1134d71a0, {{0.0, 791.0}, {402.0, 83.0}}
+                          Other, 0x1134d72c0, {{0.0, 791.0}, {402.0, 83.0}}
+                            Other, 0x1134d73e0, {{0.0, 791.0}, {402.0, 83.0}}
+              Other, 0x1134d7500, {{0.0, 62.0}, {402.0, 778.0}}
+      Other, 0x1134d7620, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x1134d7740, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x107473370, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x107473490, {{0.0, 0.0}, {402.0, 874.0}}
+              NavigationBar, 0x1074735b0, {{0.0, 62.0}, {402.0, 54.0}}, identifier: '_TtGC7SwiftUI29PresentationHosting'
+                Other, 0x1134d7860, {{20.0, 66.0}, {36.0, 36.0}}, identifier: 'speaking-close', label: 'Close'
+                  Other, 0x1134d7980, {{20.0, 66.0}, {36.0, 36.0}}
+                    Button, 0x1134d7aa0, {{24.7, 66.0}, {26.7, 36.0}}, identifier: 'speaking-close', label: 'Close'
+                Other, 0x1134d7bc0, {{141.7, 67.7}, {118.3, 32.7}}
+                  Other, 0x1134d7ce0, {{141.7, 67.7}, {118.3, 32.7}}
+                    StaticText, 0x1134d7e00, {{141.7, 68.0}, {118.3, 14.3}}, identifier: 'speaking-stage', label: 'Stage 1 · Restaurant'
+                    StaticText, 0x1134d7f20, {{185.3, 82.3}, {31.0, 18.0}}, identifier: 'speaking-position', label: '1 / 5', value: Completed: 0
+                Other, 0x1134d8040, {{346.0, 66.0}, {36.0, 36.0}}, identifier: 'speaking-scenarios', label: 'All scenarios'
+                  Other, 0x1134d8160, {{346.0, 66.0}, {36.0, 36.0}}
+                    Button, 0x1134d8280, {{348.0, 66.0}, {32.0, 36.0}}, identifier: 'speaking-scenarios', label: 'All scenarios'
+              Other, 0x1134d83a0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x1134d84c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x1134d85e0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x107159fb0, {{0.0, 0.0}, {402.0, 874.0}}
+                      Image, 0x10715a0d0, {{0.0, 0.0}, {402.0, 874.0}}, label: 'PaperGrain'
+                      Other, 0x10715a1f0, {{16.0, 116.0}, {370.0, 38.0}}, identifier: 'speaking-track'
+                        Button, 0x10715a310, {{16.0, 116.0}, {181.0, 38.0}}, identifier: 'speaking-track-0', label: 'Role-play', Selected
+                          Image, 0x10715a430, {{62.5, 129.6}, {11.6, 10.9}}, identifier: 'checkmark', label: 'Selected', Selected
+                          StaticText, 0x10715a550, {{80.5, 125.8}, {71.4, 18.4}}, label: 'Role-play'
+                        Button, 0x10715a670, {{205.0, 116.0}, {181.0, 38.0}}, identifier: 'speaking-track-1', label: 'Open questions'
+                          Image, 0x10715a790, {{224.7, 130.3}, {22.0, 9.3}}, identifier: 'textformat.abc', label: 'Abc'
+                          StaticText, 0x10715a8b0, {{252.8, 126.0}, {115.0, 18.0}}, label: 'Open questions'
+                      Other, 0x10715a9d0, {{16.0, 188.3}, {370.0, 6.0}}
+                      Other, 0x10715aaf0, {{18.1, 167.2}, {28.6, 25.8}}
+                      ScrollView, 0x10715ac10, {{16.0, 210.3}, {370.0, 646.3}}
+                        Other, 0x10715ad30, {{16.0, 421.0}, {370.0, 225.0}}
+                          StaticText, 0x10715ae50, {{32.0, 437.0}, {36.0, 14.3}}, label: '服務生'
+                          StaticText, 0x10715af70, {{32.0, 455.3}, {191.7, 24.0}}, identifier: 'shadow-partner-line', label: '歡迎光臨！請問幾位？'
+                          Button, 0x10715b090, {{285.0, 445.3}, {22.0, 17.3}}, identifier: 'speaker.wave.2.fill', label: 'Pronounce'
+                          StaticText, 0x10715b1b0, {{32.0, 483.3}, {220.0, 15.7}}, label: 'huān yíng guāng lín! qǐng wèn jǐ wèi?'
+                          Button, 0x1074736d0, {{283.0, 488.0}, {26.3, 23.0}}, identifier: 'shadow-translation', label: 'Show translation'
+                          Button, 0x1074737f0, {{162.7, 561.3}, {22.0, 17.3}}, identifier: 'shadow-listen', label: 'Pronounce'
+                          Other, 0x107473910, {{215.7, 539.0}, {154.3, 62.0}}, identifier: 'shadow-sentence', label: '兩位，謝謝。'
+                            StaticText, 0x107473a30, {{217.2, 539.0}, {27.0, 14.3}}, label: 'liǎng'
+                            StaticText, 0x107473b50, {{217.3, 554.3}, {26.7, 33.7}}, label: '兩'
+                            Other, 0x107473c70, {{218.7, 589.0}, {24.0, 12.0}}
+                            StaticText, 0x107473d90, {{252.2, 539.0}, {19.0, 14.3}}, label: 'wèi'
+                            StaticText, 0x107473eb0, {{248.3, 554.3}, {26.7, 33.7}}, label: '位'
+                            Other, 0x107473fd0, {{249.7, 589.0}, {24.0, 12.0}}
+                            StaticText, 0x1074740f0, {{283.2, 539.0}, {3.7, 14.3}}, label: ' '
+                            StaticText, 0x107474210, {{271.7, 554.3}, {26.7, 33.7}}, label: '，'
+                            StaticText, 0x107474330, {{300.2, 539.0}, {16.3, 14.3}}, label: 'xiè'
+                            StaticText, 0x107474450, {{295.0, 554.3}, {26.7, 33.7}}, label: '謝'
+                            Other, 0x107474570, {{296.3, 589.0}, {24.0, 12.0}}
+                            StaticText, 0x107474690, {{331.2, 539.0}, {16.3, 14.3}}, label: 'xiè'
+                            StaticText, 0x1074747b0, {{326.0, 554.3}, {26.7, 33.7}}, label: '謝'
+                            Other, 0x1074748d0, {{327.3, 589.0}, {24.0, 12.0}}
+                            StaticText, 0x1074749f0, {{360.8, 539.0}, {3.7, 14.3}}, label: ' '
+                            StaticText, 0x107474b10, {{349.3, 554.3}, {26.7, 33.7}}, label: '。'
+                        Other, 0x107474c30, {{353.0, 420.9}, {30.0, 391.1}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                          Other, 0x107474d50, {{380.0, 634.7}, {3.0, 174.3}}
+                        Other, 0x107474e70, {{353.0, 420.9}, {30.0, 391.1}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                          Other, 0x107474f90, {{380.0, 634.7}, {3.0, 174.3}}
+                      StaticText, 0x1074750b0, {{109.2, 668.0}, {183.7, 18.0}}, label: 'Listen, then tap and say it'
+                      Button, 0x1074751d0, {{51.0, 753.8}, {35.0, 20.3}}, identifier: 'shadow-skip', label: 'Skip'
+                      Button, 0x1074752f0, {{145.0, 708.0}, {112.0, 112.0}}, identifier: 'shadow-record', label: 'Start speaking'
+                      Button, 0x107475410, {{281.0, 741.0}, {105.0, 46.0}}, identifier: 'shadow-next', label: 'Next', Disabled
+                        StaticText, 0x107475530, {{304.2, 753.8}, {37.3, 20.3}}, label: 'Next', Disabled
+                        Image, 0x107475650, {{347.7, 756.0}, {13.3, 16.0}}, identifier: 'arrow.down', label: 'Down', Disabled
+              Other, 0x107475770, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x107475890, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x1074759b0, {{0.0, 62.0}, {402.0, 778.0}}
+      Other, 0x107475ad0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x107475bf0, {{-402.0, -874.0}, {1206.0, 2622.0}}
+        Other, 0x107475d10, {{0.0, 72.0}, {402.0, 802.0}}
+          Image, 0x107475e30, {{-150.0, -78.0}, {702.0, 1102.0}}
+          Other, 0x107475f50, {{0.0, 72.0}, {402.0, 802.0}}
+            Other, 0x107476070, {{0.0, 72.0}, {402.0, 802.0}}
+              Other, 0x107476190, {{0.0, 72.0}, {402.0, 802.0}}
+                Other, 0x1074762b0, {{0.0, 72.0}, {402.0, 802.0}}
+                  Other, 0x1074763d0, {{0.0, 72.0}, {402.0, 802.0}}
+                    NavigationBar, 0x1074764f0, {{0.0, 88.0}, {402.0, 54.0}}, identifier: 'Role-play'
+                      Other, 0x107476610, {{20.0, 92.0}, {67.0, 36.0}}, identifier: 'speaking-scenarios-close', label: 'Close'
+                        Other, 0x107476730, {{20.0, 92.0}, {67.0, 36.0}}
+                          Button, 0x107476850, {{20.0, 92.0}, {67.0, 36.0}}, identifier: 'speaking-scenarios-close', label: 'Close'
+                      StaticText, 0x107476970, {{161.7, 99.7}, {78.3, 20.7}}, label: 'Role-play'
+                    Other, 0x107476a90, {{0.0, 72.0}, {402.0, 802.0}}
+                      Other, 0x107476bb0, {{0.0, 72.0}, {402.0, 802.0}}
+                        Other, 0x107476cd0, {{0.0, 72.0}, {402.0, 802.0}}
+                          Other, 0x107476df0, {{0.0, 72.0}, {402.0, 802.0}}
+                            Image, 0x107476f10, {{0.0, 72.0}, {402.0, 802.0}}, label: 'PaperGrain'
+                            ScrollView, 0x107477030, {{0.0, 72.0}, {402.0, 802.0}}
+                              Other, 0x107477150, {{0.0, -376.0}, {402.0, 2400.7}}
+                                Other, 0x107477270, {{16.0, -381.7}, {386.8, 209.8}}
+                                  Image, 0x107477390, {{297.2, -362.4}, {105.6, 190.4}}, label: 'PaperGrain'
+                                  Image, 0x1074774b0, {{16.0, -368.0}, {370.0, 185.7}}, label: 'PaperGrain'
+                                  Other, 0x1074775d0, {{16.0, -242.3}, {110.0, 60.0}}
+                                  Other, 0x1074776f0, {{33.0, -381.7}, {64.0, 27.4}}
+                                  Other, 0x107477810, {{36.3, -342.2}, {58.3, 53.6}}
+                                  StaticText, 0x10715b2d0, {{106.0, -350.0}, {138.3, 24.0}}, label: '0 of 20 stages'
+                                  StaticText, 0x10715b3f0, {{106.0, -323.0}, {217.3, 38.0}}, label: 'Start with ordering. Just open your mouth.'
+                                  Button, 0x10715b510, {{34.0, -249.0}, {334.0, 48.7}}, identifier: 'speaking-scenarios-next', label: 'Next: Getting a table and ordering'
+                                    Image, 0x10715b630, {{52.0, -232.0}, {13.3, 15.0}}, identifier: 'play.fill', label: 'Play'
+                                    StaticText, 0x10715b750, {{75.7, -233.3}, {235.0, 17.3}}, label: 'Next: Getting a table and ordering'
+                                    Image, 0x10715b870, {{337.7, -234.7}, {12.3, 20.0}}, identifier: 'fork.knife', label: 'Food'
+                                Image, 0x10715b990, {{44.0, -142.0}, {13.3, 21.7}}, identifier: 'fork.knife', label: 'Food'
+                                StaticText, 0x10715bab0, {{84.0, -149.7}, {95.0, 20.3}}, label: 'Restaurant'
+                                StaticText, 0x10715bbd0, {{84.0, -127.3}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x10715bcf0, {{30.0, -100.3}, {342.0, 78.7}}, identifier: 'speaking-stage-restaurant-1', label: '1, Getting a table and ordering, Up next'
+                                  StaticText, 0x10715be10, {{52.3, -70.0}, {9.3, 18.0}}, label: '1'
+                                  StaticText, 0x10715bf30, {{84.0, -90.3}, {123.7, 42.3}}, label: 'Getting a table and ordering'
+                                  StaticText, 0x10715c050, {{84.0, -46.0}, {48.0, 14.3}}, label: 'Up next'
+                                  Image, 0x10715c170, {{336.0, -72.0}, {22.0, 22.0}}, identifier: 'play.circle.fill', label: 'Play'
+                                Button, 0x1134d8700, {{30.0, -11.7}, {342.0, 62.3}}, identifier: 'speaking-stage-restaurant-2', label: '2, During the meal and paying, 0 of 3 stars'
+                                  StaticText, 0x1134d8820, {{52.3, 10.5}, {9.3, 18.0}}, label: '2'
+                                  StaticText, 0x1134d8940, {{84.0, -1.7}, {125.0, 42.3}}, label: 'During the meal and paying'
+                                  Other, 0x1134d8a60, {{311.0, 13.3}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134d8b80, {{311.0, 13.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134d8ca0, {{328.3, 13.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134d8dc0, {{345.7, 13.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Image, 0x1134d8ee0, {{39.0, 106.7}, {24.0, 18.3}}, identifier: 'cup.and.saucer.fill', label: 'cup.and.saucer.fill'
+                                StaticText, 0x1134d9000, {{84.0, 97.3}, {173.0, 20.3}}, label: 'Café and drink shop'
+                                StaticText, 0x1134d9120, {{84.0, 119.7}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x1134d9240, {{30.0, 146.7}, {342.0, 50.0}}, identifier: 'speaking-stage-cafe-1', label: '3, Ordering a drink, 0 of 3 stars'
+                                  StaticText, 0x1134d9360, {{52.3, 162.7}, {9.3, 18.0}}, label: '3'
+                                  StaticText, 0x1134d9480, {{84.0, 161.5}, {123.0, 20.3}}, label: 'Ordering a drink'
+                                  Other, 0x1134d95a0, {{311.0, 165.3}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134d96c0, {{311.0, 165.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134d97e0, {{328.3, 165.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715c290, {{345.7, 165.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Button, 0x10715c3b0, {{30.0, 206.7}, {342.0, 50.0}}, identifier: 'speaking-stage-cafe-2', label: '4, Sugar, ice and extras, 0 of 3 stars'
+                                  StaticText, 0x10715c4d0, {{52.3, 222.7}, {9.3, 18.0}}, label: '4'
+                                  StaticText, 0x107477930, {{84.0, 221.5}, {158.7, 20.3}}, label: 'Sugar, ice and extras'
+                                  Other, 0x107477a50, {{311.0, 225.3}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x10715c5f0, {{311.0, 225.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715c710, {{328.3, 225.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715c830, {{345.7, 225.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Image, 0x10715c950, {{40.7, 311.3}, {20.7, 20.7}}, identifier: 'storefront.fill', label: 'storefront.fill'
+                                StaticText, 0x10715ca70, {{84.0, 303.3}, {157.3, 20.3}}, label: 'Convenience store'
+                                StaticText, 0x10715cb90, {{84.0, 325.7}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x10715ccb0, {{30.0, 352.7}, {342.0, 50.0}}, identifier: 'speaking-stage-convenience-1', label: '5, Checking out, 0 of 3 stars'
+                                  StaticText, 0x10715cdd0, {{52.3, 368.7}, {9.3, 18.0}}, label: '5'
+                                  StaticText, 0x10715cef0, {{84.0, 367.5}, {101.0, 20.3}}, label: 'Checking out'
+                                  Other, 0x10715d010, {{311.0, 371.3}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x10715d130, {{311.0, 371.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715d250, {{328.3, 371.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715d370, {{345.7, 371.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Button, 0x10715d490, {{30.0, 412.7}, {342.0, 62.3}}, identifier: 'speaking-stage-convenience-2', label: '6, Heating food, paying bills, picking up parcels, 0 of 3 stars'
+                                  StaticText, 0x10715d5b0, {{52.3, 434.8}, {9.3, 18.0}}, label: '6'
+                                  StaticText, 0x10715d6d0, {{84.0, 422.7}, {198.0, 42.3}}, label: 'Heating food, paying bills, picking up parcels'
+                                  Other, 0x10715d7f0, {{311.0, 437.7}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x10715d910, {{311.0, 437.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715da30, {{328.3, 437.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715db50, {{345.7, 437.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Image, 0x1134d9900, {{42.7, 530.7}, {16.7, 19.0}}, identifier: 'bag.fill', label: 'Shopping Bag'
+                                StaticText, 0x1134d9a20, {{84.0, 521.7}, {254.7, 20.3}}, label: 'Department store and clothes'
+                                StaticText, 0x1134d9b40, {{84.0, 544.0}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x1134d9c60, {{30.0, 571.0}, {342.0, 62.3}}, identifier: 'speaking-stage-shopping-1', label: '7, Finding things and trying them on, 0 of 3 stars'
+                                  StaticText, 0x1134d9d80, {{52.3, 593.2}, {9.3, 18.0}}, label: '7'
+                                  StaticText, 0x1134d9ea0, {{84.0, 581.0}, {192.7, 42.3}}, label: 'Finding things and trying them on'
+                                  Other, 0x1134d9fc0, {{311.0, 596.0}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134da0e0, {{311.0, 596.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134da200, {{328.3, 596.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134da320, {{345.7, 596.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Button, 0x1134da440, {{30.0, 643.3}, {342.0, 50.0}}, identifier: 'speaking-stage-shopping-2', label: '8, Sizes, paying and returns, 0 of 3 stars'
+                                  StaticText, 0x1134da560, {{52.3, 659.3}, {9.3, 18.0}}, label: '8'
+                                  StaticText, 0x1134da680, {{84.0, 658.2}, {191.7, 20.3}}, label: 'Sizes, paying and returns'
+                                  Other, 0x1134da7a0, {{311.0, 662.0}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134da8c0, {{311.0, 662.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134da9e0, {{328.3, 662.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134dab00, {{345.7, 662.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Image, 0x1134dac20, {{42.7, 746.3}, {17.0, 24.0}}, identifier: 'tram.fill', label: 'Train'
+                                StaticText, 0x1134dad40, {{84.0, 740.0}, {257.7, 20.3}}, label: 'Directions and getting around'
+                                StaticText, 0x107477b70, {{84.0, 762.3}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x107477c90, {{30.0, 789.3}, {342.0, 50.0}}, identifier: 'speaking-stage-transport-1', label: '9, Asking the way, 0 of 3 stars'
+                                  StaticText, 0x107477db0, {{52.3, 805.3}, {9.3, 18.0}}, label: '9'
+                                  StaticText, 0x107477ed0, {{84.0, 804.2}, {114.7, 20.3}}, label: 'Asking the way'
+                                  Other, 0x107477ff0, {{311.0, 808.0}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x107478110, {{311.0, 808.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x107478230, {{328.3, 808.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134dae60, {{345.7, 808.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Button, 0x1134daf80, {{30.0, 849.3}, {342.0, 50.0}}, identifier: 'speaking-stage-transport-2', label: '10, MRT, buses and taxis, 0 of 3 stars'
+                                  StaticText, 0x1134db0a0, {{47.7, 865.3}, {18.7, 18.0}}, label: '10'
+                                  StaticText, 0x1134db1c0, {{84.0, 864.2}, {161.3, 20.3}}, label: 'MRT, buses and taxis'
+                                  Other, 0x1134db2e0, {{311.0, 868.0}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134db400, {{311.0, 868.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134db520, {{328.3, 868.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134db640, {{345.7, 868.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Image, 0x1134db760, {{40.3, 955.3}, {21.7, 18.3}}, identifier: 'cross.case.fill', label: 'cross.case.fill'
+                                StaticText, 0x1134db9d0, {{84.0, 946.0}, {186.7, 20.3}}, label: 'Doctor and pharmacy'
+                                StaticText, 0x1134dbaf0, {{84.0, 968.3}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x1134dbc10, {{30.0, 995.3}, {342.0, 62.3}}, identifier: 'speaking-stage-clinic-1', label: '11, Checking in and seeing the doctor, 0 of 3 stars'
+                                  StaticText, 0x1134dbd30, {{47.7, 1017.5}, {18.7, 18.0}}, label: '11'
+                                  StaticText, 0x1134dbe50, {{84.0, 1005.3}, {181.0, 42.3}}, label: 'Checking in and seeing the doctor'
+                                  Other, 0x1134dbf70, {{311.0, 1020.3}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134dc090, {{311.0, 1020.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134dc1b0, {{328.3, 1020.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134dc2d0, {{345.7, 1020.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Button, 0x1134dc3f0, {{30.0, 1067.7}, {342.0, 50.0}}, identifier: 'speaking-stage-clinic-2', label: '12, At the pharmacy, 0 of 3 stars'
+                                  StaticText, 0x1134dc510, {{47.7, 1083.7}, {18.7, 18.0}}, label: '12'
+                                  StaticText, 0x1134dc630, {{84.0, 1082.5}, {125.7, 20.3}}, label: 'At the pharmacy'
+                                  Other, 0x1134dc750, {{311.0, 1086.3}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134dc870, {{311.0, 1086.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134dc990, {{328.3, 1086.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134dcab0, {{345.7, 1086.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Image, 0x1134dcbd0, {{39.3, 1174.7}, {23.3, 16.0}}, identifier: 'bed.double.fill', label: 'Bedtime'
+                                StaticText, 0x1134dccf0, {{84.0, 1164.3}, {47.0, 20.3}}, label: 'Hotel'
+                                StaticText, 0x1134dce10, {{84.0, 1186.7}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x1134dcf30, {{30.0, 1213.7}, {342.0, 50.0}}, identifier: 'speaking-stage-hotel-1', label: '13, Checking in, 0 of 3 stars'
+                                  StaticText, 0x1134dd050, {{47.7, 1229.7}, {18.7, 18.0}}, label: '13'
+                                  StaticText, 0x1134dd170, {{84.0, 1228.5}, {89.3, 20.3}}, label: 'Checking in'
+                                  Other, 0x1134dd290, {{311.0, 1232.3}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134dd3b0, {{311.0, 1232.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134dd4d0, {{328.3, 1232.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134dd5f0, {{345.7, 1232.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Button, 0x1134dd710, {{30.0, 1273.7}, {342.0, 62.3}}, identifier: 'speaking-stage-hotel-2', label: '14, Room problems and checking out, 0 of 3 stars'
+                                  StaticText, 0x1134dd830, {{47.7, 1295.8}, {18.7, 18.0}}, label: '14'
+                                  StaticText, 0x1134dd950, {{84.0, 1283.7}, {157.0, 42.3}}, label: 'Room problems and checking out'
+                                  Other, 0x1134dda70, {{311.0, 1298.7}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134ddb90, {{311.0, 1298.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134ddcb0, {{328.3, 1298.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134dddd0, {{345.7, 1298.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Image, 0x1134ddef0, {{39.0, 1392.3}, {25.7, 17.7}}, identifier: 'person.2.fill', label: 'person.2.fill'
+                                StaticText, 0x1134de010, {{84.0, 1382.7}, {130.3, 20.3}}, label: 'Making friends'
+                                StaticText, 0x1134de130, {{84.0, 1405.0}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x1134de250, {{30.0, 1432.0}, {342.0, 50.0}}, identifier: 'speaking-stage-friends-1', label: '15, Introducing yourself, 0 of 3 stars'
+                                  StaticText, 0x1134de370, {{47.7, 1448.0}, {18.7, 18.0}}, label: '15'
+                                  StaticText, 0x1134de490, {{84.0, 1446.8}, {151.7, 20.3}}, label: 'Introducing yourself'
+                                  Other, 0x1134de5b0, {{311.0, 1450.7}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134de6d0, {{311.0, 1450.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134de7f0, {{328.3, 1450.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134de910, {{345.7, 1450.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Button, 0x1134dea30, {{30.0, 1492.0}, {342.0, 50.0}}, identifier: 'speaking-stage-friends-2', label: '16, Making plans, 0 of 3 stars'
+                                  StaticText, 0x1134deb50, {{47.7, 1508.0}, {18.7, 18.0}}, label: '16'
+                                  StaticText, 0x1134dec70, {{84.0, 1506.8}, {100.7, 20.3}}, label: 'Making plans'
+                                  Other, 0x1134ded90, {{311.0, 1510.7}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x1134deeb0, {{311.0, 1510.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134defd0, {{328.3, 1510.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x1134df0f0, {{345.7, 1510.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Image, 0x1134df210, {{40.3, 1598.0}, {21.7, 18.3}}, identifier: 'briefcase.fill', label: 'Briefcase'
+                                StaticText, 0x1134df330, {{84.0, 1588.7}, {177.0, 20.3}}, label: 'Work and coworkers'
+                                StaticText, 0x1134db880, {{84.0, 1611.0}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x1134df670, {{30.0, 1638.0}, {342.0, 50.0}}, identifier: 'speaking-stage-work-1', label: '17, Small talk with coworkers, 0 of 3 stars'
+                                  StaticText, 0x1134df790, {{47.7, 1654.0}, {18.7, 18.0}}, label: '17'
+                                  StaticText, 0x1134df8b0, {{84.0, 1652.8}, {192.3, 20.3}}, label: 'Small talk with coworkers'
+                                  Other, 0x10715dc70, {{311.0, 1656.7}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x10715dd90, {{311.0, 1656.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715deb0, {{328.3, 1656.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715dfd0, {{345.7, 1656.7}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Button, 0x10715e0f0, {{30.0, 1698.0}, {342.0, 62.3}}, identifier: 'speaking-stage-work-2', label: '18, Meetings and taking leave, 0 of 3 stars'
+                                  StaticText, 0x10715e210, {{47.7, 1720.2}, {18.7, 18.0}}, label: '18'
+                                  StaticText, 0x10715e330, {{84.0, 1708.0}, {107.7, 42.3}}, label: 'Meetings and taking leave'
+                                  Other, 0x10715e450, {{311.0, 1723.0}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x10715e570, {{311.0, 1723.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715e690, {{328.3, 1723.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715e7b0, {{345.7, 1723.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Image, 0x10715e8d0, {{42.3, 1816.7}, {17.3, 17.3}}, identifier: 'phone.fill', label: 'Call'
+                                StaticText, 0x10715e9f0, {{84.0, 1807.0}, {155.0, 20.3}}, label: 'Booking by phone'
+                                StaticText, 0x10715eb10, {{84.0, 1829.3}, {108.0, 14.3}}, label: '0/2 stages · ★ 0/6'
+                                Button, 0x10715ec30, {{30.0, 1856.3}, {342.0, 50.0}}, identifier: 'speaking-stage-phone-1', label: '19, Booking a table, 0 of 3 stars'
+                                  StaticText, 0x10715ed50, {{47.7, 1872.3}, {18.7, 18.0}}, label: '19'
+                                  StaticText, 0x10715ee70, {{84.0, 1871.2}, {117.7, 20.3}}, label: 'Booking a table'
+                                  Other, 0x10715ef90, {{311.0, 1875.0}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x10715f0b0, {{311.0, 1875.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715f1d0, {{328.3, 1875.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715f2f0, {{345.7, 1875.0}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                Button, 0x10715f410, {{30.0, 1916.3}, {342.0, 62.3}}, identifier: 'speaking-stage-phone-2', label: '20, Making and changing appointments, 0 of 3 stars'
+                                  StaticText, 0x10715f530, {{47.7, 1938.5}, {18.7, 18.0}}, label: '20'
+                                  StaticText, 0x10715f650, {{84.0, 1926.3}, {167.3, 42.3}}, label: 'Making and changing appointments'
+                                  Other, 0x10715f770, {{311.0, 1941.3}, {48.0, 12.7}}, label: '0 of 3 stars'
+                                    Image, 0x10715f890, {{311.0, 1941.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715f9b0, {{328.3, 1941.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                                    Image, 0x10715fad0, {{345.7, 1941.3}, {13.3, 12.7}}, identifier: 'star', label: 'Favorite'
+                              Other, 0x10715fbf0, {{0.0, 72.0}, {402.0, 802.0}}
+                                Other, 0x10715fd10, {{0.0, 72.0}, {402.0, 124.8}}
+                              Other, 0x107478350, {{0.0, 72.0}, {402.0, 802.0}}
+                                Other, 0x107478470, {{0.0, 72.0}, {402.0, 124.8}}
+                                  Image, 0x107478590, {{-120.0, -48.0}, {642.0, 240.0}}, identifier: 'AdditionalDimmingOverlay'
+                                  Other, 0x10715fe30, {{0.0, 72.0}, {402.0, 60.0}}
+                                  Other, 0x10715ff50, {{0.0, 72.0}, {402.0, 124.8}}
+                                    Other, 0x107160070, {{0.0, 72.0}, {402.0, 124.8}}
+                                  Other, 0x107160190, {{0.0, 72.0}, {402.0, 124.8}}
+                                    Other, 0x1071602b0, {{0.0, 72.0}, {402.0, 124.8}}
+                                  Other, 0x1071603d0, {{0.0, 72.0}, {402.0, 124.8}}
+                                    Other, 0x1071604f0, {{0.0, 72.0}, {402.0, 124.8}}
+                                    Other, 0x107160610, {{0.0, 72.0}, {402.0, 124.8}}
+                              Other, 0x107160730, {{369.0, 142.0}, {30.0, 670.0}}, label: 'Vertical scroll bar, 4 pages', value: 30%
+                                Other, 0x107160850, {{396.0, 282.3}, {3.0, 212.7}}
+                              Other, 0x107160970, {{369.0, 142.0}, {30.0, 670.0}}, label: 'Vertical scroll bar, 4 pages', value: 30%
+                                Other, 0x107160a90, {{396.0, 282.3}, {3.0, 212.7}}
+                    Other, 0x1134df9d0, {{0.0, 72.0}, {402.0, 802.0}}
+                      Other, 0x1134dfaf0, {{0.0, 72.0}, {402.0, 802.0}}
+Path to element:
+ →Application, 0x10749beb0, pid: 7681, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x107161b10, pid: 7681, label: 'WordCat'
+  }

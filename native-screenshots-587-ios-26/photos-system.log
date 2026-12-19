@@ -1,0 +1,10 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-19 17:10:24.787 Df Photos[7058:38716] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:11:47.175 Df Photos[7058:3922a] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:12:50.254 Df Photos[7058:3af63] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:13:53.252 Df Photos[7058:3dab2] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:14:56.680 Df Photos[7058:3e486] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:15:59.741 Df Photos[7058:40f4b] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:17:02.817 Df Photos[7058:40f55] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:18:05.798 Df Photos[7058:40f55] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new
+2026-12-19 17:19:10.615 Df Photos[7058:40f55] [com.apple.photos.backend:PhotoKit] FeatureAvailability - availability was nil, initing new

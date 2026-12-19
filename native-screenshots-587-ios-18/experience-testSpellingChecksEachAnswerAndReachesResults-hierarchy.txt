@@ -1,0 +1,108 @@
+Attributes: Application, 0x10309e080, pid: 89508, label: 'WordCat'
+Element subtree:
+ →Application, 0x10309e080, pid: 89508, label: 'WordCat'
+    Window (Main), 0x10309e1a0, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x103094cf0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x103094e10, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x10309d420, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x10309d540, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x110e67580, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x110e676a0, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x110e66b20, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x110e66c40, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x110e66700, {{0.0, 0.0}, {375.0, 667.0}}
+                        Other, 0x110e66820, {{0.0, 0.0}, {375.0, 667.0}}
+                          Image, 0x110e662e0, {{0.0, 0.0}, {375.0, 667.0}}, label: 'PaperGrain'
+                          ScrollView, 0x110e66400, {{0.0, 0.0}, {375.0, 667.0}}
+                            Other, 0x110e97d60, {{0.0, 20.0}, {375.0, 633.0}}
+                              StaticText, 0x110e97e80, {{16.0, 28.0}, {120.0, 33.5}}, label: 'Evening!'
+                              Image, 0x110e679a0, {{17.0, 80.0}, {21.0, 17.0}}, identifier: 'sunset.fill', label: 'Sunset'
+                              StaticText, 0x110e67ac0, {{43.0, 79.5}, {81.0, 18.0}}, label: 'Sat, Dec 19'
+                              Button, 0x1015c91c0, {{218.0, 69.5}, {55.5, 38.0}}, identifier: 'today-streak', label: '2-day streak'
+                                Button, 0x110f782a0, {{218.0, 69.5}, {55.5, 38.0}}, label: '2'
+                                  Image, 0x110f783c0, {{218.0, 69.5}, {55.5, 38.0}}, label: 'PaperGrain'
+                                  Image, 0x110f79940, {{231.5, 79.0}, {15.0, 19.0}}, identifier: 'flame.fill', label: 'Flame'
+                                  StaticText, 0x110f79a60, {{252.0, 78.2}, {9.5, 20.5}}, label: '2'
+                              Button, 0x110f800f0, {{281.5, 69.5}, {77.5, 38.0}}, identifier: 'today-shelf', label: '39 words known'
+                                Button, 0x110f80210, {{281.5, 69.5}, {77.5, 38.0}}, label: '39'
+                                  Image, 0x110f79520, {{281.5, 69.5}, {77.5, 38.0}}, label: 'PaperGrain'
+                                  Image, 0x110f79640, {{295.5, 79.0}, {23.5, 19.0}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                                  StaticText, 0x110f72ce0, {{325.0, 78.2}, {22.0, 20.5}}, label: '39'
+                              StaticText, 0x110f72e00, {{36.0, 181.5}, {189.0, 18.0}}, label: 'Today's words · chapter 1'
+                              Button, 0x110f21c70, {{272.2, 106.7}, {75.6, 75.6}}, identifier: 'today-mascot', label: 'Silly Cat'
+                                Other, 0x110f21d90, {{272.2, 106.7}, {75.6, 75.6}}
+                              Other, 0x110f21eb0, {{122.0, 198.0}, {131.0, 131.0}}, label: '16 of 20 words today'
+                                Other, 0x110f90760, {{122.0, 198.0}, {131.0, 131.0}}, value: 80%
+                                Image, 0x110f90880, {{164.0, 244.0}, {46.5, 39.5}}, identifier: 'rectangle.on.rectangle.angled', label: 'Study Cards'
+                                StaticText, 0x110f909a0, {{169.5, 293.7}, {36.0, 14.5}}, label: '16/20'
+                              StaticText, 0x110f80510, {{90.8, 327.5}, {193.5, 33.5}}, label: 'Flip the cards'
+                              StaticText, 0x110f80630, {{113.8, 367.0}, {147.5, 20.5}}, label: '2 to review · 2 new'
+                              Button, 0x110f80750, {{48.2, 397.7}, {47.5, 65.3}}, identifier: 'today-node-cards', label: 'Cards'
+                                Image, 0x110fab6f0, {{60.1, 411.2}, {24.3, 20.5}}, identifier: 'rectangle.on.rectangle.angled', label: 'Study Cards'
+                                StaticText, 0x110fab810, {{53.2, 448.5}, {37.0, 14.5}}, label: 'Cards'
+                              Button, 0x110fab930, {{127.0, 399.5}, {44.0, 63.5}}, identifier: 'today-spelling', label: 'Write'
+                                Image, 0x110faba50, {{139.0, 413.0}, {18.5, 17.5}}, identifier: 'pencil.line', label: 'pencil.line'
+                                StaticText, 0x110fabb70, {{132.0, 448.5}, {34.0, 14.5}}, label: 'Write'
+                              Button, 0x110fabc90, {{204.5, 399.5}, {44.0, 63.5}}, identifier: 'today-quiz', label: 'Quiz'
+                                Image, 0x110fabdb0, {{217.0, 413.5}, {19.0, 16.5}}, identifier: 'checklist', label: 'checklist'
+                                StaticText, 0x110fabed0, {{212.0, 448.5}, {28.5, 14.5}}, label: 'Quiz'
+                              Button, 0x110fabff0, {{281.5, 399.5}, {44.0, 63.5}}, identifier: 'today-speaking', label: 'Speak'
+                                Image, 0x110fac110, {{297.0, 412.5}, {13.5, 18.0}}, identifier: 'mic.fill', label: 'Microphone'
+                                StaticText, 0x110fac230, {{284.0, 448.5}, {39.0, 14.5}}, label: 'Speak'
+                              Button, 0x110fac350, {{36.0, 475.0}, {303.0, 52.0}}, identifier: 'today-start', label: 'Keep flipping'
+                                StaticText, 0x110fac470, {{107.0, 489.0}, {128.5, 24.0}}, label: 'Keep flipping'
+                                Image, 0x110fac590, {{246.0, 493.0}, {19.5, 16.5}}, identifier: 'arrow.right', label: 'Right'
+                              Button, 0x110fac6b0, {{16.0, 561.0}, {343.0, 76.0}}, identifier: 'today-review', label: 'Missed words, 16 still shaky'
+                                Image, 0x110fac7d0, {{15.6, 559.2}, {343.8, 79.6}}, label: 'PaperGrain'
+                                Other, 0x110fac8f0, {{159.4, 549.9}, {55.4, 24.3}}
+                                Image, 0x110faca10, {{47.0, 588.0}, {18.0, 22.0}}, identifier: 'arrow.counterclockwise', label: 'arrow.counterclockwise'
+                                StaticText, 0x110facb30, {{94.0, 577.0}, {135.0, 24.0}}, label: 'Missed words'
+                                StaticText, 0x110facc50, {{94.0, 603.0}, {87.5, 18.0}}, label: '16 still shaky'
+                                Image, 0x110facd70, {{333.0, 591.5}, {9.0, 15.0}}, identifier: 'chevron.right', label: 'Forward'
+                TabBar, 0x110face90, {{0.0, 618.0}, {375.0, 49.0}}, label: 'Tab Bar'
+                  Button, 0x110facfb0, {{2.0, 619.0}, {90.0, 48.0}}, identifier: 'sun.max.fill', label: 'Today', Selected
+                    Image, 0x110fad0d0, {{32.0, 621.5}, {29.0, 29.5}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                  Button, 0x110fad1f0, {{96.0, 619.0}, {90.0, 48.0}}, identifier: 'dumbbell.fill', label: 'Practice'
+                  Button, 0x110fad310, {{190.0, 619.0}, {89.0, 48.0}}, identifier: 'books.vertical.fill', label: 'Words'
+                  Button, 0x110fad430, {{283.0, 619.0}, {90.0, 48.0}}, identifier: 'person.crop.circle.fill', label: 'Me'
+              Other, 0x110fad550, {{0.0, 20.0}, {375.0, 647.0}}
+      Other, 0x110fad670, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x110fad790, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x110fad8b0, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x110fad9d0, {{0.0, 0.0}, {375.0, 667.0}}
+              NavigationBar, 0x110fadaf0, {{0.0, 20.0}, {375.0, 44.0}}, identifier: '_TtGC7SwiftUI32NavigationStackHosting'
+                Other, 0x110fadc10, {{16.0, 27.5}, {30.0, 29.0}}, identifier: 'spelling-close', label: 'Close'
+                  Other, 0x110fadd30, {{16.0, 27.5}, {30.0, 29.0}}
+                    Button, 0x110fade50, {{16.0, 27.5}, {30.0, 29.0}}, identifier: 'spelling-close', label: 'Close'
+              Other, 0x110fadf70, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x110fae090, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x110fae1b0, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x110fae2d0, {{0.0, 0.0}, {375.0, 667.0}}
+                      Image, 0x110fae3f0, {{0.0, 0.0}, {375.0, 667.0}}, label: 'PaperGrain'
+                      Other, 0x110fae510, {{16.0, 105.9}, {343.0, 553.1}}, identifier: 'spelling-results'
+                        StaticText, 0x110fae630, {{152.8, 166.2}, {69.4, 44.7}}, label: '0/10'
+                        Other, 0x110fae750, {{232.1, 105.9}, {67.2, 58.1}}
+                        StaticText, 0x110fae870, {{91.5, 271.5}, {192.0, 33.5}}, label: 'Writing done!'
+                        StaticText, 0x110fae990, {{22.0, 323.0}, {331.0, 20.5}}, label: 'The 10 missed words were added to review.'
+                        Other, 0x110faeab0, {{17.1, 361.5}, {341.9, 52.0}}, label: '…Let's pretend this never happened. I'll keep practicing with you. I'm too soft.'
+                          Other, 0x110faebd0, {{17.1, 366.0}, {26.1, 23.0}}
+                          StaticText, 0x110faecf0, {{62.0, 370.5}, {256.5, 34.0}}, label: '…Let's pretend this never happened. I'll keep practicing with you. I'm too soft.'
+                        Button, 0x110faee10, {{16.0, 491.0}, {343.0, 50.0}}, identifier: 'spelling-review-missed', label: 'Review the 10 missed words'
+                          Image, 0x110faef30, {{16.0, 491.0}, {343.0, 50.0}}, label: 'PaperGrain'
+                          StaticText, 0x110faf050, {{16.0, 491.0}, {343.0, 50.0}}, label: 'Review the 10 missed words'
+                        Button, 0x110faf170, {{16.0, 553.0}, {343.0, 50.0}}, identifier: 'spelling-done', label: 'Done'
+                          Image, 0x110faf290, {{16.0, 553.0}, {343.0, 50.0}}, label: 'PaperGrain'
+                          StaticText, 0x110faf3b0, {{16.0, 553.0}, {343.0, 50.0}}, label: 'Done'
+                        Button, 0x110faf4d0, {{125.0, 615.0}, {125.0, 44.0}}, identifier: 'spelling-again', label: 'Another set'
+            Other, 0x110faf5f0, {{0.0, 20.0}, {375.0, 647.0}}
+    Window, 0x110faf710, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x110faf830, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x110faf950, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x110fafa70, {{0.0, 667.0}, {375.0, 216.0}}
+Path to element:
+ →Application, 0x10309e080, pid: 89508, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x10306b0d0, pid: 89508, label: 'WordCat'
+  }

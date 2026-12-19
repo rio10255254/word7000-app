@@ -472,7 +472,7 @@ final class ExperienceTests: XCTestCase {
         XCTAssertTrue(app.buttons["report-kind-0"].isSelected, "a bug by default")
         app.buttons["report-kind-2"].tap()
         XCTAssertTrue(app.buttons["report-kind-2"].isSelected)
-        let text = app.textViews["report-text"]
+        let text = app.descendants(matching: .any)["report-text"].firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 5))
         text.tap()
         text.typeText("The card froze on the second word")

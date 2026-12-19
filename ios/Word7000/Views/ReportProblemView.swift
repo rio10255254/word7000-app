@@ -55,10 +55,7 @@ struct ReportProblemView: View {
             Form {
                 Section {
                     HStack(alignment: .center, spacing: 10) {
-                        // Still here: on iOS 18 its every-frame animation is drawn
-                        // off the main thread, and that pass also lays out the text
-                        // box being typed into in this Form, which ends the app.
-                        Mascot(mood: sent ? .cheer : .thinking, size: 52, still: true)
+                        Mascot(mood: sent ? .cheer : .thinking, size: 52)
                         MascotBubble(text: sent
                                      ? L.t("收到！我會盯著工程師修好。", "Got it! I'll make sure it gets fixed.")
                                      : L.t("哪裡怪怪的？跟我說，我去催工程師。", "Something off? Tell me, I'll nag the developer."),
@@ -76,20 +73,14 @@ struct ReportProblemView: View {
                 }
 
                 Section {
-                    ZStack(alignment: .topLeading) {
-                        if text.isEmpty {
-                            Text(L.t("發生了什麼事？在哪個畫面、做了什麼？", "What happened? On which screen, doing what?"))
-                                .foregroundStyle(Palette.tertiaryLabel)
-                                .padding(.top, 8)
-                                .padding(.leading, 5)
-                                .allowsHitTesting(false)
-                        }
-                        TextEditor(text: $text)
-                            .frame(minHeight: 120)
-                            .focused($typing)
-                            .scrollContentBackground(.hidden)
-                            .accessibilityIdentifier("report-text")
-                    }
+                    // A growing text field, not a TextEditor: on iOS 18 the
+                    // TextEditor in this Form was laid out off the main thread
+                    // while typing, and the app quit.
+                    TextField(L.t("發生了什麼事？在哪個畫面、做了什麼？", "What happened? On which screen, doing what?"),
+                              text: $text, axis: .vertical)
+                        .lineLimit(5...12)
+                        .focused($typing)
+                        .accessibilityIdentifier("report-text")
                     PhotosPicker(selection: $picked, maxSelectionCount: 3, matching: .images) {
                         Label(images.isEmpty ? L.t("附上截圖（選填）", "Add screenshots (optional)")
                                              : L.t("已附 \(images.count) 張截圖", "\(images.count) screenshots added"),

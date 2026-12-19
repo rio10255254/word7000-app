@@ -56,6 +56,10 @@ struct ReportProblemView: View {
                 Section {
                     HStack(alignment: .center, spacing: 10) {
                         Mascot(mood: sent ? .cheer : .thinking, size: 52)
+                            // Still here: on iOS 18 its every-frame animation is drawn
+                            // off the main thread, and that pass also lays out the text
+                            // box being typed into in this Form, which ends the app.
+                            .environment(\.accessibilityReduceMotion, true)
                         MascotBubble(text: sent
                                      ? L.t("收到！我會盯著工程師修好。", "Got it! I'll make sure it gets fixed.")
                                      : L.t("哪裡怪怪的？跟我說，我去催工程師。", "Something off? Tell me, I'll nag the developer."),

@@ -176,8 +176,11 @@ struct CloudConsentDetails: View {
             }
             Label(L.cloudConsentNotSent, systemImage: "lock.fill")
             Text(L.cloudConsentAfter).foregroundStyle(Palette.secondaryLabel)
-            Link(L.privacyPolicy, destination: URL(string: "https://word7000-app.rio10255254.workers.dev/privacy.html")!)
-                .font(.subheadline.weight(.semibold))
+            Link(destination: URL(string: "https://word7000-app.rio10255254.workers.dev/privacy.html")!) {
+                Label(L.privacyPolicy, systemImage: "arrow.up.right.square")
+                    .foregroundStyle(Palette.accent)
+            }
+            .font(.subheadline.weight(.semibold))
         }
         .font(.subheadline)
         .foregroundStyle(Palette.ink)

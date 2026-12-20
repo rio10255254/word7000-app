@@ -137,7 +137,19 @@ if (command === 'submit') {
   if (open.some((s) => s.versionIds.includes(version.id) && ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(s.sub.attributes.state))) {
     say('- ⏭️ 已經送審了'); finish(0);
   }
-  let draft = open.find((s) => s.sub.attributes.state === 'READY_FOR_REVIEW')?.sub;
+  // After a rejection the submission that holds this version stays open as
+  // UNRESOLVED_ISSUES: Apple takes the fixed version only through that same
+  // submission (a new one is refused with 409), once its item is resolved.
+  const rejected = open.find((s) => s.sub.attributes.state === 'UNRESOLVED_ISSUES' && s.versionIds.includes(version.id))?.sub;
+  if (rejected) {
+    const held = (await get(`/v1/reviewSubmissions/${rejected.id}/items?limit=20`)).data ?? [];
+    for (const item of held) {
+      if (item.attributes?.state === 'APPROVED' || item.attributes?.resolved === true) continue;
+      await api('PATCH', `/v1/reviewSubmissionItems/${item.id}`, { data: { type: 'reviewSubmissionItems', id: item.id, attributes: { resolved: true } } });
+    }
+    say(`- ✅ 沿用被退回的那筆送審（${rejected.id}），標記問題已處理`);
+  }
+  let draft = rejected ?? open.find((s) => s.sub.attributes.state === 'READY_FOR_REVIEW')?.sub;
   if (!draft) {
     draft = (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' },
       relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;

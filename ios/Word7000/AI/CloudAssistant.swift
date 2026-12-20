@@ -121,18 +121,33 @@ enum PlusAI {
 }
 
 extension L {
-    static var cloudConsentTitle: String { t("AI 功能會用線上 AI", "AI features use online AI") }
-    static var cloudConsentMessage: String {
-        t("口說教練、單字解說與提問、測驗講解、掃描、單字建議與學習分析可以改用更聰明的線上 AI（Anthropic 的 Claude）。使用時，你輸入或說出的文字、相關單字，以及掃描時拍的單字表照片，會傳送到 Anthropic（美國）處理，不包含錄音、帳號名稱或 Email。你隨時可以在「AI 與錄音」關閉。",
-          "The speaking coach, word explanations and questions, quiz explanations, scanning, word suggestions and learning insights can use smarter online AI (Anthropic's Claude). When used, the text you type or say, the related words and the photos of word lists you scan are sent to Anthropic (USA) for processing, without recordings, your account name or email. You can turn this off anytime in AI and recording.")
+    // Apple (guidelines 5.1.1 and 5.1.2) asks that the learner be told what is
+    // sent, who it goes to, and be asked to allow it before anything goes to a
+    // third-party AI. Each of those is said plainly, as a question with Allow
+    // and Don't Allow, never as a notice with only "OK".
+    static var cloudConsentTitle: String { t("允許把資料傳給 Anthropic 嗎？", "Allow sharing data with Anthropic?") }
+    static var cloudConsentWho: String {
+        t("Premium 的 AI 功能（口說教練、單字解說與提問、測驗講解、掃描、單字建議、學習分析）使用第三方 AI 服務：Anthropic, PBC（美國）的 Claude。",
+          "Premium's AI features (speaking coach, word explanations and questions, quiz explanations, scanning, word suggestions, learning insights) use a third-party AI service: Claude by Anthropic, PBC (USA).")
     }
-    static var cloudConsentAllow: String { t("好", "OK") }
-    static var cloudConsentStart: String { t("好，開始使用", "OK, let's go") }
-    static var cloudConsentDecline: String { t("不要傳送資料", "Don't send anything") }
+    static var cloudConsentSentHeader: String { t("你允許後，使用這些功能時會傳送給 Anthropic：", "If you allow it, using these features sends to Anthropic:") }
+    static var cloudConsentSent: [String] {
+        [t("你輸入或說出的回答與問題（文字）", "The answers and questions you type or say (as text)"),
+         t("相關的單字與題目", "The related words and questions"),
+         t("掃描時拍的單字表照片", "Photos of word lists you scan"),
+         t("要求學習分析時：最近 14 天的練習摘要", "For learning insights: a 14-day practice summary")]
+    }
+    static var cloudConsentNotSent: String { t("不會傳送：錄音、姓名、Email 或帳號資料。", "Never sent: recordings, your name, email or account details.") }
+    static var cloudConsentAfter: String {
+        t("不允許也能照常學習：不會傳送任何資料，AI 功能改用 iPhone 上的 AI 或暫停。隨時可以在「設定 → AI 與錄音」更改。",
+          "If you don't allow it, nothing is sent and you can keep learning: AI features use your iPhone instead or pause. Change this anytime in Settings → AI and recording.")
+    }
+    static var cloudConsentAllow: String { t("允許", "Allow") }
+    static var cloudConsentDecline: String { t("不允許", "Don't Allow") }
 }
 
-/// The learner's one answer about the online AI, from the alert or from
-/// the Premium welcome.
+/// The learner's one answer about the online AI, from the question sheet or
+/// from the Premium welcome.
 @MainActor
 enum CloudConsent {
     static func allow() {
@@ -147,24 +162,91 @@ enum CloudConsent {
     }
 }
 
-/// The one-time question before any text is sent to the online AI, as the
-/// app's own small sheet with the cat (not the iPhone's grey alert). Apple
-/// asks apps to get this agreement before sharing personal data with a
-/// third-party AI; swiping it away answers nothing, so it is asked again.
+/// Who gets what, and what never goes: the body of the question, in the
+/// sheet and in the Premium welcome alike.
+struct CloudConsentDetails: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L.cloudConsentWho)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L.cloudConsentSentHeader).fontWeight(.semibold)
+                ForEach(L.cloudConsentSent, id: \.self) { item in
+                    Label(item, systemImage: "arrow.up.circle")
+                }
+            }
+            Label(L.cloudConsentNotSent, systemImage: "lock.fill")
+            Text(L.cloudConsentAfter).foregroundStyle(Palette.secondaryLabel)
+            Link(L.privacyPolicy, destination: URL(string: "https://word7000-app.rio10255254.workers.dev/privacy.html")!)
+                .font(.subheadline.weight(.semibold))
+        }
+        .font(.subheadline)
+        .foregroundStyle(Palette.ink)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("cloud-consent-details")
+    }
+}
+
+/// The one-time question before anything is sent to the online AI. It waits
+/// for an answer: it cannot be swiped away.
+private struct CloudConsentSheet: View {
+    let answer: (Bool) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                Mascot(mood: .thinking, size: 60)
+                    .accessibilityHidden(true)
+                Text(L.cloudConsentTitle)
+                    .font(.display(.title3, weight: .heavy))
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                CloudConsentDetails()
+                VStack(spacing: 10) {
+                    Button { answer(true) } label: {
+                        Text(L.cloudConsentAllow).font(.headline).frame(maxWidth: .infinity)
+                    }
+                    .prominentAction()
+                    .accessibilityIdentifier("cloud-consent-allow")
+                    Button { answer(false) } label: {
+                        Text(L.cloudConsentDecline).font(.headline).frame(maxWidth: .infinity)
+                    }
+                    .secondaryAction()
+                    .accessibilityIdentifier("cloud-consent-decline")
+                }
+                .padding(.top, 4)
+            }
+            .padding(.horizontal, Metrics.gutter + 4)
+            .padding(.top, 24)
+            .padding(.bottom, 12)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([.large])
+        .presentationCornerRadius(28)
+        .presentationBackground(Palette.background)
+        .interactiveDismissDisabled()
+    }
+}
+
 private struct CloudConsentAlert: ViewModifier {
     @Binding var isPresented: Bool
     var then: () -> Void
+    /// The answer, acted on once the sheet has gone.
+    @State private var answered: Bool?
 
     func body(content: Content) -> some View {
-        content.warmConfirm(isPresented: $isPresented, title: L.cloudConsentTitle, message: L.cloudConsentMessage,
-                            confirmTitle: L.cloudConsentAllow, confirmIdentifier: "cloud-consent-allow",
-                            cancelTitle: L.cloudConsentDecline, mood: .happy,
-                            cancelAction: {
-                                CloudConsent.decline()
-                                then()
-                            }) {
-            CloudConsent.allow()
+        content.sheet(isPresented: $isPresented, onDismiss: {
+            guard let allowed = answered else { return }
+            answered = nil
+            if allowed { CloudConsent.allow() } else { CloudConsent.decline() }
             then()
+        }) {
+            CloudConsentSheet { allowed in
+                answered = allowed
+                isPresented = false
+            }
         }
     }
 }

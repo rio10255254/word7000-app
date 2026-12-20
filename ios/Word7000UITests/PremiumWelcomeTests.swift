@@ -37,8 +37,30 @@ final class PremiumWelcomeTests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         start.tap()
+        // Before anything goes to the third-party AI, a question of its own:
+        // who gets what, with Allow and Don't Allow (App Review 5.1.1, 5.1.2).
+        let allow = app.buttons["cloud-consent-allow"]
+        XCTAssertTrue(allow.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["cloud-consent-decline"].exists)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Anthropic'")).firstMatch.exists,
+                      "the question names who the data goes to")
+        let question = XCTAttachment(screenshot: app.screenshot())
+        question.name = "plus-welcome-cloud-consent"
+        question.lifetime = .keepAlways
+        add(question)
+        snapshot(app, "cloud-consent")
+        app.swipeDown()
+        XCTAssertTrue(allow.exists, "the question waits for an answer")
+        app.buttons["cloud-consent-decline"].tap()
         XCTAssertTrue(start.waitForNonExistence(timeout: 5))
         // Back on the word, the offer has given way.
         XCTAssertFalse(app.buttons["plus-upsell-smartAI"].exists)
+    }
+
+    private func snapshot(_ app: XCUIApplication, _ name: String) {
+        guard let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] else { return }
+        let directory = URL(fileURLWithPath: home).appendingPathComponent("word7000-screenshots")
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try? app.screenshot().pngRepresentation.write(to: directory.appendingPathComponent(name + ".png"))
     }
 }

@@ -158,6 +158,7 @@ final class SpeakingCoachTests: XCTestCase {
         XCTAssertTrue(result.waitForExistence(timeout: 5), app.debugDescription)
         let review = app.descendants(matching: .any)["speaking-review"].firstMatch
         XCTAssertTrue(review.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "跟讀")).firstMatch.exists, "open questions have nothing to say after someone")
         snapshot(app, "open-question-finished")
         scroll(app, up: true)
         snapshot(app, "open-question-review")

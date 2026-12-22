@@ -145,12 +145,22 @@ public enum SpeakingPractice {
             let clause = first[..<stop]
             return first[stop] == "，" && (2...10).contains(clause.count) ? clause + "，…" : nil
         }
-        let sentence = first.prefix { !".!?".contains($0) }
-        let words = sentence.split(separator: " ")
-        guard words.count >= 6 else { return nil }
-        let start = words.prefix(4).joined(separator: " ")
-        return start.trimmingCharacters(in: CharacterSet(charactersIn: ",;:")) + "…"
+        // After a word that asks for more ("I would start with…"), never in the
+        // middle of a phrase ("I do one tiny…"), and leaving three words to find.
+        let words = first.prefix { !".!?".contains($0) }.split(separator: " ")
+        guard words.count >= 6, let end = (3...min(6, words.count - 3)).last(where: {
+            leadsOn.contains(words[$0 - 1].lowercased().trimmingCharacters(in: .punctuationCharacters))
+        }) else { return nil }
+        return words.prefix(end).joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: ",;:")) + "…"
     }
+
+    private static let leadsOn: Set<String> = [
+        "a", "an", "the", "to", "of", "in", "on", "at", "for", "with", "from", "by", "about", "into", "as", "than", "like",
+        "that", "when", "if", "because", "so", "and", "or", "but", "while", "after", "before",
+        "is", "are", "was", "were", "be", "am", "would", "could", "should", "can", "will", "might", "must", "may",
+        "usually", "often", "always", "sometimes", "never", "only", "more", "most", "such",
+        "my", "your", "his", "her", "our", "their", "its",
+    ]
 
     /// `recent` with `wordId` moved to the end, keeping the latest `recentLimit`.
     public static func remembering(_ wordId: String, in recent: [String]) -> [String] {

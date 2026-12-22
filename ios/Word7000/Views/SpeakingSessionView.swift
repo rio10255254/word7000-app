@@ -1255,6 +1255,8 @@ struct SpeakingSessionView: View {
     /// How the stars missing from this stage are earned.
     private func starHint(_ result: SpeakingPath.Result) -> String {
         if result.stars == 3 { return L.t("滿分三顆星！", "All three stars!") }
+        // An open question has no line to say after someone; the answers are all there is.
+        if scenarioRef == nil { return L.t("每題都開口回答，就有三顆星。", "Answer every question for all three stars.") }
         if result.shadowed < result.words {
             return L.t("每句都跟讀成功，可以多拿一顆星。\n沒說好的，在下面再說一次就算。", "Say every line well for another star.\nSay the missed ones again below and they count.")
         }

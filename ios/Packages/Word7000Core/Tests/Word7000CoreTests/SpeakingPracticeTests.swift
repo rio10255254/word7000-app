@@ -212,11 +212,15 @@ final class TaiwanSpeakingTests: XCTestCase {
     }
 
     func testAnOpenerGivesOnlyTheBeginning() {
-        XCTAssertEqual(SpeakingPractice.opener(of: "I had to adapt when I entered a new school. It was hard.", chinese: false), "I had to adapt…")
+        XCTAssertEqual(SpeakingPractice.opener(of: "I had to adapt when I entered a new school. It was hard.", chinese: false), "I had to adapt when…")
         XCTAssertEqual(SpeakingPractice.opener(of: "On weekends, I usually, well, sleep in.", chinese: false), "On weekends, I usually…")
         XCTAssertNil(SpeakingPractice.opener(of: "I like tea. It helps.", chinese: false))
+        // Not in the middle of a phrase; no beginning beats a broken one.
+        XCTAssertNil(SpeakingPractice.opener(of: "I do one tiny part first, such as opening the file.", chinese: false))
         XCTAssertEqual(SpeakingPractice.opener(of: "沒喝的話，上班會很想睡覺。", chinese: true), "沒喝的話，…")
         XCTAssertNil(SpeakingPractice.opener(of: "我每天早上都喝一杯咖啡。", chinese: true))
+        let openers = SpeakingPractice.entries.filter { SpeakingPractice.opener(of: $0.answerEn, chinese: false) != nil }
+        XCTAssertGreaterThan(openers.count * 10, SpeakingPractice.entries.count * 9, "most questions have a beginning to offer")
         // Never the whole answer.
         for entry in SpeakingPractice.entries {
             if let opener = SpeakingPractice.opener(of: entry.answerEn, chinese: false) { XCTAssertLessThan(opener.count, entry.answerEn.count / 2 + 12) }

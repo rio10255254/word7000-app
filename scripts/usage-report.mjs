@@ -34,7 +34,7 @@ const sources = {
 };
 // How far a speaking practice went: a stage listens, repeats, acts, uses a word.
 const speakingSteps = {
-  start: '開始', resume: '接續上次', listen: '聽完對話', repeat: '跟讀完', act: '演完過關', word: '用今天的字', done: '全部完成', again: '過關後重說一句',
+  start: '開始', resume: '接續上次', listen: '聽完對話', repeat: '跟讀完', act: '演完過關', done: '全部完成', again: '過關後重說一句',
   questions: '開放式問答開始', questions_done: '開放式問答完成',
 };
 const detailText = (event, detail) => {

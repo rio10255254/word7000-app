@@ -16,6 +16,8 @@ struct SpeakingReview: View {
         var missed: [String] = []
         /// What the learner answered in their own words, if they did.
         var reply: String = ""
+        /// Open questions: one way to answer, to compare with and to hear.
+        var sample: String = ""
     }
 
     var lines: [Line]
@@ -72,11 +74,16 @@ struct SpeakingReview: View {
                         .font(.footnote)
                         .foregroundStyle(Palette.accent)
                 }
+                if !line.sample.isEmpty {
+                    Text(L.t("參考：\(line.sample)", "Sample: \(line.sample)"))
+                        .font(.footnote)
+                        .foregroundStyle(Palette.secondaryLabel)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
-                SpeakButton(text: line.text, language: language)
+                SpeakButton(text: line.sample.isEmpty ? line.text : line.sample, language: language)
                 if let onAgain {
                     Button { onAgain(line.id) } label: { Image(systemName: "mic.fill") }
                         .buttonStyle(CoachDiscStyle(tint: line.mark == .said ? Palette.secondaryLabel : Palette.accent, size: 38))

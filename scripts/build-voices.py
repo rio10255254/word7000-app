@@ -6,9 +6,10 @@
 
 Each line is looked up by a hash of its exact text (VoicePack.key in
 Word7000Core), so after a text changes only that line needs a new clip: run
-both again with the same WORK folder and only what is missing is voiced.
-Lines left out (WORK/skip.json, a list of "en|text" keys whose clip did not
-pass the listening check) are read by the iPhone.
+both again and only what the app does not have yet is voiced. WORK is a
+folder for the originals and can be thrown away afterwards.
+Lines in scripts/voice-skip.json ("en|text": the clip did not pass the
+listening check) have no clip and are read by the iPhone.
 
 Needs ffmpeg and pypinyin; ELEVENLABS_API_KEY for generate.
 """
@@ -19,7 +20,26 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESOURCES = os.path.join(ROOT, 'ios/Word7000/Resources')
 CORE = os.path.join(ROOT, 'ios/Packages/Word7000Core/Sources/Word7000Core/Resources')
 SITE = os.path.join(ROOT, 'public/voice')
+SKIP = os.path.join(ROOT, 'scripts/voice-skip.json')
 MODEL = 'eleven_v4'
+
+# Words said differently by meaning: the reading of the meaning the app
+# teaches first (close: 靠近的, minute: 細小的, bass: 低音).
+READINGS = {
+    'record': 'ˈrɛkərd', 'increase': 'ɪnˈkriːs', 'use': 'juːz', 'subject': 'ˈsʌbdʒɛkt', 'project': 'ˈprɑːdʒɛkt', 'contract': 'ˈkɑːntrækt',
+    'refuse': 'rɪˈfjuːz', 'object': 'ˈɑːbdʒɛkt', 'wind': 'wɪnd', 'conflict': 'ˈkɑːnflɪkt', 'perfect': 'ˈpɜːrfɪkt', 'conduct': 'kənˈdʌkt',
+    'progress': 'ˈprɑːɡrɛs', 'separate': 'ˈsɛpərət', 'reject': 'rɪˈdʒɛkt', 'estimate': 'ˈɛstɪmət', 'abuse': 'əˈbjuːs', 'transfer': 'ˈtrænsfɜːr',
+    'transport': 'ˈtrænspɔːrt', 'suspect': 'ˈsʌspɛkt', 'protest': 'ˈproʊtɛst', 'august': 'ˈɔːɡəst', 'export': 'ˈɛkspɔːrt', 'import': 'ˈɪmpɔːrt',
+    'wound': 'wuːnd', 'rebel': 'ˈrɛbəl', 'live': 'lɪv', 'close': 'kloʊs', 'associate': 'əˈsoʊʃieɪt', 'tear': 'tɪr', 'permit': 'ˈpɜːrmɪt',
+    'convert': 'kənˈvɜːrt', 'desert': 'ˈdɛzərt', 'excuse': 'ɪkˈskjuːs', 'contest': 'ˈkɑːntɛst', 'upset': 'ʌpˈsɛt', 'discount': 'ˈdɪskaʊnt',
+    'deliberate': 'dɪˈlɪbərət', 'graduate': 'ˈɡrædʒuət', 'advocate': 'ˈædvəkət', 'moderate': 'ˈmɑːdərət', 'combat': 'ˈkɑːmbæt',
+    'delegate': 'ˈdɛlɪɡət', 'lead': 'liːd', 'present': 'ˈprɛzənt', 'content': 'ˈkɑːntɛnt', 'row': 'roʊ', 'decrease': 'dɪˈkriːs', 'aged': 'eɪdʒd',
+    'approximate': 'əˈprɑːksɪmət', 'attribute': 'əˈtrɪbjuːt', 'initiate': 'ɪˈnɪʃieɪt', 'compound': 'ˈkɑːmpaʊnd', 'extract': 'ɪkˈstrækt',
+    'intimate': 'ˈɪntɪmət', 'elaborate': 'ɪˈlæbərət', 'articulate': 'ɑːrˈtɪkjəleɪt', 'coordinate': 'koʊˈɔːrdɪneɪt', 'addict': 'ˈædɪkt',
+    'aggregate': 'ˈæɡrɪɡət', 'alternate': 'ˈɔːltərneɪt', 'sow': 'soʊ', 'digest': 'daɪˈdʒɛst', 'console': 'kənˈsoʊl', 'refund': 'ˈriːfʌnd',
+    'bass': 'beɪs', 'minute': 'maɪˈnuːt', 'used': 'juːzd', 'entrance': 'ˈɛntrəns', 'resume': 'rɪˈzuːm', 'bow': 'boʊ', 'learned': 'ˈlɜːrnɪd',
+    'dove': 'dʌv', 'read': 'riːd', 'produce': 'prəˈduːs', 'contrast': 'ˈkɑːntræst', 'house': 'haʊs', 'polish': 'ˈpɑːlɪʃ',
+}
 
 # ElevenLabs voices. The cat asks, one steady voice answers for the learner,
 # words have a clear teacher's voice, and examples take turns so they do not
@@ -94,6 +114,8 @@ def lines():
             add('talk-zh', 'zh', record['answerZh'], ME_ZH)
     for word in words:
         add('words-en', 'en', word['word'], WORD_EN, word=True)
+        if word['word'] in READINGS:
+            items['en|' + word['word']]['reading'] = READINGS[word['word']]
     odd = odd_readings()
     for word in taiwan:
         if word['meaningZh'] not in odd:
@@ -105,16 +127,38 @@ def lines():
     return items
 
 
-def raw(work, name):
+def raw(work, name, reading=None):
+    if reading:
+        name += '|' + reading
     return os.path.join(work, 'raw', hashlib.sha1(name.encode()).hexdigest()[:16] + '.mp3')
+
+
+def packed():
+    """The clips the app and the site already have, by key."""
+    clips = {}
+    for name in ('talk-en', 'talk-zh', 'words-en', 'words-zh'):
+        path = os.path.join(RESOURCES, f'voice-{name}.bin')
+        if os.path.exists(path):
+            with open(path, 'rb') as file:
+                data = file.read()
+            for i in range(struct.unpack_from('<I', data, 4)[0]):
+                number, offset, length = struct.unpack_from('<QII', data, 8 + 16 * i)
+                clips[number] = data[offset:offset + length]
+    for file in os.listdir(SITE) if os.path.isdir(SITE) else []:
+        if file.endswith('.caf'):
+            with open(os.path.join(SITE, file), 'rb') as clip:
+                clips[int(file[:-4], 16)] = clip.read()
+    return clips
 
 
 def speak(item, path):
     # A full stop gives a word on its own a settled, falling end.
     text = item['text'] + (('.' if item['language'] == 'en' else '。') if item['word'] else '')
-    body = json.dumps({'text': text, 'model_id': MODEL, 'language_code': item['language']}).encode()
+    if 'reading' in item:
+        text = f'<phoneme alphabet="ipa" ph="{item["reading"]}">{item["text"]}</phoneme>.'
+    body = {'text': text, 'model_id': MODEL, 'language_code': item['language']}
     request = urllib.request.Request(
-        f'https://api.elevenlabs.io/v1/text-to-speech/{item["voice"]}?output_format=mp3_44100_128', data=body,
+        f'https://api.elevenlabs.io/v1/text-to-speech/{item["voice"]}?output_format=mp3_44100_128', data=json.dumps(body).encode(),
         headers={'xi-api-key': os.environ.get('ELEVENLABS_API_KEY', 'proxy'), 'content-type': 'application/json'})
     with urllib.request.urlopen(request, timeout=60) as response:
         data = response.read()
@@ -126,9 +170,9 @@ def speak(item, path):
 
 def generate(work, packs):
     os.makedirs(os.path.join(work, 'raw'), exist_ok=True)
-    jobs = queue.Queue()
+    jobs, skip, have = queue.Queue(), set(read(SKIP)) if os.path.exists(SKIP) else set(), packed()
     for name, item in lines().items():
-        if (not packs or item['pack'] in packs) and not os.path.exists(raw(work, name)):
+        if (not packs or item['pack'] in packs) and name not in skip and key(item['language'], item['text']) not in have and not os.path.exists(raw(work, name, item.get('reading'))):
             jobs.put((name, item))
     total, lock, state = jobs.qsize(), threading.Lock(), dict(done=0, credits=0, stop=False)
     print(f'{total} lines to voice', flush=True)
@@ -141,7 +185,7 @@ def generate(work, packs):
                 return
             for attempt in range(6):
                 try:
-                    cost = speak(item, raw(work, name))
+                    cost = speak(item, raw(work, name, item.get('reading')))
                 except urllib.error.HTTPError as error:
                     message = error.read()[:300]
                     if b'quota' in message or error.code in (401, 402):
@@ -172,8 +216,8 @@ CLEAN = ('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04
          'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse,loudnorm=I=-16:TP=-1.5:LRA=11')
 
 
-def encode(work, name):
-    source = raw(work, name)
+def encode(work, name, item):
+    source = raw(work, name, item.get('reading'))
     target = os.path.join(work, 'caf', os.path.basename(source)[:-4] + '.caf')
     if not os.path.exists(target) or os.path.getmtime(target) < os.path.getmtime(source):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', source, '-af', CLEAN, '-ar', '48000', '-ac', '1', '-c:a', 'libopus',
@@ -199,11 +243,16 @@ def write_pack(path, clips):
 
 def pack(work):
     os.makedirs(os.path.join(work, 'caf'), exist_ok=True)
-    skip = set(read(work, 'skip.json')) if os.path.exists(os.path.join(work, 'skip.json')) else set()
-    items = lines()
-    ready = [name for name in items if name not in skip and os.path.exists(raw(work, name))]
+    skip = set(read(SKIP)) if os.path.exists(SKIP) else set()
+    items, have = lines(), packed()
+    ready = [name for name in items if name not in skip and os.path.exists(raw(work, name, items[name].get('reading')))]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
-        clips = dict(zip(ready, pool.map(lambda name: encode(work, name), ready)))
+        clips = dict(zip(ready, pool.map(lambda name: encode(work, name, items[name]), ready)))
+    # Lines without an original here keep the clip they have.
+    for name, item in items.items():
+        if name not in skip and name not in clips and key(item['language'], item['text']) in have:
+            clips[name] = have[key(item['language'], item['text'])]
+    ready = [name for name in items if name in clips]
     packs = {}
     for name in ready:
         number = key(items[name]['language'], items[name]['text'])

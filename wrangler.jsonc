@@ -5,6 +5,7 @@
 //   /support.html      support page (Me, App Store listing)
 //   /ai-features.json  remote switch for the AI features (IntelligenceSettings)
 //   /ios-update.json   update prompt read by old React Native builds
+//   /voice/*.caf       example sentences read aloud (VoiceLibrary; made by scripts/build-voices.py)
 // Nothing to build: `npm run build:web` only checks these files, then
 // `npx wrangler deploy` uploads them.
 {

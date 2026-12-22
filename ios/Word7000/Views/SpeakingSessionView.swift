@@ -1240,7 +1240,8 @@ struct SpeakingSessionView: View {
             let reply = replies[index] ?? ""
             guard scenarioRef != nil else {
                 return SpeakingReview.Line(id: index, text: card.question, gloss: card.questionGloss ?? "",
-                                           mark: answeredTurns.contains(index) ? .said : .skipped, reply: reply)
+                                           mark: answeredTurns.contains(index) ? .said : .skipped, reply: reply,
+                                           sample: isExample(words[index]) ? "" : card.referenceAnswer)
             }
             let missed = takes[index]?.missed ?? []
             return SpeakingReview.Line(id: index, text: shadowSentence(card),

@@ -587,6 +587,12 @@ describe('The other person in a role-play', () => {
       .toEqual({ reaction: 'A hot latte, good choice.', translation: '熱拿鐵，好選擇。' });
     expect(plan.refine?.({ reaction: 'Large or small?', translation: '大杯還是小杯？' })).toEqual({ reaction: '', translation: '' });
     expect(plan.refine?.({ reaction: 'Good. '.repeat(30), translation: '好' })).toEqual({ reaction: '', translation: '' });
+    // The next line's own words are left for the next line.
+    const seated = planTask('react', { ...input, next: "Right this way. Here's the menu." });
+    expect(seated.refine?.({ reaction: 'Oh, a baby too! Right this way, please.', translation: '還有寶寶！這邊請。' })).toEqual({ reaction: '', translation: '' });
+    expect(seated.refine?.({ reaction: 'Oh, a baby too! Lovely.', translation: '還有寶寶！真好。' })).toMatchObject({ reaction: 'Oh, a baby too! Lovely.' });
+    const seatedZh = planTask('react', { ...input, mode: 'chinese', next: '這邊請，這是菜單。' });
+    expect(seatedZh.refine?.({ reaction: '好，這邊請，這是您的位子。', translation: 'This way.' })).toEqual({ reaction: '', translation: '' });
     expect(plan.review?.({ reaction: 'Good choice.', translation: '好選擇。' })).toBeNull();
     expect(plan.review?.({ reaction: '好選擇。', translation: 'Good choice.' })).toBeTruthy();
     const chinese = planTask('react', { ...input, mode: 'chinese' });

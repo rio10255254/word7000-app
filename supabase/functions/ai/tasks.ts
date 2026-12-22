@@ -819,6 +819,15 @@ function verdict(input: Record<string, unknown>): TaskPlan {
   };
 }
 
+/** Whether a remark says part of the line that follows it: three English words or four characters of Chinese in a row. */
+function repeatsLine(remark: string, line: string, english: boolean): boolean {
+  const units = (value: string) => (english ? value.toLowerCase().match(/[a-z0-9']+/g) ?? [] : [...value.replace(/[^\p{L}\p{N}]/gu, '')]);
+  const run = english ? 3 : 4;
+  const next = ` ${units(line).join(' ')} `;
+  const said = units(remark);
+  return said.some((_, start) => start + run <= said.length && next.includes(` ${said.slice(start, start + run).join(' ')} `));
+}
+
 /**
  * What the other person in a role-play says to the learner's own answer, just
  * before their next line of the script. The script asks every question, so this
@@ -844,8 +853,8 @@ function react(input: Record<string, unknown>): TaskPlan {
     refine: (content) => {
       const reply = record(content);
       const reaction = fullWidth(String(reply.reaction ?? '').trim());
-      // Too long or a question would get in the way of the next line: nothing is said.
-      const fits = reaction && [...reaction].length <= limit && !/[?？\n]/.test(reaction);
+      // Too long, a question or the next line's own words would get in its way: nothing is said.
+      const fits = reaction && [...reaction].length <= limit && !/[?？\n]/.test(reaction) && !repeatsLine(reaction, data.yourNextLine, english);
       return { reaction: fits ? reaction : '', translation: fits ? fullWidth(clipText(reply.translation, 160)) : '' };
     },
     system: [

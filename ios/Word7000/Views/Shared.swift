@@ -120,7 +120,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
         let rate = slow ? Self.slowPace : Float(preferences.speed.multiplier)
         let ownVoices = preferences.appVoices ?? true
         if ownVoices, let clip = ScenarioVoice.clip(for: text, language: language) ?? VoiceLibrary.shared.clip(for: text, language: language) {
-            play(clip, id: id, rate: rate)
+            play(clip, id: id, rate: rate) { [weak self] in self?.read(text, language: language, preferences: preferences, slow: slow, id: id) }
             return
         }
         Task { [weak self] in
@@ -128,10 +128,17 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
           // An example sentence not on the phone yet is waited for, briefly.
           if ownVoices, let clip = await VoiceLibrary.shared.fetch(text, language: language, within: 1.5) {
               guard speechID == id else { return }
-              play(clip, id: id, rate: rate)
+              play(clip, id: id, rate: rate) { [weak self] in self?.read(text, language: language, preferences: preferences, slow: slow, id: id) }
               return
           }
-          guard speechID == id else { return }
+          read(text, language: language, preferences: preferences, slow: slow, id: id)
+        }
+    }
+
+    /// The iPhone reads the line.
+    private func read(_ text: String, language: String, preferences: SpeechPreferences, slow: Bool, id: UUID) {
+        Task { [weak self] in
+          guard let self, self.speechID == id else { return }
           if voices.isEmpty { await refreshVoices() }
           guard speechID == id else { return }
           let voiceID = selectedVoice(language: language, preferences: preferences)?.id
@@ -161,8 +168,9 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
         }
     }
 
-    /// Plays a voiced line at `rate` (Settings' reading speed, or slowly).
-    private func play(_ clip: Data, id: UUID, rate: Float) {
+    /// Plays a voiced line at `rate` (Settings' reading speed, or slowly);
+    /// a clip that cannot be played is left to `fallback`.
+    private func play(_ clip: Data, id: UUID, rate: Float, fallback: @escaping @MainActor () -> Void) {
         audioQueue.async { [weak self] in
             do {
                 try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
@@ -173,7 +181,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
             }
             Task { @MainActor in
                 guard let self, self.speechID == id else { return }
-                guard let player = try? AVAudioPlayer(data: clip) else { self.stop(); return }
+                guard let player = try? AVAudioPlayer(data: clip) else { fallback(); return }
                 player.delegate = self
                 if rate != 1 {
                     player.enableRate = true

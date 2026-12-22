@@ -125,6 +125,28 @@ final class SpeakingCoachTests: XCTestCase {
         wait(app.staticTexts["speaking-stage"], matching: "label == 'Open questions'")
     }
 
+    /// Open questions and their sample answers play in the app's own voice:
+    /// the clip is found by its text and the iPhone can decode it.
+    func testOpenQuestionsPlayInTheAppsOwnVoice() {
+        let app = launch()
+        openSpeaking(app)
+        tap(app.buttons["speaking-track-1"], in: app)
+        XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 5))
+        let playing = NSPredicate(format: "value == 'app voice'")
+        let question = app.buttons["speaking-question-listen"].firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 5))
+        // The question may already be playing by itself.
+        if !playing.evaluate(with: question) { question.tap() }
+        let asked = XCTNSPredicateExpectation(predicate: playing, object: question)
+        XCTAssertEqual(XCTWaiter.wait(for: [asked], timeout: 5), .completed, "question voice: \(question.value ?? "")")
+        app.buttons["speaking-show-reference"].tap()
+        let sample = app.buttons["speaking-sample-listen"].firstMatch
+        reveal(sample, in: app)
+        sample.tap()
+        let answered = XCTNSPredicateExpectation(predicate: playing, object: sample)
+        XCTAssertEqual(XCTWaiter.wait(for: [answered], timeout: 5), .completed, "sample voice: \(sample.value ?? "")")
+    }
+
     func testMockSuccessTypingCheckAndProgressInLightEnglishUI() {
         let app = launch(coach: "commitCorrection", englishUI: true)
         let completedBefore = weeklySpeakingCount(app)

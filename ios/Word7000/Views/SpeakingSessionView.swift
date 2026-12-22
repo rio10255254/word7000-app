@@ -872,6 +872,7 @@ struct SpeakingSessionView: View {
                     Text(L.sampleAnswer).font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
                     Spacer(minLength: 8)
                     SpeakButton(text: card.referenceAnswer, language: speakLanguage)
+                        .accessibilityIdentifier("speaking-sample-listen")
                     SlowSpeakButton(text: card.referenceAnswer, language: speakLanguage)
                 }
                 Text(card.referenceAnswer).lineSpacing(3).accessibilityIdentifier("speaking-reference-answer")
@@ -1383,6 +1384,7 @@ private struct TranslatableQuestion: View {
                 // Hear it, slowly too, and see it translated: small keys inside the message.
                 HStack(spacing: 4) {
                     SpeakButton(text: question, language: language)
+                        .accessibilityIdentifier("speaking-question-listen")
                     SlowSpeakButton(text: question, language: language)
                     if canTranslate { translateKey }
                 }

@@ -211,17 +211,22 @@ def generate(work, packs):
     print(f"voiced {state['done']}, {state['credits']} credits", flush=True)
 
 
-# Silence off both ends, one loudness for all, Opus (CAF is the container iOS plays it from).
-CLEAN = ('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04,areverse,'
-         'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse,loudnorm=I=-16:TP=-1.5:LRA=11')
+# Silence off both ends, one loudness for all, Opus (CAF is the container iOS
+# plays it from). In two steps: both filters in one ffmpeg hang on some clips.
+TRIM = ('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04,areverse,'
+         'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse')
+LOUDNESS = 'loudnorm=I=-16:TP=-1.5:LRA=11'
 
 
 def encode(work, name, item):
     source = raw(work, name, item.get('reading'))
     target = os.path.join(work, 'caf', os.path.basename(source)[:-4] + '.caf')
     if not os.path.exists(target) or os.path.getmtime(target) < os.path.getmtime(source):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', source, '-af', CLEAN, '-ar', '48000', '-ac', '1', '-c:a', 'libopus',
-                        '-b:a', '20k', '-application', 'voip', '-map_metadata', '-1', '-f', 'caf', target + '.part'], check=True)
+        trimmed = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', source, '-af', TRIM, '-ar', '48000', '-ac', '1', '-f', 'wav', '-'],
+                                 check=True, capture_output=True, timeout=60).stdout
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '-', '-af', LOUDNESS, '-ar', '48000', '-ac', '1', '-c:a', 'libopus',
+                        '-b:a', '20k', '-application', 'voip', '-map_metadata', '-1', '-f', 'caf', target + '.part'],
+                       check=True, input=trimmed, timeout=60)
         os.rename(target + '.part', target)
     with open(target, 'rb') as file:
         return file.read()

@@ -704,6 +704,7 @@ extension CloudAI.Failure {
         case .quota: L.t("今天講太多話了，嘴巴好痠。線上 AI 次數用完，明天再來。", "I've talked enough for today. Online AI allowance used up; back tomorrow.")
         case .busy: L.t("一堆人同時在問我，等一下再試啦。", "Everyone's asking me things at once. Try again in a bit.")
         case .invalidInput: L.t("這個我不回答，換個問法。", "Not answering that. Try asking differently.")
+        case .plusRequired: L.t("免費的那次用掉了，開通 Premium 我就繼續幫你。", "Your free one is used up. Get Premium and I'll keep helping.")
         case .unavailable, .signInRequired: L.t("我連不上網路……你檢查一下網路再試？", "I can't get online… check your connection and try again?")
         }
     }

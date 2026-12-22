@@ -207,18 +207,8 @@ final class ExperienceTests: XCTestCase {
         if snap { snapshot(app, "welcome-3-words") }
     }
 
-    /// Start, then past the last scene: how to download the natural voice,
-    /// which shows when the simulator only has a standard one.
     private func startFromWelcome(_ app: XCUIApplication, snap: Bool = false) {
         app.buttons["welcome-start"].tap()
-        let later = app.buttons["welcome-voice-done"]
-        guard later.waitForExistence(timeout: 4) else { return }
-        let steps = app.descendants(matching: .any)["welcome-voice-steps"]
-        let switched = app.descendants(matching: .any)["welcome-voice-switched"]
-        XCTAssertTrue(steps.exists || switched.exists, app.debugDescription)
-        if steps.exists { XCTAssertTrue(app.buttons["welcome-voice-settings"].exists) }
-        if snap { snapshot(app, "welcome-4-voice") }
-        later.tap()
     }
 
     func testFirstPracticeHasFiveWordsAndWelcomeIsNotRepeated() {

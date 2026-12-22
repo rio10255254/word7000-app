@@ -195,4 +195,31 @@ final class TaiwanSpeakingTests: XCTestCase {
         changed.meaningZh = "別的詞"
         XCTAssertNil(SpeakingPractice.entry(for: changed).flatMap { $0.id.hasSuffix("-tw") ? $0 : nil })
     }
+
+    func testOpenQuestionsAskAboutWordsAlreadyLearnedThenNearbyOnes() {
+        let asked = BundledWords.words.filter { SpeakingPractice.entry(for: $0) != nil }
+        let familiar = Set(asked.filter { $0.group == "Core 5" }.prefix(3).map(\.id))
+        let session = SpeakingPractice.openSession(from: BundledWords.words, recent: [], count: 5, familiar: familiar, chapter: 1, seed: "a")
+        XCTAssertEqual(session.count, 5)
+        XCTAssertEqual(Set(session.map(\.word.id)).count, 5)
+        XCTAssertEqual(Set(session.prefix(3).map(\.word.id)), familiar)
+        XCTAssertTrue(session.dropFirst(3).allSatisfy { $0.word.group == "Core 1" })
+        // Asked about lately: others first, then those again rather than none.
+        let later = SpeakingPractice.openSession(from: BundledWords.words, recent: Array(familiar), count: 5, familiar: familiar, chapter: 1, seed: "a")
+        XCTAssertTrue(familiar.isDisjoint(with: later.map(\.word.id)))
+        let few = Array(asked.prefix(3))
+        XCTAssertEqual(SpeakingPractice.openSession(from: few, recent: few.map(\.id), count: 3, familiar: Set(few.map(\.id)), chapter: 1).count, 3)
+    }
+
+    func testAnOpenerGivesOnlyTheBeginning() {
+        XCTAssertEqual(SpeakingPractice.opener(of: "I had to adapt when I entered a new school. It was hard.", chinese: false), "I had to adapt…")
+        XCTAssertEqual(SpeakingPractice.opener(of: "On weekends, I usually, well, sleep in.", chinese: false), "On weekends, I usually…")
+        XCTAssertNil(SpeakingPractice.opener(of: "I like tea. It helps.", chinese: false))
+        XCTAssertEqual(SpeakingPractice.opener(of: "沒喝的話，上班會很想睡覺。", chinese: true), "沒喝的話，…")
+        XCTAssertNil(SpeakingPractice.opener(of: "我每天早上都喝一杯咖啡。", chinese: true))
+        // Never the whole answer.
+        for entry in SpeakingPractice.entries {
+            if let opener = SpeakingPractice.opener(of: entry.answerEn, chinese: false) { XCTAssertLessThan(opener.count, entry.answerEn.count / 2 + 12) }
+        }
+    }
 }

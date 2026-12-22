@@ -107,6 +107,10 @@ struct ClozeCard: View {
             .padding(20)
         }
         .modifier(QuestionCardSurface(wash: attempt.solved ? Palette.known.opacity(0.16) : .clear))
+        // Its sentence is on the phone by the time it can be heard.
+        .task(id: word.id) {
+            VoiceLibrary.shared.prepare(chinese ? word.exampleZh : word.example, language: chinese ? "zh-TW" : "en-US")
+        }
         .overlay(shape.stroke(border, lineWidth: 2))
         .overlay(alignment: .topLeading) {
             if attempt.solved {

@@ -13,7 +13,7 @@ public enum CloudAI {
     public static let provider = "anthropic"
 
     public enum Kind: String, Codable, Sendable {
-        case coach, scan, scanPhoto, explain, quizWhy, fillWord, insights, ask, chat, lines, verdict
+        case coach, scan, scanPhoto, explain, quizWhy, fillWord, insights, ask, chat, lines, verdict, react
     }
 
     public enum Failure: Error, Equatable, Sendable {
@@ -25,6 +25,8 @@ public enum CloudAI {
         case quota
         case invalidInput
         case signInRequired
+        /// Only for Plus, and this learner has no free try of it left.
+        case plusRequired
     }
 
     /// Decided by the server: Plus from an Apple-signed subscription, the trial
@@ -100,6 +102,27 @@ public enum CloudAI {
                     .filter { !$0.sentence.isEmpty }.prefix(2).map { $0 } : [])
             guard !result.answer.isEmpty else { throw Failure.unavailable }
             return result
+        }
+    }
+
+    /// What the other person in a role-play says to the learner's own answer,
+    /// just before their next line of the script.
+    public struct Reaction: Codable, Equatable, Sendable {
+        public let reaction: String
+        public let translation: String
+        public init(reaction: String, translation: String) { self.reaction = reaction; self.translation = translation }
+
+        /// A short remark in the language being practised, or nil: a long one, a
+        /// question (the script asks those) or one in the wrong language would
+        /// get in the conversation's way, which goes on well without it.
+        public func cleaned(mode: ConversationPromptMode) -> Reaction? {
+            let said = reaction.trimmingCharacters(in: .whitespacesAndNewlines)
+            let meaning = translation.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !said.isEmpty, said.count <= (mode == .english ? 120 : 50), meaning.count <= 160,
+                  !said.contains(where: { "?？\n".contains($0) }) else { return nil }
+            let han = said.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+            guard han == (mode == .chinese) else { return nil }
+            return Reaction(reaction: said, translation: meaning)
         }
     }
 
@@ -265,6 +288,7 @@ public enum CloudAI {
         switch (error.status, error.message) {
         case (_, "quota"): return .quota
         case (_, "busy"): return .busy
+        case (_, "plus_required"): return .plusRequired
         case (400, _): return .invalidInput
         case (401, _): return .signInRequired
         default: return .unavailable

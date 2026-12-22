@@ -2,8 +2,8 @@ import Foundation
 import Observation
 import Word7000Core
 
-/// Speaking suggestions: Premium's online AI (Claude) only. The free app has
-/// no AI at all; recording, transcription, shadowing and tones work without it.
+/// Speaking suggestions: Premium's online AI (Claude), and one try of it for
+/// a learner signed in without Premium. The free app has no other AI; recording, transcription, shadowing and tones work without it.
 @MainActor @Observable
 final class AppleSpeakingCoach {
     static let shared = AppleSpeakingCoach()
@@ -17,11 +17,14 @@ final class AppleSpeakingCoach {
     private(set) var availability: Availability = .unsupported
     /// Suggestions come from the online AI.
     private(set) var usesOnline = false
+    /// The next check is the free one.
+    private(set) var isFreeCheck = false
     private(set) var isBusy = false
 
     private init() { refreshAvailability() }
 
     func refreshAvailability() {
+        isFreeCheck = false
         guard IntelligenceSettings.shared.coachAllowed else {
             usesOnline = false
             availability = .paused
@@ -30,11 +33,13 @@ final class AppleSpeakingCoach {
         #if DEBUG
         if let fixture {
             usesOnline = false
-            availability = fixture == .unavailable ? .unsupported : .ready
+            isFreeCheck = fixture == .freeOnce && !didFreeFixture
+            availability = fixture == .unavailable || (fixture == .freeOnce && didFreeFixture) ? .unsupported : .ready
             return
         }
         #endif
-        usesOnline = CloudAssistant.shared.offered
+        isFreeCheck = CloudAssistant.shared.freeCheckLeft
+        usesOnline = CloudAssistant.shared.offered || isFreeCheck
         availability = usesOnline ? .ready : .unsupported
     }
 
@@ -50,7 +55,7 @@ final class AppleSpeakingCoach {
         #if DEBUG
         if let fixture { return try await generateFixture(request, fixture: fixture) }
         #endif
-        guard CloudAssistant.shared.ready else { throw SpeakingCoach.Failure.unavailable }
+        guard CloudAssistant.shared.ready || CloudAssistant.shared.freeCheckLeft else { throw SpeakingCoach.Failure.unavailable }
         do {
             let feedback = try await CloudAssistant.shared.run(.coach, request.cloudInput, as: SpeakingCoach.Feedback.self)
             try Task.checkCancellation()
@@ -64,7 +69,7 @@ final class AppleSpeakingCoach {
     }
 
     #if DEBUG
-    enum Fixture: String { case success, commitCorrection, errorOnce, slow, timeout, unavailable, showcase, showcaseEnglish }
+    enum Fixture: String { case success, commitCorrection, errorOnce, slow, timeout, unavailable, showcase, showcaseEnglish, freeOnce }
 
     private var fixture: Fixture? {
         let arguments = ProcessInfo.processInfo.arguments
@@ -84,6 +89,7 @@ final class AppleSpeakingCoach {
         }
     }
     @ObservationIgnored private var didFailFixture = false
+    @ObservationIgnored private var didFreeFixture = false
 
     private func generateFixture(_ request: SpeakingCoach.Request, fixture: Fixture) async throws -> SpeakingCoach.Feedback {
         if fixture == .unavailable { throw SpeakingCoach.Failure.unavailable }
@@ -94,6 +100,7 @@ final class AppleSpeakingCoach {
         let delay: Duration = fixture == .slow ? .seconds(10) : (fixture == .timeout ? .seconds(2) : .milliseconds(150))
         try await Task.sleep(for: delay)
         try Task.checkCancellation()
+        if fixture == .freeOnce { didFreeFixture = true }
         if fixture == .showcaseEnglish {
             return try SpeakingCoach.Feedback(
                 rewrite: "Waking up a little earlier would improve my mornings, because I'm always in a rush.",

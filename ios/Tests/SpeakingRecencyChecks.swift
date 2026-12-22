@@ -124,6 +124,28 @@ for anonymous in [false, true] {
     check(old.currentRecentSpeakingIds.isEmpty, "Repeated migration cannot seed subsequent accounts")
 }
 
+// A stage left halfway stays with its learner, in its study mode.
+var halfway = AppSettings()
+let place = SpeakingPath.Resume(stage: "cafe-1", performing: true, index: 2, said: [0, 1], answered: [0], replies: [0: "A latte, please."])
+halfway.currentSpeakingResume = place
+halfway = try roundTrip(halfway)
+check(halfway.currentSpeakingResume == place, "The place in a stage survives restart")
+halfway.studyMode = .chinese
+check(halfway.currentSpeakingResume == nil, "The other study mode has its own place")
+halfway.studyMode = .english
+halfway.setLocalOwner("halfway-guest", anonymous: true)
+check(halfway.currentSpeakingResume == place, "A guest given an ID keeps their place")
+halfway.setLocalOwner("halfway-guest", anonymous: false)
+check(halfway.currentSpeakingResume == place, "Linking an account keeps the place")
+halfway.setLocalOwner("someone-else", anonymous: false)
+check(halfway.currentSpeakingResume == nil, "Another account starts afresh")
+halfway.setLocalOwner("halfway-guest", anonymous: false)
+halfway.currentSpeakingResume = nil
+check(halfway.speakingResumeByOwner?.isEmpty == true, "A finished stage leaves nothing behind")
+halfway.currentSpeakingResume = place
+halfway.forgetSpeakingHistory(ownerId: "halfway-guest", anonymous: false)
+check(halfway.currentSpeakingResume == nil, "Deleting the account deletes the place too")
+
 var unknown = AppSettings()
 unknown.localOwnerId = "old-account-without-anonymous-flag"
 unknown.recentSpeakingIds = ["old"]

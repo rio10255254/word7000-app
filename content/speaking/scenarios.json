@@ -195,8 +195,8 @@
                 "en": "finished"
               },
               "task": {
-                "zh": "換你說：說你吃完了沒有。",
-                "en": "Your turn: say whether you're done with it or still eating."
+                "zh": "換你說：說你吃完了，請他收走。",
+                "en": "Your turn: say you're finished and they can take it."
               }
             },
             {
@@ -217,8 +217,8 @@
                 "en": "the check"
               },
               "task": {
-                "zh": "換你說：說你要不要甜點，或準備結帳了。",
-                "en": "Your turn: say whether you want dessert or are ready to pay."
+                "zh": "換你說：說不用甜點，請他幫你結帳。",
+                "en": "Your turn: turn down dessert and ask for the check."
               }
             },
             {
@@ -441,8 +441,8 @@
                 "en": "Add boba"
               },
               "task": {
-                "zh": "換你說：說你想加什麼料，或都不加。",
-                "en": "Your turn: say what topping you want, or that you don't want any."
+                "zh": "換你說：說你想加珍珠，問要加多少錢。",
+                "en": "Your turn: ask for boba and how much extra it costs."
               }
             },
             {
@@ -643,8 +643,8 @@
                 "en": "heat it up"
               },
               "task": {
-                "zh": "換你說：說你的東西要不要加熱。",
-                "en": "Your turn: say whether you want your food heated."
+                "zh": "換你說：請店員幫你加熱。",
+                "en": "Your turn: ask them to heat it up for you."
               }
             },
             {
@@ -687,8 +687,8 @@
                 "en": "pay this bill"
               },
               "task": {
-                "zh": "換你說：說你今天要辦什麼事。",
-                "en": "Your turn: say what you need help with today."
+                "zh": "換你說：說你要繳一張帳單。",
+                "en": "Your turn: say you have a bill to pay."
               }
             },
             {
@@ -709,8 +709,8 @@
                 "en": "pick up a package"
               },
               "task": {
-                "zh": "換你說：說你還有沒有其他事要辦。",
-                "en": "Your turn: say if there's anything else you need to do."
+                "zh": "換你說：說你還要取一件包裹。",
+                "en": "Your turn: say you also have a package to pick up."
               }
             },
             {
@@ -793,8 +793,8 @@
                 "en": "fitting room"
               },
               "task": {
-                "zh": "換你說：說你想不想試穿。",
-                "en": "Your turn: say whether you'd like to try it on."
+                "zh": "換你說：說你想試穿，問試衣間在哪裡。",
+                "en": "Your turn: say you'd like to try it on and ask where the fitting room is."
               }
             },
             {
@@ -837,8 +837,8 @@
                 "en": "too tight"
               },
               "task": {
-                "zh": "換你說：說衣服穿起來怎麼樣。",
-                "en": "Your turn: say how the clothes fit you."
+                "zh": "換你說：說衣服穿起來有點緊。",
+                "en": "Your turn: say it feels a bit tight on you."
               }
             },
             {
@@ -889,8 +889,8 @@
                 "en": "I'll take it"
               },
               "task": {
-                "zh": "換你說：說合不合身，要不要買。",
-                "en": "Your turn: say how it fits and whether you'll buy it."
+                "zh": "換你說：說很合身，你要買這件。",
+                "en": "Your turn: say it fits well and you'll buy it."
               }
             },
             {
@@ -1061,8 +1061,8 @@
                 "en": "How long"
               },
               "task": {
-                "zh": "換你說：問一個關於這條路的問題。",
-                "en": "Your turn: ask another question about the way there."
+                "zh": "換你說：問走路過去要多久。",
+                "en": "Your turn: ask how long it takes on foot."
               }
             },
             {
@@ -1425,8 +1425,8 @@
                 "en": "before bed"
               },
               "task": {
-                "zh": "換你說：問一個怎麼吃藥的問題。",
-                "en": "Your turn: ask a question about how to take the medicine."
+                "zh": "換你說：問睡前要不要吃這個藥。",
+                "en": "Your turn: ask if you should take it before bed."
               }
             },
             {
@@ -1509,8 +1509,8 @@
                 "en": "reservation"
               },
               "task": {
-                "zh": "換你說：說你要辦入住，有沒有訂房。",
-                "en": "Your turn: say you're checking in and whether you booked."
+                "zh": "換你說：說你要辦入住，而且有訂房。",
+                "en": "Your turn: say you're checking in and that you have a booking."
               }
             },
             {
@@ -1575,8 +1575,8 @@
                 "en": "included"
               },
               "task": {
-                "zh": "換你說：問一個關於早餐的問題。",
-                "en": "Your turn: ask a question about breakfast."
+                "zh": "換你說：問早餐有沒有包含在房價裡。",
+                "en": "Your turn: ask whether breakfast comes with the room."
               }
             },
             {
@@ -1831,8 +1831,8 @@
                 "en": "New friend"
               },
               "partner": {
-                "zh": "真的嗎？我也喜歡爬山！",
-                "en": "Really? I love hiking too!"
+                "zh": "真的嗎？",
+                "en": "Really?"
               },
               "reply": {
                 "zh": "那下次一起去吧！",
@@ -1873,8 +1873,8 @@
                 "en": "free"
               },
               "task": {
-                "zh": "換你說：說你什麼時候有空。",
-                "en": "Your turn: say when you're free."
+                "zh": "換你說：說你星期六有空，問他怎麼了。",
+                "en": "Your turn: say you're free on Saturday and ask what's up."
               }
             },
             {
@@ -1895,8 +1895,8 @@
                 "en": "What time"
               },
               "task": {
-                "zh": "換你說：說你想不想去，再問一個細節。",
-                "en": "Your turn: say if you want to go and ask about a detail."
+                "zh": "換你說：說你想去，問幾點見面。",
+                "en": "Your turn: say you'd love to go and ask what time to meet."
               }
             },
             {
@@ -1917,8 +1917,8 @@
                 "en": "exit"
               },
               "task": {
-                "zh": "換你說：說時間地點可不可以，或提出別的建議。",
-                "en": "Your turn: say if the time and place work for you, or suggest another."
+                "zh": "換你說：說時間可以，問在幾號出口。",
+                "en": "Your turn: say that works and ask which exit."
               }
             },
             {
@@ -2023,8 +2023,8 @@
                 "en": "Sure"
               },
               "task": {
-                "zh": "換你說：說你要不要一起訂，想吃什麼。",
-                "en": "Your turn: say if you want in and what you feel like eating."
+                "zh": "換你說：說你要一起訂，問大家想吃什麼。",
+                "en": "Your turn: say you're in and ask what everyone's having."
               }
             },
             {
@@ -2269,8 +2269,8 @@
                 "en": "Four people"
               },
               "task": {
-                "zh": "換你說：說人數和時間。",
-                "en": "Your turn: give the number of people and the time."
+                "zh": "換你說：說有幾個人，想訂七點。",
+                "en": "Your turn: say how many people there are and that you'd like seven o'clock."
               }
             },
             {
@@ -2291,8 +2291,8 @@
                 "en": "7:30"
               },
               "task": {
-                "zh": "換你說：說這個時間可不可以，不行就提別的。",
-                "en": "Your turn: say if that time works, or suggest another."
+                "zh": "換你說：說七點半可以。",
+                "en": "Your turn: say 7:30 works for you."
               }
             },
             {
@@ -2387,8 +2387,8 @@
                 "en": "Saturday"
               },
               "task": {
-                "zh": "換你說：說哪個時間你方便。",
-                "en": "Your turn: say what time works for you."
+                "zh": "換你說：說明天不行，問星期六可不可以。",
+                "en": "Your turn: say tomorrow doesn't work and ask about Saturday."
               }
             },
             {

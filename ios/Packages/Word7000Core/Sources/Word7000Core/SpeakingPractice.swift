@@ -98,15 +98,58 @@ public enum SpeakingPractice {
     /// Open questions: a question to answer in one's own words for each
     /// word that has one, with example sentences only to make up the count
     /// when too few words have a question (a small scanned bank).
+    ///
+    /// Words in `familiar` (already studied) are asked about first: a question
+    /// about a word never met is a vocabulary test, not speaking practice.
+    /// The rest come from the words nearest `chapter`, where the learner is.
     public static func openSession(from candidates: [WordEntry], recent: [String], count: Int,
+                                   familiar: Set<String> = [], chapter: Int? = nil,
                                    seed: String = SeededRandom.runtimeSeed()) -> [(word: WordEntry, activity: Activity)] {
         let size = max(0, count)
-        let questions = session(from: candidates.filter { entry(for: $0) != nil }, recent: recent, count: size, seed: "\(seed):questions")
+        let asked = candidates.filter { entry(for: $0) != nil }
+        let done = Set(recent)
+        let known = QuizBuilder.session(words: asked.filter { familiar.contains($0.id) && !done.contains($0.id) },
+                                        count: size, seed: "\(seed):familiar")
+        let chosen = Set(known.map(\.id))
+        var others = asked.filter { !chosen.contains($0.id) }
+        if let chapter {
+            let fresh = others.filter { !done.contains($0.id) }.enumerated()
+                .sorted { (distance($0.element, from: chapter), $0.offset) < (distance($1.element, from: chapter), $1.offset) }
+                .prefix(nearbyPool).map(\.element)
+            if fresh.count >= size - known.count { others = fresh }
+        }
+        let questions = known + session(from: others, recent: recent, count: size - known.count, seed: "\(seed):questions")
         guard questions.count < size else { return questions.map { ($0, .questions) } }
         let taken = Set(questions.map(\.id))
         let examples = session(from: candidates.filter { !taken.contains($0.id) }, recent: recent,
                                count: size - questions.count, seed: "\(seed):examples")
         return questions.map { ($0, .questions) } + examples.map { ($0, .examples) }
+    }
+
+    /// How many of the nearest words a session is drawn from, so two in a row differ.
+    static let nearbyPool = 60
+
+    /// Chapters between the word's group ("Core 3") and `chapter`; a word of no chapter counts as far.
+    private static func distance(_ word: WordEntry, from chapter: Int) -> Int {
+        guard let own = word.group.split(separator: " ").last.flatMap({ Int($0) }) else { return 100 }
+        return abs(own - chapter)
+    }
+
+    /// How the sample answer begins, to start one's own from: "I had to
+    /// adapt…". Nil when it is too short to give only its beginning.
+    public static func opener(of answer: String, chinese: Bool) -> String? {
+        let first = answer.trimmingCharacters(in: .whitespacesAndNewlines)
+        if chinese {
+            // Up to the first comma, or the subject and what follows it.
+            guard let stop = first.firstIndex(where: { "，。！？；、".contains($0) }) else { return nil }
+            let clause = first[..<stop]
+            return first[stop] == "，" && (2...10).contains(clause.count) ? clause + "，…" : nil
+        }
+        let sentence = first.prefix { !".!?".contains($0) }
+        let words = sentence.split(separator: " ")
+        guard words.count >= 6 else { return nil }
+        let start = words.prefix(4).joined(separator: " ")
+        return start.trimmingCharacters(in: CharacterSet(charactersIn: ",;:")) + "…"
     }
 
     /// `recent` with `wordId` moved to the end, keeping the latest `recentLimit`.

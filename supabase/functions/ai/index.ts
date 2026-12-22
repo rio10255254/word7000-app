@@ -87,8 +87,10 @@ Deno.serve(async (request) => {
     if (!subscribed) console.log(JSON.stringify({ plus: 'refused', transaction: entitlement.originalTransactionId }));
   }
   // The online AI is a Plus feature: without a subscription Apple signed
-  // (its free trial included), nothing is counted and nothing is asked.
-  if (!subscribed) return reply({ error: 'plus_required' }, 403);
+  // (its free trial included), nothing is counted and nothing is asked. The
+  // one exception is a single speaking check per account, ever, so a learner
+  // can see what it does before paying for it.
+  if (!subscribed) return task === 'coach' ? await freeCoachCheck(service, user, body.input, apiKey) : reply({ error: 'plus_required' }, 403);
   // Counted before the call so a burst cannot outrun the limit, and given
   // back when no answer comes (a bounded number a day; see refund_ai_quota_for).
   const usageDate = new Date().toISOString().slice(0, 10);
@@ -151,6 +153,41 @@ Deno.serve(async (request) => {
     return reply({ error: 'unavailable' }, 503);
   }
 });
+
+/**
+ * The one speaking check an account without Plus may have. It is claimed before
+ * Claude is asked, so a burst cannot get two, and given back when no answer comes.
+ */
+// deno-lint-ignore no-explicit-any
+async function freeCoachCheck(service: any, user: string, input: unknown, apiKey: string): Promise<Response> {
+  const { data: granted, error: claimError } = await service.rpc('claim_free_coach_check', { p_user: user });
+  if (claimError) return reply({ error: 'unavailable' }, 503);
+  if (granted !== true) return reply({ error: 'plus_required' }, 403);
+  const giveBack = async () => {
+    const { error } = await service.rpc('return_free_coach_check', { p_user: user });
+    if (error) console.error(error);
+  };
+  const { data: total, error: totalError } = await service.rpc('count_ai_request_today');
+  if (totalError || total == null || Number(total) > envLimit('AI_GLOBAL_DAILY_LIMIT', 20_000)) {
+    await giveBack();
+    return reply({ error: 'unavailable' }, 503);
+  }
+  try {
+    // The answer Plus would get, as this is what the learner decides by.
+    const result = await complete(planTask('coach', input, 'plus'), { apiKey });
+    console.log(JSON.stringify({ task: 'coach', tier: 'free', model: result.model, effort: result.effort, ...result.usage }));
+    return reply({ result: result.content, model: result.model, effort: result.effort, tier: 'free', limit: 1, remaining: 0 });
+  } catch (error) {
+    await giveBack();
+    if (error instanceof AIFailure) {
+      if (error.kind === 'misconfigured') console.error(error.message);
+      return reply({ error: error.kind === 'busy' ? 'busy' : 'unavailable', retryAfter: error.retryAfter ?? null },
+        error.kind === 'busy' ? 429 : 503);
+    }
+    console.error(error);
+    return reply({ error: 'unavailable' }, 503);
+  }
+}
 
 /** A whole-number limit from a function secret; a missing or malformed one falls back rather than lifting the limit. */
 function envLimit(name: string, fallback: number): number {

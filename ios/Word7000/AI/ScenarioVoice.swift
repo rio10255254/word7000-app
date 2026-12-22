@@ -39,6 +39,10 @@ enum ScenarioVoice {
         "\(language.prefix(2))|\(text.trimmingCharacters(in: .whitespacesAndNewlines))"
     }
 
+    static func clip(for text: String, language: String) -> Data? {
+        url(for: text, language: language).flatMap { try? Data(contentsOf: $0) }
+    }
+
     /// The recording of `text` in `language` ("en-US", "zh-TW"), if there is one.
     static func url(for text: String, language: String) -> URL? {
         guard let name = index[key(text, language: language)] else { return nil }

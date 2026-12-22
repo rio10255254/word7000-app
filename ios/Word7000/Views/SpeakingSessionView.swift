@@ -1,12 +1,12 @@
 import SwiftUI
 import Word7000Core
 
-/// One stage of the speaking path, five items in two steps each. First say a
-/// model sentence after hearing it and see what came across; then answer out
-/// loud in one's own words (read it, tap the big key, see it as text, have it
-/// checked). The path runs through everyday scenarios (a restaurant, a shop,
-/// the clinic…) as role-plays, where the item is what someone says to the
-/// learner; the words of a word list can be practised the same way. A
+/// One stage of the speaking path: a rehearsal of a short conversation in an
+/// everyday scenario (a restaurant, a shop, the clinic…). Listen to it, say
+/// every reply after its model, then act the whole conversation out once
+/// without the script, answering in one's own words (say it or type it, see
+/// it as text, have it checked). The words of a word list can be practised
+/// too, as open questions. A stage left halfway is picked up where it was. A
 /// cleared stage earns up to three stars, and the first of the day keeps the
 /// streak going.
 struct SpeakingSessionView: View {
@@ -26,7 +26,8 @@ struct SpeakingSessionView: View {
     @State private var turns: [SpeakingScenarios.Turn] = []
     @State private var index = 0
     @State private var revealed = false
-    @State private var answered = 0
+    /// Turns answered in the learner's own words (or with the sample's).
+    @State private var answeredTurns: Set<Int> = []
     @State private var started = false
     @State private var availableCount = 0
     @State private var finishedBounce = 0
@@ -42,14 +43,17 @@ struct SpeakingSessionView: View {
     /// The question was tapped for its translation in this practice, so the
     /// hint showing how is put away until the next practice.
     @State private var translationTried = false
-    /// The current item is on its first step, saying the model sentence.
-    /// The keyboard is up: the bottom keys make way for the chat.
+    /// The keyboard is up: the bar at the bottom makes way for the chat.
     @State private var keyboardUp = false
+    /// The stage's first round, saying every reply after its model; then the
+    /// conversation is acted out without it.
     @State private var shadowing = true
-    /// Model sentences said well enough in this stage.
-    @State private var shadowed = 0
-    /// This item's model sentence was said, which counts as practice too.
-    @State private var shadowedThisWord = false
+    /// Turns whose model reply was said well enough in this stage.
+    @State private var said: Set<Int> = []
+    /// How each model reply went, for the review at the end.
+    @State private var takes: [Int: ShadowStepView.Take] = [:]
+    /// A line of a finished stage being said again.
+    @State private var redo: RedoLine?
     /// How the stage went, once it is over.
     @State private var stageResult: SpeakingPath.Result?
     /// WordCat Next: the whole conversation has been heard (or there was
@@ -58,7 +62,6 @@ struct SpeakingSessionView: View {
     /// WordCat Next: today's words offered once the turns are over; empty
     /// when there are none or the step is done.
     @State private var wordChoices: [String] = []
-    @State private var bannerShown = false
     /// WordCat Next: a stage's curtain is up (StageCurtain); nothing is read until it goes.
     @State private var curtain = false
     /// A new start of a stage, so the listening chat starts afresh even on the same stage.
@@ -68,6 +71,18 @@ struct SpeakingSessionView: View {
     /// WordCat Next: what this practice is, docked at the top as it starts
     /// (a stage without its curtain, or word practice).
     @State private var notice: NoticeContent?
+    /// The recording of an answer, shared with the bar's record key.
+    @State private var composer = AnswerComposer()
+    /// While acting: the other person is typing their next line.
+    @State private var partnerTyping = false
+    @State private var typingTask: Task<Void, Never>?
+    /// What the other person said to the learner's own answer (Premium), by
+    /// the turn it comes before.
+    @State private var reactions: [Int: CloudAI.Reaction] = [:]
+    /// The server does not know this task yet: the script goes on without it.
+    @State private var reactionsUnsupported = false
+    /// The stage will end with one of today's words, so its steps say so.
+    @State private var endsWithWord = false
     @State private var coachAnswer = ""
     @State private var coachTranscriptNeedsReview = false
     @State private var coachContextID = UUID()
@@ -81,6 +96,10 @@ struct SpeakingSessionView: View {
     /// WordCat Next: in a role-play, what the learner answered on each turn,
     /// shown in the chat above the next turns in place of the model reply.
     @State private var replies: [Int: String] = [:]
+
+    private struct RedoLine: Identifiable { let id: Int }
+
+    private var answered: Int { answeredTurns.count }
 
     private func isExample(_ word: WordEntry) -> Bool {
         kinds[word.id] == .examples || SpeakingPractice.entry(for: word) == nil
@@ -103,7 +122,7 @@ struct SpeakingSessionView: View {
     /// The stage's own name: "Getting a table and ordering".
     private var stageSubtitle: String {
         guard let ref = scenarioRef, let stage = SpeakingScenarios.stage(ref) else {
-            return L.t("先跟著說，再用自己的話回答", "Say it after me, then in your own words")
+            return L.t("聽問題，用自己的話回答", "Hear the question, answer in your own words")
         }
         return L.t(stage.title.zh, stage.title.en)
     }
@@ -122,13 +141,12 @@ struct SpeakingSessionView: View {
                 // Practice tab, and the stage's place shows in the title, so the
                 // top stays clear.
                 if started, index < count || count == 0, !AppRuntime.speakingRoutine { trackPicker }
-                // WordCat Next: the stage's three steps, as today's words show theirs.
+                // The stage's steps, its one progress indicator.
                 if let step = routineStep, step != .done {
-                    SpeakingStepStrip(step: step, turn: min(index, count), turns: count)
+                    SpeakingStepStrip(step: step, turn: min(index, count), turns: count, endsWithWord: endsWithWord)
                         .padding(.top, 4)
                 }
                 // While the iPhone still reads with its flat standard voice.
-                if started, index < count { VoiceTipStrip(language: speakLanguage) }
                 Group {
                     if !started {
                         ProgressView()
@@ -137,7 +155,7 @@ struct SpeakingSessionView: View {
                     } else if !listened, scenarioRef != nil {
                         SpeakingListenView(title: stageTitle, lines: listenLines, language: speakLanguage,
                                            paused: curtain || scenariosOpen) {
-                            bannerShown = true
+                            Usage.log("speaking_step", "listen")
                             withAnimation(reduceMotion ? nil : Motion.reveal) { listened = true }
                         }
                         .id(runID)
@@ -160,7 +178,6 @@ struct SpeakingSessionView: View {
             .overlay {
                 if curtain, let ref = scenarioRef {
                     StageCurtain(ref: ref) {
-                        bannerShown = true
                         withAnimation(reduceMotion ? nil : Motion.reveal) { curtain = false }
                     }
                     .id(runID)
@@ -183,11 +200,14 @@ struct SpeakingSessionView: View {
                                 .foregroundStyle(Palette.accent)
                                 .lineLimit(1)
                                 .accessibilityIdentifier("speaking-stage")
-                            Text("\(index + 1) / \(count)")
-                                .font(.display(.subheadline, weight: .semibold))
-                                .monospacedDigit()
-                                .accessibilityIdentifier("speaking-position")
-                                .accessibilityValue(L.t("已完成 \(answered) 題", "Completed: \(answered)"))
+                            // A stage's steps already say which line it is on.
+                            if routineStep == nil {
+                                Text("\(index + 1) / \(count)")
+                                    .font(.display(.subheadline, weight: .semibold))
+                                    .monospacedDigit()
+                                    .accessibilityIdentifier("speaking-position")
+                                    .accessibilityValue(L.t("已完成 \(answered) 題", "Completed: \(answered)"))
+                            }
                         }
                     }
                 }
@@ -230,38 +250,43 @@ struct SpeakingSessionView: View {
         .onChange(of: model.speakingHistoryOwnerKey) { old, new in
             if Self.sameLearner(old, new) { historyOwnerKey = new } else { start() }
         }
-        .onDisappear { coachSession.cancel(); Speaker.shared.stop() }
+        .onDisappear {
+            noteExit()
+            typingTask?.cancel()
+            coachSession.cancel()
+            composer.listener.clear()
+            Speaker.shared.stop()
+        }
         .sensoryFeedback(.success, trigger: attempted) { _, new in new && (model.settings.hapticsEnabled ?? true) }
-        // Each new item is read aloud once (Settings → Reading voice): in a
-        // role-play, what the other person says, then the reply to say after it.
-        .task(id: "\(started)-\(listened)-\(index)-\(count)-\(shadowing)-\(String(describing: source))-\(curtain)-\(scenariosOpen)") {
-            guard started, listened, index < count, !curtain, !scenariosOpen, !AppRuntime.uiTesting,
+        // Each new item is read aloud once (Settings → Reading voice): when
+        // repeating, what the other person says, then the reply to say after
+        // it; when acting, only the other person's line, as it comes in.
+        .task(id: "\(started)-\(listened)-\(index)-\(count)-\(shadowing)-\(partnerTyping)-\(String(describing: source))-\(curtain)-\(scenariosOpen)") {
+            guard started, listened, index < count, !curtain, !scenariosOpen, !partnerTyping, !AppRuntime.uiTesting,
                   model.settings.speech?.autoReadQuestions ?? true else { return }
             let card = card(at: index)
             let sentence = shadowSentence(card)
-            // A role-play's answer step answers the line just heard: it is not read again.
-            if scenarioRef != nil, !shadowing, !sentence.isEmpty { return }
-            // The stage's opening banner goes first; on a later turn of a role-play,
-            // the other person's line is read once it has come in after typing.
-            let wait: Duration = index == 0 && shadowing ? .milliseconds(1500)
-                : scenarioRef != nil && shadowing ? ShadowStepView.typingPause + .milliseconds(300) : .milliseconds(450)
+            let repeating = scenarioRef != nil && shadowing
+            // A round's opening notice goes first. When repeating, the other
+            // person's line is read once it has come in after typing; after a
+            // remark to the learner's answer, there is a moment to read that.
+            let wait: Duration = scenarioRef == nil ? .milliseconds(450)
+                : index == 0 ? .milliseconds(1500)
+                : repeating ? ShadowStepView.typingPause + .milliseconds(300)
+                : reactions[index] != nil ? .milliseconds(1400) : .milliseconds(300)
             do { try await Task.sleep(for: wait) } catch { return }
             let preferences = model.settings.speech ?? SpeechPreferences()
-            let saying = shadowing && !sentence.isEmpty
-            if scenarioRef != nil || !saying {
-                Speaker.shared.speak(card.question, language: speakLanguage, preferences: preferences)
+            Speaker.shared.speak(card.question, language: speakLanguage, preferences: preferences)
+            guard repeating, !sentence.isEmpty else { return }
+            // Wait for the line to finish (or be stopped) before the reply.
+            for _ in 0..<60 {
+                do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+                if Speaker.shared.activeText != card.question { break }
             }
-            guard saying else { return }
-            if scenarioRef != nil {
-                // Wait for the line to finish (or be stopped) before the reply.
-                for _ in 0..<60 {
-                    do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
-                    if Speaker.shared.activeText != card.question { break }
-                }
-                do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
-            }
+            do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
             Speaker.shared.speak(sentence, language: speakLanguage, preferences: preferences)
         }
+        .sheet(item: $redo) { line in redoSheet(line.id) }
         .sheet(isPresented: $filtersOpen, onDismiss: {
             if previousFilter != (model.settings.speakingFilter ?? FilterSelection()) { start(.words) }
         }) {
@@ -396,7 +421,8 @@ struct SpeakingSessionView: View {
             // Open questions to answer in one's own words; example sentences
             // only when too few words have a question.
             availableCount = candidates.count
-            var mixed = SpeakingPractice.openSession(from: candidates, recent: model.recentSpeakingIds, count: SpeakingPath.wordsPerStage)
+            var mixed = SpeakingPractice.openSession(from: candidates, recent: model.recentSpeakingIds, count: SpeakingPath.wordsPerStage,
+                                                      familiar: model.studiedWordIds, chapter: model.speakingChapter)
             #if DEBUG
             // Promotional screenshots ask about one chosen word first, so a sample
             // answer fits the question.
@@ -410,34 +436,78 @@ struct SpeakingSessionView: View {
             words = mixed.map(\.word)
             kinds = Dictionary(mixed.map { ($0.word.id, $0.activity) }, uniquingKeysWith: { first, _ in first })
         }
+        typingTask?.cancel()
         source = next
         index = 0
-        answered = 0
+        answeredTurns = []
+        said = []
+        takes = [:]
+        reactions = [:]
+        partnerTyping = false
+        redo = nil
         revealed = false
         attempted = false
         translationTried = false
-        shadowing = scenarioRef != nil
-        shadowed = 0
-        shadowedThisWord = false
+        shadowing = scenarioRef != nil && !AppRuntime.speakingActsFirst
         stageResult = nil
         starsLanded = false
-        bannerShown = false
         listened = !(AppRuntime.speakingRoutine && scenarioRef != nil)
         runID = UUID()
         curtain = scenarioRef != nil && AppRuntime.speakingRoutine && !AppRuntime.uiTesting
-        // Without a curtain, the notice says what this practice is; nothing waits on it.
-        if !curtain {
+        endsWithWord = AppRuntime.speakingRoutine && scenarioRef != nil && model.studiedTodayForSpeaking
+        wordChoices = []
+        replies = [:]
+        // The path's next stage, left halfway before: on from there. A stage
+        // picked on the map always starts from the top.
+        if requested == nil, let key = stageKey, let place = model.speakingResume, place.fits(stage: key, turns: count) {
+            pickUp(place)
+        } else if !curtain {
+            // Without a curtain, the notice says what this practice is; nothing waits on it.
             notice = NoticeContent(
                 title: scenarioRef.map { L.t("第 \(SpeakingScenarios.number($0)) 關", "Stage \(SpeakingScenarios.number($0))") } ?? stageTitle,
                 detail: stageCaption,
                 icon: scenarioRef.flatMap { SpeakingScenarios.scenario($0)?.icon } ?? "mic.fill",
                 tint: TodayView.speakingTint,
                 identifier: "speaking-stage-banner")
-            bannerShown = true
+            Usage.log("speaking_step", scenarioRef == nil ? "questions" : "start")
+        } else {
+            Usage.log("speaking_step", "start")
         }
-        wordChoices = []
-        replies = [:]
         started = true
+    }
+
+    private var stageKey: String? { scenarioRef.map(SpeakingScenarios.key) }
+
+    /// Goes on with a stage left halfway: straight to the line it was on.
+    private func pickUp(_ place: SpeakingPath.Resume) {
+        listened = true
+        curtain = false
+        shadowing = !place.performing
+        index = place.index
+        said = place.said
+        answeredTurns = place.answered
+        replies = place.replies
+        notice = NoticeContent(
+            title: L.t("接著上次繼續", "Picking up where you left off"),
+            detail: place.performing ? L.t("換你演，第 \(place.index + 1) 句", "Your turn to act, line \(place.index + 1)")
+                : L.t("跟讀，第 \(place.index + 1) 句", "Repeating, line \(place.index + 1)"),
+            icon: "bookmark.fill", tint: TodayView.speakingTint, identifier: "speaking-resume-banner")
+        Usage.log("speaking_step", "resume")
+    }
+
+    /// Remembers the line the path's next stage is on, for the next visit.
+    private func savePlace() {
+        guard let ref = scenarioRef, let key = stageKey, index < count,
+              SpeakingScenarios.next(after: model.speakingPath) == ref else { return }
+        model.speakingResume = SpeakingPath.Resume(stage: key, performing: !shadowing, index: index, said: said,
+                                                   answered: answeredTurns, replies: replies)
+    }
+
+    /// For the usage numbers: where a practice was left before its end.
+    private func noteExit() {
+        guard started, count > 0, index < count else { return }
+        let step = scenarioRef == nil ? "questions" : !listened ? SpeakingStep.listen.name : shadowing ? SpeakingStep.shadow.name : SpeakingStep.answer.name
+        Usage.log("speaking_exit", "\(step).\(index + 1)")
     }
 
     /// Whether the answer has the practice word in it: the English word (or
@@ -452,6 +522,7 @@ struct SpeakingSessionView: View {
         coachSession.reset()
         coachAnswer = ""
         coachTranscriptNeedsReview = false
+        composer.listener.clear()
         Speaker.shared.stop()
     }
 
@@ -481,13 +552,21 @@ struct SpeakingSessionView: View {
         return turns.prefix(index).enumerated().flatMap { item -> [ShadowStepView.ChatLine] in
             let card = SpeakingScenarios.card(item.element, mode: mode)
             let said = replies[item.offset]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return [ShadowStepView.ChatLine(id: "\(item.offset)-partner", text: card.question, mine: false),
-                    ShadowStepView.ChatLine(id: "\(item.offset)-reply", text: said.isEmpty ? shadowSentence(card) : said, mine: true)]
+            let role = roleName(item.element)
+            var lines: [ShadowStepView.ChatLine] = []
+            if !shadowing, let reaction = reactions[item.offset] {
+                lines.append(ShadowStepView.ChatLine(id: "\(item.offset)-reaction", text: reaction.reaction, mine: false, role: role))
+            }
+            lines.append(ShadowStepView.ChatLine(id: "\(item.offset)-partner", text: card.question, mine: false, role: role))
+            lines.append(ShadowStepView.ChatLine(id: "\(item.offset)-reply", text: said.isEmpty || shadowing ? shadowSentence(card) : said, mine: true))
+            return lines
         }
     }
 
-    /// The model sentence said on an item's first step: the reply in a
-    /// role-play, the opening of the sample answer, or the example sentence.
+    /// Who the other person is, in the learner's own language, in every step.
+    private func roleName(_ turn: SpeakingScenarios.Turn) -> String { turn.role.own(mode) }
+
+    /// The model sentence of a turn: its reply, or the opening of a long one.
     private func shadowSentence(_ card: ConversationPromptCard) -> String {
         ShadowingCheck.sentence(from: card.referenceAnswer, chinese: model.studyMode == .chinese)
     }
@@ -495,44 +574,55 @@ struct SpeakingSessionView: View {
     @ViewBuilder
     private func prompt(at index: Int) -> some View {
         let card = card(at: index)
-        let sentence = shadowSentence(card)
-        let turn = scenarioRef == nil ? nil : turns[index]
-        // Only a role-play says its reply after the model first. Word speaking
-        // is open questions: the learner answers in their own words straight
-        // away, and the sample answer stays behind its key.
-        if shadowing, scenarioRef != nil, !sentence.isEmpty {
+        // A role-play first says every reply after its model. Open questions
+        // are answered in one's own words straight away, and the sample
+        // answer stays behind its key.
+        if shadowing, scenarioRef != nil {
             VStack(spacing: 16) {
                 progressBar
                 ShadowStepView(
-                    keyword: card.keyword,
-                    sentence: sentence,
+                    sentence: shadowSentence(card),
                     translation: ShadowingCheck.sentence(from: card.referenceTranslation, chinese: model.studyMode != .chinese),
                     chinese: model.studyMode == .chinese,
-                    partner: turn.map { ShadowStepView.Partner(role: $0.role.practised(mode), line: card.question, gloss: card.questionGloss ?? "") },
+                    partner: partner(at: index),
                     earlier: earlierLines(before: index),
-                    onDone: { said in
-                        if said, !shadowedThisWord { shadowed += 1; shadowedThisWord = true }
-                        withAnimation(reduceMotion ? nil : Motion.reveal) { shadowing = false }
-                    }
+                    nextTitle: index + 1 < count ? L.t("下一句", "Next") : L.t("換你演", "Act it"),
+                    onDone: repeated
                 )
-                // A role-play rolls on like a chat; a word slides in from the side.
-                .modifier(PromptArrival(slides: turn == nil))
                 .id("shadow-\(index)")
             }
         } else {
-            answerPage(at: index, card: card)
+            chatAnswerPage(at: index, card: card)
         }
     }
 
-    /// Two steps an item: the bar moves half an item for each.
-    /// WordCat Next: a scenario stage already shows its turns in the step
-    /// strip at the top, so a second bar under it would only be one too many.
+    private func partner(at index: Int) -> ShadowStepView.Partner {
+        let card = SpeakingScenarios.card(turns[index], mode: mode)
+        return ShadowStepView.Partner(role: roleName(turns[index]), line: card.question, gloss: card.questionGloss ?? "")
+    }
+
+    /// A line of a finished stage once more.
+    @ViewBuilder
+    private func redoSheet(_ index: Int) -> some View {
+        if turns.indices.contains(index) {
+            let card = SpeakingScenarios.card(turns[index], mode: mode)
+            SpeakingAgainSheet(
+                sentence: shadowSentence(card),
+                translation: ShadowingCheck.sentence(from: card.referenceTranslation, chinese: model.studyMode != .chinese),
+                chinese: model.studyMode == .chinese,
+                partner: partner(at: index)
+            ) { take in saidAgain(index, take: take) }
+        }
+    }
+
+    /// UI tests of the turns alone, which have no step strip, keep the older bar.
     @ViewBuilder
     private var progressBar: some View {
-        if routineStep == nil {
-            let steps = Double(index * 2 + (shadowing ? 0 : 1) + (attempted ? 1 : 0))
-            BuddyProgressBar(fraction: steps / Double(max(1, count * 2)),
-                             tint: Palette.known, mood: attempted || shadowedThisWord ? .happy : .thinking, hop: index)
+        if !AppRuntime.speakingRoutine {
+            let rounds = scenarioRef == nil ? 1 : 2
+            let done = Double((shadowing || rounds == 1 ? 0 : count) + index) + (attempted ? 0.5 : 0)
+            BuddyProgressBar(fraction: done / Double(max(1, count * rounds)),
+                             tint: Palette.known, mood: attempted ? .happy : .thinking, hop: index)
         }
     }
 
@@ -564,23 +654,15 @@ struct SpeakingSessionView: View {
         }
     }
 
-    /// Both role-plays and open questions answer in a chat: the question
-    /// comes in as a message, the learner replies in their own bubble.
-    private func answerPage(at index: Int, card: ConversationPromptCard) -> some View {
-        chatAnswerPage(at: index, card: card)
-    }
-
-
-    /// WordCat Next: a role-play's answer step as the chat itself. The whole
-    /// conversation so far scrolls above, the other person's line comes in as
-    /// the newest message with what to say under it, and the answer is
-    /// written or spoken in the box at the end; the keys stay at the bottom.
-    /// Moving on adds the next lines below instead of turning a page.
     /// Something has been said or written for this item: the hint gives way.
-    private var answeredHere: Bool {
-        attempted || !coachAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
+    private var answeredHere: Bool { attempted || hasAnswer }
+    private var hasAnswer: Bool { !coachAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
+    /// Answering, as the chat itself, for role-plays and open questions alike.
+    /// The conversation so far scrolls above, the other person's line comes in
+    /// as the newest message with what to say under it, and the answer lands
+    /// in the learner's own bubble; the keys stay in the bar at the bottom.
+    /// Moving on adds the next lines below instead of turning a page.
     private func chatAnswerPage(at index: Int, card: ConversationPromptCard) -> some View {
         let examplesOnly = scenarioRef == nil && isExample(words[index])
         return VStack(spacing: 12) {
@@ -592,15 +674,23 @@ struct SpeakingSessionView: View {
                 ScrollView {
                     VStack(spacing: 14) {
                         ChatHistory(lines: earlierLines(before: index))
+                        if partnerTyping {
+                            ChatTypingBubble(role: scenarioRef == nil ? "" : roleName(turns[index]))
+                                .transition(.opacity)
+                                .accessibilityIdentifier("speaking-typing")
+                        } else {
+                        if let reaction = reactions[index] {
+                            ReactionBubble(role: roleName(turns[index]), reaction: reaction)
+                                .modifier(ChatRise(step: 0, from: 20))
+                        }
                         TranslatableQuestion(
-                            // Open questions show the cat's face beside the message instead of its name.
-                            caption: scenarioRef == nil ? nil : turns[index].role.practised(mode),
+                            // Open questions show the cat's face beside the message instead of a name.
+                            role: scenarioRef == nil ? nil : roleName(turns[index]),
                             question: card.question,
                             pinyin: model.studyMode == .chinese ? ChineseDisplay.readablePinyin(ChineseDisplay.sentencePinyin(card.question)) : "",
                             translation: card.questionGloss,
                             language: speakLanguage,
                             showsHint: !translationTried,
-                            avatar: scenarioRef == nil,
                             onTranslate: { translationTried = true }
                         )
                         .id("question-\(index)")
@@ -637,6 +727,15 @@ struct SpeakingSessionView: View {
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(Palette.ink)
                                     .fixedSize(horizontal: false, vertical: true)
+                                // The hardest part of an open answer is its first words.
+                                if scenarioRef == nil, !examplesOnly,
+                                   let opener = SpeakingPractice.opener(of: card.referenceAnswer, chinese: model.studyMode == .chinese) {
+                                    Text(L.t("可以這樣開頭：\(opener)", "You could start with: \(opener)"))
+                                        .font(.subheadline)
+                                        .foregroundStyle(Palette.accent)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                        .accessibilityIdentifier("speaking-opener")
+                                }
                                 if !card.keyword.isEmpty, !card.questionSupport.localizedCaseInsensitiveContains(card.keyword) {
                                     Label(L.t("試著用「\(card.keyword)」", "Try using \u{201C}\(card.keyword)\u{201D}"), systemImage: "lightbulb.fill")
                                         .font(.subheadline.weight(.semibold))
@@ -662,6 +761,7 @@ struct SpeakingSessionView: View {
                         answerPanel(at: index, card: card, examplesOnly: examplesOnly, proxy: proxy)
                             .modifier(ChatRise(step: 2, from: 28))
                             .id(coachContextID)
+                        }
                     }
                     .padding(.top, 4)
                     .padding(.bottom, 12)
@@ -675,7 +775,7 @@ struct SpeakingSessionView: View {
                 // A new question comes into view at the top, the chat so far
                 // above it, rather than being pushed under the top edge by the
                 // record key below it.
-                .task(id: index) {
+                .task(id: "\(index)-\(partnerTyping)") {
                     try? await Task.sleep(for: .milliseconds(350))
                     guard !Task.isCancelled else { return }
                     withAnimation(reduceMotion ? nil : Motion.reveal) { proxy.scrollTo("question-\(index)", anchor: .top) }
@@ -688,38 +788,78 @@ struct SpeakingSessionView: View {
             // Put away while typing, so the chat keeps the room above the
             // keyboard; it slides back when the keyboard goes.
             if !keyboardUp {
-            ButtonRow {
-                // Only where there is a sample to show.
-                if !card.referenceAnswer.isEmpty, !examplesOnly {
-                    Button {
-                        withAnimation(reduceMotion ? nil : Motion.reveal) { revealed.toggle() }
-                    } label: {
-                        Text(revealed ? L.t("收起參考", "Hide sample") : L.showSample)
-                            .font(.headline).frame(maxWidth: .infinity)
-                    }
-                    .secondaryAction()
-                    .accessibilityIdentifier("speaking-show-reference")
-                }
-                Button {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                    withAnimation(reduceMotion ? nil : Motion.swap) { next() }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(attempted ? (index + 1 >= count ? L.seeResults : scenarioRef == nil ? L.nextQuestion : L.t("繼續對話", "Carry on"))
-                             : L.t("跳過", "Skip"))
-                        if attempted, index + 1 < count { Image(systemName: "arrow.down") }
-                    }
-                    .font(.headline).frame(maxWidth: .infinity)
-                }
-                .modifier(NextKey(attempted: attempted))
-                .accessibilityIdentifier("speaking-next")
-            }
-            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                answerDock(at: index, card: card, hasSample: !card.referenceAnswer.isEmpty && !examplesOnly)
+                    .opacity(partnerTyping ? 0.35 : 1)
+                    .allowsHitTesting(!partnerTyping)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
         }
         .animation(reduceMotion ? nil : Motion.reveal, value: keyboardUp)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
+    }
+
+    /// The bar under the chat: the record key with typing instead on its
+    /// shoulder, a peek at the script (the sample answer) above it, Skip and Next.
+    private func answerDock(at index: Int, card: ConversationPromptCard, hasSample: Bool) -> some View {
+        let listener = composer.listener
+        let live = listener.listening
+        let again = hasAnswer || listener.hasRecording
+        let owner = coachContextID
+        let moveOn: () -> Void = {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            withAnimation(reduceMotion ? nil : Motion.swap) { next() }
+        }
+        return SpeakingDock(
+            listener: listener, again: again, micID: again && !live ? "coach-retake" : "coach-record",
+            micDisabled: coachSession.isBusy,
+            skip: DockKey(title: L.t("跳過", "Skip"), id: "speaking-skip", enabled: !attempted, action: moveOn),
+            next: DockKey(title: index + 1 >= count ? L.seeResults : scenarioRef == nil ? L.nextQuestion : L.t("下一句", "Next"),
+                          id: "speaking-next", icon: index + 1 < count ? "arrow.down" : nil, tint: Palette.known,
+                          enabled: attempted && !listener.busy, action: moveOn),
+            onMic: { if live { listener.stop() } else { composer.request(.record, for: owner) } },
+            extra: {
+                if hasSample {
+                    Button {
+                        withAnimation(reduceMotion ? nil : Motion.reveal) { revealed.toggle() }
+                    } label: {
+                        Label(revealed ? L.t("收起參考", "Hide sample") : scenarioRef != nil ? L.t("偷看台詞", "Peek at the line")
+                              : attempted ? L.t("跟參考回答比一比", "Compare with a sample") : L.showSample,
+                              systemImage: revealed ? "eye.slash" : "eye")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.accent)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 34)
+                            .background(Palette.accent.opacity(0.1), in: Capsule())
+                            .contentTransition(.opacity)
+                    }
+                    .buttonStyle(SoftPressStyle())
+                    .opacity(live ? 0 : 1)
+                    .disabled(live)
+                    .accessibilityIdentifier("speaking-show-reference")
+                }
+            },
+            hint: {
+                if live {
+                    RecordingClock(listener: listener)
+                } else if listener.state == .requesting {
+                    HStack(spacing: 6) { ProgressView(); Text(L.t("準備中…", "Getting ready…")) }
+                } else if listener.state == .finishing {
+                    HStack(spacing: 6) { ProgressView(); Text(L.t("轉成文字中…", "Turning it into text…")) }
+                } else if again {
+                    Text(L.t("按一下再說一次", "Tap to say it again"))
+                } else {
+                    Text(L.t("按一下開始說，或點鍵盤打字", "Tap to speak, or the keyboard to type"))
+                }
+            },
+            corner: {
+                if !live {
+                    DockCornerKey(icon: "keyboard", label: L.t("改用打字", "Type instead"), id: "coach-type-instead") {
+                        composer.request(.type, for: owner)
+                    }
+                }
+            }
+        )
     }
 
     /// The sample reply, on the learner's side of the chat with a dashed edge:
@@ -732,6 +872,7 @@ struct SpeakingSessionView: View {
                     Text(L.sampleAnswer).font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
                     Spacer(minLength: 8)
                     SpeakButton(text: card.referenceAnswer, language: speakLanguage)
+                    SlowSpeakButton(text: card.referenceAnswer, language: speakLanguage)
                 }
                 Text(card.referenceAnswer).lineSpacing(3).accessibilityIdentifier("speaking-reference-answer")
                 if !card.referenceTranslation.isEmpty {
@@ -803,6 +944,8 @@ struct SpeakingSessionView: View {
                 set: { if contextID == coachContextID { coachTranscriptNeedsReview = $0 } }
             ),
             session: coachSession,
+            composer: composer,
+            contextID: contextID,
             scrollTo: { id in withAnimation(reduceMotion ? nil : Motion.reveal) { proxy.scrollTo(id, anchor: .top) } },
             onAttempt: {
                 guard contextID == coachContextID, !attempted else { return }
@@ -811,38 +954,142 @@ struct SpeakingSessionView: View {
         )
     }
 
+    /// A line was repeated (or skipped): on to the next, and after the last
+    /// one the conversation is acted out from the top.
+    private func repeated(_ take: ShadowStepView.Take) {
+        guard historyOwnerKey == model.speakingHistoryOwnerKey else { start(); return }
+        guard shadowing, index < count else { return }
+        takes[index] = take
+        // Saying a line well is practice; its turn is not counted again when acted.
+        if take.said, said.insert(index).inserted { countPractice(true) }
+        withAnimation(reduceMotion ? nil : Motion.reveal) {
+            if index + 1 < count {
+                index += 1
+            } else {
+                shadowing = false
+                index = 0
+            }
+        }
+        if !shadowing {
+            Usage.log("speaking_step", SpeakingStep.shadow.name)
+            notice = NoticeContent(title: L.t("換你演一遍", "Now act it out"),
+                                   detail: L.t("這次不看稿，照提示用自己的話說。", "No script this time: follow the hints, in your own words."),
+                                   icon: "theatermasks.fill", tint: TodayView.speakingTint, identifier: "speaking-act-banner")
+        }
+        savePlace()
+    }
+
     private func next() {
         guard historyOwnerKey == model.speakingHistoryOwnerKey else { start(); return }
         guard index < count else { return }
-        // Saying the model or answering is the practice; skipping is not.
-        model.recordSpeaking(completed: attempted || shadowedThisWord)
+        // Answering is the practice; skipping is not. A line said well when
+        // repeating has counted already.
+        if !said.contains(index) { countPractice(attempted) }
         // Word practice: the word itself said in the answer counts as a review
         // of it (read before the answer is cleared below).
         if scenarioRef == nil, attempted, usedPracticeWord(words[index]) {
             model.creditWordUse(words[index].id)
         }
-        if attempted { answered += 1 }
-        if attempted, !coachAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            replies[index] = coachAnswer
-        }
+        let answer = attempted ? coachAnswer.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+        if attempted { answeredTurns.insert(index) }
+        if !answer.isEmpty { replies[index] = answer }
         clearCoach()
         if scenarioRef == nil { model.noteSpeakingPractised(words[index].id) }
-        Speaker.shared.stop()
         attempted = false
         revealed = false
-        shadowing = scenarioRef != nil
-        shadowedThisWord = false
         index += 1
         if index >= count {
-            // Word speaking has no model sentence to say: each answer counts
-            // for both, so every question answered still earns three stars.
-            let result = SpeakingPath.Result(words: count, shadowed: scenarioRef == nil ? answered : shadowed, answered: answered)
-            model.finishSpeakingStage(scenarioRef.map(SpeakingScenarios.key), result: result)
-            stageResult = result
-            // WordCat Next: a cleared stage ends with one of today's words.
-            if AppRuntime.speakingRoutine, scenarioRef != nil, result.cleared {
-                wordChoices = model.todaysWordChoices()
+            finishStage()
+        } else if scenarioRef != nil {
+            savePlace()
+            partnerAnswers(answer)
+        }
+    }
+
+    private func countPractice(_ completed: Bool) { model.recordSpeaking(completed: completed) }
+
+    /// How the stage went so far. Word speaking has no model sentence to say:
+    /// each answer counts for both, so every question answered still earns
+    /// three stars.
+    private var result: SpeakingPath.Result {
+        SpeakingPath.Result(words: count, shadowed: scenarioRef == nil ? answered : said.count, answered: answered)
+    }
+
+    private func finishStage() {
+        if let key = stageKey, model.speakingResume?.stage == key { model.speakingResume = nil }
+        let result = result
+        model.finishSpeakingStage(stageKey, result: result)
+        stageResult = result
+        Usage.log("speaking_step", scenarioRef == nil ? "questions_done" : SpeakingStep.answer.name)
+        // A cleared stage ends with one of today's words.
+        if AppRuntime.speakingRoutine, scenarioRef != nil, result.cleared {
+            wordChoices = model.todaysWordChoices()
+        }
+    }
+
+    /// A line of the finished stage was said again: one said well now counts,
+    /// and may bring another star.
+    private func saidAgain(_ index: Int, take: ShadowStepView.Take) {
+        redo = nil
+        guard historyOwnerKey == model.speakingHistoryOwnerKey else { return }
+        if take.said || !said.contains(index) { takes[index] = take }
+        guard take.said, said.insert(index).inserted else { return }
+        if !answeredTurns.contains(index) { countPractice(true) }
+        let result = result
+        if result.stars != stageResult?.stars { starsLanded = false }
+        withAnimation(reduceMotion ? nil : Motion.reveal) { stageResult = result }
+        model.finishSpeakingStage(stageKey, result: result)
+        Usage.log("speaking_step", "again")
+    }
+
+    // MARK: The other person's turn
+
+    /// While acting, the other person types for a moment before their next
+    /// line, like someone who heard the answer. With Premium's online AI they
+    /// also say something to it; the script goes on whether that comes or not.
+    private func partnerAnswers(_ answer: String) {
+        typingTask?.cancel()
+        guard !AppRuntime.uiTesting else { return }
+        let run = runID, turn = index
+        partnerTyping = true
+        typingTask = Task {
+            let asked = ContinuousClock.now
+            let reaction = await reaction(to: answer, before: turn)
+            let left = ShadowStepView.typingPause - (ContinuousClock.now - asked)
+            if left > .zero, !reduceMotion { try? await Task.sleep(for: left) }
+            guard !Task.isCancelled, run == runID, index == turn else { return }
+            withAnimation(reduceMotion ? nil : Motion.card) {
+                if let reaction { reactions[turn] = reaction }
+                partnerTyping = false
             }
+        }
+    }
+
+    /// A short remark to what the learner said, leading into the line at
+    /// `turn`; nil without Premium, or when it does not come in time.
+    private func reaction(to answer: String, before turn: Int) async -> CloudAI.Reaction? {
+        guard !answer.isEmpty, !reactionsUnsupported, turn > 0, turns.indices.contains(turn),
+              IntelligenceSettings.shared.coachAllowed, CloudAssistant.shared.reactionsReady else { return nil }
+        let input: [String: JSONValue] = [
+            "mode": .string(mode.rawValue),
+            "scene": .string(SpeakingScenarios.stage(scenarioRef ?? SpeakingScenarios.path[0])?.title.en ?? ""),
+            "role": .string(turns[turn].role.en),
+            "line": .string(turns[turn - 1].partner.practised(mode)),
+            "answer": .string(String(answer.prefix(SpeakingCoach.maximumAnswerCharacters))),
+            "next": .string(turns[turn].partner.practised(mode)),
+        ]
+        let request = Task { try await CloudAssistant.shared.run(.react, input, as: CloudAI.Reaction.self) }
+        let limit = Task {
+            do { try await Task.sleep(for: .seconds(4.5)) } catch { return }
+            request.cancel()
+        }
+        defer { limit.cancel() }
+        do {
+            let reply = try await withTaskCancellationHandler { try await request.value } onCancel: { request.cancel() }
+            return reply.cleaned(mode: mode)
+        } catch {
+            if (error as? CloudAI.Failure) == .invalidInput { reactionsUnsupported = true }
+            return nil
         }
     }
 
@@ -862,7 +1109,7 @@ struct SpeakingSessionView: View {
         return turns.enumerated().flatMap { item -> [SpeakingListenView.Line] in
             let card = SpeakingScenarios.card(item.element, mode: mode)
             return [SpeakingListenView.Line(id: item.offset * 2, text: card.question, gloss: card.questionGloss ?? "", mine: false,
-                                            role: item.element.role.practised(mode == .english ? .chinese : .english)),
+                                            role: roleName(item.element)),
                     SpeakingListenView.Line(id: item.offset * 2 + 1, text: shadowSentence(card),
                                             gloss: ShadowingCheck.sentence(from: card.referenceTranslation, chinese: gloss), mine: true,
                                             role: L.t("我", "Me"))]
@@ -883,47 +1130,57 @@ struct SpeakingSessionView: View {
         let ref = scenarioRef
         // The stage that finishes the day leads to its stamp, not to another stage.
         let wrapsUpTheDay = result.cleared && ref != nil && model.dayCompleteDue
-        return VStack(spacing: 18) {
-            Spacer()
-            Mascot(mood: result.cleared ? .cheer : .encourage, size: 96, hop: finishedBounce)
-                .popIn()
-            VStack(spacing: 4) {
-                Text(!result.cleared ? L.t("這關還沒過", "Not cleared yet")
-                     : ref.map { L.t("第 \(SpeakingScenarios.number($0)) 關過關！", "Stage \(SpeakingScenarios.number($0)) cleared!") }
-                     ?? L.t("開放式問答完成！", "Open questions done!"))
-                    .font(.display(.title, weight: .bold))
-                    .accessibilityIdentifier("speaking-stage-result")
-                if ref != nil {
-                    Text(stageCaption).font(.subheadline).foregroundStyle(.secondary)
+        return VStack(spacing: 12) {
+            ScrollView {
+                VStack(spacing: 16) {
+                    Mascot(mood: result.cleared ? .cheer : .encourage, size: 88, hop: finishedBounce)
+                        .popIn()
+                        .padding(.top, 12)
+                    VStack(spacing: 4) {
+                        Text(!result.cleared ? L.t("這關還沒過", "Not cleared yet")
+                             : ref.map { L.t("第 \(SpeakingScenarios.number($0)) 關過關！", "Stage \(SpeakingScenarios.number($0)) cleared!") }
+                             ?? L.t("開放式問答完成！", "Open questions done!"))
+                            .font(.display(.title, weight: .bold))
+                            .accessibilityIdentifier("speaking-stage-result")
+                        if ref != nil {
+                            Text(stageCaption).font(.subheadline).foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                    .entrance(1)
+                    // Another star earned in the review lands like the first ones.
+                    StageStars(count: result.stars) { starsLanded = true }
+                        .id(result.stars)
+                        .entrance(2)
+                    if result.cleared {
+                        if let ref { StagePathView(current: ref, progress: path).entrance(3) }
+                        Label(streak < 1 ? L.t("今天的口說完成", "Today's speaking done")
+                              : path.clearedToday(model.today)
+                              ? L.t("今天的口說完成 · 連續 \(streak) 天", "Today's speaking done · \(streak)-day streak")
+                              : L.t("連續 \(streak) 天", "\(streak)-day streak"),
+                              systemImage: "flame.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.accent)
+                            .symbolEffect(.bounce, value: starsLanded)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Palette.accent.opacity(0.12), in: Capsule())
+                            .entrance(4)
+                            .accessibilityIdentifier("speaking-streak")
+                        Text(starHint(result)).font(.footnote).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .entrance(5)
+                    } else {
+                        CatVerdict(text: CatQuips.speakingDone(answered: 0), mood: .smug)
+                            .entrance(3)
+                    }
+                    SpeakingReview(lines: reviewLines, language: speakLanguage,
+                                   onAgain: ref == nil ? nil : { redo = RedoLine(id: $0) })
+                        .entrance(6)
                 }
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 12)
             }
-            .entrance(1)
-            StageStars(count: result.stars) { starsLanded = true }
-                .entrance(2)
-            if result.cleared {
-                if let ref { StagePathView(current: ref, progress: path).entrance(3) }
-                Label(streak < 1 ? L.t("今天的口說完成", "Today's speaking done")
-                      : path.clearedToday(model.today)
-                      ? L.t("今天的口說完成 · 連續 \(streak) 天", "Today's speaking done · \(streak)-day streak")
-                      : L.t("連續 \(streak) 天", "\(streak)-day streak"),
-                      systemImage: "flame.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
-                    .symbolEffect(.bounce, value: starsLanded)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Palette.accent.opacity(0.12), in: Capsule())
-                    .entrance(4)
-                    .accessibilityIdentifier("speaking-streak")
-                Text(starHint(result)).font(.footnote).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .entrance(5)
-            } else {
-                CatVerdict(text: CatQuips.speakingDone(answered: 0), mood: .smug)
-                    .padding(.horizontal, Metrics.gutter)
-                    .entrance(3)
-            }
-            Spacer()
             VStack(spacing: 12) {
                 if wrapsUpTheDay {
                     Button { dismiss() } label: {
@@ -976,22 +1233,74 @@ struct SpeakingSessionView: View {
         }
     }
 
+    /// The stage's sentences with how each went; open questions, with what was answered.
+    private var reviewLines: [SpeakingReview.Line] {
+        (0..<count).map { index in
+            let card = card(at: index)
+            let reply = replies[index] ?? ""
+            guard scenarioRef != nil else {
+                return SpeakingReview.Line(id: index, text: card.question, gloss: card.questionGloss ?? "",
+                                           mark: answeredTurns.contains(index) ? .said : .skipped, reply: reply)
+            }
+            let missed = takes[index]?.missed ?? []
+            return SpeakingReview.Line(id: index, text: shadowSentence(card),
+                                       gloss: ShadowingCheck.sentence(from: card.referenceTranslation, chinese: model.studyMode != .chinese),
+                                       mark: said.contains(index) ? .said : missed.isEmpty ? .skipped : .again,
+                                       missed: missed, reply: reply)
+        }
+    }
+
     /// How the stars missing from this stage are earned.
     private func starHint(_ result: SpeakingPath.Result) -> String {
         if result.stars == 3 { return L.t("滿分三顆星！", "All three stars!") }
         if result.shadowed < result.words {
-            return L.t("每句都跟讀成功，可以多拿一顆星。", "Say every model sentence well for another star.")
+            return L.t("每句都跟讀成功，可以多拿一顆星。\n沒說好的，在下面再說一次就算。", "Say every line well for another star.\nSay the missed ones again below and they count.")
         }
         return L.t("每題都開口回答，可以多拿一顆星。", "Answer every question for another star.")
     }
 }
 
-/// Next is the main key once the question was answered, a quiet Skip before.
-private struct NextKey: ViewModifier {
-    var attempted: Bool
+/// How long the take is, and how to end it.
+private struct RecordingClock: View {
+    let listener: LiveListener
 
-    func body(content: Content) -> some View {
-        if attempted { content.prominentAction(tint: Palette.known) } else { content.secondaryAction() }
+    var body: some View {
+        HStack(spacing: 6) {
+            Text("\(Int(listener.seconds)) / 60 \(L.t("秒", "s"))")
+                .monospacedDigit()
+                .accessibilityIdentifier("coach-recording-duration")
+            Text(L.t("說完再按一下", "Tap again when you're done"))
+        }
+    }
+}
+
+/// What the other person says to the learner's own answer, before going on
+/// with their next line. Tapping it shows the translation.
+private struct ReactionBubble: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var role: String
+    var reaction: CloudAI.Reaction
+    @State private var translated = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            RoleAvatar(name: role)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(reaction.reaction).font(.title3.weight(.semibold))
+                    .accessibilityIdentifier("speaking-reaction")
+                if translated, !reaction.translation.isEmpty {
+                    Text(reaction.translation).font(.subheadline).foregroundStyle(Palette.accent)
+                        .transition(.opacity)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(Palette.fill, in: BubbleShape(tail: .leading))
+            .contentShape(Rectangle())
+            .onTapGesture { withAnimation(reduceMotion ? nil : Motion.reveal) { translated.toggle() } }
+            Spacer(minLength: 24)
+        }
     }
 }
 
@@ -1000,12 +1309,10 @@ private struct NextKey: ViewModifier {
 private struct PromptArrival: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var delay: Double = 0
-    /// Off for a role-play, whose bubbles rise in like a chat instead.
-    var slides = true
     @State private var arrived = false
 
     func body(content: Content) -> some View {
-        let settled = arrived || reduceMotion || !slides
+        let settled = arrived || reduceMotion
         return content
             .opacity(settled ? 1 : 0.3)
             .offset(x: settled ? 0 : 28)
@@ -1022,16 +1329,15 @@ private struct PromptArrival: ViewModifier {
 private struct TranslatableQuestion: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Who asks, in small type above the question (a role-play).
-    var caption: String? = nil
+    /// Who asks in a role-play, with their face beside the message and their
+    /// name in small type; nil where the cat asks.
+    var role: String? = nil
     let question: String
     /// Shown under the question for learners of Chinese.
     let pinyin: String
     let translation: String?
     let language: String
     let showsHint: Bool
-    /// Open questions: the cat asks, its face beside the message.
-    var avatar = false
     let onTranslate: () -> Void
 
     @State private var translated = false
@@ -1040,13 +1346,15 @@ private struct TranslatableQuestion: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            if avatar {
+            if let role {
+                RoleAvatar(name: role)
+            } else {
                 Mascot(mood: .happy, size: 40)
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 6) {
-                if let caption {
-                    Text(caption).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                if let role {
+                    Text(role).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         .accessibilityIdentifier("speaking-role")
                 }
                 ZStack(alignment: .topLeading) {
@@ -1071,9 +1379,10 @@ private struct TranslatableQuestion: View {
                         .transition(flip(from: -90))
                     }
                 }
-                // Hear it, and see it translated: small keys inside the message.
-                HStack(spacing: 12) {
+                // Hear it, slowly too, and see it translated: small keys inside the message.
+                HStack(spacing: 4) {
                     SpeakButton(text: question, language: language)
+                    SlowSpeakButton(text: question, language: language)
                     if canTranslate { translateKey }
                 }
                 .padding(.top, 2)

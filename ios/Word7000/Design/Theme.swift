@@ -655,6 +655,9 @@ enum AppRuntime {
     /// conversation and ends with using one of today's words. UI tests of
     /// the stage itself start straight on its first turn.
     static let speakingRoutine = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingSpeakingRoutine")
+    /// UI tests of answering start on the conversation, without repeating its
+    /// lines first.
+    static let speakingActsFirst = ProcessInfo.processInfo.arguments.contains("-uiTestingSpeakingAnswer")
     /// Speaking from Today asks first: the scenario stage or open questions.
     /// UI tests of the stage go straight to it unless a test asks for it.
     static let speakingChoice = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingSpeakingChoice")

@@ -101,6 +101,11 @@ struct StudySessionView: View {
                                         cardWidth = proxy.size.width
                                         enterCard()
                                         speakIfAutomatic(word)
+                                        // Its example is on the phone by the time the card is turned.
+                                        let face = model.face(word)
+                                        if model.settings.speech?.appVoices ?? true {
+                                            VoiceLibrary.shared.prepare(face.examplePrimary, language: face.speakLanguage)
+                                        }
                                         if session.done == 0 { showHowToSwipe() }
                                     }
                                     .onChange(of: proxy.size.width) { _, value in cardWidth = value }

@@ -2,16 +2,19 @@ import SwiftUI
 import AVFoundation
 import Word7000Core
 
-/// The first step of each item on the speaking path: hear a model sentence,
-/// then say it back. Words (in Chinese, characters) turn green as they are
+/// Repeating a line of a role-play: hear what the other person says and the
+/// reply, then say the reply back. Words (in Chinese, characters) turn green as they are
 /// heard, and red when one was skipped; once all are, or when the learner
 /// stops speaking, listening stops by itself and shows what came across.
 /// Learning Chinese, each character's tone is drawn under it from the start,
 /// and the learner's own pitch over it after a take. A sentence said well
 /// moves on after a short countdown that any touch on the sentence cancels.
+/// A take with a slip is listened to again by itself, twice at most; then the
+/// line is read slowly and the learner decides when to go on.
 @MainActor
 struct ShadowStepView: View {
     struct Partner {
+        /// Who they are, in the learner's own language.
         let role: String
         let line: String
         /// The line in the learner's own language.
@@ -24,25 +27,34 @@ struct ShadowStepView: View {
         let text: String
         /// Said by the learner (on the right), or by the other person.
         let mine: Bool
+        /// Who the other person is, in the learner's own language; empty
+        /// where the cat asks (open questions).
+        var role: String = ""
+    }
+
+    /// How saying the sentence went, the best take of all.
+    struct Take: Equatable {
+        /// Well enough (or said at all, where this phone cannot turn speech into text).
+        var said = false
+        /// The words (characters) that did not come across.
+        var missed: [String] = []
     }
 
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
-    let keyword: String
     let sentence: String
     let translation: String
     /// The sentence is Chinese (learning Chinese).
     let chinese: Bool
-    /// In a role-play, who speaks first and what they say; the sentence is the reply.
-    var partner: Partner? = nil
-    /// In a role-play, what was said before this turn. The last line stays
-    /// above, faded, so three bubbles show the conversation going on.
+    /// Who speaks first and what they say; the sentence is the reply.
+    let partner: Partner
+    /// What was said before this turn, above it as the chat so far.
     var earlier: [ChatLine] = []
-    /// Called with whether the sentence was said well enough (or said at
-    /// all, where this phone cannot turn speech into text).
-    let onDone: (_ said: Bool) -> Void
+    /// What the key that goes on says.
+    var nextTitle = L.t("下一句", "Next")
+    let onDone: (Take) -> Void
 
     @State private var listener = LiveListener()
     @State private var check: ShadowingCheck?
@@ -54,6 +66,10 @@ struct ShadowStepView: View {
     /// After a take with mistakes: listening starts again by itself in a
     /// moment, until the sentence is said right.
     @State private var retrying = false
+    /// Takes with something still to fix, one after another.
+    @State private var misses = 0
+    /// The best take so far, which is what counts however the last one went.
+    @State private var best: ShadowingCheck?
     /// What to watch for on the next try: the characters (words) said wrong.
     @State private var retryFocus: [String] = []
     /// Learning Chinese: each character's measured pitch, by unit id.
@@ -76,8 +92,11 @@ struct ShadowStepView: View {
     private var live: Bool { listener.listening }
     /// This phone cannot turn speech into text, so saying it is enough.
     private var uncheckable: Bool { listener.support == .recordOnly }
-    private var said: Bool { check?.passed ?? (uncheckable && listener.hasRecording) }
-    private var tried: Bool { check != nil || listener.hasRecording }
+    private var said: Bool { best?.passed ?? (uncheckable && listener.hasRecording) }
+    private var tried: Bool { check != nil || best != nil || listener.hasRecording }
+    /// Listening again by itself helps once; past that it only hurries.
+    private static let missesBeforePause = 2
+    private var restingAfterMisses: Bool { misses >= Self.missesBeforePause }
     /// How long the result shows before moving on by itself.
     private var countdown: Duration { AppRuntime.uiTesting ? .seconds(4) : .milliseconds(1600) }
 
@@ -124,17 +143,13 @@ struct ShadowStepView: View {
                 ScrollView {
                     VStack(spacing: 20) {
                         sentenceCard
-                        if partner == nil {
-                            recorderKey.id(Self.recorderID)
-                        } else {
-                            // The chat's last line: the bottom bar holds the key.
-                            Color.clear.frame(height: 1).id(Self.recorderID)
-                        }
+                        // The chat's last line: the bar at the bottom holds the key.
+                        Color.clear.frame(height: 1).id(Self.recorderID)
                     }
                     .padding(.bottom, 12)
                 }
                 // A role-play opens at its newest lines, the conversation so far above.
-                .defaultScrollAnchor(partner == nil ? .top : .bottom)
+                .defaultScrollAnchor(.bottom)
                 // A later turn of a role-play scrolls like a chat: on a small phone
                 // the oldest line moves up out of the way, so the new lines and the
                 // key stay in full view.
@@ -161,16 +176,9 @@ struct ShadowStepView: View {
                     }
                 }
             }
-            if partner != nil {
-                chatBar
-                    .opacity(arrived ? 1 : 0.35)
-                    .allowsHitTesting(arrived)
-            } else {
-                ButtonRow {
-                    skipKey
-                    nextKey
-                }
-            }
+            dock
+                .opacity(arrived ? 1 : 0.35)
+                .allowsHitTesting(arrived)
         }
         .task { await listener.refresh(language: language) }
         .task(id: sentence) {
@@ -211,15 +219,18 @@ struct ShadowStepView: View {
             Task {
                 if chinese { await measureTones() }
                 guard let check, listener.isFinal else { return }
+                if !listener.text.isEmpty, check.score >= (best?.score ?? 0) { best = check }
                 // Only a sentence said right all through moves on by itself.
                 // Every character recognized moves on: a tone measured off is
                 // shown to work on, but the pitch is not sure enough to hold it back.
-                if check.allRecognized { advancing = true; return }
+                if check.allRecognized { misses = 0; advancing = true; return }
                 // Otherwise, once there is something to fix, the key listens
-                // again by itself, until it is said right (Skip and Next still work).
+                // again by itself, once; after a second slip the line is read
+                // slowly and the next try waits for the learner.
                 guard listener.heardVoice, !listener.text.isEmpty else { return }
                 retryFocus = check.units.filter { $0.scored && $0.mark != .heard }.map(\.text)
-                retrying = true
+                misses += 1
+                if restingAfterMisses { await demonstrateSlowly() } else { retrying = true }
             }
         }
         // Stops by itself: everything heard, or the learner stopped speaking
@@ -277,110 +288,41 @@ struct ShadowStepView: View {
         }
     }
 
-    private var skipKey: some View {
-        Button { finish() } label: {
-            Text(L.t("跳過", "Skip")).font(.headline).frame(maxWidth: .infinity)
-        }
-        .secondaryAction()
-        .accessibilityIdentifier("shadow-skip")
-    }
-
-    private var nextKey: some View {
-        Button { finish() } label: {
-            Text(L.t("接著回答", "Now answer")).font(.headline).frame(maxWidth: .infinity)
-        }
-        .prominentAction(tint: said ? Palette.known : Palette.accent)
-        .overlay(alignment: .leading) { countdownFill }
-        .disabled(!tried || listener.busy)
-        .accessibilityIdentifier("shadow-next")
-    }
-
-    /// WordCat Next: a role-play's bottom bar, where a chat's input bar is:
-    /// what to do in one line, the record key in the middle (hearing one's
-    /// own take beside it), Skip on the left and Next on the right.
-    private var chatBar: some View {
-        VStack(spacing: 10) {
-            keyHint
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(live ? Palette.miss : Palette.secondaryLabel)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .contentTransition(.opacity)
-            HStack(alignment: .center, spacing: 12) {
-                Button { finish() } label: {
-                    Text(L.t("跳過", "Skip")).font(.headline).frame(maxWidth: .infinity, minHeight: 50)
-                }
-                .buttonStyle(SoftPressStyle())
-                .foregroundStyle(Palette.secondaryLabel)
-                .accessibilityIdentifier("shadow-skip")
-                // The same big key as everywhere else: it is where the eye goes.
-                ZStack {
-                    if live && !reduceMotion {
-                        Circle()
-                            .stroke(Palette.miss.opacity(0.3), lineWidth: 3)
-                            .frame(width: 112, height: 112)
-                            .scaleEffect(1.15 + CGFloat(listener.level) * 0.35)
-                            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: listener.level)
-                    }
-                    micButton(size: 112, symbol: 40)
-                }
-                .frame(width: 136, height: 136)
-                // Hearing one's own take: a small key on the big one's corner.
-                .overlay(alignment: .bottomLeading) {
-                    if listener.hasRecording && !live {
-                        playKey.scaleEffect(0.8).offset(x: -4, y: 4)
-                            .transition(.scale.combined(with: .opacity))
+    /// The bar at the bottom: the record key, hearing one's own take on its
+    /// shoulder, Skip and Next.
+    private var dock: some View {
+        let ready = tried && !listener.busy
+        return SpeakingDock(
+            listener: listener, again: tried, micID: "shadow-record",
+            skip: DockKey(title: L.t("跳過", "Skip"), id: "shadow-skip", enabled: !ready) { finish() },
+            next: DockKey(title: nextTitle, id: "shadow-next", icon: "arrow.down", tint: said ? Palette.known : Palette.accent,
+                          enabled: ready, countdown: advancing ? countdown : nil) { finish() },
+            onMic: {
+                hold()
+                if live { listener.stop() } else { sayAgain() }
+            },
+            extra: { EmptyView() },
+            hint: { keyHint },
+            corner: {
+                if listener.hasRecording && !live {
+                    DockCornerKey(icon: listener.state == .playing ? "stop.fill" : "play.fill",
+                                  label: listener.state == .playing ? L.t("停止播放", "Stop playback") : L.t("聽自己的錄音", "Hear yourself"),
+                                  id: "shadow-play") {
+                        hold()
+                        listener.togglePlayback()
                     }
                 }
-                Button { finish() } label: {
-                    HStack(spacing: 4) {
-                        Text(L.t("下一步", "Next"))
-                        Image(systemName: "arrow.down")
-                    }
-                    .font(.headline)
-                    .foregroundStyle(tried ? .white : Palette.tertiaryLabel)
-                    .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(tried ? (said ? Palette.known : Palette.accent) : Palette.fill, in: Capsule())
-                    .overlay(alignment: .leading) { countdownFill.clipShape(Capsule()) }
-                }
-                .buttonStyle(SoftPressStyle())
-                .disabled(!tried || listener.busy)
-                .animation(reduceMotion ? nil : Motion.reveal, value: tried)
-                .accessibilityIdentifier("shadow-next")
             }
-            if let message = listener.message {
-                Text(message).font(.footnote).foregroundStyle(Palette.miss)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .transition(.opacity)
-            }
-        }
-        .padding(.top, 6)
-        .animation(reduceMotion ? nil : Motion.reveal, value: listener.message)
-    }
-
-    /// The Next key filling up while it counts down.
-    @ViewBuilder
-    private var countdownFill: some View {
-        if advancing {
-            GeometryReader { proxy in
-                Rectangle()
-                    .fill(.white.opacity(0.22))
-                    .frame(width: proxy.size.width)
-                    .modifier(CountdownWipe(duration: countdown, reduceMotion: reduceMotion))
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-        }
+        )
     }
 
     // MARK: The sentence
 
-    /// The other person's line, on the left like a chat message, with who
-    /// says it in small type. Tapping it shows the translation.
-    private func partnerBubble(_ partner: Partner) -> some View {
-        HStack(alignment: .bottom, spacing: 8) {
+    /// The other person's line, on the left like a chat message, beside their
+    /// face and with who says it in small type. Tapping it shows the translation.
+    private var partnerBubble: some View {
+        HStack(alignment: .top, spacing: 8) {
+            RoleAvatar(name: partner.role)
             VStack(alignment: .leading, spacing: 4) {
                 Text(partner.role).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(partner.line).font(.title3.weight(.semibold))
@@ -401,37 +343,34 @@ struct ShadowStepView: View {
             .contentShape(Rectangle())
             .onTapGesture { toggleTranslation() }
             // Hear it, and see the whole exchange translated.
-            VStack(spacing: 12) {
+            VStack(spacing: 6) {
                 SpeakButton(text: partner.line, language: language)
                     .simultaneousGesture(TapGesture().onEnded { hold() })
                 translateKey
             }
-            Spacer(minLength: 24)
+            Spacer(minLength: 8)
         }
     }
 
-    /// The sentence to say, large: on the right like one's own message in a
-    /// role-play, plain otherwise. Tapping it shows the translation.
-    @ViewBuilder
+    /// The sentence to say, large, on the right as one's own message, with
+    /// hearing it (and hearing it slowly) beside it. Tapping it shows the
+    /// translation.
     private var replyBlock: some View {
-        if partner != nil {
-            HStack(alignment: .center, spacing: 6) {
-                // Room for the sentence first, so a short one stays on one row.
-                Spacer(minLength: 0)
+        HStack(alignment: .center, spacing: 4) {
+            // Room for the sentence first, so a short one stays on one row.
+            Spacer(minLength: 0)
+            VStack(spacing: 0) {
                 SpeakButton(text: sentence, language: language)
                     .simultaneousGesture(TapGesture().onEnded { hold() })
                     .accessibilityIdentifier("shadow-listen")
-                replyText
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                    .background(Palette.accent.opacity(0.12), in: BubbleShape(tail: .trailing))
+                SlowSpeakButton(text: sentence, language: language)
+                    .simultaneousGesture(TapGesture().onEnded { hold() })
+                    .accessibilityIdentifier("shadow-listen-slow")
             }
-        } else {
-            HStack(alignment: .top, spacing: 8) {
-                replyText
-                Spacer(minLength: 0)
-                replyKeys
-            }
+            replyText
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(Palette.accent.opacity(0.12), in: BubbleShape(tail: .trailing))
         }
     }
 
@@ -459,16 +398,6 @@ struct ShadowStepView: View {
         .onTapGesture { toggleTranslation() }
     }
 
-    /// Hear the sentence, and see it translated.
-    private var replyKeys: some View {
-        VStack(spacing: 12) {
-            SpeakButton(text: sentence, language: language)
-                .simultaneousGesture(TapGesture().onEnded { hold() })
-                .accessibilityIdentifier("shadow-listen")
-            translateKey
-        }
-    }
-
     /// While the translation is hidden, the key keeps calling for attention:
     /// it hops every few seconds inside a ring that ripples out. Until the
     /// learner has opened a translation once, 翻譯 is written under it too.
@@ -477,7 +406,7 @@ struct ShadowStepView: View {
 
     @ViewBuilder
     private var translateKey: some View {
-        if !translation.isEmpty || !(partner?.gloss ?? "").isEmpty {
+        if !translation.isEmpty || !partner.gloss.isEmpty {
             Button { toggleTranslation() } label: {
                 VStack(spacing: 2) {
                     Image(systemName: showsTranslation ? "character.bubble.fill" : "character.bubble")
@@ -525,6 +454,16 @@ struct ShadowStepView: View {
         listener.start()
     }
 
+    /// After a second slip: the sentence once more, slowly, before the learner
+    /// tries again (where lines are read by themselves, Settings → Reading voice).
+    private func demonstrateSlowly() async {
+        let preferences = model.settings.speech ?? SpeechPreferences()
+        guard preferences.autoReadQuestions ?? true, !AppRuntime.uiTesting else { return }
+        do { try await Task.sleep(for: .milliseconds(700)) } catch { return }
+        guard restingAfterMisses, listener.isFinal, !listener.busy, scenePhase == .active else { return }
+        Speaker.shared.speak(sentence, language: language, preferences: preferences, slow: true)
+    }
+
     /// Any touch on the sentence or its keys: stay on this step for now.
     private func hold() {
         advancing = false
@@ -533,48 +472,30 @@ struct ShadowStepView: View {
 
     private func toggleTranslation() {
         hold()
-        guard !translation.isEmpty || !(partner?.gloss ?? "").isEmpty else { return }
+        guard !translation.isEmpty || !partner.gloss.isEmpty else { return }
         withAnimation(reduceMotion ? nil : Motion.reveal) { showsTranslation.toggle() }
         if showsTranslation { model.noteTranslationKeyUsed() }
     }
 
     private var sentenceCard: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if partner != nil, !earlier.isEmpty {
-                ChatHistory(lines: earlier)
-            }
-            if let partner {
-                if arrived {
-                    partnerBubble(partner).modifier(ChatRise(step: 0))
-                    // Only a role-play rolls on like a chat.
-                    replyBlock.modifier(ChatRise(step: 2))
-                } else {
-                    ChatTypingBubble()
-                        .transition(.opacity)
-                        .accessibilityIdentifier("speaking-typing")
-                }
+            if !earlier.isEmpty { ChatHistory(lines: earlier) }
+            if arrived {
+                partnerBubble.modifier(ChatRise(step: 0))
+                replyBlock.modifier(ChatRise(step: 2))
             } else {
-                replyBlock
+                ChatTypingBubble(role: partner.role)
+                    .transition(.opacity)
+                    .accessibilityIdentifier("speaking-typing")
             }
-            if let check, listener.isFinal { result(check, tones: tones) }
-            else if let lastTake { result(lastTake, tones: lastTones).opacity(0.6) }
+            if let check, listener.isFinal { chatResult(check, tones: tones) }
+            else if let lastTake { chatResult(lastTake, tones: lastTones).opacity(0.6) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // A role-play is a chat on the page itself; a word's sentence sits on a card.
-        .modifier(OptionalCard(enabled: partner == nil))
     }
 
-    /// The first turn, a word, or reduced motion: no typing pause.
+    /// The first turn, or reduced motion: no typing pause.
     private var arrived: Bool { partnerArrived || earlier.isEmpty || reduceMotion }
-
-    @ViewBuilder
-    private func result(_ check: ShadowingCheck, tones: [Int: ToneAnalysis.Syllable]) -> some View {
-        if partner != nil {
-            chatResult(check, tones: tones)
-        } else {
-            cardResult(check, tones: tones)
-        }
-    }
 
     /// Under the learner's bubble, on its side: the score as a small badge,
     /// what to fix in a line, and what the colours mean only when asked.
@@ -637,55 +558,6 @@ struct ShadowStepView: View {
             : L.t("再念一次看看", "Once more")
     }
 
-    private func cardResult(_ check: ShadowingCheck, tones: [Int: ToneAnalysis.Syllable]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: check.allRecognized ? "checkmark.seal.fill" : "arrow.counterclockwise.circle.fill")
-                    .foregroundStyle(check.allRecognized ? Palette.known : Palette.review)
-                    .font(.title3)
-                    .symbolEffect(.bounce, value: reduceMotion ? false : check.passed)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(check.perfect ? L.t("全部念對了！", "All of it, right!")
-                         : check.allRecognized ? L.t("都念出來了！黃色的字留意一下聲調", "All of it came across! Mind the tone on the yellow ones")
-                         : listener.text.isEmpty && listener.support == .live ? L.t("沒聽清楚，靠近一點再說一次？", "Didn't catch that. Closer, and once more?")
-                         : check.passed ? L.t("差一點，把黃色、紅色的字再念一次", "Almost. Say the yellow and red ones again")
-                         : L.t("再念一次看看", "Once more"))
-                        .font(.headline)
-                    if let note = toneNote(check, tones: tones) {
-                        Text(note).font(.subheadline).foregroundStyle(Palette.review)
-                    }
-                }
-                Spacer()
-                Text("\(Int((check.score * 100).rounded()))%")
-                    .font(.display(.title3, weight: .bold))
-                    .monospacedDigit()
-                    .foregroundStyle(check.allRecognized ? Palette.known : Palette.review)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("shadow-result")
-            // What the colours mean, only when something was not heard as written.
-            if check.heardCount < check.scoredCount {
-                HStack(spacing: 12) {
-                    legend(Palette.known, L.t("聽到了", "Heard"))
-                    if check.toneCount > 0 { legend(Palette.review, L.t("聲調不同", "Other tone")) }
-                    if check.units.contains(where: { $0.mark == .missed }) { legend(Palette.miss, L.t("沒聽到", "Not heard")) }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-            // Test phones only: which recognizer listened, and whether text
-            // came while speaking (live colouring needs it).
-            if PushRegistration.shared.isTester {
-                Text("\(diagnostics)・音高 \(tones.count)/\(check.scoredCount) 字")
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.tertiary)
-                    .accessibilityIdentifier("shadow-diagnostics")
-            }
-        }
-        .padding(.top, 4)
-        .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8)))
-    }
-
     /// Test phones: which recognizers listened and how often each answered
     /// while speaking (live colouring needs those answers).
     private var diagnostics: String {
@@ -702,66 +574,6 @@ struct ShadowStepView: View {
 
     // MARK: Recording
 
-    /// The big key, with hearing one's own take as a small key beside it.
-    private var recorderKey: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 28) {
-                playKey.opacity(listener.hasRecording && !live ? 1 : 0)
-                    .animation(reduceMotion ? nil : Motion.reveal, value: listener.hasRecording && !live)
-                ZStack {
-                    if live && !reduceMotion {
-                        Circle()
-                            .stroke(Palette.miss.opacity(0.3), lineWidth: 3)
-                            .frame(width: 112, height: 112)
-                            .scaleEffect(1.15 + CGFloat(listener.level) * 0.35)
-                            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: listener.level)
-                    }
-                    micButton(size: 112, symbol: 40)
-                }
-                .frame(height: 136)
-                // Balances the play key so the big key stays centred.
-                Color.clear.frame(width: 48, height: 48)
-            }
-            keyHint
-            .font(.headline)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .contentTransition(.opacity)
-            if live, PushRegistration.shared.isTester {
-                Text(diagnostics)
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.tertiary)
-            }
-            if let message = listener.message {
-                Text(message).font(.footnote).foregroundStyle(Palette.miss)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .transition(.opacity)
-            } else if uncheckable, listener.hasRecording {
-                Text(L.t("這支手機無法自動比對，聽聽自己的錄音，和示範比較看看。", "This iPhone can't check it. Play your take back and compare it with the model."))
-                    .font(.footnote).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .animation(reduceMotion ? nil : Motion.reveal, value: listener.message)
-    }
-
-    private func micButton(size: CGFloat, symbol: CGFloat) -> some View {
-        Button {
-            hold()
-            if live { listener.stop() } else { sayAgain() }
-        } label: {
-            Image(systemName: live ? "stop.fill" : (tried ? "arrow.counterclockwise" : "mic.fill"))
-                .font(.system(size: symbol, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace))
-        }
-        .buttonStyle(MicKeyStyle(live: live, size: size))
-        .disabled(listener.state == .requesting || listener.state == .finishing)
-        .accessibilityLabel(live ? L.t("停止", "Stop") : tried ? L.t("再說一次", "Say it again") : L.t("開始說", "Start speaking"))
-        .accessibilityIdentifier("shadow-record")
-    }
-
     /// What the key does now, in one line.
     private var keyHint: some View {
         Group {
@@ -773,9 +585,13 @@ struct ShadowStepView: View {
                 } else if listener.state == .finishing {
                     HStack(spacing: 6) { ProgressView(); Text(L.t("聽聽看你說了什麼…", "Listening back…")) }
                 } else if advancing {
-                    Text(L.t("馬上進入下一步", "On to the next step"))
+                    Text(L.t("說得好！馬上接下去", "Nice. On to the next"))
                 } else if retrying {
                     Text(L.t("馬上再聽你念一次…", "Listening again in a moment…"))
+                } else if restingAfterMisses {
+                    Text(L.t("聽一次慢的，準備好再按", "Hear it slowly, then tap when ready"))
+                } else if uncheckable, listener.hasRecording {
+                    Text(L.t("這支手機無法比對，聽聽自己的錄音", "This iPhone can't check it. Play it back"))
                 } else if tried {
                     Text(L.t("按一下再說一次", "Tap to say it again"))
                 } else if earlier.isEmpty {
@@ -786,23 +602,6 @@ struct ShadowStepView: View {
                     Text(" ").accessibilityHidden(true)
                 }
         }
-    }
-
-    private var playKey: some View {
-        Button {
-            hold()
-            listener.togglePlayback()
-        } label: {
-            Image(systemName: listener.state == .playing ? "stop.fill" : "play.fill")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Palette.accent)
-                .frame(width: 48, height: 48)
-                .background(Palette.accent.opacity(0.12), in: Circle())
-        }
-        .buttonStyle(SoftPressStyle())
-        .disabled(!listener.hasRecording || live)
-        .accessibilityLabel(listener.state == .playing ? L.t("停止播放", "Stop playback") : L.t("聽自己的錄音", "Hear yourself"))
-        .accessibilityIdentifier("shadow-play")
     }
 
     /// Learning Chinese: the pitch of each character said, against the tone
@@ -898,16 +697,19 @@ struct ShadowStepView: View {
         hold()
         listener.interrupt()
         Speaker.shared.stop()
-        onDone(said)
+        onDone(Take(said: said, missed: (best?.units ?? []).filter { $0.scored && $0.mark != .heard }.map(\.text)))
     }
 }
 
 /// The other person typing: three dots in their bubble.
 struct ChatTypingBubble: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Who is typing, for their face.
+    var role = ""
 
     var body: some View {
-        HStack {
+        HStack(alignment: .top, spacing: 8) {
+            if !role.isEmpty { RoleAvatar(name: role) }
             HStack(spacing: 5) {
                 ForEach(0..<3, id: \.self) { dot in
                     Circle()
@@ -939,8 +741,11 @@ struct ChatHistory: View {
         VStack(spacing: 10) {
             ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
                 let age = lines.count - 1 - index
-                HStack(alignment: .bottom, spacing: 0) {
+                HStack(alignment: .top, spacing: 8) {
+                    // The same faces as beside the newest lines.
                     if line.mine { Spacer(minLength: 56) }
+                    else if line.role.isEmpty { Mascot(mood: .happy, size: 28).frame(width: 32).accessibilityHidden(true) }
+                    else { RoleAvatar(name: line.role) }
                     Text(line.text)
                         .font(.body)
                         .foregroundStyle(Palette.ink)
@@ -986,7 +791,7 @@ struct ChatRise: ViewModifier {
 }
 
 /// Fills a bar from left to right over `duration`.
-private struct CountdownWipe: ViewModifier {
+struct CountdownWipe: ViewModifier {
     let duration: Duration
     let reduceMotion: Bool
     @State private var progress: CGFloat = 0
@@ -1225,19 +1030,6 @@ struct ToneCurve: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// A card around the content, or nothing.
-struct OptionalCard: ViewModifier {
-    var enabled: Bool
-
-    func body(content: Content) -> some View {
-        if enabled {
-            content.card(radius: Metrics.wordCardRadius, padding: 18)
-        } else {
-            content.padding(.horizontal, 2).padding(.top, 4)
-        }
     }
 }
 

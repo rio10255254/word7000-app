@@ -21,14 +21,18 @@ public struct SpeechPreferences: Codable, Equatable, Sendable {
     public var autoSpeak: Bool?
     /// Reads each speaking question aloud as it appears; nil means on.
     public var autoReadQuestions: Bool?
+    /// Reads words, questions and examples in the app's own voices, where
+    /// they have one; nil means on. Off, the iPhone's voice reads everything.
+    public var appVoices: Bool?
 
     public init(englishVoiceID: String? = nil, chineseVoiceID: String? = nil, speed: SpeechSpeed = .natural, autoSpeak: Bool? = nil,
-                autoReadQuestions: Bool? = nil) {
+                autoReadQuestions: Bool? = nil, appVoices: Bool? = nil) {
         self.englishVoiceID = englishVoiceID
         self.chineseVoiceID = chineseVoiceID
         self.speed = speed
         self.autoSpeak = autoSpeak
         self.autoReadQuestions = autoReadQuestions
+        self.appVoices = appVoices
     }
 
     public func voiceID(for language: String) -> String? {

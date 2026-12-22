@@ -136,6 +136,7 @@ final class SpeakingCoachTests: XCTestCase {
         let question = app.buttons["speaking-question-listen"].firstMatch
         XCTAssertTrue(question.waitForExistence(timeout: 5))
         // The question may already be playing by itself.
+        snapshot(app, "open-question")
         if !playing.evaluate(with: question) { question.tap() }
         let asked = XCTNSPredicateExpectation(predicate: playing, object: question)
         XCTAssertEqual(XCTWaiter.wait(for: [asked], timeout: 5), .completed, "question voice: \(question.value ?? "")")
@@ -145,6 +146,21 @@ final class SpeakingCoachTests: XCTestCase {
         sample.tap()
         let answered = XCTNSPredicateExpectation(predicate: playing, object: sample)
         XCTAssertEqual(XCTWaiter.wait(for: [answered], timeout: 5), .completed, "sample voice: \(sample.value ?? "")")
+        snapshot(app, "open-question-sample")
+        // Answer the first and skip the rest: the finish page lists every
+        // question with a sample answer to hear.
+        enterAnswer("I usually talk about it with my friends after school.", in: app)
+        let result = app.staticTexts["speaking-stage-result"]
+        for _ in 0..<12 where !result.exists {
+            moveOn(app)
+            _ = result.waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(result.waitForExistence(timeout: 5), app.debugDescription)
+        let review = app.descendants(matching: .any)["speaking-review"].firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: 5))
+        snapshot(app, "open-question-finished")
+        scroll(app, up: true)
+        snapshot(app, "open-question-review")
     }
 
     func testMockSuccessTypingCheckAndProgressInLightEnglishUI() {

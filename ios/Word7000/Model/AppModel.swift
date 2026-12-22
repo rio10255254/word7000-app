@@ -1196,7 +1196,7 @@ final class AppModel {
 
     /// The chapter open questions come from when too few words were studied:
     /// where the learner's level test placed them, or the first.
-    var speakingChapter: Int { learnerProfile?.startChapter ?? 1 }
+    var speakingChapter: Int { learnerProfile.startChapter ?? 1 }
 
     // MARK: Word sets
 

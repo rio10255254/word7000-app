@@ -418,8 +418,8 @@ struct UseTodaysWordView: View {
             return L.t("挑一個今天背的字，\n在\(place)用它說一句話。", "Pick one of today's words\nand say a sentence with it at \(place).")
         }
         switch verdict {
-        case .used, .usedOtherForm: return L.t("有用到 \(word.word)！今天的字活起來了。", "You used \(word.word)! Today's word came alive.")
-        case .copied: return L.t("這是例句的句子喔。\n換成你自己的事，再說一次？", "That was the example.\nMake it about you, and say it again?")
+        case .used, .usedOtherForm: return L.t("有用到 \(word.word)！\n今天的字活起來了。", "You used \(word.word)!\nToday's word came alive.")
+        case .copied: return L.t("這是例句喔。\n換成你自己的事，再說一次？", "That was the example.\nMake it about you, and say it again?")
         case .tooShort: return L.t("說一整句，不要只說單字。", "A whole sentence, not just the word.")
         case .missing: return L.t("沒聽到 \(word.word)，再說一次？", "Didn't hear \(word.word). Once more?")
         }

@@ -617,7 +617,7 @@ struct SpeakingAnswerPanel: View {
             return L.t("免費的一次用完了。訂閱 Premium，每一句都能請傻貓批改、追問。",
                        "That was your free check. With Premium, Silly Cat checks every answer and asks a follow-up.")
         }
-        return L.t("訂閱 Premium，傻貓就幫你改成更自然的說法、指出錯誤，再追問一題。",
+        return L.t("訂閱 Premium，傻貓幫你改錯、改得更自然，\n再追問一題。",
             "With Premium, Silly Cat rewrites it more naturally, points out what to fix and asks a follow-up.")
     }
 

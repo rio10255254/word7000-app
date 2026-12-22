@@ -112,7 +112,7 @@ struct SpeakingAgainSheet: View {
     var body: some View {
         NavigationStack {
             ShadowStepView(sentence: sentence, translation: translation, chinese: chinese, partner: partner,
-                           nextTitle: L.done, onDone: onDone)
+                           nextTitle: L.done, nextIcon: "checkmark", onDone: onDone)
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.bottom, 8)
                 .background { AmbientBackground(tint: Palette.known) }

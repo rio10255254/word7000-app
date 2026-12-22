@@ -54,6 +54,7 @@ struct ShadowStepView: View {
     var earlier: [ChatLine] = []
     /// What the key that goes on says.
     var nextTitle = L.t("下一句", "Next")
+    var nextIcon = "arrow.down"
     let onDone: (Take) -> Void
 
     @State private var listener = LiveListener()
@@ -295,7 +296,7 @@ struct ShadowStepView: View {
         return SpeakingDock(
             listener: listener, again: tried, micID: "shadow-record",
             skip: DockKey(title: L.t("跳過", "Skip"), id: "shadow-skip", enabled: !ready) { finish() },
-            next: DockKey(title: nextTitle, id: "shadow-next", icon: "arrow.down", tint: said ? Palette.known : Palette.accent,
+            next: DockKey(title: nextTitle, id: "shadow-next", icon: nextIcon, tint: said ? Palette.known : Palette.accent,
                           enabled: ready, countdown: advancing ? countdown : nil) { finish() },
             onMic: {
                 hold()

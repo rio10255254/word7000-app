@@ -224,20 +224,24 @@ final class LayoutTests: XCTestCase {
         onScreen(record, in: window, "shadow-record")
         let skip = app.buttons["shadow-skip"]
         onScreen(skip, in: window, "shadow-skip")
-        // WordCat Next: in a role-play the key sits in the bottom bar, beside Skip.
+        // The next line keeps the one said before, faded, above the new ones.
         skip.tap()
-        let moveOn = app.buttons["speaking-next"]
-        XCTAssertTrue(moveOn.waitForExistence(timeout: 5))
-        sleep(1)
-        snap(app, "tour-6-speaking-question")
-        onScreen(moveOn, in: window, "speaking-next")
-        moveOn.tap()
-        // The next turn keeps the line said before, faded, above the new ones.
-        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["speaking-earlier-line"].firstMatch.waitForExistence(timeout: 5), "The line said before stays above")
         sleep(2)
-        snap(app, "tour-7-speaking-turn2")
-        XCTAssertTrue(app.descendants(matching: .any)["speaking-earlier-line"].firstMatch.exists, "The line said before stays above")
-        onScreen(app.buttons["shadow-record"], in: window, "shadow-record (turn 2)")
+        snap(app, "tour-6-speaking-turn2")
+        onScreen(record, in: window, "shadow-record (turn 2)")
+        // After the last line the conversation is acted out, its keys in the same bar.
+        let question = app.staticTexts["speaking-question"]
+        for _ in 0..<10 where !question.exists {
+            if skip.exists, skip.isHittable { skip.tap() }
+            _ = question.waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(question.exists, app.debugDescription)
+        sleep(2)
+        snap(app, "tour-7-speaking-question")
+        for id in ["coach-record", "speaking-skip", "speaking-next", "coach-type-instead"] {
+            onScreen(app.buttons[id], in: window, id)
+        }
     }
 
     /// The chat a tap on the cat opens, closed again.

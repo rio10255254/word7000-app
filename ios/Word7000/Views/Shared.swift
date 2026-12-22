@@ -36,6 +36,8 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
     private(set) var activeLanguage: String?
     /// What is being read is read slowly, on request (SlowSpeakButton).
     private(set) var activeSlow = false
+    /// What is being read is one of the app's own voices, not the iPhone's.
+    private(set) var activeOwnVoice = false
     private(set) var voices: [SpeechVoiceOption] = []
     @ObservationIgnored private var voicesTask: Task<[SpeechVoiceOption], Never>?
     @ObservationIgnored private var activeUtterance: AVSpeechUtterance?
@@ -178,6 +180,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
                     player.rate = rate
                 }
                 self.activePlayer = player
+                self.activeOwnVoice = true
                 if !player.play() { self.stop() }
             }
         }
@@ -196,6 +199,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
         activeText = nil
         activeLanguage = nil
         activeSlow = false
+        activeOwnVoice = false
         synthesizer.stopSpeaking(at: .immediate)
         audioQueue.async {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -239,6 +243,8 @@ struct SpeakButton: View {
         }
         .buttonStyle(SoftPressStyle())
         .accessibilityLabel(playing ? L.t("停止播放", "Stop audio") : L.pronounce)
+        // UI tests read here which voice is playing.
+        .accessibilityValue(AppRuntime.uiTesting && playing ? (Speaker.shared.activeOwnVoice ? "app voice" : "iPhone voice") : "")
     }
 }
 

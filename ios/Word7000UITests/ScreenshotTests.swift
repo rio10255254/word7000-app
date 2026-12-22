@@ -168,8 +168,11 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(app.segmentedControls["speaking-activity"].exists)
         sleep(2)
         snap(app, "zh-4-speaking")
-        app.buttons["shadow-skip"].tap()
-        XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 5))
+        for _ in 0..<10 where !app.staticTexts["speaking-question"].exists {
+            if app.buttons["shadow-skip"].isHittable { app.buttons["shadow-skip"].tap() }
+            _ = app.staticTexts["speaking-question"].waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(app.staticTexts["speaking-question"].exists)
         sleep(1)
         snap(app, "zh-4b-speaking-question")
     }

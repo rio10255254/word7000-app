@@ -565,6 +565,35 @@ describe('Silly Cat', () => {
   });
 });
 
+describe('The other person in a role-play', () => {
+  const input = {
+    mode: 'english', scene: 'Ordering drinks', role: 'Barista', line: 'What can I get you?',
+    answer: 'I want a hot latte because I am cold.', next: 'What size would you like?',
+  };
+
+  it('answers in role and quickly, with the learner text kept as data', () => {
+    const plan = planTask('react', input);
+    expect(plan.effort).toBe('low');
+    expect(plan.system).not.toContain('latte');
+    expect(plan.system).not.toContain('傻貓');
+    expect(JSON.parse(plan.user)).toMatchObject({ yourRole: 'Barista', learnerAnswered: input.answer, yourNextLine: input.next });
+    expect(() => planTask('react', { ...input, answer: '' })).toThrow(InputError);
+    expect(() => planTask('react', { ...input, next: 'a'.repeat(301) })).toThrow(InputError);
+  });
+
+  it('says a short remark or nothing, never a question', () => {
+    const plan = planTask('react', input);
+    expect(plan.refine?.({ reaction: 'A hot latte, good choice.', translation: '熱拿鐵,好選擇。' }))
+      .toEqual({ reaction: 'A hot latte, good choice.', translation: '熱拿鐵，好選擇。' });
+    expect(plan.refine?.({ reaction: 'Large or small?', translation: '大杯還是小杯？' })).toEqual({ reaction: '', translation: '' });
+    expect(plan.refine?.({ reaction: 'Good. '.repeat(30), translation: '好' })).toEqual({ reaction: '', translation: '' });
+    expect(plan.review?.({ reaction: 'Good choice.', translation: '好選擇。' })).toBeNull();
+    expect(plan.review?.({ reaction: '好選擇。', translation: 'Good choice.' })).toBeTruthy();
+    const chinese = planTask('react', { ...input, mode: 'chinese' });
+    expect(chinese.review?.({ reaction: '好，熱拿鐵。', translation: 'Sure, a hot latte.' })).toBeNull();
+  });
+});
+
 describe('full-width punctuation in Chinese', () => {
   it('commas and question marks after Chinese become full-width; English is left alone', () => {
     expect(fullWidth('因為很方便,晚上也可以買。你呢?')).toBe('因為很方便，晚上也可以買。你呢？');

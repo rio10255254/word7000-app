@@ -167,8 +167,6 @@ final class ScanPickerTests: XCTestCase {
         let track = app.buttons["speaking-track-0"]
         XCTAssertTrue(track.waitForExistence(timeout: 10))
         app.buttons["speaking-track-1"].tap()
-        // A word with an example opens on saying it; one without goes straight to the question.
-        if app.buttons["shadow-skip"].waitForExistence(timeout: 5) { app.buttons["shadow-skip"].tap() }
         XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(app.segmentedControls["speaking-activity"].exists)
         XCTAssertFalse(app.buttons["speaking-use-core"].exists)

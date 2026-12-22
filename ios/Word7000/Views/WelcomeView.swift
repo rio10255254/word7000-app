@@ -17,9 +17,6 @@ struct WelcomeView: View {
     /// 7000-word list, fewer in the Taiwan Mandarin bank.
     @State private var levelSizes = PlacementTest.englishLevelSizes
     @State private var hop = 0
-    /// The iPhone has only a standard voice for the language learned, so the
-    /// last scene shows how to get the natural one. Settled before that scene,
-    /// so it does not change under the learner while they download it.
     /// Whether the welcome asks about the daily reminder (and notifications).
     @State private var notifyPlanned = true
     @State private var notifyAnswered = false

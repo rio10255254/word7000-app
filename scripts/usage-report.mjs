@@ -16,6 +16,7 @@ const labels = {
   routine_check: '翻卡後的小考', routine_done: '完成每日單字流程', routine_check_replaced: '小考換題',
   cloze_round: '開始填空拼字', cloze_answer: '填空拼字作答', exam_round: '完成考題練習',
   speaking_word_use: '口說後用單字造句', speaking_word_credit: '口說用到單字',
+  speaking_step: '口說走到哪一步', speaking_exit: '口說中途離開',
   day_complete: '今日完成', day_complete_share: '分享今日完成', home_lead: '首頁先做哪一項',
   classic_layout: '切換經典版面', reminder_time: '設定提醒時間', placement_test: '程度測驗結果',
   ask_cat_chip: '點「問傻貓」', report_problem: '回報問題',
@@ -24,19 +25,30 @@ const labels = {
 const oneRow = new Set(['exam_round', 'day_complete', 'reminder_time', 'placement_test']);
 const aiKinds = {
   coach: '口說批改', scan: '掃描辨識', scanPhoto: '掃描辨識（看照片）', explain: '單字解說', quizWhy: '測驗為什麼錯', fillWord: '填空',
-  insights: '學習分析', ask: '問傻貓', chat: '傻貓聊天', lines: '每日台詞', verdict: '結算評語',
+  insights: '學習分析', ask: '問傻貓', chat: '傻貓聊天', lines: '每日台詞', verdict: '結算評語', react: '口說對方接話',
 };
 const sources = {
   general: '一般入口', 'speaking-coach': '口說批改', scans: '掃描次數用完', ending: '試用快結束',
   'locked-smartAI': '鎖住的 AI 功能', 'locked-scan': '鎖住的掃描', 'locked-examPractice': '鎖住的模擬考',
   'locked-history': '鎖住的學習紀錄', 'locked-sync': '鎖住的同步', 'official-bank': '鎖住的官方字庫',
 };
+// How far a speaking practice went: a stage listens, repeats, acts, uses a word.
+const speakingSteps = {
+  start: '開始', resume: '接續上次', listen: '聽完對話', repeat: '跟讀完', act: '演完過關', word: '用今天的字', done: '全部完成', again: '過關後重說一句',
+  questions: '開放式問答開始', questions_done: '開放式問答完成',
+};
 const detailText = (event, detail) => {
   if (!detail) return '';
+  if (event === 'speaking_step') return speakingSteps[detail] ?? detail;
+  if (event === 'speaking_exit') {
+    const [step, line] = detail.split('.');
+    const at = { listen: '聽對話', repeat: '跟讀', act: '演', questions: '開放式問答' }[step] ?? step;
+    return step === 'listen' ? at : `${at}第 ${line} 句`;
+  }
   if (event === 'ai' || event === 'ai_failed') {
     const [kind, extra] = detail.split(':');
     const tier = { plus: 'Premium', trial: '試用', free: '免費', quota: '額度用完', busy: 'AI 忙碌',
-      unavailable: '連不上', invalidInput: '輸入不合規', signInRequired: '沒登入', unknown: '' }[extra] ?? extra;
+      unavailable: '連不上', invalidInput: '輸入不合規', signInRequired: '沒登入', plusRequired: '免費次數用過了', unknown: '' }[extra] ?? extra;
     return `${aiKinds[kind] ?? kind}${tier ? `（${event === 'ai' ? tier : `原因 ${tier}`}）` : ''}`;
   }
   if (event === 'paywall_view') return sources[detail] ?? detail;
@@ -112,7 +124,7 @@ const section = (title, names, note) => {
   say('');
 };
 section('📚 功能使用', ['app_open', 'placement', 'placement_test', 'study_session', 'study_card', 'routine_check', 'routine_done', 'routine_check_replaced',
-  'quiz_answer', 'spelling_answer', 'cloze_round', 'cloze_answer', 'exam_round', 'speaking', 'speaking_word_use', 'speaking_word_credit', 'coach_check',
+  'quiz_answer', 'spelling_answer', 'cloze_round', 'cloze_answer', 'exam_round', 'speaking', 'speaking_step', 'speaking_exit', 'speaking_word_use', 'speaking_word_credit', 'coach_check',
   'scan_saved', 'scan_words', 'day_complete', 'day_complete_share', 'mode_switch', 'home_lead', 'classic_layout', 'reminder_time', 'ask_cat_chip', 'report_problem']);
 section('🤖 AI', ['ai', 'ai_failed'], '「額度用完」的人數，就是當天把 AI 額度用光的人。');
 const buckets = report.ai_per_day;

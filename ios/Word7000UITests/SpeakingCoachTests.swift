@@ -32,15 +32,16 @@ final class SpeakingCoachTests: XCTestCase {
         XCTAssertFalse(reference.label.isEmpty)
         XCTAssertEqual(app.staticTexts["speaking-question"].label, question)
         snapshot(app, "coach-real-no-override-reference")
-        // Nothing said or written: Next is a skip and does not count.
-        tap(app.buttons["speaking-next"], in: app)
+        // Nothing said or written: Skip moves on and does not count.
+        XCTAssertFalse(app.buttons["speaking-next"].isEnabled)
+        moveOn(app)
         wait(app.staticTexts["speaking-position"], matching: "label BEGINSWITH '2 /'")
         XCTAssertEqual(completionValue(app), completed)
     }
 
     func testSayingTheModelThenTheStageIsClearedAndThePathMoves() {
         for englishUI in [false, true] {
-            let app = launch(englishUI: englishUI, recording: true)
+            let app = launch(englishUI: englishUI, recording: true, fromTheTop: true)
             tap(app.buttons["today-speaking"], in: app)
             XCTAssertTrue(app.staticTexts["speaking-stage"].waitForExistence(timeout: 5))
             let firstStage = app.staticTexts["speaking-stage"].label
@@ -52,21 +53,31 @@ final class SpeakingCoachTests: XCTestCase {
             XCTAssertTrue(result.waitForExistence(timeout: 10))
             XCTAssertTrue(result.label.contains("100%"), result.label)
             snapshot(app, englishUI ? "speaking-shadow-en" : "speaking-shadow-zh")
-            // Second step: the question.
-            XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 10), "Moves on by itself")
+            // On to the next line by itself; the others are skipped, and then
+            // the whole conversation is acted out from the top.
+            let position = app.staticTexts["speaking-position"]
+            XCTAssertTrue(position.waitForExistence(timeout: 5))
+            let moved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH '2 /'"), object: position)
+            XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 12), .completed, "Moves on by itself")
+            skipShadowing(app)
+            XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 10))
+            wait(position, matching: "label BEGINSWITH '1 /'")
             sleep(1)
             snapshot(app, englishUI ? "speaking-question-en" : "speaking-question-zh")
-            // The rest of the stage is skipped.
-            for position in 2...5 {
-                tap(app.buttons["speaking-next"], in: app)
-                wait(app.staticTexts["speaking-position"], matching: "label BEGINSWITH '\(position) /'")
-                skipShadowing(app)
+            // Nothing is answered in one's own words this time.
+            for turn in 2...5 {
+                moveOn(app)
+                wait(position, matching: "label BEGINSWITH '\(turn) /'")
             }
-            tap(app.buttons["speaking-next"], in: app)
+            moveOn(app)
             let cleared = app.staticTexts["speaking-stage-result"]
             XCTAssertTrue(cleared.waitForExistence(timeout: 5))
             XCTAssertTrue(app.descendants(matching: .any)["speaking-stars"].firstMatch.label.hasPrefix("1"))
             XCTAssertTrue(app.descendants(matching: .any)["speaking-streak"].firstMatch.exists)
+            // Every line of the stage is listed, to say again on the spot.
+            let again = app.buttons["speaking-review-again-1"]
+            for _ in 0..<5 where !again.isHittable { app.swipeUp() }
+            XCTAssertTrue(again.isHittable, app.debugDescription)
             snapshot(app, englishUI ? "speaking-stage-cleared-en" : "speaking-stage-cleared-zh")
             tap(app.buttons["speaking-again"], in: app)
             XCTAssertTrue(app.staticTexts["speaking-stage"].waitForExistence(timeout: 5))
@@ -76,7 +87,7 @@ final class SpeakingCoachTests: XCTestCase {
     }
 
     func testScenarioListAndTheWordPracticeTab() {
-        let app = launch(englishUI: true)
+        let app = launch(englishUI: true, fromTheTop: true)
         tap(app.buttons["today-speaking"], in: app)
         XCTAssertTrue(app.staticTexts["speaking-stage"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["speaking-stage"].label.contains("Restaurant"), "The path starts at the restaurant")
@@ -158,9 +169,8 @@ final class SpeakingCoachTests: XCTestCase {
         XCTAssertEqual(app.staticTexts["speaking-question"].label, question)
 
         // Something was written: Next counts the question.
-        tap(app.buttons["speaking-next"], in: app)
+        moveOn(app)
         wait(app.staticTexts["speaking-position"], matching: "label BEGINSWITH '2 /'")
-        skipShadowing(app)
         XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 5))
         XCTAssertNotEqual(app.staticTexts["speaking-question"].label, question)
         XCTAssertFalse(app.textViews["coach-answer"].exists, "A new question starts without an answer")
@@ -232,17 +242,41 @@ final class SpeakingCoachTests: XCTestCase {
         close.tap()
         XCTAssertTrue(premium.waitForExistence(timeout: 5))
         assertNoFeedback(app)
-        tap(app.buttons["speaking-next"], in: app)
+        moveOn(app)
         wait(app.staticTexts["speaking-position"], matching: "label BEGINSWITH '2 /'")
         XCTAssertNotEqual(completionValue(app), completed, "A written answer counts without AI")
     }
 
-    private func launch(coach: String? = nil, dark: Bool = false, englishUI: Bool = false, recording: Bool = false) -> XCUIApplication {
+    /// Signed in without Premium: one answer is checked for free, then the
+    /// key leads to Premium, and what the check said stays to read.
+    func testOneFreeCheckThenPremium() {
+        let app = launch(coach: "freeOnce")
+        openSpeaking(app)
+        enterAnswer("I practice daily.", in: app)
+        dismissKeyboard(app)
+        let check = app.buttons["coach-submit"]
+        reveal(check, in: app)
+        XCTAssertTrue(check.label.contains("免費 1 次"), check.label)
+        snapshot(app, "coach-free-check-zh")
+        tap(check, in: app)
+        XCTAssertTrue(app.staticTexts["coach-rewrite"].waitForExistence(timeout: 5))
+        let premium = app.buttons["coach-premium-check"]
+        XCTAssertTrue(premium.waitForExistence(timeout: 5), "The next check needs Premium")
+        XCTAssertTrue(app.staticTexts["coach-rewrite"].exists, "The free check stays to read")
+        snapshot(app, "coach-free-check-used-zh")
+        moveOn(app)
+        wait(app.staticTexts["speaking-position"], matching: "label BEGINSWITH '2 /'")
+    }
+
+    private func launch(coach: String? = nil, dark: Bool = false, englishUI: Bool = false, recording: Bool = false,
+                        fromTheTop: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestingReset", dark ? "-uiTestingDark" : "-uiTestingLight",
                                "-uiTestingSampleProgress", "-uiTestingFakePlans"]
         if let coach { app.launchArguments += ["-uiTestingCoach", coach] }
         if recording { app.launchArguments.append("-uiTestingRecording") }
+        // Most tests are about answering: they start where the conversation is acted out.
+        if !fromTheTop { app.launchArguments.append("-uiTestingSpeakingAnswer") }
         if englishUI { app.launchArguments.append("-uiTestingChineseMode") }
         app.launch()
         XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
@@ -292,7 +326,7 @@ final class SpeakingCoachTests: XCTestCase {
         tap(app.buttons["coach-submit"], in: app)
         XCTAssertTrue(app.staticTexts["coach-rewrite"].waitForExistence(timeout: 5))
         snapshot(app, "studio-confirmed-transcript")
-        tap(app.buttons["speaking-next"], in: app)
+        moveOn(app)
         wait(app.staticTexts["speaking-position"], matching: "label BEGINSWITH '2 /'")
         XCTAssertFalse(app.buttons["coach-play-recording"].exists, "A new question starts without the old take")
     }
@@ -303,7 +337,7 @@ final class SpeakingCoachTests: XCTestCase {
         for large in [false, true] {
             let app = XCUIApplication()
             app.launchArguments = ["-uiTestingReset", "-uiTestingLight", "-uiTestingSampleProgress", "-uiTestingFakePlans",
-                                   "-uiTestingCoach", "success", "-uiTestingRecording", "-uiTestingChineseMode"]
+                                   "-uiTestingCoach", "success", "-uiTestingRecording", "-uiTestingChineseMode", "-uiTestingSpeakingAnswer"]
             if large { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"] }
             app.launch()
             XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
@@ -334,7 +368,7 @@ final class SpeakingCoachTests: XCTestCase {
         for large in [false, true] {
             let app = XCUIApplication()
             app.launchArguments = ["-uiTestingReset", "-uiTestingLight", "-uiTestingSampleProgress", "-uiTestingFakePlans",
-                                   "-uiTestingCoach", "unavailable", "-uiTestingRecording", "-uiTestingChineseMode"]
+                                   "-uiTestingCoach", "unavailable", "-uiTestingRecording", "-uiTestingChineseMode", "-uiTestingSpeakingAnswer"]
             if large { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"] }
             app.launch()
             XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
@@ -392,7 +426,7 @@ final class SpeakingCoachTests: XCTestCase {
         snapshot(app, "studio-native-recording")
         tap(app.buttons["speaking-show-reference"], in: app)
         tap(app.buttons["coach-play-recording"], in: app)
-        tap(app.buttons["speaking-next"], in: app)
+        moveOn(app)
         wait(app.staticTexts["speaking-position"], matching: "label BEGINSWITH '2 /'")
         XCTAssertFalse(app.buttons["coach-play-recording"].exists)
     }
@@ -449,14 +483,25 @@ final class SpeakingCoachTests: XCTestCase {
 
     private func openSpeaking(_ app: XCUIApplication) {
         tap(app.buttons["today-speaking"], in: app)
-        skipShadowing(app)
-        XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 10), app.debugDescription)
     }
 
-    /// Each word opens on saying its model sentence; these tests are about answering.
+    /// Skips every line left to repeat, up to acting the conversation out.
     private func skipShadowing(_ app: XCUIApplication) {
-        let skip = app.buttons["shadow-skip"]
-        if skip.waitForExistence(timeout: 5) { tap(skip, in: app) }
+        let skip = app.buttons["shadow-skip"], question = app.staticTexts["speaking-question"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 10), app.debugDescription)
+        for _ in 0..<12 where !question.exists {
+            if skip.exists, skip.isEnabled, skip.isHittable { skip.tap() }
+            _ = question.waitForExistence(timeout: 1)
+        }
+    }
+
+    /// Next once something was said or written, otherwise Skip.
+    private func moveOn(_ app: XCUIApplication) {
+        dismissKeyboard(app)
+        let next = app.buttons["speaking-next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5), app.debugDescription)
+        tap(next.isEnabled ? next : app.buttons["speaking-skip"], in: app)
     }
 
     private func enterAnswer(_ text: String, in app: XCUIApplication) {
@@ -590,11 +635,12 @@ final class SpeakingCoachTests: XCTestCase {
     }
 
     private func underBottomKeys(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        let keys = ["speaking-next", "speaking-show-reference"]
+        let keys = ["speaking-next", "speaking-skip", "speaking-show-reference", "coach-record", "coach-retake",
+                    "coach-type-instead", "shadow-record", "shadow-skip", "shadow-next"]
         guard element.exists, !keys.contains(element.identifier) else { return false }
-        let next = app.buttons["speaking-next"]
-        guard next.exists else { return false }
-        return element.frame.maxY > next.frame.minY - 8
+        let dock = app.descendants(matching: .any)["speaking-dock"].firstMatch
+        guard dock.exists else { return false }
+        return element.frame.maxY > dock.frame.minY
     }
 
     /// Swipes just inside the page's left edge: within the scroll view (the

@@ -104,46 +104,27 @@ final class AppStoreScreenshotTests: XCTestCase {
                     sleep(1)
                     snap(app, "\(prefix)-4-speaking-shadow-result")
                 }
-                // A take with a tone slip stays and listens again until it is
-                // right; Next moves on (it waits while a take is under way).
-                let next = app.buttons["shadow-next"]
-                for _ in 0..<8 where !app.staticTexts["speaking-question"].exists {
-                    // Next can go between asking and tapping, as the question
-                    // comes up by itself: read it once and tap where it was.
-                    if let shown = try? next.snapshot(), shown.isEnabled, !shown.frame.isEmpty {
-                        let origin = app.coordinate(withNormalizedOffset: .zero)
-                        origin.withOffset(CGVector(dx: shown.frame.midX, dy: shown.frame.midY)).tap()
-                    }
-                    sleep(1)
-                }
-            } else {
-                skip.tap()
             }
-        }
-        // The question follows by itself after a short countdown once all of
-        // the sentence was right; a take with a tone off waits for Next.
-        if !app.staticTexts["speaking-question"].waitForExistence(timeout: 8),
-           let shown = try? app.buttons["shadow-next"].snapshot(), !shown.frame.isEmpty {
-            app.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: shown.frame.midX, dy: shown.frame.midY)).tap()
+            // Past the other lines, to acting the conversation out.
+            for _ in 0..<12 where !app.staticTexts["speaking-question"].exists {
+                if skip.exists, skip.isHittable { skip.tap() } else if app.buttons["shadow-next"].isHittable { app.buttons["shadow-next"].tap() }
+                _ = app.staticTexts["speaking-question"].waitForExistence(timeout: 1)
+            }
         }
         XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 12), app.debugDescription)
         sleep(1)
         snap(app, "\(prefix)-4-speaking-question")
         // On to the next turn: the line said before stays above, faded.
-        let next = app.buttons["speaking-next"]
-        if next.waitForExistence(timeout: 3) {
-            next.tap()
-            if skip.waitForExistence(timeout: 5) {
-                sleep(2)
-                snap(app, "\(prefix)-4-speaking-turn2")
-            }
+        let pass = app.buttons["speaking-skip"]
+        if pass.waitForExistence(timeout: 3) {
+            pass.tap()
+            sleep(2)
+            snap(app, "\(prefix)-4-speaking-turn2")
         }
         // The coach's sample answer fits a word question, so check it under Words.
         let track = app.buttons["speaking-track-0"]
         if track.waitForExistence(timeout: 3) {
             app.buttons["speaking-track-1"].tap()
-            if skip.waitForExistence(timeout: 5) { skip.tap() }
             XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 5), app.debugDescription)
             sleep(1)
         }
@@ -329,7 +310,12 @@ final class AppStoreScreenshotTests: XCTestCase {
                     snap(app, "\(prefix)-n8-shadow")
                 }
             }
-            if app.staticTexts["speaking-question"].waitForExistence(timeout: 12) {
+            let skipLine = app.buttons["shadow-skip"]
+            for _ in 0..<12 where !app.staticTexts["speaking-question"].exists {
+                if skipLine.exists, skipLine.isHittable { skipLine.tap() }
+                _ = app.staticTexts["speaking-question"].waitForExistence(timeout: 1)
+            }
+            if app.staticTexts["speaking-question"].exists {
                 sleep(1)
                 snap(app, "\(prefix)-n9-answer")
             }

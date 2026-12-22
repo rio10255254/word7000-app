@@ -46,6 +46,9 @@ final class SpeakingReflectionTests: XCTestCase {
         XCTAssertNotNil(IntelligencePolicy.decode(Data(#"{"version":1,"speakingCoachEnabled":false,"scanAssistantEnabled":true}"#.utf8)))
         XCTAssertNil(IntelligencePolicy.decode(Data(#"{"version":2,"speakingCoachEnabled":true,"scanAssistantEnabled":true}"#.utf8)))
         XCTAssertNil(IntelligencePolicy.decode(Data(#"{"version":1}"#.utf8)))
+        // The free check is off until the site says otherwise.
+        XCTAssertNil(IntelligencePolicy.decode(Data(#"{"version":1,"speakingCoachEnabled":true,"scanAssistantEnabled":true}"#.utf8))?.freeCoachCheck)
+        XCTAssertEqual(IntelligencePolicy.decode(Data(#"{"version":1,"speakingCoachEnabled":true,"scanAssistantEnabled":true,"freeCoachCheck":true}"#.utf8))?.freeCoachCheck, true)
         XCTAssertNil(IntelligencePolicy.decode(Data(repeating: 32, count: 4097)))
     }
     func testWeeklySummaryDoesNotInventAccuracy() {

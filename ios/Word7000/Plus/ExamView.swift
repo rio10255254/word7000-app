@@ -75,10 +75,8 @@ struct ExamView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     if !finished, !questions.isEmpty {
-                        Button(L.t("交卷", "Submit")) {
-                            if answers.count < questions.count { confirmingSubmit = true } else { submit() }
-                        }
-                        .accessibilityIdentifier("exam-submit")
+                        Button(L.t("交卷", "Submit")) { handIn() }
+                            .accessibilityIdentifier("exam-submit")
                     }
                 }
             }
@@ -225,10 +223,11 @@ struct ExamView: View {
                     }
                     .secondaryAction()
                 } else {
-                    Button { submit() } label: {
+                    Button { handIn() } label: {
                         Text(L.t("交卷", "Submit")).font(.headline).frame(maxWidth: .infinity)
                     }
                     .prominentAction()
+                    .accessibilityIdentifier("exam-submit-last")
                 }
             }
         }
@@ -240,6 +239,11 @@ struct ExamView: View {
         let exit: Edge = forward ? .leading : .trailing
         return .asymmetric(insertion: .move(edge: edge).combined(with: .opacity),
                            removal: .move(edge: exit).combined(with: .opacity))
+    }
+
+    /// Either Submit key: asks once while questions are left unanswered.
+    private func handIn() {
+        if answers.count < questions.count { confirmingSubmit = true } else { submit() }
     }
 
     private func submit() {

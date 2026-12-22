@@ -57,6 +57,36 @@ final class PremiumWelcomeTests: XCTestCase {
         XCTAssertFalse(app.buttons["plus-upsell-smartAI"].exists)
     }
 
+    /// A locked key leads to the paywall; bought there, what it was tapped
+    /// for opens by itself.
+    func testBuyingFromTheLockedMockExamOpensIt() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestingReset", "-uiTestingLight", "-uiTestingSampleProgress", "-uiTestingTrialExpired",
+                               "-uiTestingFakePlans", "-uiTestingFakePurchase"]
+        app.launch()
+        let recap = app.buttons["plus-recap-later"]
+        if recap.waitForExistence(timeout: 10) { recap.tap() }
+        XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
+        app.openPractice("practice-mock")
+
+        // Closed unbought: back where the learner was, and no exam.
+        let subscribe = app.buttons["paywall-subscribe"]
+        XCTAssertTrue(subscribe.waitForExistence(timeout: 10), app.debugDescription)
+        app.buttons["paywall-close"].tap()
+        XCTAssertTrue(subscribe.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["exam-option-0"].waitForExistence(timeout: 2))
+
+        app.openPractice("practice-mock")
+        XCTAssertTrue(subscribe.waitForExistence(timeout: 10), app.debugDescription)
+        subscribe.tap()
+        let start = app.buttons["plus-welcome-start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10), app.debugDescription)
+        start.tap()
+        let decline = app.buttons["cloud-consent-decline"]
+        if decline.waitForExistence(timeout: 5) { decline.tap() }
+        XCTAssertTrue(app.buttons["exam-option-0"].waitForExistence(timeout: 10), app.debugDescription)
+    }
+
     private func snapshot(_ app: XCUIApplication, _ name: String) {
         guard let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] else { return }
         let directory = URL(fileURLWithPath: home).appendingPathComponent("word7000-screenshots")

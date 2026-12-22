@@ -13,14 +13,23 @@ const labels = {
   scan_words: '掃描加入的單字', ai: 'AI 使用成功', ai_failed: 'AI 失敗', paywall_view: '看到付費頁',
   purchase: '購買', restore: '恢復購買', sign_in: 'Apple 登入', sign_in_failed: 'Apple 登入失敗', account_deleted: '刪除帳號',
   placement: '完成程度測驗', mode_switch: '切換學習模式',
+  routine_check: '翻卡後的小考', routine_done: '完成每日單字流程', routine_check_replaced: '小考換題',
+  cloze_round: '開始填空拼字', cloze_answer: '填空拼字作答', exam_round: '完成考題練習',
+  speaking_word_use: '口說後用單字造句', speaking_word_credit: '口說用到單字',
+  day_complete: '今日完成', day_complete_share: '分享今日完成', home_lead: '首頁先做哪一項',
+  classic_layout: '切換經典版面', reminder_time: '設定提醒時間', placement_test: '程度測驗結果',
+  ask_cat_chip: '點「問傻貓」', report_problem: '回報問題',
 };
+// One row each: their details are scores or times, a different one almost every time.
+const oneRow = new Set(['exam_round', 'day_complete', 'reminder_time', 'placement_test']);
 const aiKinds = {
-  coach: '口說批改', scan: '掃描辨識', explain: '單字解說', quizWhy: '測驗為什麼錯', fillWord: '填空',
+  coach: '口說批改', scan: '掃描辨識', scanPhoto: '掃描辨識（看照片）', explain: '單字解說', quizWhy: '測驗為什麼錯', fillWord: '填空',
   insights: '學習分析', ask: '問傻貓', chat: '傻貓聊天', lines: '每日台詞', verdict: '結算評語',
 };
 const sources = {
   general: '一般入口', 'speaking-coach': '口說批改', scans: '掃描次數用完', ending: '試用快結束',
-  'locked-smartAI': '鎖住的 AI 功能', 'locked-scan': '鎖住的掃描',
+  'locked-smartAI': '鎖住的 AI 功能', 'locked-scan': '鎖住的掃描', 'locked-examPractice': '鎖住的模擬考',
+  'locked-history': '鎖住的學習紀錄', 'locked-sync': '鎖住的同步', 'official-bank': '鎖住的官方字庫',
 };
 const detailText = (event, detail) => {
   if (!detail) return '';
@@ -31,7 +40,7 @@ const detailText = (event, detail) => {
     return `${aiKinds[kind] ?? kind}${tier ? `（${event === 'ai' ? tier : `原因 ${tier}`}）` : ''}`;
   }
   if (event === 'paywall_view') return sources[detail] ?? detail;
-  if (event === 'study_session') {
+  if (event === 'study_session' || event === 'cloze_round') {
     const [scope, levels] = detail.split(':');
     const [m, bank] = scope.split('.');
     const where = bank === 'core' ? `內建字庫 ${levels === 'all' ? '全部級數' : levels}` : bank === 'official' ? `官方字庫 ${levels}` : '自己的字庫';
@@ -42,6 +51,8 @@ const detailText = (event, detail) => {
     purchased: '成功', cancelled: '取消', failed: '失敗', pending: '等待中', yearly: '年訂', monthly: '月訂',
     trial: '含免費試用', restored: '恢復成功', noneFound: '沒有可恢復的', apple: 'Apple', guest: '訪客',
     apple_revoked: 'Apple 已撤銷', apple_listed: 'Apple 未撤銷',
+    knew: '直接答對', gotIt: '提示後答對', missed: '答錯', spell: '拼字', exam: '考題', words: '單字', used: '有用到',
+    on: '開', off: '關', open: '打開', paywall: '看到付費頁',
   }[part] ?? part).join('・');
 };
 
@@ -85,7 +96,12 @@ say('');
 
 const events = report.events;
 const section = (title, names, note) => {
-  const rows = events.filter((e) => names.includes(e.event));
+  const rows = names.flatMap((name) => {
+    const found = events.filter((e) => e.event === name);
+    if (!oneRow.has(name) || !found.length) return found;
+    return [{ event: name, detail: '', users: report.event_users[name] ?? Math.max(...found.map((e) => e.users)),
+      total: found.reduce((n, e) => n + e.total, 0) }];
+  });
   say(`## ${title}`);
   say('');
   if (note) { say(note); say(''); }
@@ -95,7 +111,9 @@ const section = (title, names, note) => {
   for (const e of rows) say(`| ${labels[e.event] ?? e.event} | ${detailText(e.event, e.detail) || '-'} | ${e.users} | ${e.total} |`);
   say('');
 };
-section('📚 功能使用', ['app_open', 'study_session', 'study_card', 'quiz_answer', 'spelling_answer', 'speaking', 'coach_check', 'scan_saved', 'scan_words', 'placement', 'mode_switch']);
+section('📚 功能使用', ['app_open', 'placement', 'placement_test', 'study_session', 'study_card', 'routine_check', 'routine_done', 'routine_check_replaced',
+  'quiz_answer', 'spelling_answer', 'cloze_round', 'cloze_answer', 'exam_round', 'speaking', 'speaking_word_use', 'speaking_word_credit', 'coach_check',
+  'scan_saved', 'scan_words', 'day_complete', 'day_complete_share', 'mode_switch', 'home_lead', 'classic_layout', 'reminder_time', 'ask_cat_chip', 'report_problem']);
 section('🤖 AI', ['ai', 'ai_failed'], '「額度用完」的人數，就是當天把 AI 額度用光的人。');
 const buckets = report.ai_per_day;
 if (Object.keys(buckets).length) {
@@ -114,7 +132,7 @@ section('🙋 帳號', ['sign_in', 'sign_in_failed', 'account_deleted']);
 // Per build: each account counted under the build it runs now.
 const byBuild = report.by_build;
 if (byBuild?.builds?.length) {
-  const key = ['app_open', 'study_card', 'quiz_answer', 'spelling_answer', 'speaking', 'coach_check', 'placement', 'scan_saved', 'paywall_view'];
+  const key = ['app_open', 'study_card', 'routine_check', 'quiz_answer', 'cloze_answer', 'spelling_answer', 'exam_round', 'speaking', 'coach_check', 'placement', 'scan_saved', 'paywall_view'];
   const name = (b) => b.app_version === '?' ? '沒回報版本' : `${b.app_version}${b.app_build ? ` (${b.app_build})` : ''}`;
   const same = (b, e) => e.app_version === b.app_version && (e.app_build ?? null) === (b.app_build ?? null);
   say('## 🧩 各版本的使用（依每個帳號現在裝的版本）');

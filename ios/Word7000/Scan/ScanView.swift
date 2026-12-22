@@ -64,6 +64,9 @@ struct ScanView: View {
     @State private var paywall: PaywallReason?
     @State private var askCloud = false
     @State private var afterCloudAnswer: (() -> Void)?
+    /// ✕ or Scan again with words read but not saved: asked once, then done.
+    @State private var confirmingDiscard = false
+    @State private var afterDiscard: (() -> Void)?
     @State private var newBankName = WordBanks.defaultScanBankName(chineseMode: L.mode == .chinese)
 
     private var destinationBanks: [CustomVocabSet] { model.customSets.sets }
@@ -119,13 +122,14 @@ struct ScanView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     // A full screen closes with ✕, as every round does.
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                    Button { discard { dismiss() } } label: { Image(systemName: "xmark") }
                         .accessibilityLabel(L.close)
                         .accessibilityIdentifier("scan-close")
                 }
                 if phase == .review {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(S.rescan) { phase = .choose; rows = [] }
+                        Button(S.rescan) { discard { phase = .choose; rows = [] } }
+                            .accessibilityIdentifier("scan-rescan")
                     }
                 }
             }
@@ -142,6 +146,15 @@ struct ScanView: View {
             let action = afterCloudAnswer
             afterCloudAnswer = nil
             action?()
+        }
+        .warmConfirm(isPresented: $confirmingDiscard,
+                     title: L.t("這些單字還沒存", "These words aren't saved yet"),
+                     message: L.t("離開後，這次讀到的 \(foundCount) 個單字不會保留。",
+                                  foundCount == 1 ? "The word read this time will be lost." : "The \(foundCount) words read this time will be lost."),
+                     confirmTitle: L.t("不存了", "Discard"), destructive: true, confirmIdentifier: "scan-discard-confirm",
+                     cancelTitle: L.t("回去存", "Keep checking"), mood: .thinking) {
+            afterDiscard?()
+            afterDiscard = nil
         }
         .sheet(isPresented: $previewOpen) {
             NavigationStack {
@@ -321,6 +334,13 @@ struct ScanView: View {
                 continuation.resume(returning: result)
             }
         }
+    }
+
+    /// Leaves the words just read, asking first when there are any to lose.
+    private func discard(_ action: @escaping () -> Void) {
+        guard phase == .review, foundCount > 0 else { action(); return }
+        afterDiscard = action
+        confirmingDiscard = true
     }
 
     private func startReading(_ images: [UIImage]) {
@@ -725,7 +745,8 @@ private enum S {
     static var scanSubtitle: String { L.t("可多頁，手寫也行", "Several pages, handwriting OK") }
     static var photoSubtitle: String { L.t("挑一張單字表照片", "Pick a photo of a list") }
     static var takePhoto: String { L.t("拍照", "Take Photo") }
-    static var organizedByAI: String { L.t("由 Apple Intelligence 從頁面整理，請確認", "Organized from the page by Apple Intelligence; please check") }
+    /// The online AI or the iPhone's own did it, so neither is named.
+    static var organizedByAI: String { L.t("由 AI 從頁面整理，請確認", "Organized from the page by AI; please check") }
     static func corrected(_ original: String) -> String { L.t("還原為「\(original)」", "Restore \u{201C}\(original)\u{201D}") }
     static var choosePhoto: String { L.t("從相簿選擇", "Choose Photo") }
     static var pasteHint: String { L.t("也可以在「照片」App 長按文字拷貝（原況文字），再貼到筆記本上。", "Or in Photos, touch and hold text to copy it (Live Text) and paste it onto the notepad.") }

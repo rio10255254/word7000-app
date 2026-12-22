@@ -186,6 +186,30 @@ final class ScanPickerTests: XCTestCase {
         snapshot(app, name: "speaking-visible-practice-types")
     }
 
+    /// Words read but not saved are not lost to one tap on ✕ or Scan again.
+    func testLeavingUnsavedWordsAsksFirst() {
+        let app = openScanner(pastedText: "objectively adv. 客觀地")
+        readPasted(app)
+        let word = app.textFields.matching(NSPredicate(format: "identifier BEGINSWITH 'scan-word-'")).firstMatch
+        XCTAssertTrue(word.waitForExistence(timeout: 10), app.debugDescription)
+        let confirm = app.buttons["scan-discard-confirm"]
+
+        app.buttons["scan-close"].tap()
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), app.debugDescription)
+        snapshot(app, name: "scan-discard-question")
+        app.buttons["回去存"].tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(word.exists, "the words are still there")
+
+        app.buttons["scan-rescan"].tap()
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), app.debugDescription)
+        confirm.tap()
+        XCTAssertTrue(app.buttons["scan-choose-photo"].waitForExistence(timeout: 5), app.debugDescription)
+        // Nothing left to lose: ✕ closes at once.
+        app.buttons["scan-close"].tap()
+        XCTAssertTrue(app.buttons["scan-choose-photo"].waitForNonExistence(timeout: 5))
+    }
+
     func testLongPressBankDeletionCanBeUndoneWithoutLosingWords() {
         let app = openScanner(pastedText: "objectively adv. 客觀地")
         _ = savePastedBank(app)

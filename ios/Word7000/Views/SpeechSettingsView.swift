@@ -21,8 +21,11 @@ struct SpeechSettingsView: View {
                     }))
                     .accessibilityIdentifier("speech-app-voices")
                 } footer: {
-                    Text(L.t("單字、例句、情境對話和開放式問答都有配好的 AI 語音，離線也能聽（例句第一次播放時會下載）。關掉就全部改用下面的 iPhone 聲音。",
-                             "Words, examples, role-plays and open questions have AI voices made for them, offline too (an example downloads the first time it plays). Turn this off to use the iPhone voices below for everything."))
+                    Text(VoiceLibrary.shared.voicesWords
+                         ? L.t("單字、例句、情境對話和開放式問答都有配好的 AI 語音，離線也能聽（例句第一次播放時會下載）。關掉就全部改用下面的 iPhone 聲音。",
+                               "Words, examples, role-plays and open questions have AI voices made for them, offline too (an example downloads the first time it plays). Turn this off to use the iPhone voices below for everything.")
+                         : L.t("情境對話和開放式問答有配好的 AI 語音，離線也能聽。關掉就全部改用下面的 iPhone 聲音。",
+                               "Role-plays and open questions have AI voices made for them, offline too. Turn this off to use the iPhone voices below for everything."))
                 }
                 Section {
                     voiceRow(language: "en-US", title: L.t("英文聲音", "English voice"))
@@ -30,8 +33,11 @@ struct SpeechSettingsView: View {
                 } header: {
                     Text(L.t("iPhone 聲音", "iPhone voices"))
                 } footer: {
-                    Text(L.t("用來朗讀沒有配音的內容，像是你自己加的單字和傻貓寫的句子。更多聲音可在 iPhone「設定 → 輔助使用」下載。",
-                             "They read what has no voice of its own, such as words you add and what Silly Cat writes. Download more in iPhone Settings → Accessibility."))
+                    Text(VoiceLibrary.shared.voicesWords
+                         ? L.t("用來朗讀沒有配音的內容，像是你自己加的單字和傻貓寫的句子。更多聲音可在 iPhone「設定 → 輔助使用」下載。",
+                               "They read what has no voice of its own, such as words you add and what Silly Cat writes. Download more in iPhone Settings → Accessibility.")
+                         : L.t("用來朗讀單字、例句和傻貓寫的句子。更多聲音可在 iPhone「設定 → 輔助使用」下載。",
+                               "They read words, examples and what Silly Cat writes. Download more in iPhone Settings → Accessibility."))
                 }
                 if !loading, Self.canSoundBetter {
                     // Apps cannot download voices; the learner can, for free.

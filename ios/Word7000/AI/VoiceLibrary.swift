@@ -25,11 +25,15 @@ final class VoiceLibrary {
             Bundle.main.url(forResource: name, withExtension: "bin").flatMap { VoicePack(url: $0) }
         }
         examples = Bundle.main.url(forResource: "voice-examples", withExtension: "bin").flatMap { VoicePack(url: $0) }
+        voicesWords = examples != nil && Bundle.main.url(forResource: "voice-words-en", withExtension: "bin") != nil
         // Caches: iOS may clear it when the iPhone is short of room; the
         // clips then come again when next needed.
         folder = (FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory)
             .appendingPathComponent("voice", isDirectory: true)
     }
+
+    /// Whether words and their examples are voiced too, or only what is said in Speaking.
+    let voicesWords: Bool
 
     /// Whether this line has a voice of its own, on the phone or to fetch.
     func covers(_ text: String, language: String) -> Bool {

@@ -9,7 +9,6 @@ import Word7000Core
 struct ScanToolCard<Art: View>: View {
     @Environment(\.appStyle) private var appStyle
     var title: String
-    var subtitle: String
     var paper: PaperKind
     var tilt: Double
     var identifier: String
@@ -29,10 +28,6 @@ struct ScanToolCard<Art: View>: View {
                         .foregroundStyle(Palette.ink)
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
-                    Text(subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
                 }
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

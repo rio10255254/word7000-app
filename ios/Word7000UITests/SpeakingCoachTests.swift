@@ -270,7 +270,7 @@ final class SpeakingCoachTests: XCTestCase {
         // The free app has no AI: checking leads straight to Premium.
         let premium = app.buttons["coach-premium-check"]
         reveal(premium, in: app)
-        XCTAssertTrue(app.staticTexts["coach-premium-note"].label.contains("Premium"))
+        XCTAssertTrue(premium.label.contains("Premium"), premium.label)
         XCTAssertFalse(app.buttons["coach-submit"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["coach-unavailable"].firstMatch.exists)
         assertNoFeedback(app)

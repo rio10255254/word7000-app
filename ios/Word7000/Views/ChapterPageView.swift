@@ -56,23 +56,13 @@ struct ChapterPageView: View {
     private func page(_ m: ClassicMetrics, fill: Bool) -> some View {
         let nodes = model.todayNodes
         let current = model.currentTodayNode
-        let doneCount = nodes.filter(model.isDone).count
         return VStack(alignment: .leading, spacing: m.spacing) {
             cover(m, current: current)
                 .entrance(0, distance: 10)
-            HStack(alignment: .firstTextBaseline) {
-                Text(L.t("今天的路線", "Today's route"))
-                    .font(.display(m.compact ? .headline : .title3, weight: .bold))
-                Spacer()
-                Text(L.t("完成 \(doneCount) / \(nodes.count)", "\(doneCount) of \(nodes.count) done"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .contentTransition(.numericText(value: Double(doneCount)))
-                    .animation(reduceMotion ? nil : Motion.fill, value: doneCount)
-                    .accessibilityIdentifier("chapter-steps-done")
-            }
-            .padding(.horizontal, 4)
+            // The gold stamps down the route say how many are done.
+            Text(L.t("今天的路線", "Today's route"))
+                .font(.display(m.compact ? .headline : .title3, weight: .bold))
+                .padding(.horizontal, 4)
             route(nodes, current: current, m, fill: fill)
         }
         .padding(.horizontal, Metrics.gutter)
@@ -89,10 +79,6 @@ struct ChapterPageView: View {
         return HStack(alignment: .center, spacing: m.compact ? 14 : 18) {
             label(m)
             VStack(alignment: .leading, spacing: m.compact ? 6 : 8) {
-                Text(L.t("語言學習", "Language learning"))
-                    .font(.display(.caption, weight: .heavy))
-                    .tracking(1)
-                    .foregroundStyle(cream.opacity(0.75))
                 if let known {
                     Text(L.t("已會 \(known.mastered) / \(known.total) 個字", "\(known.mastered) of \(known.total) known"))
                         .font(.display(m.compact ? .headline : .title3, weight: .bold))
@@ -213,7 +199,7 @@ struct ChapterPageView: View {
                     }
                     .buttonStyle(ClassicTilePressStyle())
                     .accessibilityLabel(title(node))
-                    .accessibilityValue(done ? L.t("完成", "Done") : next ? L.t("下一步", "Next") : detail(node))
+                    .accessibilityValue(done ? L.t("完成", "Done") : next ? L.t("下一步", "Next") : detail(node) ?? "")
                     .accessibilityIdentifier("chapter-step-\(node.rawValue)")
                 }
                 .frame(minHeight: m.compact ? 62 : 74, maxHeight: fill ? (m.compact ? 84 : m.tall ? 112 : 104) : nil)
@@ -305,30 +291,31 @@ struct ChapterPageView: View {
         node == .cards && model.progress.studiedToday > 0 ? L.t("繼續", "Continue") : L.t("開始", "Start")
     }
 
-    private func detail(_ node: TodayNode) -> String {
+    /// How much is left, in numbers; nil once done (the stamp says so).
+    private func detail(_ node: TodayNode) -> String? {
         let routine = model.activeRoutine
         let done = model.isDone(node)
         switch node {
         case .cards:
-            if done { return L.t("今天翻了 \(model.progress.studiedToday) 個字", "\(model.progress.studiedToday) words today") }
+            if done { return nil }
             if model.studyPlan.total == 0, !model.routinePending { return L.t("沒有字了，換個範圍", "Nothing left: change the range") }
             let plan = model.studyPlan
             return L.todayPlan(due: plan.review, fresh: plan.fresh)
         case .spell:
-            if done { return L.t("寫完了", "All written") }
+            if done { return nil }
             if routine?.step == .spell { return L.t("還剩 \(routine?.spellLeft.count ?? 0) 個字", "\(routine?.spellLeft.count ?? 0) words left") }
-            return L.t("翻完卡，寫剛學的字", "The new words, after the cards")
+            return nil
         case .quiz:
-            if done { return L.t("考完了", "All answered") }
+            if done { return nil }
             if routine?.step == .exam { return L.t("還剩 \(routine?.examLeft.count ?? 0) 題", "\(routine?.examLeft.count ?? 0) questions left") }
             return model.examStyleName
         case .speaking:
-            if done { return L.t("今天過關了", "Cleared today") }
+            if done { return nil }
             guard let next = SpeakingScenarios.next(after: model.speakingPath), let scenario = SpeakingScenarios.scenario(next) else {
-                return L.t("開口說說看", "Say it out loud")
+                return nil
             }
             return L.t("第 \(SpeakingScenarios.number(next)) 關 · \(scenario.title.zh)", "Stage \(SpeakingScenarios.number(next)) · \(scenario.title.en)")
-        default: return ""
+        default: return nil
         }
     }
 
@@ -373,7 +360,7 @@ private struct ChapterStepCard: View {
     var node: TodayNode
     var icon: String
     var title: String
-    var detail: String
+    var detail: String?
     var tint: Color
     var done: Bool
     var next: Bool
@@ -428,11 +415,13 @@ private struct ChapterStepCard: View {
                         startKey
                     }
                 }
-                Text(detail)
-                    .font(compact ? .caption : .subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
+                if let detail {
+                    Text(detail)
+                        .font(compact ? .caption : .subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                }
             }
             .layoutPriority(1)
             if !next {

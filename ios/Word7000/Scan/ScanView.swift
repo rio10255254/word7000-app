@@ -234,10 +234,6 @@ struct ScanView: View {
                                                        dictionary: meaningDictionary()))
                 })
                 .padding(.top, 4)
-                Text(S.pasteHint)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(Metrics.gutter)
             .padding(.bottom, 12)
@@ -251,17 +247,17 @@ struct ScanView: View {
         let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 14))
         layout {
             if DocumentScanner.isAvailable {
-                ScanToolCard(title: S.scanTitle, subtitle: S.scanSubtitle, paper: .graph, tilt: -0.8,
+                ScanToolCard(title: S.scanTitle, paper: .graph, tilt: -0.8,
                              identifier: "scan-document", action: { allowScan { documentScannerOpen = true } }) {
                     ScannerArt()
                 }
             } else if CameraPicker.isAvailable {
-                ScanToolCard(title: S.takePhoto, subtitle: S.scanSubtitle, paper: .graph, tilt: -0.8,
+                ScanToolCard(title: S.takePhoto, paper: .graph, tilt: -0.8,
                              identifier: "scan-camera", action: { allowScan { cameraOpen = true } }) {
                     ScannerArt()
                 }
             }
-            ScanToolCard(title: S.choosePhoto, subtitle: S.photoSubtitle, paper: .peach, tilt: 0.7,
+            ScanToolCard(title: S.choosePhoto, paper: .peach, tilt: 0.7,
                          identifier: "scan-choose-photo", action: { allowScan { photoLibraryOpen = true } }) {
                 PhotoPileArt()
             }
@@ -742,14 +738,11 @@ private enum S {
     static var title: String { L.t("掃描單字表", "Scan a word list") }
     static var intro: String { L.t("印刷的、手寫的單字表我都讀得懂。", "Printed or handwritten, I can read it.") }
     static var scanTitle: String { L.t("掃描單字表", "Scan a list") }
-    static var scanSubtitle: String { L.t("可多頁，手寫也行", "Several pages, handwriting OK") }
-    static var photoSubtitle: String { L.t("挑一張單字表照片", "Pick a photo of a list") }
     static var takePhoto: String { L.t("拍照", "Take Photo") }
     /// The online AI or the iPhone's own did it, so neither is named.
     static var organizedByAI: String { L.t("由 AI 從頁面整理，請確認", "Organized from the page by AI; please check") }
     static func corrected(_ original: String) -> String { L.t("還原為「\(original)」", "Restore \u{201C}\(original)\u{201D}") }
     static var choosePhoto: String { L.t("從相簿選擇", "Choose Photo") }
-    static var pasteHint: String { L.t("也可以在「照片」App 長按文字拷貝（原況文字），再貼到筆記本上。", "Or in Photos, touch and hold text to copy it (Live Text) and paste it onto the notepad.") }
     static var reading: String { L.t("正在手機上辨識…", "Reading on your iPhone…") }
     static var loadingPhoto: String { L.t("正在載入照片…", "Loading your photo…") }
     static var photoLoadFailed: String { L.t("無法載入這張照片。若照片在 iCloud，請確認網路連線後再試一次，或改選另一張照片。", "Could not load this photo. If it is in iCloud, check your connection and try again, or choose another photo.") }
@@ -765,7 +758,7 @@ private enum S {
     }
     static var readFailed: String { L.t("辨識失敗，請換一張更清楚的照片再試一次。", "Could not read that photo. Try a clearer one.") }
     static func found(_ count: Int) -> String { L.t("找到 \(count) 個單字", count == 1 ? "1 word found" : "\(count) words found") }
-    static var reviewHint: String { L.t("儲存前可以直接修改英文或中文；取消勾選的不會存入。左滑可以刪除。", "Fix any word or meaning before saving. Unchecked rows are skipped; swipe left to delete.") }
+    static var reviewHint: String { L.t("左滑可以刪除。", "Swipe left to delete.") }
     static var noneFound: String { L.t("沒有找到成對的英文和中文意思。可以換一張更清楚的照片，或用「新增一列」手動加入。", "No word and meaning pairs were found. Try a clearer photo, or add rows by hand.") }
     static var word: String { L.t("英文", "English meaning") }
     static var meaning: String { L.t("中文意思", "Chinese meaning") }

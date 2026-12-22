@@ -21,11 +21,7 @@ struct SpeechSettingsView: View {
                     }))
                     .accessibilityIdentifier("speech-app-voices")
                 } footer: {
-                    Text(VoiceLibrary.shared.voicesWords
-                         ? L.t("單字、例句、情境對話和開放式問答都有配好的 AI 語音，離線也能聽（例句第一次播放時會下載）。關掉就全部改用下面的 iPhone 聲音。",
-                               "Words, examples, role-plays and open questions have AI voices made for them, offline too (an example downloads the first time it plays). Turn this off to use the iPhone voices below for everything.")
-                         : L.t("情境對話和開放式問答有配好的 AI 語音，離線也能聽。關掉就全部改用下面的 iPhone 聲音。",
-                               "Role-plays and open questions have AI voices made for them, offline too. Turn this off to use the iPhone voices below for everything."))
+                    Text(L.t("AI 配音，離線也能聽。", "AI voices, offline too."))
                 }
                 Section {
                     voiceRow(language: "en-US", title: L.t("英文聲音", "English voice"))
@@ -33,11 +29,7 @@ struct SpeechSettingsView: View {
                 } header: {
                     Text(L.t("iPhone 聲音", "iPhone voices"))
                 } footer: {
-                    Text(VoiceLibrary.shared.voicesWords
-                         ? L.t("用來朗讀沒有配音的內容，像是你自己加的單字和傻貓寫的句子。更多聲音可在 iPhone「設定 → 輔助使用」下載。",
-                               "They read what has no voice of its own, such as words you add and what Silly Cat writes. Download more in iPhone Settings → Accessibility.")
-                         : L.t("用來朗讀單字、例句和傻貓寫的句子。更多聲音可在 iPhone「設定 → 輔助使用」下載。",
-                               "They read words, examples and what Silly Cat writes. Download more in iPhone Settings → Accessibility."))
+                    Text(L.t("用來朗讀沒有配音的內容。", "They read what has no voice of its own."))
                 }
                 if !loading, Self.canSoundBetter {
                     // Apps cannot download voices; the learner can, for free.
@@ -49,8 +41,7 @@ struct SpeechSettingsView: View {
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(L.t("下載更自然的聲音", "Get a more natural voice")).font(.headline)
-                                Text(L.t("iPhone 內建的標準聲音比較生硬。到 iPhone「設定 → 輔助使用 → 朗讀內容 → 聲音」，下載英文的 Ava（優質）和中文（台灣）的美佳（增強），單字貓會自動改用。",
-                                         "The built-in standard voices sound flat. In iPhone Settings → Accessibility → Spoken Content → Voices, download English › Ava (Premium) and Chinese (Taiwan) › Meijia (Enhanced). WordCat switches to them automatically."))
+                                Text(L.t("免費，下載後單字貓會自動改用。", "Free; WordCat switches to it once downloaded."))
                                     .font(.subheadline).foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -100,8 +91,6 @@ struct SpeechSettingsView: View {
                         model.settings.speech = next
                     }))
                     .accessibilityIdentifier("speech-auto-read-questions")
-                } footer: {
-                    Text(L.t("每翻到新的一張學習卡，就自動唸出卡片正面；口說練習換到新題目時，也會先唸一次題目。", "Each new study card is read aloud as it appears, and each new speaking question is read once."))
                 }
             }
             .listRowBackground(StyledRowBackground())

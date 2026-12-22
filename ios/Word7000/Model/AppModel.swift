@@ -533,19 +533,6 @@ final class AppModel {
         return ranked.compactMap { word(id: $0.key) }
     }
 
-    /// Share of correct quiz answers in the last seven days, once there are enough of them.
-    var quizAccuracy: (percent: Int, correct: Int, total: Int)? {
-        let analytics = progress.analytics ?? LearningAnalyticsState()
-        var correct = 0, wrong = 0
-        for back in 0..<7 {
-            let day = analytics.day(DayMath.addDays(today, -back) ?? today)
-            correct += day.quizCorrect
-            wrong += day.quizWrong
-        }
-        guard correct + wrong >= HistorySummary.minimumAnswers else { return nil }
-        return (Int((Double(correct) / Double(correct + wrong) * 100).rounded()), correct, correct + wrong)
-    }
-
     // MARK: Streak protection
 
     /// Protection covered yesterday; studying today keeps the streak going.

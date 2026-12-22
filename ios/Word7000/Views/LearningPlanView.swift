@@ -97,7 +97,7 @@ struct LearningPlanView: View {
                 .foregroundStyle(Palette.ink)
             if usesBuiltInWords {
                 row("book.fill", L.t("從第 \(startChapter) 章開始", "From chapter \(startChapter)"),
-                    model.placementStart == nil ? L.t("還沒測過程度", "No level check yet") : L.t("太簡單的字直接跳過", "Words too easy for you are skipped"))
+                    model.placementStart == nil ? L.t("還沒測過程度", "No level check yet") : nil)
             } else {
                 row("books.vertical.fill", L.t("正在學「\(model.bankName)」", "Studying \(model.bankName)"),
                     L.t("換回 7000 單字才照章節走", "Chapters follow the 7000-word list"))
@@ -105,16 +105,14 @@ struct LearningPlanView: View {
             row("plus.circle.fill", L.t("每天 \(model.progress.dailyTarget) 個字", "\(model.progress.dailyTarget) words a day"),
                 dailyDetail)
             row("pencil.line", english ? L.t("翻卡後拼 \(profile.spellChecks) 個、考 \(profile.examChecks) 題", "Then spell \(profile.spellChecks) and answer \(profile.examChecks)")
-                                       : L.t("翻卡後寫 \(profile.spellChecks) 個、考 \(profile.examChecks) 題", "Then write \(profile.spellChecks) and answer \(profile.examChecks)"),
-                L.t("寫得穩就少抽，退步了就多抽", "Fewer when it holds, more when it slips"))
+                                       : L.t("翻卡後寫 \(profile.spellChecks) 個、考 \(profile.examChecks) 題", "Then write \(profile.spellChecks) and answer \(profile.examChecks)"))
             row(model.settings.homeLead == .speaking ? "mic.fill" : "rectangle.on.rectangle.angled",
-                model.settings.homeLead == .speaking ? L.t("每天先練口說", "Speaking first each day") : L.t("單字先，口說後", "Words first, then speaking"),
-                L.t("兩個每天都有", "Both, every day"))
+                model.settings.homeLead == .speaking ? L.t("每天先練口說", "Speaking first each day") : L.t("單字先，口說後", "Words first, then speaking"))
             if let days = memory.daysToExam, usesBuiltInWords, let examNew {
                 let reach = PlacementTest.chaptersReached(from: startChapter, newWords: examNew,
                                                           levelSizes: PlacementTest.levelSizes(of: model.coreWords))
                 row("graduationcap.fill", L.t("\(exam?.title ?? "考試")前讀到第 \(reach) 章", "Chapter \(reach) by the exam"),
-                    L.t("還有 \(days) 天，每天都學、複習也做完的話", "\(days) days left, studying every day with the reviews done"))
+                    L.t("還有 \(days) 天", "\(days) days left"))
                     .accessibilityIdentifier("plan-reach")
             }
         }
@@ -129,14 +127,13 @@ struct LearningPlanView: View {
     }
 
     /// Under the daily goal: how many of it are new words this month.
-    private var dailyDetail: String {
-        guard let monthNew else { return L.t("新字和該複習的字一起算", "New words and reviews together") }
+    private var dailyDetail: String? {
+        guard let monthNew else { return nil }
         let perDay = max(1, (monthNew + 15) / 30)
-        return L.t("新字和複習一起算；接下來一個月平均每天約 \(perDay) 個新字",
-                   "New words and reviews together; about \(perDay) new a day this month")
+        return L.t("約 \(perDay) 個新字，其餘複習", "About \(perDay) new, the rest reviews")
     }
 
-    private func row(_ icon: String, _ title: String, _ detail: String) -> some View {
+    private func row(_ icon: String, _ title: String, _ detail: String? = nil) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.headline)
@@ -144,7 +141,7 @@ struct LearningPlanView: View {
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline).foregroundStyle(Palette.ink)
-                Text(detail).font(.footnote).foregroundStyle(Palette.secondaryLabel)
+                if let detail { Text(detail).font(.footnote).foregroundStyle(Palette.secondaryLabel) }
             }
         }
     }
@@ -174,8 +171,6 @@ struct LearningPlanView: View {
             }
         } header: {
             Text(L.t("考試", "Exam"))
-        } footer: {
-            Text(L.t("題型名稱和考前讀到第幾章，都照這裡算。", "The exam names the exam-style questions and sets the pace above."))
         }
     }
 
@@ -243,9 +238,6 @@ struct LearningPlanView: View {
             if let suggestion { suggestionRow(suggestion) }
         } header: {
             Text(L.t("想加強的（最多兩個）", "What to get better at (up to two)"))
-        } footer: {
-            Text(L.t("拼字、考試題型：改變每天翻卡後拼幾個、考幾題。單字量、口說：會建議每天的量和先做什麼，按「套用」才會改。",
-                     "Spelling and exam questions change how many checks follow the cards. More words and speaking suggest your daily goal and what comes first; nothing changes until you tap Apply."))
         }
     }
 
@@ -335,9 +327,6 @@ struct LearningPlanView: View {
             .accessibilityIdentifier("plan-retest")
         } header: {
             Text(L.t("程度", "Level"))
-        } footer: {
-            Text(english ? L.t("兩分鐘看字選意思，再拼 3 個字；測完會換成新的起點。", "Two minutes of meanings and three words to spell; the result sets a new start.")
-                         : L.t("兩分鐘看字選意思；測完會換成新的起點。", "Two minutes of picking meanings; the result sets a new start."))
         }
     }
 }

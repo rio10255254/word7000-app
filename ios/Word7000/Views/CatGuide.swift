@@ -175,14 +175,20 @@ extension AppModel {
         scheduleSave()
     }
 
-    /// The translation key on a speaking turn has been used: from then on
-    /// it keeps hopping but without 翻譯 written under it.
-    static let translationKeyTip = "translation-key"
-    var translationKeyLearned: Bool { (settings.seenTips ?? []).contains(Self.translationKeyTip) }
+    /// How a key works is written beside it only until it has been used once.
+    enum KeyHint: String {
+        /// 翻譯 under the translation key of a speaking turn.
+        case translation = "translation-key"
+        case repeatKey = "repeat-key"
+        case answerKey = "answer-key"
+        case fixTranscript = "fix-transcript"
+    }
 
-    func noteTranslationKeyUsed() {
-        guard !translationKeyLearned else { return }
-        settings.seenTips = (settings.seenTips ?? []) + [Self.translationKeyTip]
+    func hintLearned(_ hint: KeyHint) -> Bool { (settings.seenTips ?? []).contains(hint.rawValue) }
+
+    func noteHintLearned(_ hint: KeyHint) {
+        guard !hintLearned(hint) else { return }
+        settings.seenTips = (settings.seenTips ?? []) + [hint.rawValue]
         scheduleSave()
     }
 

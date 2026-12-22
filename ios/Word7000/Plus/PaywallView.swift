@@ -492,7 +492,7 @@ struct PlanCard: View {
                     .symbolEffect(.bounce, value: reduceMotion ? false : selected)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(plan.yearly ? P.yearly : P.monthly).font(.headline)
-                    Text(plan.perMonth.map { month in plan.perDay.map { P.perMonthAndDay(month, $0) } ?? P.perMonth(month) } ?? P.monthlyDetail)
+                    Text(plan.perMonth.map { P.perMonth($0) } ?? P.monthlyDetail)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)

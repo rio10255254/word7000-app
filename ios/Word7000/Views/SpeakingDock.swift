@@ -19,8 +19,8 @@ struct DockKey {
     var action: () -> Void
 }
 
-/// The bar at the bottom of a speaking step: one line saying what to do, the
-/// record key in the middle, Skip on the left until there is something to go
+/// The bar at the bottom of a speaking step: one line for what is going on
+/// (listening, checking), the record key in the middle, Skip on the left until there is something to go
 /// on with, and Next on the right. `corner` holds a small key on the big
 /// one's shoulder (hearing one's take, typing instead).
 struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
@@ -190,6 +190,8 @@ struct DockCornerKey: View {
 struct RoleAvatar: View {
     var name: String
     var size: CGFloat = 32
+    /// The name is written beside it already.
+    var named = false
 
     var body: some View {
         Text(String(name.prefix(1)))
@@ -199,7 +201,8 @@ struct RoleAvatar: View {
             .background(Circle().fill(LinearGradient(colors: [Palette.review.opacity(0.85), Palette.accent],
                                                      startPoint: .topLeading, endPoint: .bottomTrailing)))
             .overlay(Circle().strokeBorder(.white.opacity(0.7), lineWidth: size > 34 ? 2 : 1.5))
-            .accessibilityHidden(true)
+            .accessibilityLabel(name)
+            .accessibilityHidden(named || name.isEmpty)
     }
 }
 

@@ -74,19 +74,14 @@ struct SpeakingStepStrip: View {
                             }
                     }
                     .frame(height: 8)
-                    HStack(spacing: 3) {
-                        if index < current {
-                            Image(systemName: "checkmark").font(.caption2.weight(.heavy))
-                                .transition(.scale.combined(with: .opacity))
-                        }
-                        Text(caption(index))
-                            .monospacedDigit()
-                            .contentTransition(.opacity)
-                    }
-                    .font(.caption.weight(index == current ? .heavy : .semibold))
-                    .foregroundStyle(index < current ? Palette.known : index == current ? Palette.accent : Palette.tertiaryLabel)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    // Only the step it is on is named; the bars say the rest.
+                    Text(index == current ? caption(index) : " ")
+                        .monospacedDigit()
+                        .contentTransition(.opacity)
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(Palette.accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -141,13 +136,6 @@ struct SpeakingListenView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 12) {
-                        Text(L.t("先聽一遍他們怎麼說", "First, listen to how it goes"))
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Palette.secondaryLabel)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 5)
-                            .background(Palette.fill, in: Capsule())
-                            .padding(.top, 8)
                         ForEach(lines.prefix(shown)) { line in
                             bubble(line)
                                 .id(line.id)
@@ -187,21 +175,15 @@ struct SpeakingListenView: View {
     /// Who the learner is talking to, like the top of a chat.
     private var chatHeader: some View {
         HStack(spacing: 10) {
-            RoleAvatar(name: partner, size: 40)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(partner.isEmpty ? title : partner)
-                    .font(.display(.headline, weight: .bold))
-                    .foregroundStyle(Palette.ink)
-                // The stage's name is already at the top of the screen.
-                Text(L.t("\(lines.count) 句對話", "\(lines.count) lines"))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Palette.secondaryLabel)
-                    .lineLimit(1)
-            }
+            RoleAvatar(name: partner, size: 40, named: true)
+            Text(partner.isEmpty ? title : partner)
+                .font(.display(.headline, weight: .bold))
+                .foregroundStyle(Palette.ink)
             Spacer(minLength: 0)
             if playTask != nil {
-                Label(L.t("對話中", "Talking"), systemImage: "waveform")
-                    .font(.caption.weight(.bold))
+                Image(systemName: "waveform")
+                    .font(.headline)
+                    .accessibilityLabel(L.t("對話中", "Talking"))
                     // Adaptive, so it stays legible at night.
                     .foregroundStyle(Palette.known)
                     .symbolEffect(.variableColor.iterative, isActive: !reduceMotion)
@@ -492,8 +474,8 @@ struct UseTodaysWordView: View {
             .opacity(live ? 0 : 1)
             .overlay {
                 if live {
-                    Label(L.t("例句先藏起來，說你自己的", "Example hidden: say your own"), systemImage: "eye.slash.fill")
-                        .font(.subheadline.weight(.semibold))
+                    Image(systemName: "eye.slash.fill")
+                        .font(.title3)
                         .foregroundStyle(Palette.secondaryLabel)
                         .transition(.opacity)
                 }
@@ -531,13 +513,11 @@ struct UseTodaysWordView: View {
             extra: { EmptyView() },
             hint: {
                 if live {
-                    Text(L.t("說吧，說完會自動停", "Go ahead; it stops when you're done"))
+                    Text(L.t("請說…", "Go ahead…"))
                 } else if listener.state == .finishing {
                     HStack(spacing: 6) { ProgressView(); Text(L.t("聽聽看你說了什麼…", "Listening back…")) }
-                } else if listener.hasRecording {
-                    Text(L.t("按一下再說一次", "Tap to say it again"))
-                } else if let word {
-                    Text(L.t("按一下，用 \(word.word) 說一句話", "Tap, then say a sentence with \(word.word)"))
+                } else {
+                    Text(" ").accessibilityHidden(true)
                 }
             },
             corner: { EmptyView() }
@@ -561,13 +541,10 @@ struct UseTodaysWordView: View {
                         .font(.subheadline)
                         .foregroundStyle(Palette.known)
                 }
-                if verdict.counts, let word {
+                if verdict.counts, let word, model.wordUseCounts(word.id) {
                     // Saying it is the strongest recall: it counts as a review
-                    // when one is due (or the word was shaky); a word just
-                    // learned keeps its wait, and the line says that instead.
-                    Label(model.wordUseCounts(word.id)
-                          ? L.t("說得出來才是真的會，這次算你複習一次。", "Saying it is knowing it: that counts as a review.")
-                          : L.t("說得出來，這個字就更牢了。", "Said it: that word is sticking."),
+                    // when one is due (or the word was shaky).
+                    Label(L.t("算你複習一次", "Counts as a review"),
                           systemImage: "arrow.up.circle.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.known)

@@ -300,7 +300,7 @@ struct ShadowStepView: View {
                           enabled: ready, countdown: advancing ? countdown : nil) { finish() },
             onMic: {
                 hold()
-                if live { listener.stop() } else { sayAgain() }
+                if live { listener.stop() } else { model.noteHintLearned(.repeatKey); sayAgain() }
             },
             extra: { EmptyView() },
             hint: { keyHint },
@@ -320,12 +320,11 @@ struct ShadowStepView: View {
     // MARK: The sentence
 
     /// The other person's line, on the left like a chat message, beside their
-    /// face and with who says it in small type. Tapping it shows the translation.
+    /// face. Tapping it shows the translation.
     private var partnerBubble: some View {
         HStack(alignment: .top, spacing: 8) {
             RoleAvatar(name: partner.role)
             VStack(alignment: .leading, spacing: 4) {
-                Text(partner.role).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(partner.line).font(.title3.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("shadow-partner-line")
@@ -403,7 +402,7 @@ struct ShadowStepView: View {
     /// it hops every few seconds inside a ring that ripples out. Until the
     /// learner has opened a translation once, 翻譯 is written under it too.
     private var translationKeyCalls: Bool { !showsTranslation && !AppRuntime.uiTesting }
-    private var translationKeyLabelled: Bool { translationKeyCalls && !model.translationKeyLearned }
+    private var translationKeyLabelled: Bool { translationKeyCalls && !model.hintLearned(.translation) }
 
     @ViewBuilder
     private var translateKey: some View {
@@ -475,7 +474,7 @@ struct ShadowStepView: View {
         hold()
         guard !translation.isEmpty || !partner.gloss.isEmpty else { return }
         withAnimation(reduceMotion ? nil : Motion.reveal) { showsTranslation.toggle() }
-        if showsTranslation { model.noteTranslationKeyUsed() }
+        if showsTranslation { model.noteHintLearned(.translation) }
     }
 
     private var sentenceCard: some View {
@@ -580,23 +579,18 @@ struct ShadowStepView: View {
         Group {
                 if live {
                     Text(!retryFocus.isEmpty
-                         ? L.t("注意「\(retryFocus.prefix(3).joined(separator: "、"))」，說完會自動停", "Mind \(retryFocus.prefix(3).joined(separator: ", ")); it stops when you're done")
-                         : listener.text.isEmpty && !listener.heardVoice ? L.t("請說…", "Go ahead…")
-                         : L.t("繼續說，說完會自動停", "Keep going; it stops when you're done"))
+                         ? L.t("注意「\(retryFocus.prefix(3).joined(separator: "、"))」", "Mind \(retryFocus.prefix(3).joined(separator: ", "))")
+                         : listener.text.isEmpty && !listener.heardVoice ? L.t("請說…", "Go ahead…") : " ")
                 } else if listener.state == .finishing {
                     HStack(spacing: 6) { ProgressView(); Text(L.t("聽聽看你說了什麼…", "Listening back…")) }
-                } else if advancing {
-                    Text(L.t("說得好！馬上接下去", "Nice. On to the next"))
                 } else if retrying {
                     Text(L.t("馬上再聽你念一次…", "Listening again in a moment…"))
                 } else if restingAfterMisses {
                     Text(L.t("聽一次慢的，準備好再按", "Hear it slowly, then tap when ready"))
                 } else if uncheckable, listener.hasRecording {
                     Text(L.t("這支手機無法比對，聽聽自己的錄音", "This iPhone can't check it. Play it back"))
-                } else if tried {
-                    Text(L.t("按一下再說一次", "Tap to say it again"))
-                } else if earlier.isEmpty {
-                    // Once a line of the role-play has been said, the key explains itself.
+                } else if !tried, !model.hintLearned(.repeatKey) {
+                    // Once it has been used, the key explains itself.
                     Text(L.t("聽完後，按一下跟著說", "Listen, then tap and say it"))
                 } else {
                     // Keeps the line's room, so the page does not jump when it fills.

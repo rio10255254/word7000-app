@@ -67,7 +67,6 @@ struct LearningPathView: View {
             WarmAction(title: L.t("考考看", "Quiz"), icon: "checklist",
                        identifier: "path-review-quiz") { scoped(index, .quickExam) },
             WarmAction(title: L.t("開放式問答", "Open questions"), icon: "mic.fill",
-                       detail: L.t("用這一章的字回答", "Answer with this chapter's words"),
                        identifier: "path-review-speaking") {
                 model.settings.speakingWordsTab = true
                 scoped(index, .speaking)
@@ -110,10 +109,13 @@ struct LearningPathView: View {
                     .foregroundStyle(cream)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(L.t("一章一章往下讀；這一章會了八成，下一章就打開。", "One chapter at a time: know four in five of its words and the next one opens."))
-                    .font(.footnote)
-                    .foregroundStyle(cream.opacity(0.85))
-                    .fixedSize(horizontal: false, vertical: true)
+                // The rule, for someone who has not started; the locks show it after.
+                if mastered == 0 {
+                    Text(L.t("會了八成，下一章就打開。", "Know four in five and the next one opens."))
+                        .font(.footnote)
+                        .foregroundStyle(cream.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -189,6 +191,7 @@ struct LearningPathView: View {
                 Image(systemName: badgeIcon(stop))
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(stop == .locked ? Palette.secondaryLabel : .white)
+                    .accessibilityLabel(current ? "" : status(stop))
             }
             .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 6) {
@@ -196,17 +199,24 @@ struct LearningPathView: View {
                     Text(L.t("第 \(index + 1) 章", "Chapter \(index + 1)"))
                         .font(.display(.headline, weight: .bold))
                         .foregroundStyle(Palette.ink)
-                    Text(status(stop))
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(current ? Self.olive : Palette.secondaryLabel)
+                    // The badge says read, skipped or locked; only the one to go on with is named.
+                    if current {
+                        Text(status(stop))
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(Self.olive)
+                    }
+                    Spacer(minLength: 4)
+                    Text("\(chapter.mastered)/\(chapter.total)")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.secondaryLabel)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .accessibilityLabel(L.t("已會 \(chapter.mastered) / \(chapter.total) 個字", "\(chapter.mastered) of \(chapter.total) known"))
                 }
                 ProgressView(value: chapter.fraction)
                     .tint(stop == .read ? Palette.known : Self.olive)
                     .animation(reduceMotion ? nil : Motion.fill, value: chapter.fraction)
-                Text(L.t("已會 \(chapter.mastered) / \(chapter.total) 個字", "\(chapter.mastered) of \(chapter.total) known"))
-                    .font(.caption)
-                    .foregroundStyle(Palette.secondaryLabel)
-                    .monospacedDigit()
+                    .accessibilityHidden(true)
             }
             Spacer(minLength: 4)
             if stop != .locked {

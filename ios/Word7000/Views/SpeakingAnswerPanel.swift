@@ -41,7 +41,6 @@ struct SpeakingAnswerPanel: View {
     @State private var reflection: SpeakingReflection?
     @State private var followUpQuestion: String?
     @State private var followUpTranslation: String?
-    @State private var showsPrivacy = false
     @State private var checkAfterSubscribing = false
     @State private var paywall: PaywallReason?
 
@@ -123,26 +122,16 @@ struct SpeakingAnswerPanel: View {
                     .id(Self.feedbackAnchor)
                 followUpOffer(feedback)
             }
-            if showsPrivacy {
-                Text(privacyNote)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("coach-privacy")
-            }
         }
         .animation(reduceMotion ? nil : Motion.reveal, value: showsPad)
         .animation(reduceMotion ? nil : Motion.reveal, value: session.feedback != nil)
         .animation(reduceMotion ? nil : Motion.reveal, value: live)
         .onAppear {
             provider.refreshAvailability()
-            // Where recordings and answers go, said once rather than on every question.
-            if model.settings.coachPrivacySeen != true { showsPrivacy = true }
         }
         .onDisappear {
-            if showsPrivacy { model.settings.coachPrivacySeen = true }
+            // Corrected or moved on from once: the next take needs no telling.
+            if needsTranscriptReview, hasText { model.noteHintLearned(.fixTranscript) }
             pendingSubmission = false
             session.cancel()
         }
@@ -524,7 +513,7 @@ struct SpeakingAnswerPanel: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("coach-fixes")
         }
-        if needsTranscriptReview, hasText {
+        if needsTranscriptReview, hasText, !model.hintLearned(.fixTranscript) {
             Text(L.t("聽錯的字可以直接點上面的文字修改。", "Misheard a word? Tap the text above to fix it."))
                 .font(.footnote).foregroundStyle(.secondary)
         }
@@ -570,14 +559,8 @@ struct SpeakingAnswerPanel: View {
                 .transition(.opacity)
             }
         } else if premiumUnlocksChecking {
-            if hasText, !answerFocused {
-                Text(premiumNote)
-                    .font(.caption).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .accessibilityIdentifier("coach-premium-note")
-            }
+            // The Check key is marked Premium and leads to what it does.
+            EmptyView()
         } else if hasText || recording.hasRecording {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .top) {
@@ -610,15 +593,6 @@ struct SpeakingAnswerPanel: View {
     private var premiumUnlocksChecking: Bool {
         provider.availability != .paused && !plus.subscribed
             && IntelligenceSettings.shared.coachAllowed && IntelligenceSettings.shared.cloudOffered
-    }
-
-    private var premiumNote: String {
-        if session.feedback != nil {
-            return L.t("免費的一次用完了。訂閱 Premium，每一句都能請傻貓批改、追問。",
-                       "That was your free check. With Premium, Silly Cat checks every answer and asks a follow-up.")
-        }
-        return L.t("訂閱 Premium，傻貓幫你改錯、改得更自然，\n再追問一題。",
-            "With Premium, Silly Cat rewrites it more naturally, points out what to fix and asks a follow-up.")
     }
 
     private func submit() {
@@ -819,15 +793,6 @@ struct SpeakingAnswerPanel: View {
     }
 
     // MARK: Words
-
-    private var privacyNote: String {
-        if provider.usesOnline, IntelligenceSettings.shared.cloudConsent == true {
-            return L.t("錄音只留在手機。批改和對話只傳文字給 Claude 線上 AI，建議可能有誤。",
-                       "Recordings stay on your iPhone. Checking and the conversation send only text to Claude, an online AI; it can be wrong.")
-        }
-        return L.t("錄音和回答只留在手機，離開就刪除錄音。",
-                   "Recordings and answers stay on your iPhone; leaving deletes the recording.")
-    }
 
     private var unavailableIsSettled: Bool {
         provider.availability == .unsupported || (provider.availability == .paused && !IntelligenceSettings.shared.enabled)

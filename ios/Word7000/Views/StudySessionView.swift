@@ -270,13 +270,6 @@ struct StudySessionView: View {
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 CardStatusChip(status: progress.status)
-                // At accessibility text sizes the level would crowd the buttons.
-                if !word.group.isEmpty, !dynamicTypeSize.isAccessibilitySize {
-                    Text(L.levelName(word.group))
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
                 Spacer()
                 Button { model.toggleFavorite(word.id) } label: {
                     Image(systemName: progress.favorite ? "star.fill" : "star")
@@ -324,21 +317,6 @@ struct StudySessionView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollDisabled(phase == .dragging || committing)
-                .overlay(alignment: .bottom) {
-                    if !showsAnswer {
-                        Label {
-                            Text(L.tapToReveal)
-                        } icon: {
-                            Image(systemName: "hand.tap")
-                                .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
-                        }
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .padding(.bottom, 6)
-                            .transition(.opacity)
-                            .allowsHitTesting(false)
-                    }
-                }
             }
         }
         .padding(20)
@@ -599,12 +577,11 @@ struct WordAnswer: View {
             .entrance(0, distance: 8)
             if !face.examplePrimary.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(L.example).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        Spacer()
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(face.examplePrimary).lineSpacing(4)
+                        Spacer(minLength: 4)
                         SpeakButton(text: face.examplePrimary, language: face.speakLanguage)
                     }
-                    Text(face.examplePrimary).lineSpacing(4)
                     if !face.examplePinyin.isEmpty {
                         Text(face.examplePinyin).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -702,7 +679,7 @@ struct SessionSummary: View {
                 PlusUpsellCard(feature: .smartAI,
                                title: session.reviewIds.count == 1 ? L.t("這個字，讓傻貓講給你聽", "Let Silly Cat explain this word")
                                    : L.t("這 \(session.reviewIds.count) 個字，讓傻貓講給你聽", "Let Silly Cat explain these \(session.reviewIds.count) words"),
-                               detail: L.t("用法、例句、跟哪個字容易搞混，一個一個說清楚，下次就記得。", "Usage, examples and what they get mixed up with, one by one, so they stick."))
+                               detail: L.t("用法、例句、容易搞混的字", "Usage, examples, look-alikes"))
                     .entrance(4)
             }
             HStack(spacing: 10) {
@@ -714,9 +691,11 @@ struct SessionSummary: View {
                     .entrance(5)
             }
             .accessibilityElement(children: .contain)
-            Text(reachedGoal ? L.quizTodaysWordsHint : left == 0 ? L.sessionGoalDone : L.sessionGoalLeft(left))
-                .font(.subheadline.weight(.semibold))
-                .entrance(6)
+            if left > 0 {
+                Text(L.sessionGoalLeft(left))
+                    .font(.subheadline.weight(.semibold))
+                    .entrance(6)
+            }
             RoundEndActions(done: done, doneId: "study-done",
                             extra: reachedGoal ? quizTodaysWords : nil,
                             extraTitle: L.quizTodaysWords, extraId: "study-quiz-today",
@@ -909,8 +888,7 @@ struct GuestKeepCard: View {
     var body: some View {
         VStack(spacing: 10) {
             Label {
-                Text(L.t("訪客模式不會保存這 \(count) 個字的進度。用 Apple 登入，現在的進度就會留下來。",
-                         "As a guest, these \(count) words won't be kept. Sign in with Apple and today's progress stays."))
+                Text(L.t("這 \(count) 個字還沒保存。", "These \(count) words aren't saved."))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {

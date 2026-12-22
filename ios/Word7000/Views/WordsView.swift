@@ -87,10 +87,9 @@ struct WordsView: View {
                     .listRowSeparator(appStyle == .collage ? .hidden : .automatic)
                 }
             } header: {
-                HStack {
-                    // The bank's name is on its card just above; here only what is listed.
-                    Text(filter.status == .all ? L.t("全部", "All") : L.filterLabel(filter.status))
-                    Spacer()
+                // The bank's card above has its name and count; here only what
+                // a search or a filter found.
+                if filter.isActive || !query.isEmpty {
                     // Only the count animates; the 7000-row list itself updates without animation.
                     Text(L.bankWordCount(results.count))
                         .monospacedDigit()
@@ -615,14 +614,12 @@ struct WordDetailView: View {
                     }
                     .padding(.vertical, 4)
                     .entrance(1, distance: 10)
-                } header: {
-                    Text(L.meaning)
                 }
             }
             .listRowBackground(StyledRowBackground())
             if !face.examplePrimary.isEmpty {
                 Group {
-                    Section(L.example) {
+                    Section {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(face.examplePrimary)
                             if !face.examplePinyin.isEmpty {
@@ -647,7 +644,7 @@ struct WordDetailView: View {
                 AskAISection(word: word)
             }
             .listRowBackground(StyledRowBackground())
-            Section(L.t("學習進度", "Progress")) {
+            Section {
                 WordProgressCard(progress: progress, level: L.levelName(word.group))
             }
             .listRowBackground(StyledRowBackground(paper: .graph))
@@ -761,22 +758,25 @@ struct WordProgressCard: View {
             .accessibilityHidden(true)
             .onAppear { lit = filled }
             .onChange(of: filled) { _, value in lit = value }
-            Text(caption)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            if let caption {
+                Text(caption)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("word-progress")
     }
 
-    private var caption: String {
+    /// When it comes back; nothing for a new word, whose chip says it all.
+    private var caption: String? {
         guard progress.status != .new else {
-            return L.t("還沒學過", "Not studied yet")
+            return nil
         }
         guard let due = LearningEngine.reviewDueDate(progress),
               let dueDay = DayMath.dayNumber(due), let today = DayMath.dayNumber(DayMath.today()) else {
-            return L.statusLabel(progress.status)
+            return nil
         }
         let days = dueDay - today
         let when: String

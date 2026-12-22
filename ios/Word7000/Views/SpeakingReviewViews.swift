@@ -10,7 +10,6 @@ struct SpeakingReview: View {
     struct Line: Identifiable, Equatable {
         let id: Int
         let text: String
-        let gloss: String
         let mark: Mark
         /// The words (characters) that did not come across.
         var missed: [String] = []
@@ -24,6 +23,9 @@ struct SpeakingReview: View {
     var language: String
     /// Opens one line to say again; nil where there is no model to repeat.
     var onAgain: ((Int) -> Void)?
+
+    /// Open questions heard here: their sample answer is written out from then on.
+    @State private var heard: Set<Int> = []
 
     private var toPolish: Int { lines.filter { $0.mark != .said }.count }
 
@@ -47,6 +49,10 @@ struct SpeakingReview: View {
             }
         }
         .card(padding: 16)
+        .onChange(of: Speaker.shared.activeText) { _, text in
+            guard let text, let line = lines.first(where: { !$0.sample.isEmpty && $0.sample == text }) else { return }
+            withAnimation { _ = heard.insert(line.id) }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("speaking-review")
     }
@@ -61,23 +67,22 @@ struct SpeakingReview: View {
                 .accessibilityLabel(line.mark == .said ? L.t("說好了", "Said") : line.mark == .again ? L.t("可以再練", "To polish") : L.t("還沒說", "Not said yet"))
             VStack(alignment: .leading, spacing: 3) {
                 Text(line.text).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                if !line.gloss.isEmpty {
-                    Text(line.gloss).font(.subheadline).foregroundStyle(Palette.secondaryLabel)
-                }
                 if !line.missed.isEmpty {
                     Text(L.t("留意：\(line.missed.prefix(4).joined(separator: "、"))", "Mind: \(line.missed.prefix(4).joined(separator: ", "))"))
-                        .font(.footnote.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.review)
                 }
                 if !line.reply.isEmpty {
                     Text(L.t("你說：\(line.reply)", "You said: \(line.reply)"))
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(Palette.accent)
                 }
-                if !line.sample.isEmpty {
-                    Text(L.t("參考：\(line.sample)", "Sample: \(line.sample)"))
-                        .font(.footnote)
+                // The sample answer, once it has been played.
+                if !line.sample.isEmpty, heard.contains(line.id) {
+                    Text(line.sample)
+                        .font(.subheadline)
                         .foregroundStyle(Palette.secondaryLabel)
+                        .transition(.opacity)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

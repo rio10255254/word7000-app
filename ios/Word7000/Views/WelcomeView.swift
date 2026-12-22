@@ -428,10 +428,6 @@ struct WelcomeView: View {
                     .accessibilityIdentifier("welcome-exam-\(choice.rawValue)")
                 }
             }
-            Text(text("日期不對的話，之後在「我 → 我的學習計畫」改。", "Wrong date? Change it later in Me → My learning plan."))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
         }
     }
 
@@ -1089,20 +1085,15 @@ struct WelcomeView: View {
             Text(text("你的學習路線", "Your plan"))
                 .font(.display(.title3, weight: .heavy))
                 .foregroundStyle(Palette.ink)
-            planRow("book.fill", text("從第 \(plan.startChapter) 章開始", "Start at chapter \(plan.startChapter)"),
-                    text("太簡單的字直接跳過", "Words too easy for you are skipped"))
-            planRow("plus.circle.fill", text("每天 \(plan.wordsPerDay) 個字", "\(plan.wordsPerDay) words a day"),
-                    text("新字和該複習的字一起算", "New words and reviews together"))
+            planRow("book.fill", text("從第 \(plan.startChapter) 章開始", "Start at chapter \(plan.startChapter)"))
+            planRow("plus.circle.fill", text("每天 \(plan.wordsPerDay) 個字", "\(plan.wordsPerDay) words a day"))
             if mode == .english {
-                planRow("pencil.line", text("翻卡後拼 \(plan.spellChecks) 個、考 \(plan.examChecks) 題", "Then spell \(plan.spellChecks) and answer \(plan.examChecks)"),
-                        text("拼字穩了就少抽，退步了就多抽", "Fewer when spelling holds, more when it slips"))
+                planRow("pencil.line", text("翻卡後拼 \(plan.spellChecks) 個、考 \(plan.examChecks) 題", "Then spell \(plan.spellChecks) and answer \(plan.examChecks)"))
             }
             planRow(plan.lead == .speaking ? "mic.fill" : "rectangle.on.rectangle.angled",
-                    plan.lead == .speaking ? text("每天先練口說", "Speaking first each day") : text("單字先，口說後", "Words first, then speaking"),
-                    text("兩個每天都有", "Both, every day"))
+                    plan.lead == .speaking ? text("每天先練口說", "Speaking first each day") : text("單字先，口說後", "Words first, then speaking"))
             if let reach = plan.reachChapter, let exam, exam.date(after: Date()) != nil {
-                planRow("graduationcap.fill", text("\(exam.title)前讀到第 \(reach) 章", "Chapter \(reach) by the \(exam.title)"),
-                        text("照這個速度", "at this pace"))
+                planRow("graduationcap.fill", text("\(exam.title)前讀到第 \(reach) 章", "Chapter \(reach) by the \(exam.title)"))
                     .accessibilityIdentifier("welcome-plan-reach")
             }
         }
@@ -1113,16 +1104,13 @@ struct WelcomeView: View {
         .accessibilityIdentifier("welcome-plan")
     }
 
-    private func planRow(_ icon: String, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+    private func planRow(_ icon: String, _ title: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: icon)
                 .font(.headline)
                 .foregroundStyle(Palette.accent)
                 .frame(width: 28)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.headline).foregroundStyle(Palette.ink)
-                Text(detail).font(.footnote).foregroundStyle(.secondary)
-            }
+            Text(title).font(.headline).foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .combine)
     }

@@ -28,7 +28,8 @@ struct MeView: View {
                     ProfileCard(mastered: stats.mastered, reviewing: stats.review)
                         .listRowBackground(StyledRowBackground())
                 } footer: {
-                    if model.progress.streak > 0 {
+                    // Said only while the can is away; ready is how it should be.
+                    if model.progress.streak > 0, model.streakProtectionReadyOn != nil {
                         Label {
                             Text(streakProtectionText)
                         } icon: {
@@ -61,15 +62,6 @@ struct MeView: View {
                     .accessibilityIdentifier("me-history")
                 } header: {
                     Text(L.t("最近 \(weekCount) 週", "The last \(weekCount) weeks"))
-                } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(L.t("今年學了 \(ActivityCalendar.activeDays(inYearOf: model.today, analytics: model.progress.analytics)) 天",
-                                 "\(ActivityCalendar.activeDays(inYearOf: model.today, analytics: model.progress.analytics)) days this year"))
-                            .accessibilityIdentifier("me-year-days")
-                        if let accuracy = model.quizAccuracy {
-                            Text(L.quizAccuracy(accuracy.percent, correct: accuracy.correct, total: accuracy.total))
-                        }
-                    }
                 }
 
                 LevelEstimateSection()
@@ -124,9 +116,7 @@ struct MeView: View {
     }
 
     private var streakProtectionText: String {
-        guard let ready = model.streakProtectionReadyOn else {
-            return L.t("貓罐頭在你這：漏學 1 天也不會斷。", "You have a Cat Can: miss a day and your streak is safe.")
-        }
+        guard let ready = model.streakProtectionReadyOn else { return "" }
         let parts = ready.split(separator: "-").compactMap { Int($0) }
         let date = parts.count == 3 ? "\(parts[1])/\(parts[2])" : ready
         return L.t("貓罐頭 \(date) 回來", "Your Cat Can is back on \(date)")
@@ -199,13 +189,6 @@ private struct LevelTrack: View {
                         .frame(height: 8)
                 }
             }
-            HStack {
-                Text(L.level(1))
-                Spacer()
-                Text(L.level(top))
-            }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L.t("程度約\(L.level(max(1, ability / 2)))，新字多來自\(L.levelRange(favoured.lowerBound, favoured.upperBound))",
@@ -279,8 +262,6 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settings-home-speaking")
                 } header: {
                     Text(L.t("學習", "Learning"))
-                } footer: {
-                    Text(L.dailyTargetText)
                 }
     
                 Section {
@@ -305,8 +286,6 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text(L.t("提醒", "Reminders"))
-                } footer: {
-                    Text(L.reminderText)
                 }
     
                 Section {
@@ -379,14 +358,8 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text(L.t("版面", "Layout"))
-                } footer: {
-                    Text(model.classicLayout
-                         ? L.t("經典模式：首頁是練習磚塊，想練什麼自己挑；「語言學習」分頁照章節一章一章走。關掉拼字練習，翻卡後就不會再拼字。",
-                               "Classic: Today has the practice tiles to pick from, and Language learning goes through the chapters in order. With writing off, no writing follows the cards.")
-                         : L.t("懶人模式：每天幫你排好一條路，翻卡、寫字、考考看、口說照著走。換模式不會影響進度。",
-                               "Easy mode: each day is laid out for you, cards, writing, quiz and speaking in order. Switching keeps your progress."))
                 }
-    
+
                 // Premium's subscription, for those paying: out of the
                 // profile card, where a big button took the eye every day.
                 if plus.subscribed {
@@ -599,17 +572,20 @@ private struct ProfileCard: View {
                     .fixedSize()
                     .layoutPriority(1)
             }
-            // The symbol on the first line, not centred beside two lines.
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Image(systemName: syncSymbol)
-                    .contentTransition(.symbolEffect(.replace))
-                Text(account.message)
-                    .lineLimit(2)
-                    .contentTransition(.opacity)
+            // Where progress is kept: said when something is wrong with it, or
+            // it is a guest's; synced is how it should be.
+            if account.needsAttention {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Image(systemName: syncSymbol)
+                        .contentTransition(.symbolEffect(.replace))
+                    Text(account.message)
+                        .lineLimit(2)
+                        .contentTransition(.opacity)
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .animation(reduceMotion ? nil : Motion.reveal, value: syncSymbol)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .animation(reduceMotion ? nil : Motion.reveal, value: syncSymbol)
         }
     }
 
@@ -830,8 +806,7 @@ struct ActivityCalendarView: View {
     struct Cell: Equatable { var week: Int; var day: Int }
 
     private let gap: CGFloat = 3
-    private let labelWidth: CGFloat = 16
-    private let monthHeight: CGFloat = 13
+    private let monthHeight: CGFloat = 15
     /// Each day is short and wide: the weeks fill the width, the seven
     /// rows stay flat.
     private let rowHeight: CGFloat = 12
@@ -840,9 +815,9 @@ struct ActivityCalendarView: View {
     /// columns stretched across the card.
     private var side: CGFloat {
         let count = CGFloat(max(1, weeks.count))
-        return min(44, max(6, (width - labelWidth - gap * (count + 1)) / count))
+        return min(44, max(6, (width - gap * (count - 1)) / count))
     }
-    private var gridWidth: CGFloat { labelWidth + gap + CGFloat(weeks.count) * (side + gap) - gap }
+    private var gridWidth: CGFloat { CGFloat(weeks.count) * (side + gap) - gap }
 
     var body: some View {
         let active = weeks.joined().compactMap { $0 }.filter { $0 > 0 }.count
@@ -852,7 +827,6 @@ struct ActivityCalendarView: View {
                 .accessibilityLabel(L.t("最近 \(weeks.count) 週學了 \(active) 天", "\(active) days in the last \(weeks.count) weeks"))
                 .accessibilityIdentifier("me-calendar")
                 .overlay(alignment: .topLeading) { tooltip }
-            legend
         }
         .background {
             GeometryReader { proxy in
@@ -867,24 +841,15 @@ struct ActivityCalendarView: View {
     private var grid: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: gap) {
-                Color.clear.frame(width: labelWidth, height: monthHeight)
                 ForEach(weeks.indices, id: \.self) { week in
                     Text(monthLabel(week) ?? "")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(Palette.secondaryLabel)
                         .fixedSize()
                         .frame(width: side, height: monthHeight, alignment: .leading)
                 }
             }
             HStack(alignment: .top, spacing: gap) {
-                VStack(spacing: gap) {
-                    ForEach(0..<7, id: \.self) { day in
-                        Text(day % 2 == 0 && day < 6 ? weekdayInitial(day) : "")
-                            .font(.system(size: 8, weight: .semibold))
-                            .foregroundStyle(Palette.tertiaryLabel)
-                            .frame(width: labelWidth, height: rowHeight, alignment: .leading)
-                    }
-                }
                 ForEach(Array(weeks.enumerated()), id: \.offset) { week, days in
                     VStack(spacing: gap) {
                         ForEach(Array(days.enumerated()), id: \.offset) { day, actions in
@@ -917,7 +882,7 @@ struct ActivityCalendarView: View {
     @ViewBuilder private var tooltip: some View {
         if let selected, weeks.indices.contains(selected.week), weeks[selected.week].indices.contains(selected.day),
            let actions = weeks[selected.week][selected.day] {
-            let x = labelWidth + gap + CGFloat(selected.week) * (side + gap) + side / 2
+            let x = CGFloat(selected.week) * (side + gap) + side / 2
             let top = monthHeight + 2 + CGFloat(selected.day) * (rowHeight + gap)
             let y = selected.day >= 3 ? top - 22 : top + rowHeight + 22
             VStack(spacing: 1) {
@@ -936,21 +901,6 @@ struct ActivityCalendarView: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("me-calendar-detail")
         }
-    }
-
-    private var legend: some View {
-        HStack(spacing: 3) {
-            Text(L.t("點一格看那天", "Tap a day"))
-                .font(.caption2)
-                .foregroundStyle(Palette.secondaryLabel)
-            Spacer(minLength: 8)
-            Text(L.t("少", "Less")).font(.caption2).foregroundStyle(Palette.secondaryLabel)
-            ForEach([0, 1, 10, 25, 50], id: \.self) { actions in
-                RoundedRectangle(cornerRadius: 2, style: .continuous).fill(color(actions)).frame(width: 9, height: 9)
-            }
-            Text(L.t("多", "More")).font(.caption2).foregroundStyle(Palette.secondaryLabel)
-        }
-        .accessibilityHidden(true)
     }
 
     // MARK: Dates
@@ -977,11 +927,6 @@ struct ActivityCalendarView: View {
             : date(week - 1, 0)?.month != month
         guard starts, (1...12).contains(month) else { return nil }
         return L.t("\(month)月", Self.englishMonths[month - 1])
-    }
-
-    /// One letter beside the rows, so it fits the narrow column in English too.
-    private func weekdayInitial(_ day: Int) -> String {
-        L.t(["一", "二", "三", "四", "五", "六", "日"][day], ["M", "T", "W", "T", "F", "S", "S"][day])
     }
 
     private func weekdayName(_ day: Int) -> String {

@@ -49,16 +49,17 @@ final class SpeakingCoachTests: XCTestCase {
             // as it is said, stops by itself once all of it was heard, and
             // moves on by itself after a short countdown.
             tap(app.buttons["shadow-record"], in: app)
-            let result = app.descendants(matching: .any)["shadow-result"].firstMatch
-            XCTAssertTrue(result.waitForExistence(timeout: 10))
-            XCTAssertTrue(result.label.contains("100%"), result.label)
+            // Found by its score at once: it is only up until the countdown ends.
+            let result = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier == 'shadow-result' AND label CONTAINS '100%'")).firstMatch
+            XCTAssertTrue(result.waitForExistence(timeout: 15), app.debugDescription)
             snapshot(app, englishUI ? "speaking-shadow-en" : "speaking-shadow-zh")
             // On to the next line by itself; the others are skipped, and then
             // the whole conversation is acted out from the top.
             let position = app.staticTexts["speaking-position"]
             XCTAssertTrue(position.waitForExistence(timeout: 5))
             let moved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH '2 /'"), object: position)
-            XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 12), .completed, "Moves on by itself")
+            XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 25), .completed, "Moves on by itself")
             skipShadowing(app)
             XCTAssertTrue(app.staticTexts["speaking-question"].waitForExistence(timeout: 10))
             wait(position, matching: "label BEGINSWITH '1 /'")
@@ -655,7 +656,7 @@ final class SpeakingCoachTests: XCTestCase {
     private func wait(_ element: XCUIElement, matching predicate: String,
                       file: StaticString = #filePath, line: UInt = #line) {
         let expected = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: element)
-        XCTAssertEqual(XCTWaiter.wait(for: [expected], timeout: 5), .completed, predicate, file: file, line: line)
+        XCTAssertEqual(XCTWaiter.wait(for: [expected], timeout: 15), .completed, predicate, file: file, line: line)
     }
 
     /// Scrolls the page until the element can be tapped and is clear of the

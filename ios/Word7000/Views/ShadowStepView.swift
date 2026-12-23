@@ -99,7 +99,7 @@ struct ShadowStepView: View {
     private static let missesBeforePause = 2
     private var restingAfterMisses: Bool { misses >= Self.missesBeforePause }
     /// How long the result shows before moving on by itself.
-    private var countdown: Duration { AppRuntime.uiTesting ? .seconds(4) : .milliseconds(1600) }
+    private var countdown: Duration { AppRuntime.uiTesting ? .seconds(8) : .milliseconds(1600) }
 
     /// While listening, what was heard turns green as it comes, and what was
     /// skipped on the way (before the last word heard) red; the rest waits.

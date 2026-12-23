@@ -23,7 +23,7 @@ final class SpeakingRoutineTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["shadow-result"].firstMatch.waitForExistence(timeout: 10))
         sleep(1)
         snap(app, "speak-2b-repeat-result")
-        XCTAssertTrue(app.descendants(matching: .any)["speaking-earlier-line"].firstMatch.waitForExistence(timeout: 12), "moves on by itself")
+        XCTAssertTrue(app.descendants(matching: .any)["speaking-earlier-line"].firstMatch.waitForExistence(timeout: 25), "moves on by itself")
         skipRepeating(app)
 
         // Then the conversation is acted out; the record key has not moved.

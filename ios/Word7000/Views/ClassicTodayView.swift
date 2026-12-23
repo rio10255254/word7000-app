@@ -297,7 +297,7 @@ struct ClassicTodayView: View {
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(Self.cream)
                 .contentTransition(.opacity)
-            Text(model.routineHeroLine ?? L.todayPlan(due: plan.review, fresh: plan.fresh))
+            planLine(model.routineHeroLine ?? L.todayPlan(due: plan.review, fresh: plan.fresh))
                 .font(m.compact ? .subheadline : .title3)
                 .foregroundStyle(Self.cream.opacity(0.92))
             // The flame and its days, written on the card: a frame around
@@ -353,7 +353,7 @@ struct ClassicTodayView: View {
             }
         }
         .padding(m.heroPadding)
-        .background { HeroBackground(tone: model.goalDone ? .done : .words) }
+        .background { HeroBackground(tone: model.goalDone ? .done : .words, loops: false) }
         .background {
             GeometryReader { proxy in
                 Color.clear
@@ -376,6 +376,17 @@ struct ClassicTodayView: View {
         }
         .padding(.top, m.heroTop)
         .animation(reduceMotion ? nil : Motion.reveal, value: model.goalDone)
+    }
+
+    /// Reviews and new words on one line, or one under the other: never
+    /// broken in the middle of a count.
+    private func planLine(_ line: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(line).lineLimit(1)
+            Text(line.replacingOccurrences(of: " · ", with: "\n"))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(line)
     }
 
     /// Nothing left in the range studied, and no checks waiting either.

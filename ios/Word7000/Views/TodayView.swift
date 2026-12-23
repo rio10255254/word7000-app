@@ -1070,6 +1070,7 @@ struct StrollingCompanion: View {
 /// No shadow: the overlapping papers give the depth.
 private struct CollageHeroBackground: View {
     var tone: HeroTone
+    var loops = true
 
     var body: some View {
         let colors: [Color] = switch tone {
@@ -1088,11 +1089,13 @@ private struct CollageHeroBackground: View {
                 .overlay { PaperGrain(opacity: 1).blendMode(.overlay) }
                 .overlay(alignment: .bottomLeading) { Halftone(color: .black.opacity(0.18)).frame(width: 110, height: 60) }
                 .overlay(alignment: .topTrailing) {
-                    InkLoops(count: 3)
-                        .stroke(Color(red: 1, green: 0.94, blue: 0.86).opacity(0.55), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-                        .frame(width: 70, height: 16)
-                        .padding(.top, 14)
-                        .padding(.trailing, 18)
+                    if loops {
+                        InkLoops(count: 3)
+                            .stroke(Color(red: 1, green: 0.94, blue: 0.86).opacity(0.55), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                            .frame(width: 70, height: 16)
+                            .padding(.top, 14)
+                            .padding(.trailing, 18)
+                    }
                 }
                 .clipShape(TornEdgeShape(edges: [.bottom], depth: 5, seed: 3))
             TapeStrip(width: 62, angle: -7)
@@ -1115,11 +1118,13 @@ struct HeroBackground: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.appStyle) private var appStyle
     var tone: HeroTone
+    /// The ink loops in the corner: off where the card's title reaches them.
+    var loops = true
 
     @ViewBuilder
     var body: some View {
         if appStyle == .collage {
-            CollageHeroBackground(tone: tone)
+            CollageHeroBackground(tone: tone, loops: loops)
         } else {
             leather
         }

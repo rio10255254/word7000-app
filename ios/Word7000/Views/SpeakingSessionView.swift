@@ -677,8 +677,9 @@ struct SpeakingSessionView: View {
                             pinyin: model.studyMode == .chinese ? ChineseDisplay.readablePinyin(ChineseDisplay.sentencePinyin(card.question)) : "",
                             translation: card.questionGloss,
                             language: speakLanguage,
-                            showsHint: !translationTried,
-                            onTranslate: { translationTried = true }
+                            // One thing at a time: the record key is shown first.
+                            showsHint: !translationTried && model.hintLearned(.answerKey),
+                            onTranslate: { translationTried = true; model.noteHintLearned(.translation) }
                         )
                         .id("question-\(index)")
                         // What to answer, from the cat: in a word, and a word to use.
@@ -1291,7 +1292,7 @@ private struct PromptArrival: ViewModifier {
 
 /// The question, which turns over into the learner's own language when
 /// tapped (and back on a second tap). Until the learner has tried it once in
-/// a practice, a small tapping hand under the question shows how.
+/// a practice, and once the record key has been used, a small tapping hand under the question shows how.
 private struct TranslatableQuestion: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

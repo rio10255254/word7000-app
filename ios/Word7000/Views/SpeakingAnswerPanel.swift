@@ -314,7 +314,7 @@ struct SpeakingAnswerPanel: View {
                     // Misheard: the words can be put right. It nods until used once.
                     Button { answerFocused = true } label: {
                         Image(systemName: "pencil")
-                            .font(.headline)
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(Palette.accent)
                             .symbolEffect(.bounce, options: .repeat(3), value: pencilNod)
                             .frame(width: 44, height: 44)

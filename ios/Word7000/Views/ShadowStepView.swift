@@ -402,7 +402,10 @@ struct ShadowStepView: View {
     /// While the translation is hidden, the key keeps calling for attention:
     /// it hops every few seconds inside a ring that ripples out. Until the
     /// learner has opened a translation once, 翻譯 is written under it too.
-    private var translationKeyCalls: Bool { !showsTranslation && !AppRuntime.uiTesting }
+    /// Only while the hand is on the record key, the first time, does it wait.
+    private var translationKeyCalls: Bool {
+        !showsTranslation && !AppRuntime.uiTesting && model.hintLearned(.repeatKey)
+    }
     private var translationKeyLabelled: Bool { translationKeyCalls && !model.hintLearned(.translation) }
 
     @ViewBuilder
@@ -425,7 +428,7 @@ struct ShadowStepView: View {
             }
             .buttonStyle(.borderless)
             .task(id: "\(sentence)-\(translationKeyCalls)") {
-                guard !showsTranslation, !AppRuntime.uiTesting else { return }
+                guard translationKeyCalls else { return }
                 // A nod as the line comes in, then again every few seconds
                 // while the translation is hidden.
                 try? await Task.sleep(for: .milliseconds(900))

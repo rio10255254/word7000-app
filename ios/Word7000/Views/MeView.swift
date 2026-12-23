@@ -919,7 +919,7 @@ struct ActivityCalendarView: View {
             let left = CGFloat(demo.week) * (side + gap)
             let y = monthHeight + 2 + CGFloat(demo.day) * (rowHeight + gap) + rowHeight / 2
             TapHand(pressed: demoPressed, size: 22, label: L.t("點一格看那天", "Tap a day"))
-                .position(x: demo.week == 0 ? left + side + 12 : left - 8, y: y + 6)
+                .position(x: demo.week == 0 ? left + side + 12 : left - 8, y: y + (demo.day >= 3 ? 6 : -5))
                 .transition(.opacity)
         }
     }

@@ -279,6 +279,7 @@ struct RoutineSpellView: View {
         .safeAreaInset(edge: .top, spacing: 12) {
             RoutineStepStrip(routine: model.activeRoutine ?? routine)
                 .padding(.top, 4)
+                .background { PaperBarBackground(edge: .top, fade: 10) }
         }
         // The answer is written in the sentence's gap; the keys and what was
         // wrong sit right above the keyboard, so they are never pushed under it.
@@ -494,6 +495,7 @@ struct RoutineExamView: View {
         .safeAreaInset(edge: .top, spacing: 12) {
             RoutineStepStrip(routine: model.activeRoutine ?? routine)
                 .padding(.top, 4)
+                .background { PaperBarBackground(edge: .top, fade: 10) }
         }
         .safeAreaInset(edge: .bottom) {
             if chosen != nil {

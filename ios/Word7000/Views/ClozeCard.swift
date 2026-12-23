@@ -59,25 +59,10 @@ struct ClozeCard: View {
         let shape = RoundedRectangle(cornerRadius: appStyle == .collage ? 0 : Metrics.wordCardRadius, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
-                if secondLook || (attempt.solved && comeBack != nil) {
-                    HStack(spacing: 8) {
-                        if secondLook {
-                            Label(L.t("再考一次", "Once more"), systemImage: "arrow.counterclockwise")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Palette.review)
-                        }
-                        Spacer(minLength: 0)
-                        if attempt.solved, let comeBack {
-                            Text(comeBack)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(Palette.known)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 5)
-                                .background(Palette.known.opacity(0.16), in: Capsule())
-                                .popIn(delay: 0.15)
-                                .accessibilityIdentifier("cloze-comes-back")
-                        }
-                    }
+                if secondLook {
+                    Label(L.t("再考一次", "Once more"), systemImage: "arrow.counterclockwise")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.review)
                 }
                 (chinese ? englishPrompt : chineseSentence)
                     .font(.title2.weight(.medium))
@@ -117,8 +102,24 @@ struct ClozeCard: View {
         .overlay(alignment: .topLeading) {
             if attempt.solved {
                 // Ticked in the margin, as a teacher marks a page.
-                PenMark(right: true, size: 44)
-                    .offset(x: -4, y: -16)
+                PenMark(right: true, size: 40)
+                    .offset(x: 2, y: -12)
+            }
+        }
+        // A tab on the card's edge: a line of its own made the card taller
+        // just as it was solved, and pushed the cat under the bar above.
+        .overlay(alignment: .topTrailing) {
+            if attempt.solved, let comeBack {
+                Text(comeBack)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Palette.known, in: RoundedRectangle(cornerRadius: appStyle == .collage ? 3 : 14, style: .continuous))
+                    .rotationEffect(.degrees(appStyle == .collage ? 2 : 0))
+                    .popIn(delay: 0.15)
+                    .offset(x: -14, y: -13)
+                    .accessibilityIdentifier("cloze-comes-back")
             }
         }
         .animation(reduceMotion ? nil : Motion.reveal, value: attempt.solved)

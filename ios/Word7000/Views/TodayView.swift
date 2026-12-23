@@ -315,7 +315,7 @@ struct TodayView: View {
             mainButton(roomy: roomy)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 18)
+        .padding(.top, roomy ? 30 : 20)
         .padding(.bottom, 22)
         .frame(maxWidth: .infinity)
         .background { HeroBackground(tone: tone) }

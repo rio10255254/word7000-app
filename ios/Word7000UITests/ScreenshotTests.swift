@@ -331,7 +331,8 @@ final class ScreenshotTests: XCTestCase {
         let closeReady = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             closeQuiz.exists && closeQuiz.isHittable && closeQuiz.frame.maxX < app.frame.midX
         }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [closeReady], timeout: 5), .completed)
+        // One look at the key takes seconds on a busy test machine.
+        XCTAssertEqual(XCTWaiter.wait(for: [closeReady], timeout: 20), .completed)
         closeQuiz.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let quizGone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: closeQuiz)
         XCTAssertEqual(XCTWaiter.wait(for: [quizGone], timeout: 5), .completed)

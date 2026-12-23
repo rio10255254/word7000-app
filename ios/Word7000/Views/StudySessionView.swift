@@ -309,10 +309,14 @@ struct StudySessionView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .overlay(alignment: .bottom) {
-                            if tapHint, !showsAnswer, phase == .idle {
-                                CardTapHint(answer: face.answer, pressed: tapHintPressed)
-                                    .alignmentGuide(.bottom) { $0[.top] - 14 }
-                                    .transition(.opacity)
+                            // Hangs from the bottom of the word, without moving it.
+                            Color.clear.frame(height: 0).overlay(alignment: .top) {
+                                if tapHint, !showsAnswer, phase == .idle {
+                                    CardTapHint(answer: face.answer, pressed: tapHintPressed)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                        .padding(.top, 28)
+                                        .transition(.opacity)
+                                }
                             }
                         }
                         .padding(.top, showsAnswer ? 18 : 0)

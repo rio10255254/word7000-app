@@ -69,6 +69,8 @@ final class ExperienceTests: XCTestCase {
         waitForReadyCard(app)
         let hand = app.images["點卡片看答案"].firstMatch
         XCTAssertTrue(hand.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertGreaterThan(hand.frame.minY, app.staticTexts["study-pinyin-text"].frame.maxY,
+                             "the hand is under the word, not on its pronunciation")
         snapshot(app, "card-tap-hint")
         app.scrollViews["study-card"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()
         XCTAssertTrue(app.buttons["study-grade-known"].waitForExistence(timeout: 5))

@@ -168,8 +168,6 @@ extension Motion {
     /// A card turning over, front to back. Slowed down for a UI test that
     /// photographs it on the way.
     static let turn = Animation.smooth(duration: AppRuntime.slowTurn ? 8 : 0.44)
-    /// A card slipping back under the pile.
-    static let tuck = Animation.smooth(duration: AppRuntime.slowTurn ? 4 : 0.5)
 }
 
 /// A card with two sides that turns about its upright middle. The side shown

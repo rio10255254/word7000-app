@@ -44,9 +44,6 @@ struct StudySessionView: View {
     /// through, until the learner has tapped a card once (or it has been shown
     /// on five cards).
     @State private var lift: CGFloat = 0
-    /// Counts cards put back to come round again in this set, each slipping
-    /// under the pile as it goes.
-    @State private var tucked = 0
 
     private enum CardPhase { case idle, dragging, leaving, arriving }
     private var committing: Bool { phase == .leaving || phase == .arriving }
@@ -261,9 +258,6 @@ struct StudySessionView: View {
     /// The next card peeking out from under this one, rising toward the top
     /// as it is swiped away, and more sheets under it while there are many.
     @ViewBuilder private func pile(left: Int) -> some View {
-        if left > 1, tucked > 0 {
-            TuckedCard(width: cardWidth).id(tucked).accessibilityHidden(true)
-        }
         if left > 9 { sheet(.sage, tilt: -2.6, inset: 0.9, drop: 15, fade: 0.3) }
         if left > 4 { sheet(.ivory, tilt: -1.4, inset: 0.93, drop: 12, fade: 0.4) }
         if left > 1 {
@@ -560,11 +554,8 @@ struct StudySessionView: View {
                 lift = 0
                 model.gradeCurrentCard(grade, expectedWordId: wordId)
             }
-            // It comes round again in this set: seen going back under the pile.
-            if !reduceMotion, comesAgain(wordId) {
-                comeBack = nil
-                tucked += 1
-            } else if let text = comeBackText(wordId), model.studySession?.isComplete != true {
+            // When it comes back: the schedule made visible, as Anki prints it on its keys.
+            if let text = comeBackText(wordId), model.studySession?.isComplete != true {
                 withAnimation(reduceMotion ? nil : Motion.pop) { comeBack = (text, grade == .known) }
                 comeBackTick += 1
             }
@@ -572,15 +563,9 @@ struct StudySessionView: View {
         }
     }
 
-    private func comesAgain(_ wordId: String) -> Bool {
-        guard let session = model.studySession else { return false }
-        return session.cardIds.dropFirst(session.index).contains(wordId)
-    }
-
-    /// When a card just graded comes back: later in this set, or in so many
-    /// days, as Anki prints it on its keys.
+    /// When a card just graded comes back: later in this set, or in so many days.
     private func comeBackText(_ wordId: String) -> String? {
-        if comesAgain(wordId) {
+        if let session = model.studySession, session.cardIds.dropFirst(session.index).contains(wordId) {
             return L.t("這組等一下再翻一次", "Again later in this set")
         }
         guard let due = model.progress(for: wordId).dueDate, let dueDay = DayMath.dayNumber(due),
@@ -598,14 +583,14 @@ struct StudySessionView: View {
     }
 
     /// The first answer ever turned over shows what comes next instead of
-    /// saying it: the card leans right until 認得 shows, then left to 不熟,
-    /// and settles. With Reduce Motion or VoiceOver the cat says it in words.
+    /// saying it: the card leans right until its tick is drawn, then left for
+    /// the cross, and settles. With Reduce Motion or VoiceOver the cat says it in words.
     private func showHowToSwipe() {
         guard model.tipDue(.study), !reduceMotion, !voiceOver, AppRuntime.demos else { return }
         let cardId = model.studySession?.currentCardId
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(900))
-            for offset in [72.0, 0, -72, 0] as [CGFloat] {
+            for offset in [threshold * 0.97, 0, -threshold * 0.97, 0] {
                 // A learner who has started on the card takes over.
                 guard visible, phase == .idle, showsAnswer, model.studySession?.currentCardId == cardId else { return }
                 model.noteTipSeen(.study)
@@ -639,30 +624,6 @@ struct StudySessionView: View {
             cardScale = 1
             armed = false
         }
-    }
-}
-
-/// A card not known yet going back: it comes in from the side it left by and
-/// slips under the pile, to be met again.
-private struct TuckedCard: View {
-    @Environment(\.appStyle) private var appStyle
-    var width: CGFloat
-    @State private var under = false
-
-    var body: some View {
-        Group {
-            if appStyle == .collage {
-                PaperSurface(kind: .ruled)
-                    .overlay { Rectangle().strokeBorder(Collage.ink.opacity(0.12), lineWidth: 1) }
-            } else {
-                RoundedRectangle(cornerRadius: Metrics.wordCardRadius, style: .continuous)
-                    .fill(Palette.surface)
-            }
-        }
-        .scaleEffect(x: 0.95, y: 0.98, anchor: .bottom)
-        .rotationEffect(.degrees(under ? (appStyle == .collage ? -1.8 : 0) : -9), anchor: .bottom)
-        .offset(x: under ? 0 : -(width + 60), y: under ? 8 : 14)
-        .onAppear { withAnimation(Motion.tuck) { under = true } }
     }
 }
 

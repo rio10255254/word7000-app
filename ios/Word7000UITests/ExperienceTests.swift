@@ -83,6 +83,21 @@ final class ExperienceTests: XCTestCase {
         XCTAssertFalse(corner.exists, "tapped once: the corner stays down")
     }
 
+    /// The same corner on the other card: rounded leather, in the dark.
+    func testCardCornerLiftsInTheDarkLeatherStyle() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestingReset", "-uiTestingDark", "-uiTestingLeather", "-uiTestingSampleProgress",
+                               "-uiTestingFakePlans", "-uiTestingDemos"]
+        app.launch()
+        XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
+        app.buttons["today-start"].tap()
+        waitForReadyCard(app)
+        let corner = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "點卡片看答案")).firstMatch
+        XCTAssertTrue(corner.waitForExistence(timeout: 10), app.debugDescription)
+        sleep(2)
+        snapshot(app, "card-tap-hint-dark-leather")
+    }
+
     /// The calendar opens its last practised day by itself, then closes it.
     func testCalendarShowsThatItsDaysOpen() {
         let app = launch(["-uiTestingDemos"])

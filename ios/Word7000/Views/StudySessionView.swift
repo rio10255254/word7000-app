@@ -353,9 +353,16 @@ struct StudySessionView: View {
         }
         .overlay(alignment: .bottomTrailing) {
             LiftedCorner(lift: lift, paper: appStyle == .collage ? PaperKind.ruled.color : Palette.surface)
-                .accessibilityElement()
-                .accessibilityLabel(L.t("點卡片看答案", "Tap the card for the answer"))
-                .accessibilityHidden(lift == 0)
+                .accessibilityHidden(true)
+                .overlay {
+                    // For UI tests, only while it is up; VoiceOver never sees it lift.
+                    if lift > 0 {
+                        Color.clear.accessibilityElement()
+                            .accessibilityLabel(L.t("點卡片看答案", "Tap the card for the answer"))
+                            .allowsHitTesting(false)
+                            .transition(.identity)
+                    }
+                }
         }
         .overlay(alignment: .top) {
             if appStyle == .collage { TapeStrip(width: 74, angle: 3).offset(y: -10) }

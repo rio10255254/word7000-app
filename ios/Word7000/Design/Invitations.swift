@@ -43,7 +43,7 @@ struct LiftedCorner: View, Animatable {
 
     var body: some View {
         let turn = CornerLift.reach * max(0, lift) / CornerLift.box
-        let light = colorScheme == .dark ? 0.14 : 0.55
+        let light = colorScheme == .dark ? 0.12 : 0.4
         let shade = LinearGradient(stops: [.init(color: .black.opacity(0.2), location: 0),
                                            .init(color: .white.opacity(light), location: 0.24),
                                            .init(color: .black.opacity(0.01), location: 0.55),
@@ -52,6 +52,7 @@ struct LiftedCorner: View, Animatable {
                                    endPoint: UnitPoint(x: 1 - turn, y: 1 - turn))
         CornerFlap(lift: lift)
             .fill(paper)
+            .overlay { PaperGrain(opacity: 0.6).blendMode(.multiply).clipShape(CornerFlap(lift: lift)) }
             .overlay { CornerFlap(lift: lift).fill(shade) }
             .frame(width: CornerLift.box, height: CornerLift.box)
             .compositingGroup()

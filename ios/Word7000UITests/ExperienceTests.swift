@@ -240,6 +240,31 @@ final class ExperienceTests: XCTestCase {
         snapshot(app, "exam-results-small-screen")
     }
 
+    /// The spelling round of the Practice tab: the letters stand in the
+    /// sentence's gap, and the keyboard stays up from one word to the next.
+    func testSpellingRoundIsWrittenInTheSentence() {
+        let app = launch()
+        app.openPractice("practice-spell")
+        let input = app.textFields["cloze-input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 10), app.debugDescription)
+        let sentence = app.staticTexts["cloze-sentence"]
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        for round in 0..<2 {
+            let answer = sentence.value as? String ?? ""
+            XCTAssertFalse(answer.isEmpty)
+            input.typeText(String(answer.prefix(2)))
+            if round == 0 { snapshot(app, "cloze-writing") }
+            input.typeText(String(answer.dropFirst(2)) + "\n")
+            let next = app.buttons["cloze-next"]
+            XCTAssertTrue(next.waitForExistence(timeout: 5), "round \(round)")
+            sleep(1)
+            if round == 0 { snapshot(app, "cloze-solved") }
+            XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard went away after round \(round)")
+            next.tap()
+            XCTAssertTrue(app.buttons["cloze-check"].waitForExistence(timeout: 5))
+        }
+    }
+
     /// Writing practice for learners of Chinese, the word card's second step
     /// (learners of English spell inside sentences instead; RoutineTests).
     func testSpellingChecksEachAnswerAndReachesResults() {

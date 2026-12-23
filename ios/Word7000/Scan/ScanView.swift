@@ -10,6 +10,7 @@ struct ScanView: View {
     @Environment(PlusModel.self) private var plus
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var onStudy: () -> Void
 
@@ -43,6 +44,8 @@ struct ScanView: View {
 
     @State private var phase: Phase = .choose
     @State private var rows: [Row] = []
+    /// The row sliding aside to show it can be deleted.
+    @State private var slidRow: Row.ID?
     @State private var pasted = (ProcessInfo.processInfo.arguments.contains("-uiTestingReset")
         || ProcessInfo.processInfo.arguments.contains("-uiTestingScanText"))
         ? ProcessInfo.processInfo.environment["WORD7000_SCAN_TEST_TEXT"] ?? "" : ""
@@ -400,6 +403,17 @@ struct ScanView: View {
     /// Rows with a word in them: a blank row added by hand is not a word found.
     private var foundCount: Int { rows.filter { !$0.word.trimmed.isEmpty }.count }
 
+    /// The first word slides aside and back, twice at most in all.
+    private func showSwipeToDelete() async {
+        guard AppRuntime.demos, !reduceMotion, !voiceOver, !model.hintLearned(.swipeDelete) else { return }
+        try? await Task.sleep(for: .milliseconds(1200))
+        guard !Task.isCancelled, let first = rows.first?.id else { return }
+        model.noteHintShown(.swipeDelete, limit: 2)
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { slidRow = first }
+        try? await Task.sleep(for: AppRuntime.demoHold(1100))
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { slidRow = nil }
+    }
+
     private var review: some View {
         let plan = importPlan
         let count = plan.additions.count
@@ -478,8 +492,24 @@ struct ScanView: View {
                     }
                     .opacity(row.include ? 1 : 0.5)
                     .animation(reduceMotion ? nil : Motion.reveal, value: row.include)
+                    // The first word slides aside once, as a swipe would do it.
+                    .offset(x: row.id == slidRow ? -68 : 0)
+                    .background(alignment: .trailing) {
+                        if row.id == slidRow {
+                            Image(systemName: "trash.fill")
+                                .foregroundStyle(.white)
+                                .frame(width: 56)
+                                .frame(maxHeight: .infinity)
+                                .background(Palette.miss, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .transition(.move(edge: .trailing).combined(with: .opacity))
+                                .accessibilityLabel(S.reviewHint)
+                        }
+                    }
                 }
-                .onDelete { rows.remove(atOffsets: $0) }
+                .onDelete {
+                    model.noteHintLearned(.swipeDelete)
+                    rows.remove(atOffsets: $0)
+                }
                 Button {
                     withAnimation(reduceMotion ? nil : Motion.reveal) {
                         rows.append(Row(id: "manual-\(UUID().uuidString)", word: "", partOfSpeech: "", meaning: ""))
@@ -491,7 +521,8 @@ struct ScanView: View {
                 Text(S.found(foundCount))
                     .contentTransition(.numericText(value: Double(foundCount)))
             } footer: {
-                Text(S.reviewHint)
+                // Without motion it is still said.
+                if reduceMotion, !model.hintLearned(.swipeDelete) { Text(S.reviewHint) }
             }
 
             Section(S.saveTo) {
@@ -516,6 +547,7 @@ struct ScanView: View {
                 }
             }
         }
+        .task { await showSwipeToDelete() }
         .warmList()
         .scrollDismissesKeyboard(.interactively)
         // The save key on its own bar at the bottom, as on the other screens,

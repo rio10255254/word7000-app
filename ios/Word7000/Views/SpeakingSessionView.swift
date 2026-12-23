@@ -315,7 +315,7 @@ struct SpeakingSessionView: View {
                 scenariosOpen = false
             }
         }
-        .catTip(.speaking)
+        .catTip(.speaking, shownByItself: true)
     }
 
     private var scopeNarrowed: Bool {
@@ -802,7 +802,7 @@ struct SpeakingSessionView: View {
         }
         return SpeakingDock(
             listener: listener, again: again, micID: again && !live ? "coach-retake" : "coach-record",
-            micDisabled: coachSession.isBusy,
+            micDisabled: coachSession.isBusy, invite: !partnerTyping && !model.hintLearned(.answerKey), endsAfter: 2.5,
             skip: DockKey(title: L.t("跳過", "Skip"), id: "speaking-skip", enabled: !attempted, action: moveOn),
             next: DockKey(title: index + 1 >= count ? L.seeResults : scenarioRef == nil ? L.nextQuestion : L.t("下一句", "Next"),
                           id: "speaking-next", icon: index + 1 < count ? "arrow.down" : nil, tint: Palette.known,
@@ -836,11 +836,8 @@ struct SpeakingSessionView: View {
                     HStack(spacing: 6) { ProgressView(); Text(L.t("準備中…", "Getting ready…")) }
                 } else if listener.state == .finishing {
                     HStack(spacing: 6) { ProgressView(); Text(L.t("轉成文字中…", "Turning it into text…")) }
-                } else if again || model.hintLearned(.answerKey) {
-                    // Used once, the keys explain themselves.
-                    Text(" ").accessibilityHidden(true)
                 } else {
-                    Text(L.t("按一下開始說，或點鍵盤打字", "Tap to speak, or the keyboard to type"))
+                    Text(" ").accessibilityHidden(true)
                 }
             },
             corner: {
@@ -1232,17 +1229,14 @@ struct SpeakingSessionView: View {
 
 }
 
-/// How long the take is, and how to end it.
+/// How long the take is; the ring around the key shows when it ends.
 private struct RecordingClock: View {
     let listener: LiveListener
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text("\(Int(listener.seconds)) / 60 \(L.t("秒", "s"))")
-                .monospacedDigit()
-                .accessibilityIdentifier("coach-recording-duration")
-            Text(L.t("說完再按一下", "Tap again when you're done"))
-        }
+        Text("\(Int(listener.seconds)) / 60 \(L.t("秒", "s"))")
+            .monospacedDigit()
+            .accessibilityIdentifier("coach-recording-duration")
     }
 }
 

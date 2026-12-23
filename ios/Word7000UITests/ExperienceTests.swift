@@ -64,7 +64,7 @@ final class ExperienceTests: XCTestCase {
     /// The first card shows what it does instead of saying it: a hand taps it
     /// until the learner has, and only then does it lean both ways.
     func testCardShowsHowToTapThenHowToSwipe() {
-        let app = launch(["-uiTestingTips", "-uiTestingCardDemos"])
+        let app = launch(["-uiTestingTips", "-uiTestingDemos"])
         app.buttons["today-start"].tap()
         waitForReadyCard(app)
         let hand = app.images["點卡片看答案"].firstMatch
@@ -80,6 +80,23 @@ final class ExperienceTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["study-position"].label.hasPrefix("2 /"))
         sleep(4)
         XCTAssertFalse(hand.exists, "tapped once: the hand does not come back")
+    }
+
+    /// The calendar opens its last practised day by itself, then closes it.
+    func testCalendarShowsThatItsDaysOpen() {
+        let app = launch(["-uiTestingDemos"])
+        app.buttons["today-start"].tap()
+        waitForReadyCard(app)
+        app.buttons["study-show-answer"].tap()
+        app.buttons["study-grade-known"].tap()
+        waitForReadyCard(app)
+        app.buttons["study-close"].tap()
+        XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
+        app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["我", "Me"])).firstMatch.tap()
+        let detail = app.descendants(matching: .any)["me-calendar-detail"].firstMatch
+        XCTAssertTrue(detail.waitForExistence(timeout: 10), app.debugDescription)
+        snapshot(app, "demo-calendar-day")
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 20))
     }
 
     /// A round of the missed words, opened with today's set half done,

@@ -295,6 +295,7 @@ struct ShadowStepView: View {
         let ready = tried && !listener.busy
         return SpeakingDock(
             listener: listener, again: tried, micID: "shadow-record",
+            invite: arrived && !retrying && !restingAfterMisses && !model.hintLearned(.repeatKey), endsAfter: 1.0,
             skip: DockKey(title: L.t("跳過", "Skip"), id: "shadow-skip", enabled: !ready) { finish() },
             next: DockKey(title: nextTitle, id: "shadow-next", icon: nextIcon, tint: said ? Palette.known : Palette.accent,
                           enabled: ready, countdown: advancing ? countdown : nil) { finish() },
@@ -589,9 +590,6 @@ struct ShadowStepView: View {
                     Text(L.t("聽一次慢的，準備好再按", "Hear it slowly, then tap when ready"))
                 } else if uncheckable, listener.hasRecording {
                     Text(L.t("這支手機無法比對，聽聽自己的錄音", "This iPhone can't check it. Play it back"))
-                } else if !tried, !model.hintLearned(.repeatKey) {
-                    // Once it has been used, the key explains itself.
-                    Text(L.t("聽完後，按一下跟著說", "Listen, then tap and say it"))
                 } else {
                     // Keeps the line's room, so the page does not jump when it fills.
                     Text(" ").accessibilityHidden(true)

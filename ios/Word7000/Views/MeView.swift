@@ -796,11 +796,16 @@ private struct PlusManageSheet: ViewModifier {
 /// WordCat Next: the last weeks as a grid of squares, one column a week
 /// (Monday on top), darker the more was practised that day.
 struct ActivityCalendarView: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     var weeks: [[Int?]]
     var today: String
     @State private var width: CGFloat = 300
     @State private var selected: Cell?
+    /// The square a hand is tapping, to show that the days open.
+    @State private var demo: Cell?
+    @State private var demoPressed = false
 
     /// A square, by its week (column) and its weekday from Monday (row).
     struct Cell: Equatable { var week: Int; var day: Int }
@@ -827,7 +832,9 @@ struct ActivityCalendarView: View {
                 .accessibilityLabel(L.t("最近 \(weeks.count) 週學了 \(active) 天", "\(active) days in the last \(weeks.count) weeks"))
                 .accessibilityIdentifier("me-calendar")
                 .overlay(alignment: .topLeading) { tooltip }
+                .overlay(alignment: .topLeading) { demoHand }
         }
+        .task { await showADay() }
         .background {
             GeometryReader { proxy in
                 Color.clear
@@ -874,8 +881,47 @@ struct ActivityCalendarView: View {
             .contentShape(Rectangle().inset(by: -gap / 2))
             .onTapGesture {
                 guard actions != nil else { return }
+                model.noteHintLearned(.calendarDay)
+                demo = nil
                 withAnimation(reduceMotion ? nil : Animation.snappy(duration: 0.2)) { selected = selected == cell ? nil : cell }
             }
+    }
+
+    /// The last day practised opens under a tapping hand and closes again,
+    /// twice at most in all, or until a day has been tapped.
+    private func showADay() async {
+        guard AppRuntime.demos, !reduceMotion, !voiceOver, !model.hintLearned(.calendarDay),
+              let cell = lastActive else { return }
+        try? await Task.sleep(for: .milliseconds(900))
+        guard !Task.isCancelled, selected == nil, !model.hintLearned(.calendarDay) else { return }
+        model.noteHintShown(.calendarDay, limit: 2)
+        withAnimation(.easeOut(duration: 0.3)) { demo = cell }
+        await TapDemo.play(times: 1) { down in
+            demoPressed = down
+            if !down, demo == cell { selected = cell }
+        }
+        try? await Task.sleep(for: AppRuntime.demoHold(1200))
+        // Someone who took over keeps what they opened.
+        guard demo == cell else { return }
+        withAnimation(.easeOut(duration: 0.25)) { demo = nil; selected = nil }
+    }
+
+    private var lastActive: Cell? {
+        for week in weeks.indices.reversed() {
+            if let day = weeks[week].lastIndex(where: { ($0 ?? 0) > 0 }) { return Cell(week: week, day: day) }
+        }
+        return nil
+    }
+
+    /// Beside the square, on the side with room, so its bubble stays clear.
+    @ViewBuilder private var demoHand: some View {
+        if let demo {
+            let left = CGFloat(demo.week) * (side + gap)
+            let y = monthHeight + 2 + CGFloat(demo.day) * (rowHeight + gap) + rowHeight / 2
+            TapHand(pressed: demoPressed, size: 22, label: L.t("點一格看那天", "Tap a day"))
+                .position(x: demo.week == 0 ? left + side + 12 : left - 8, y: y + 6)
+                .transition(.opacity)
+        }
     }
 
     /// The day tapped, in a bubble above its square (below it for the top rows).

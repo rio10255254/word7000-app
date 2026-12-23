@@ -683,7 +683,6 @@ struct WordDetailView: View {
             }
         }
         .warmActions(isPresented: $bankMenuOpen, title: L.addToBank, actions: bankActions(word))
-        .catTip(.wordDetail)
     }
 
     /// Each bank to put the word in, a new one, or out of the bank it is in.

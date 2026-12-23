@@ -129,6 +129,39 @@ final class SpeakingRoutineTests: XCTestCase {
         XCTAssertEqual(line.label, second)
     }
 
+    /// The record key is tapped by a hand until it has been used once, in
+    /// place of a line that says so.
+    func testAHandShowsTheRecordKeyUntilItIsUsed() {
+        let app = launch(["-uiTestingDemos"])
+        openStage(app)
+        app.buttons["speaking-listen-done"].tap()
+        let record = app.buttons["shadow-record"]
+        XCTAssertTrue(record.waitForExistence(timeout: 10))
+        let hand = app.images["tap-hand"].firstMatch
+        XCTAssertTrue(hand.waitForExistence(timeout: 10), app.debugDescription)
+        snap(app, "demo-record-key")
+        record.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["shadow-result"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(hand.exists)
+        skipRepeating(app)
+
+        // Answering has its own keys, shown once too.
+        let answer = app.buttons["coach-record"]
+        XCTAssertTrue(answer.waitForExistence(timeout: 5))
+        XCTAssertTrue(hand.waitForExistence(timeout: 10), app.debugDescription)
+        snap(app, "demo-answer-key")
+        answer.tap()
+        app.buttons["coach-record"].tap()
+        waitEnabled(app.buttons["speaking-next"], app)
+        // The pencil beside the words just heard puts them up for editing.
+        let pencil = app.buttons["coach-edit-answer"]
+        XCTAssertTrue(pencil.waitForExistence(timeout: 5), app.debugDescription)
+        snap(app, "demo-edit-answer")
+        pencil.tap()
+        XCTAssertTrue(app.buttons["coach-keyboard-done"].waitForExistence(timeout: 5))
+        XCTAssertFalse(pencil.exists)
+    }
+
     private func launch(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTestingReset", "-uiTestingLight", "-uiTestingSampleProgress", "-uiTestingFakePlans",

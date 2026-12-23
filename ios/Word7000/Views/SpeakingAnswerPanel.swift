@@ -18,6 +18,7 @@ struct SpeakingAnswerPanel: View {
     let request: SpeakingCoach.Request
     @Binding var answer: String
     @Binding var needsTranscriptReview: Bool
+    @State private var pencilNod = 0
     let session: SpeakingCoachSession
     /// The recording, and the bar's keys pressed for the question `contextID`.
     let composer: AnswerComposer
@@ -308,7 +309,27 @@ struct SpeakingAnswerPanel: View {
     private var chatPad: some View {
         VStack(alignment: .trailing, spacing: 10) {
             HStack(alignment: .bottom, spacing: 0) {
-                Spacer(minLength: 48)
+                Spacer(minLength: showsPencil ? 4 : 48)
+                if showsPencil {
+                    // Misheard: the words can be put right. It nods until used once.
+                    Button { answerFocused = true } label: {
+                        Image(systemName: "pencil")
+                            .font(.headline)
+                            .foregroundStyle(Palette.accent)
+                            .symbolEffect(.bounce, options: .repeat(3), value: pencilNod)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(SoftPressStyle())
+                    .accessibilityLabel(L.t("修改回答", "Edit your answer"))
+                    .accessibilityIdentifier("coach-edit-answer")
+                    .transition(.opacity)
+                    .task {
+                        guard !reduceMotion, !model.hintLearned(.fixTranscript) else { return }
+                        try? await Task.sleep(for: .milliseconds(700))
+                        if !Task.isCancelled { pencilNod += 1 }
+                    }
+                }
                 answerEditor()
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
@@ -323,6 +344,11 @@ struct SpeakingAnswerPanel: View {
             checkArea
         }
         .id(Self.padAnchor)
+    }
+
+    /// Just transcribed and not checked yet: this is when a slip is put right.
+    private var showsPencil: Bool {
+        needsTranscriptReview && hasText && !answerFocused && !live && recording.state != .finishing
     }
 
     private func answerEditor() -> some View {
@@ -512,10 +538,6 @@ struct SpeakingAnswerPanel: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("coach-fixes")
-        }
-        if needsTranscriptReview, hasText, !model.hintLearned(.fixTranscript) {
-            Text(L.t("聽錯的字可以直接點上面的文字修改。", "Misheard a word? Tap the text above to fix it."))
-                .font(.footnote).foregroundStyle(.secondary)
         }
         if answer.count > SpeakingCoach.maximumAnswerCharacters {
             Text(L.t("請將回答精簡至 600 字以內再批改。", "Shorten your answer to 600 characters to get it checked."))

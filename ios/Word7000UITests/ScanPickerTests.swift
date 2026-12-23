@@ -132,6 +132,24 @@ final class ScanPickerTests: XCTestCase {
                       || app.textFields.matching(NSPredicate(format: "identifier BEGINSWITH 'scan-word-'")).count == 2)
     }
 
+    /// The first word slides aside by itself to show it can be deleted, and
+    /// a real swipe deletes it.
+    func testFirstWordShowsItCanBeSwipedAway() {
+        let app = openScanner(pastedText: "bank n. 銀行\nobjective n. 目標\ncarefully adv. 小心地", extra: ["-uiTestingDemos"])
+        readPasted(app)
+        let trash = app.images["左滑可以刪除。"].firstMatch
+        XCTAssertTrue(trash.waitForExistence(timeout: 10), app.debugDescription)
+        snapshot(app, name: "demo-swipe-to-delete")
+        XCTAssertTrue(trash.waitForNonExistence(timeout: 20))
+        let words = app.textFields.matching(NSPredicate(format: "identifier BEGINSWITH 'scan-word-'"))
+        XCTAssertEqual(words.count, 3)
+        app.cells.containing(NSPredicate(format: "identifier BEGINSWITH 'scan-word-'")).firstMatch.swipeLeft()
+        let delete = app.buttons.matching(NSPredicate(format: "label IN %@", ["刪除", "Delete"])).firstMatch
+        if delete.waitForExistence(timeout: 3) { delete.tap() }
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in words.count == 2 }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
+    }
+
     func testRepeatedScanKeepsDifferentMeaningsAndSkipsExactDuplicates() {
         var app = openScanner(pastedText: "bank n. 銀行")
         let bankName = savePastedBank(app)
@@ -298,9 +316,9 @@ final class ScanPickerTests: XCTestCase {
         return bankName
     }
 
-    private func openScanner(pastedText: String? = nil, reset: Bool = true) -> XCUIApplication {
+    private func openScanner(pastedText: String? = nil, reset: Bool = true, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTestingLight", "-uiTestingFakePlans", "-uiTestingScanText"]
+        app.launchArguments = ["-uiTestingLight", "-uiTestingFakePlans", "-uiTestingScanText"] + extra
         if reset { app.launchArguments.append("-uiTestingReset") }
         app.launchEnvironment["WORD7000_SCAN_TEST_TEXT"] = pastedText
         app.launch()

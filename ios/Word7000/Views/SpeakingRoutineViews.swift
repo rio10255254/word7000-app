@@ -491,7 +491,7 @@ struct UseTodaysWordView: View {
     private var dock: some View {
         let ready = done && !listener.busy
         return SpeakingDock(
-            listener: listener, again: listener.hasRecording, micID: "speaking-word-record", micDisabled: word == nil,
+            listener: listener, again: listener.hasRecording, micID: "speaking-word-record", micDisabled: word == nil, endsAfter: 1.5,
             skip: DockKey(title: L.t("跳過", "Skip"), id: "speaking-word-skip", enabled: !ready) {
                 listener.clear()
                 onDone(chosen, false)

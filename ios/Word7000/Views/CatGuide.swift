@@ -96,7 +96,7 @@ struct GuideStop: Identifiable, Equatable {
 /// Little things about one screen, said once by the cat the first time a new
 /// learner opens it.
 enum CatTip: String, CaseIterable, Sendable {
-    case study, words, wordDetail, speaking, quiz, spelling, me, scan
+    case study, words, speaking, quiz, spelling, me, scan
 
     var text: String {
         switch self {
@@ -104,8 +104,6 @@ enum CatTip: String, CaseIterable, Sendable {
                          "Tap for the answer. Swipe right if you knew it, left if not.")
         case .words: L.t("中文、英文、例句都能搜；長按字庫可以管理。",
                          "Search Chinese, English or examples. Hold a bank to manage it.")
-        case .wordDetail: L.t("點喇叭聽發音，點星星收藏。",
-                              "Tap the speaker to hear it, the star to save it.")
         case .speaking: L.t("按麥克風開口說，說完會自動停。小聲講我也聽得到，別害羞。",
                             "Tap the mic and speak; it stops when you're done.")
         case .quiz: L.t("選錯沒關係，我會說你選的那個是什麼意思。", "Wrong is fine: I'll say what the one you picked means.")
@@ -175,7 +173,7 @@ extension AppModel {
         scheduleSave()
     }
 
-    /// How a key works is written beside it only until it has been used once.
+    /// How a thing is used is shown on it only until it has been used once.
     enum KeyHint: String {
         /// 翻譯 under the translation key of a speaking turn.
         case translation = "translation-key"
@@ -184,6 +182,20 @@ extension AppModel {
         case fixTranscript = "fix-transcript"
         /// The hand that taps the study card.
         case cardTap = "card-tap"
+        /// The first scanned word sliding aside to show it can be deleted.
+        case swipeDelete = "swipe-delete"
+        /// A day of the calendar opening by itself.
+        case calendarDay = "calendar-day"
+    }
+
+    /// Shown once more without being used: after `limit` times it is let go,
+    /// so nobody who does it another way is nagged.
+    func noteHintShown(_ hint: KeyHint, limit: Int) {
+        guard !hintLearned(hint) else { return }
+        let seen = settings.seenTips ?? []
+        guard let turn = (1...limit).first(where: { !seen.contains("\(hint.rawValue)-\($0)") }) else { return }
+        settings.seenTips = seen + (turn == limit ? [hint.rawValue] : ["\(hint.rawValue)-\(turn)"])
+        scheduleSave()
     }
 
     func hintLearned(_ hint: KeyHint) -> Bool { (settings.seenTips ?? []).contains(hint.rawValue) }
@@ -272,18 +284,22 @@ extension View {
     /// up from the bottom to say it, until "Got it" or a tap anywhere. Over
     /// everything on purpose and only once, so nothing is half covered and
     /// it cannot be missed.
-    /// `enabled` is false where the screen shows the same thing by itself.
-    func catTip(_ tip: CatTip, enabled: Bool = true) -> some View {
-        modifier(CatTipModifier(tip: tip, enabled: enabled))
+    /// `shownByItself`: the screen shows the same thing in motion, so the cat
+    /// says it only where there is none (Reduce Motion, VoiceOver).
+    func catTip(_ tip: CatTip, shownByItself: Bool = false) -> some View {
+        modifier(CatTipModifier(tip: tip, shownByItself: shownByItself))
     }
 }
 
 private struct CatTipModifier: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     let tip: CatTip
-    var enabled = true
+    let shownByItself: Bool
     @State private var shown = false
+
+    private var enabled: Bool { !shownByItself || reduceMotion || voiceOver || !AppRuntime.demos }
 
     func body(content: Content) -> some View {
         content

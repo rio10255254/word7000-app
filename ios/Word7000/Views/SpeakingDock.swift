@@ -25,11 +25,17 @@ struct DockKey {
 /// one's shoulder (hearing one's take, typing instead).
 struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     let listener: LiveListener
     /// Something was said already: the key offers another take.
     var again: Bool
     var micID: String
     var micDisabled = false
+    /// The record key has never been used here: once the line has been heard,
+    /// a hand taps it.
+    var invite = false
+    /// The take ends by itself after this long a silence, drawn around the key.
+    var endsAfter: TimeInterval? = nil
     var skip: DockKey
     var next: DockKey
     var onMic: () -> Void
@@ -37,7 +43,27 @@ struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
     @ViewBuilder var hint: Hint
     @ViewBuilder var corner: Corner
 
+    @State private var handUp = false
+    @State private var handPressed = false
+
     private var live: Bool { listener.listening }
+    /// The learner's turn: nothing playing, nothing said yet.
+    private var inviting: Bool {
+        invite && !again && !listener.busy && !micDisabled && !voiceOver && AppRuntime.demos && Speaker.shared.activeText == nil
+    }
+
+    private func inviteTap() async {
+        handPressed = false
+        guard inviting else {
+            withAnimation(.easeOut(duration: 0.15)) { handUp = false }
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(900))
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.3)) { handUp = true }
+        guard !reduceMotion else { return }
+        await TapDemo.play(times: 6) { handPressed = $0 }
+    }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -96,18 +122,29 @@ struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
     private var mic: some View {
         ZStack {
             if live && !reduceMotion { DockRing(listener: listener) }
+            if live, let endsAfter { SilenceRing(listener: listener, limit: endsAfter) }
             Button(action: onMic) {
                 Image(systemName: live ? "stop.fill" : again ? "arrow.counterclockwise" : "mic.fill")
                     .font(.system(size: 34, weight: .semibold))
                     .contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(MicKeyStyle(live: live, size: SpeakingDockMetrics.mic))
+            .scaleEffect(handPressed ? 0.94 : 1)
             .disabled(micDisabled || listener.state == .requesting || listener.state == .finishing)
             .accessibilityLabel(live ? L.t("停止錄音", "Stop recording") : again ? L.t("再說一次", "Say it again") : L.t("開始說", "Start speaking"))
+            .accessibilityHint(live ? L.t("說完會自動停", "It stops by itself when you're done") : "")
             .accessibilityIdentifier(micID)
         }
         .frame(width: SpeakingDockMetrics.mic + 28, height: SpeakingDockMetrics.mic + 24)
         .overlay(alignment: .bottomLeading) { corner.offset(x: -6, y: 4) }
+        .overlay(alignment: .bottomTrailing) {
+            if handUp, inviting {
+                TapHand(pressed: handPressed, size: 34, tint: Palette.ink, label: L.t("按一下開始說", "Tap to speak"))
+                    .offset(x: 2, y: 8)
+                    .transition(.opacity)
+            }
+        }
+        .task(id: inviting) { await inviteTap() }
     }
 
     private var nextKey: some View {
@@ -156,6 +193,26 @@ private struct DockRing: View {
             .scaleEffect(1.08 + CGFloat(listener.level) * 0.3)
             .animation(.spring(response: 0.2, dampingFraction: 0.6), value: listener.level)
             .accessibilityHidden(true)
+    }
+}
+
+/// The silence so far, closing around the key: full, the take ends. Speaking
+/// again empties it, so it shows without words that stopping is automatic.
+private struct SilenceRing: View {
+    let listener: LiveListener
+    var limit: TimeInterval
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1.0 / 20)) { _ in
+            // The pauses between words stay unmarked.
+            let quiet = listener.silentFor - 0.35
+            Circle()
+                .trim(from: 0, to: min(1, max(0, quiet / max(0.1, limit - 0.35))))
+                .stroke(Palette.miss, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .frame(width: SpeakingDockMetrics.mic + 14, height: SpeakingDockMetrics.mic + 14)
+        }
+        .accessibilityHidden(true)
     }
 }
 

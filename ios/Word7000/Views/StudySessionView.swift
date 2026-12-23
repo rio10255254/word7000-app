@@ -42,10 +42,9 @@ struct StudySessionView: View {
     @State private var comeBack: (text: String, known: Bool)?
     @State private var comeBackTick = 0
     /// A hand taps the card, with the answer just showing through, until the
-    /// learner has tapped a card once (or turned three of them with the key).
+    /// learner has tapped a card once (or it has been shown on five cards).
     @State private var tapHint = false
     @State private var tapHintPressed = false
-    @State private var tapHintCards = 0
 
     private enum CardPhase { case idle, dragging, leaving, arriving }
     private var committing: Bool { phase == .leaving || phase == .arriving }
@@ -262,7 +261,7 @@ struct StudySessionView: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: feedback) { _, _ in model.settings.hapticsEnabled ?? true }
         .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, new in new && (model.settings.hapticsEnabled ?? true) }
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: revealed) { _, new in new && (model.settings.hapticsEnabled ?? true) }
-        .catTip(.study, enabled: reduceMotion || voiceOver || !AppRuntime.cardDemos)
+        .catTip(.study, shownByItself: true)
     }
 
     /// How far the card has been dragged toward a verdict, 0 to 1.
@@ -446,8 +445,8 @@ struct StudySessionView: View {
     private func reveal(byCard: Bool = false) {
         guard !committing, phase != .dragging, !showsAnswer else { return }
         withAnimation(reduceMotion ? nil : Motion.reveal) { revealed = true }
-        // Learned by doing it; someone happy with the key is not nagged either.
-        if byCard || tapHintCards >= 3 { model.noteHintLearned(.cardTap) }
+        // Learned by doing it.
+        if byCard { model.noteHintLearned(.cardTap) }
         showHowToSwipe()
     }
 
@@ -457,21 +456,13 @@ struct StudySessionView: View {
     private func inviteTap() async {
         tapHintPressed = false
         withAnimation(.easeOut(duration: 0.15)) { tapHint = false }
-        guard !showsAnswer, !voiceOver, AppRuntime.cardDemos, !model.hintLearned(.cardTap) else { return }
+        guard !showsAnswer, !voiceOver, AppRuntime.demos, !model.hintLearned(.cardTap) else { return }
         try? await Task.sleep(for: .milliseconds(1500))
         guard !Task.isCancelled, visible, phase == .idle else { return }
         withAnimation(.easeOut(duration: 0.3)) { tapHint = true }
-        tapHintCards += 1
+        model.noteHintShown(.cardTap, limit: 5)
         guard !reduceMotion else { return }
-        for _ in 0..<4 {
-            try? await Task.sleep(for: .milliseconds(600))
-            guard !Task.isCancelled, phase == .idle else { return }
-            withAnimation(.easeIn(duration: 0.16)) { tapHintPressed = true }
-            try? await Task.sleep(for: .milliseconds(260))
-            guard !Task.isCancelled else { return }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { tapHintPressed = false }
-            try? await Task.sleep(for: .milliseconds(1100))
-        }
+        await TapDemo.play(times: 4) { tapHintPressed = $0 && phase == .idle }
     }
 
     private func grade(_ grade: StudyGrade) {
@@ -545,7 +536,7 @@ struct StudySessionView: View {
     /// saying it: the card leans right until 認得 shows, then left to 不熟,
     /// and settles. With Reduce Motion or VoiceOver the cat says it in words.
     private func showHowToSwipe() {
-        guard model.tipDue(.study), !reduceMotion, !voiceOver, AppRuntime.cardDemos else { return }
+        guard model.tipDue(.study), !reduceMotion, !voiceOver, AppRuntime.demos else { return }
         let cardId = model.studySession?.currentCardId
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(900))
@@ -601,20 +592,7 @@ private struct CardTapHint: View {
                 .blur(radius: 7)
                 .opacity(pressed || reduceMotion ? 0.5 : 0.2)
                 .accessibilityHidden(true)
-            Image(systemName: "hand.tap.fill")
-                .font(.title)
-                .foregroundStyle(Palette.accent)
-                .scaleEffect(pressed ? 0.82 : 1)
-                .offset(y: pressed ? -4 : 0)
-                .background {
-                    // The tap's ripple: tight as the finger lands, then out and away.
-                    Circle()
-                        .strokeBorder(Palette.accent, lineWidth: 2)
-                        .frame(width: 44, height: 44)
-                        .scaleEffect(pressed ? 0.6 : 1.8)
-                        .opacity(pressed ? 0.6 : 0)
-                }
-                .accessibilityLabel(L.t("點卡片看答案", "Tap the card for the answer"))
+            TapHand(pressed: pressed, label: L.t("點卡片看答案", "Tap the card for the answer"))
         }
         .allowsHitTesting(false)
     }

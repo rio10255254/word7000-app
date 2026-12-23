@@ -728,12 +728,14 @@ private struct SummaryChip: View {
         let shown = rolled || reduceMotion ? value : 0
         VStack(spacing: 4) {
             Label("\(shown)", systemImage: icon)
-                .font(.display(.title3, weight: .bold))
+                .font(.display(.title, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .monospacedDigit()
                 .foregroundStyle(tint)
                 .contentTransition(.numericText(value: Double(shown)))
             Text(label)
-                .font(.caption)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

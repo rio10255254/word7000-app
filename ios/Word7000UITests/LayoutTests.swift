@@ -29,6 +29,12 @@ final class LayoutTests: XCTestCase {
         checkToday(app, name: "layout-classic", tiles: ["today-quiz", "today-speaking", "today-spelling", "today-exam"], maxGap: 40)
     }
 
+    /// The same page in the dark, where the papers have to stay apart.
+    func testClassicTodayInTheDark() {
+        let app = launch(["-uiTestingClassic", "-uiTestingDark"])
+        checkToday(app, name: "layout-classic-dark", tiles: ["today-quiz", "today-speaking", "today-spelling", "today-exam"], maxGap: 40)
+    }
+
     /// A chapter's route fills the phone too: its steps grow to a strip's
     /// size and the dashed route between them takes the rest.
     func testChapterRouteFillsThisPhone() {

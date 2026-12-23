@@ -568,7 +568,7 @@ struct WordDetailView: View {
         List {
             Section {
                 VStack(spacing: 6) {
-                    HeadWord(text: face.prompt)
+                    HeadWord(text: face.prompt, width: appStyle == .collage ? 235 : 270)
                         .textSelection(.enabled)
                     if !face.promptDetail.isEmpty {
                         Text(face.promptDetail).font(.title2).foregroundStyle(.secondary)

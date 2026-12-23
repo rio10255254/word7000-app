@@ -172,11 +172,16 @@ struct QuizSessionView: View {
 
             VStack(spacing: 10) {
                 ForEach(Array(options.enumerated()), id: \.element) { offset, option in
-                    optionButton(option)
-                        // Collage: the strips lie a little askew, each its own way.
-                        .rotationEffect(.degrees(appStyle == .collage ? [-0.7, 0.5, -0.4, 0.8][offset % 4] : 0))
-                        .entrance(offset + 1, distance: 14)
-                        .accessibilityIdentifier("quiz-option-\(offset)")
+                    // Once answered only the pick and the right one stay, which
+                    // leaves room for the sentence.
+                    if chosen == nil || option.correct || option == chosen {
+                        optionButton(option)
+                            // Collage: the strips lie a little askew, each its own way.
+                            .rotationEffect(.degrees(appStyle == .collage ? [-0.7, 0.5, -0.4, 0.8][offset % 4] : 0))
+                            .entrance(offset + 1, distance: 14)
+                            .accessibilityIdentifier("quiz-option-\(offset)")
+                            .transition(.opacity)
+                    }
                 }
             }
 

@@ -11,14 +11,21 @@ struct HeadWord: View {
     /// The size of a short word.
     var size: CGFloat = 56
     var lineLimit = 4
+    /// The room for a line, narrower on a card with margins of its own.
+    var width: CGFloat = 270
     @ScaledMetric(relativeTo: .largeTitle) private var scale = 1.0
 
     var body: some View {
         Text(text)
             .font(.displaySize(fitted, weight: .bold))
-            .minimumScaleFactor(0.5)
-            .lineLimit(lineLimit)
+            .minimumScaleFactor(0.4)
+            // One English word shrinks to fit; it never breaks in the middle.
+            .lineLimit(oneWord ? 1 : lineLimit)
             .multilineTextAlignment(.center)
+    }
+
+    private var oneWord: Bool {
+        !text.contains(where: \.isWhitespace) && !text.unicodeScalars.contains { $0.value > 0x2E80 }
     }
 
     private var fitted: CGFloat {
@@ -26,7 +33,7 @@ struct HeadWord: View {
         let longest = text.split(whereSeparator: \.isWhitespace).map { part in
             part.unicodeScalars.reduce(0.0) { $0 + ($1.value > 0x2E80 ? 1.0 : 0.56) }
         }.max() ?? 1
-        return min(size, max(30, 270 / max(longest, 1))) * min(scale, 1.5)
+        return min(size, max(30, width / max(longest, 1))) * min(scale, 1.5)
     }
 }
 

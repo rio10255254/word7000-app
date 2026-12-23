@@ -191,13 +191,17 @@ struct TodayView: View {
             }
             // The header's buttons stay above the cat standing on the card.
             .zIndex(1)
+            // At its own height: offered only a share of the page, its words
+            // would shrink to fit while room is left over below.
             focusCard(roomy: roomy)
+                .fixedSize(horizontal: false, vertical: true)
             if let nudge = plus.nudge {
                 PlusNudgeBanner(nudge: nudge)
                     .card(padding: 10)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
             note
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)

@@ -688,8 +688,8 @@ struct WelcomeView: View {
                                 // Once picked: a tick on the right one, a cross on a wrong pick.
                                 .overlay(alignment: .topTrailing) {
                                     if picked != nil, index == question.answerIndex || index == picked {
-                                        PenMark(right: index == question.answerIndex, size: 30)
-                                            .offset(x: 4, y: -8)
+                                        PenMark(right: index == question.answerIndex, size: 24)
+                                            .padding(10)
                                     }
                                 }
                                 .scaleEffect(picked == index && !reduceMotion ? 1.04 : 1)

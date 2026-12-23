@@ -44,6 +44,9 @@ struct StudySessionView: View {
     /// through, until the learner has tapped a card once (or it has been shown
     /// on five cards).
     @State private var lift: CGFloat = 0
+    /// Counts cards put back to come round again in this set, each slipping
+    /// under the pile as it goes.
+    @State private var tucked = 0
 
     private enum CardPhase { case idle, dragging, leaving, arriving }
     private var committing: Bool { phase == .leaving || phase == .arriving }
@@ -83,22 +86,8 @@ struct StudySessionView: View {
                         }
                         GeometryReader { proxy in
                             ZStack {
-                                // The next card peeking out underneath, while there is one.
-                                // It rises toward the top as the card above is swiped away.
-                                if session.total - session.done > 1 {
-                                    Group {
-                                        if appStyle == .collage {
-                                            // Collage: a sheet of graph paper under the index card.
-                                            PaperSurface(kind: .graph).rotationEffect(.degrees(2.2 - 1.5 * dragProgress))
-                                        } else {
-                                            RoundedRectangle(cornerRadius: Metrics.wordCardRadius, style: .continuous)
-                                                .fill(Palette.surface.opacity(0.55 + 0.3 * dragProgress))
-                                        }
-                                    }
-                                    .scaleEffect(x: 0.92 + 0.05 * dragProgress, y: 1, anchor: .bottom)
-                                    .offset(y: 9 - 5 * dragProgress)
-                                    .accessibilityHidden(true)
-                                }
+                                // The cards still to come, a pile that thins as they go.
+                                pile(left: session.total - session.done)
                                 card(word: word)
                                     .onAppear {
                                         cardWidth = proxy.size.width
@@ -208,7 +197,7 @@ struct StudySessionView: View {
                     }
                     Toggle(isOn: Binding(
                         get: { autoReveal },
-                        set: { on in withAnimation(reduceMotion ? nil : Motion.reveal) { model.settings.studyAutoReveal = on } }
+                        set: { on in withAnimation(reduceMotion ? nil : Motion.turn) { model.settings.studyAutoReveal = on } }
                     )) {
                         Label(L.autoReveal, systemImage: autoReveal ? "eye" : "eye.slash")
                     }
@@ -269,7 +258,37 @@ struct StudySessionView: View {
         return min(1, Double(abs(dragOffset) / max(threshold, 1)))
     }
 
-    private func card(word: WordEntry) -> some View {
+    /// The next card peeking out from under this one, rising toward the top
+    /// as it is swiped away, and more sheets under it while there are many.
+    @ViewBuilder private func pile(left: Int) -> some View {
+        if left > 1, tucked > 0 {
+            TuckedCard(width: cardWidth).id(tucked).accessibilityHidden(true)
+        }
+        if left > 9 { sheet(.sage, tilt: -2.6, inset: 0.9, drop: 15, fade: 0.3) }
+        if left > 4 { sheet(.ivory, tilt: -1.4, inset: 0.93, drop: 12, fade: 0.4) }
+        if left > 1 {
+            sheet(.graph, tilt: 2.2 - 1.5 * dragProgress, inset: 0.92 + 0.05 * dragProgress, drop: 9 - 5 * dragProgress, fade: 0.55 + 0.3 * dragProgress)
+        }
+    }
+
+    private func sheet(_ paper: PaperKind, tilt: Double, inset: CGFloat, drop: CGFloat, fade: Double) -> some View {
+        Group {
+            if appStyle == .collage {
+                PaperSurface(kind: paper)
+                    .overlay { Rectangle().strokeBorder(Collage.ink.opacity(0.08), lineWidth: 1) }
+                    .rotationEffect(.degrees(tilt))
+            } else {
+                RoundedRectangle(cornerRadius: Metrics.wordCardRadius, style: .continuous)
+                    .fill(Palette.surface.opacity(fade))
+            }
+        }
+        .scaleEffect(x: inset, y: 1, anchor: .bottom)
+        .offset(y: drop)
+        .accessibilityHidden(true)
+    }
+
+    /// One side of the card: the word alone, or the word with its answer.
+    private func side(_ word: WordEntry, showsAnswer: Bool) -> some View {
         let progress = model.progress(for: word.id)
         let face = model.face(word)
         return VStack(alignment: .leading, spacing: 0) {
@@ -315,10 +334,7 @@ struct StudySessionView: View {
                         .padding(.top, showsAnswer ? 6 : 0)
                         .padding(.bottom, 12)
 
-                        if showsAnswer {
-                            WordAnswer(word: word)
-                                .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
-                        }
+                        if showsAnswer { WordAnswer(word: word) }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, 20)
@@ -362,8 +378,16 @@ struct StudySessionView: View {
             if appStyle == .collage { TapeStrip(width: 74, angle: 3).offset(y: -10) }
         }
         .overlay(alignment: .topLeading) {
-            StatusRibbon(status: progress.status)
+            StatusRibbon(status: progress.status, settled: showsAnswer)
                 .padding(.leading, appStyle == .collage ? 42 : 28)
+        }
+    }
+
+    private func card(word: WordEntry) -> some View {
+        TurningCard(turned: showsAnswer ? 1 : 0) {
+            side(word, showsAnswer: false)
+        } back: {
+            side(word, showsAnswer: true)
         }
         .overlay {
             // The verdict colours the card as it is dragged toward it.
@@ -375,7 +399,7 @@ struct StudySessionView: View {
         .shadow(color: .black.opacity(appStyle == .collage ? 0.08 * dragProgress : 0.06 + 0.06 * dragProgress),
                 radius: 12 + 10 * dragProgress, y: 4 + 6 * dragProgress)
         .rotationEffect(.degrees(appStyle == .collage ? -0.8 : 0))
-        .overlay(alignment: .top) { swipeBadge }
+        .overlay { swipeMark }
         .scaleEffect(cardScale)
         .rotationEffect(.degrees(reduceMotion ? 0 : Double(dragOffset / max(cardWidth, 1)) * 8), anchor: .bottom)
         .offset(x: dragOffset)
@@ -413,26 +437,32 @@ struct StudySessionView: View {
         return min(0.16, Double(abs(dragOffset) / max(threshold, 1)) * 0.12)
     }
 
+    /// Which way the card is being drawn, -1 (not yet) to 1 (known).
+    private var lean: Double { dragOffset < 0 ? -dragProgress : dragProgress }
+
+    /// The verdict, drawn on the card by the swipe itself: the pen has
+    /// finished its tick or cross just as the card is ready to let go.
     @ViewBuilder
-    private var swipeBadge: some View {
-        if abs(dragOffset) > 30 {
-            let known = dragOffset > 0
-            let appear = Double(min(1, (abs(dragOffset) - 30) / 60))
-            Label {
+    private var swipeMark: some View {
+        let known = dragOffset > 0
+        let drawn = min(1, max(0, (abs(dragOffset) - 18) / max(1, threshold - 18)))
+        if drawn > 0 {
+            let tint = known ? Palette.known : Palette.miss
+            VStack(spacing: 10) {
+                PenMarkShape(right: known)
+                    .trim(from: 0, to: drawn)
+                    .stroke(tint, style: StrokeStyle(lineWidth: 11, lineCap: .round, lineJoin: .round))
+                    .frame(width: 104, height: 96)
                 Text(known ? L.knowIt : L.dontKnow)
-            } icon: {
-                Image(systemName: known ? "checkmark" : "xmark")
-                    .symbolEffect(.bounce, value: reduceMotion ? false : armed)
+                    .font(.display(.title2, weight: .heavy))
+                    .foregroundStyle(tint)
+                    .opacity(Double(drawn))
             }
-                .font(.headline)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(known ? Palette.known : Palette.miss, in: Capsule())
-                .scaleEffect(reduceMotion ? 1 : 0.8 + 0.2 * appear + (armed ? 0.06 : 0))
-                .animation(reduceMotion ? nil : Motion.pop, value: armed)
-                .padding(.top, 18)
-                .opacity(appear)
+            .scaleEffect(reduceMotion || !armed ? 1 : 1.1)
+            .animation(reduceMotion ? nil : Motion.pop, value: armed)
+            .offset(y: cardWidth * 0.36)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 
@@ -443,12 +473,14 @@ struct StudySessionView: View {
                     Label(L.dontKnow, systemImage: "xmark").font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
                 .secondaryAction(tint: Palette.miss)
+                .leaning(-lean)
                 .accessibilityIdentifier("study-grade-review")
 
                 Button { grade(.known) } label: {
                     Label(L.knowIt, systemImage: "checkmark").font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
                 .prominentAction(tint: Palette.known)
+                .leaning(lean)
                 .accessibilityIdentifier("study-grade-known")
             } else {
                 Button { reveal() } label: {
@@ -462,7 +494,7 @@ struct StudySessionView: View {
 
     private func reveal(byCard: Bool = false) {
         guard !committing, phase != .dragging, !showsAnswer else { return }
-        withAnimation(reduceMotion ? nil : Motion.reveal) { revealed = true }
+        withAnimation(reduceMotion ? nil : Motion.turn) { revealed = true }
         // Learned by doing it.
         if byCard { model.noteHintLearned(.cardTap) }
         showHowToSwipe()
@@ -528,8 +560,11 @@ struct StudySessionView: View {
                 lift = 0
                 model.gradeCurrentCard(grade, expectedWordId: wordId)
             }
-            // When it comes back: the schedule made visible, as Anki prints it on its keys.
-            if let text = comeBackText(wordId), model.studySession?.isComplete != true {
+            // It comes round again in this set: seen going back under the pile.
+            if !reduceMotion, comesAgain(wordId) {
+                comeBack = nil
+                tucked += 1
+            } else if let text = comeBackText(wordId), model.studySession?.isComplete != true {
                 withAnimation(reduceMotion ? nil : Motion.pop) { comeBack = (text, grade == .known) }
                 comeBackTick += 1
             }
@@ -537,9 +572,15 @@ struct StudySessionView: View {
         }
     }
 
-    /// When a card just graded comes back: later in this set, or in so many days.
+    private func comesAgain(_ wordId: String) -> Bool {
+        guard let session = model.studySession else { return false }
+        return session.cardIds.dropFirst(session.index).contains(wordId)
+    }
+
+    /// When a card just graded comes back: later in this set, or in so many
+    /// days, as Anki prints it on its keys.
     private func comeBackText(_ wordId: String) -> String? {
-        if let session = model.studySession, session.cardIds.dropFirst(session.index).contains(wordId) {
+        if comesAgain(wordId) {
             return L.t("這組等一下再翻一次", "Again later in this set")
         }
         guard let due = model.progress(for: wordId).dueDate, let dueDay = DayMath.dayNumber(due),
@@ -598,6 +639,38 @@ struct StudySessionView: View {
             cardScale = 1
             armed = false
         }
+    }
+}
+
+/// A card not known yet going back: it comes in from the side it left by and
+/// slips under the pile, to be met again.
+private struct TuckedCard: View {
+    @Environment(\.appStyle) private var appStyle
+    var width: CGFloat
+    @State private var under = false
+
+    var body: some View {
+        Group {
+            if appStyle == .collage {
+                PaperSurface(kind: .ruled)
+                    .overlay { Rectangle().strokeBorder(Collage.ink.opacity(0.12), lineWidth: 1) }
+            } else {
+                RoundedRectangle(cornerRadius: Metrics.wordCardRadius, style: .continuous)
+                    .fill(Palette.surface)
+            }
+        }
+        .scaleEffect(x: 0.95, y: 0.98, anchor: .bottom)
+        .rotationEffect(.degrees(under ? (appStyle == .collage ? -1.8 : 0) : -9), anchor: .bottom)
+        .offset(x: under ? 0 : -(width + 60), y: under ? 8 : 14)
+        .onAppear { withAnimation(Motion.tuck) { under = true } }
+    }
+}
+
+private extension View {
+    /// A grading key answers the swipe toward it: it swells as the card
+    /// leans its way and fades as it leans the other.
+    func leaning(_ toward: Double) -> some View {
+        scaleEffect(1 + 0.05 * max(0, toward)).opacity(1 - 0.6 * max(0, -toward))
     }
 }
 

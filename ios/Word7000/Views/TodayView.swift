@@ -676,7 +676,7 @@ struct TodayView: View {
                 .padding(.top, 24)
             HStack(spacing: 8) {
                 ForEach(Array(model.weekStamps.enumerated()), id: \.offset) { index, stamp in
-                    DayStamp(mark: stamp.mark, weekday: WeekStamps.label(index), size: 40)
+                    DayStamp(mark: stamp.mark, weekday: WeekStamps.label(index), size: 40, index: index)
                 }
             }
             .accessibilityIdentifier("today-week")

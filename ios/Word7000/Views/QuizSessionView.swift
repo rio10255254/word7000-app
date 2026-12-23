@@ -271,12 +271,8 @@ struct QuizSessionView: View {
                     .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
-                if let highlight {
-                    Image(systemName: option.correct ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(.title2)
-                        .foregroundStyle(highlight)
-                        .transition(.scale.combined(with: .opacity))
-                        .symbolEffect(.bounce, value: reduceMotion ? false : answered)
+                if highlight != nil {
+                    PenMark(right: option.correct, size: 30)
                         // A right pick throws a little burst of light.
                         .overlay {
                             if isChosen, option.correct, !reduceMotion { SparkleBurst(color: Palette.known) }

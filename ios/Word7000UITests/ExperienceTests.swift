@@ -83,6 +83,29 @@ final class ExperienceTests: XCTestCase {
         XCTAssertFalse(corner.exists, "tapped once: the corner stays down")
     }
 
+    /// The card turns over about its middle, a card not known yet goes back
+    /// under the pile, and today's paw is on the week's stamp card.
+    func testCardTurnsOverAndGoesBackUnderThePile() {
+        let app = launch(["-uiTestingSlowTurn"])
+        app.buttons["today-start"].tap()
+        waitForReadyCard(app)
+        app.buttons["study-show-answer"].tap()
+        for n in 1...6 { snapshot(app, "card-turn-\(n)") }
+        XCTAssertTrue(app.buttons["study-grade-review"].waitForExistence(timeout: 5))
+        sleep(6)
+        snapshot(app, "card-turned")
+        app.buttons["study-grade-review"].tap()
+        for n in 1...4 { snapshot(app, "card-tuck-\(n)") }
+        waitForReadyCard(app)
+        XCTAssertTrue(app.staticTexts["study-position"].label.hasPrefix("2 /"))
+        app.buttons["study-close"].tap()
+        let streak = app.buttons["today-streak"]
+        XCTAssertTrue(streak.waitForExistence(timeout: 10))
+        streak.tap()
+        sleep(2)
+        snapshot(app, "week-paws")
+    }
+
     /// The same corner on the other card: rounded leather, in the dark.
     func testCardCornerLiftsInTheDarkLeatherStyle() {
         let app = XCUIApplication()

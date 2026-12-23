@@ -425,6 +425,7 @@ struct ScanView: View {
                         Label(L.t("對照原始頁面", "Compare with source"), systemImage: "doc.text.magnifyingglass")
                     }
                     .accessibilityIdentifier("scan-source-preview")
+                    .listRowBackground(StyledRowBackground())
                     if pageCount > sourcePreviews.count {
                         Text(L.t("已辨識全部 \(pageCount) 頁，預覽顯示前 \(sourcePreviews.count) 頁。", "All \(pageCount) pages were read. Preview shows the first \(sourcePreviews.count)."))
                             .font(.subheadline).foregroundStyle(.secondary)
@@ -505,6 +506,8 @@ struct ScanView: View {
                                 .accessibilityLabel(S.reviewHint)
                         }
                     }
+                    // The words found, copied out on a notebook page.
+                    .listRowBackground(NotebookRowBackground(margin: 48))
                 }
                 .onDelete {
                     model.noteHintLearned(.swipeDelete)
@@ -517,6 +520,7 @@ struct ScanView: View {
                 } label: {
                     Label(S.addRow, systemImage: "plus")
                 }
+                .listRowBackground(NotebookRowBackground(margin: 48))
             } header: {
                 Text(S.found(foundCount))
                     .contentTransition(.numericText(value: Double(foundCount)))
@@ -531,9 +535,11 @@ struct ScanView: View {
                                 + destinationBanks.map { ChoiceOption(value: Target.existing($0.id), title: $0.name, icon: "books.vertical") },
                             selection: target, equalWidths: false, identifier: "scan-destination") { target = $0 }
                     .padding(.vertical, 4)
+                    .listRowBackground(StyledRowBackground())
                 if target == .new {
                     TextField(S.bankName, text: $newBankName)
                         .accessibilityIdentifier("scan-bank-name")
+                        .listRowBackground(StyledRowBackground())
                 }
             }
 

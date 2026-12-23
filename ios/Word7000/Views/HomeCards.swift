@@ -19,36 +19,45 @@ struct HomeSurface: View {
     }
 }
 
-/// One day on the stamp card: a clay stamp once studied, a dashed ring for
+/// One day on the stamp card: the cat's paw once studied, a paw to press for
 /// today, the cat's can where protection saved the day.
 struct DayStamp: View {
     var mark: WeekStamp.Mark
     var weekday: String
     var size: CGFloat
+    /// The day's place in the week: no two paws come down at the same angle.
+    var index = 0
 
     var body: some View {
-        ZStack {
-            switch mark {
-            case .studied:
-                Circle().fill(Palette.accent)
-                Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1.5).padding(2.5)
-                Text(weekday).font(.system(size: size * 0.42, weight: .heavy)).foregroundStyle(.white)
-            case .today:
-                Circle().strokeBorder(Palette.accent, style: StrokeStyle(lineWidth: 2, dash: [3, 2.5]))
-                Text(weekday).font(.system(size: size * 0.42, weight: .heavy)).foregroundStyle(Palette.accent)
-            case .covered:
-                Circle().fill(Palette.review.opacity(0.2))
-                Image(systemName: "fish.fill").font(.system(size: size * 0.4, weight: .bold)).foregroundStyle(Palette.review)
-            case .missed:
-                Circle().fill(Palette.fill)
-                Text(weekday).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Palette.tertiaryLabel)
-            case .ahead:
-                Circle().strokeBorder(Palette.separator, lineWidth: 1.2)
-                Text(weekday).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Palette.tertiaryLabel)
+        VStack(spacing: 6) {
+            ZStack {
+                switch mark {
+                case .studied:
+                    paw(Palette.accent, scale: 0.86).popIn(delay: 0.12 + Double(index) * 0.09)
+                case .today:
+                    Circle().strokeBorder(Palette.accent, style: StrokeStyle(lineWidth: 2, dash: [3, 2.5]))
+                    paw(Palette.accent.opacity(0.28), scale: 0.5)
+                case .covered:
+                    Circle().fill(Palette.review.opacity(0.2))
+                    Image(systemName: "fish.fill").font(.system(size: size * 0.44, weight: .bold)).foregroundStyle(Palette.review)
+                case .missed:
+                    Circle().fill(Palette.fill).padding(size * 0.36)
+                case .ahead:
+                    Circle().strokeBorder(Palette.separator, lineWidth: 1.2).padding(size * 0.14)
+                }
             }
+            .frame(width: size, height: size)
+            Text(weekday)
+                .font(.system(size: size * 0.38, weight: mark == .today ? .heavy : .semibold))
+                .foregroundStyle(mark == .today ? Palette.accent : mark == .studied ? Palette.ink : Palette.secondaryLabel)
         }
-        .frame(width: size, height: size)
-        .rotationEffect(.degrees(mark == .studied ? -8 : 0))
+    }
+
+    private func paw(_ color: Color, scale: CGFloat) -> some View {
+        Image(systemName: "pawprint.fill")
+            .font(.system(size: size * scale))
+            .foregroundStyle(color)
+            .rotationEffect(.degrees([-14, 9, -6, 15, -11, 6, -17][index % 7]))
     }
 }
 

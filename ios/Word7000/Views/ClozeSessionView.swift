@@ -95,19 +95,22 @@ struct ClozeSessionView: View {
                                  remark: nil)
 
                 ClozeCard(word: word, sentence: sentence, attempt: attempt, input: input,
-                          comeBack: comeBack, secondLook: round.isSecondLook)
+                          comeBack: comeBack, secondLook: round.isSecondLook, writing: focused)
+                    .onTapGesture { focused = true }
                     .shake(trigger: misses, enabled: !reduceMotion)
                     .pulse(trigger: solves, scale: 1.02, enabled: !reduceMotion)
                     .entrance(0, distance: 10)
                     .id(round.index)
-
+                WritingEnd()
             }
-            .padding(.bottom, 16)
+            .padding(.bottom, 8)
         }
+        .modifier(FollowsWriting(question: word.id, focused: focused, writing: !input.isEmpty))
         .scrollDismissesKeyboard(.never)
-        // The hint and the answer box sit on the buttons, right above the keyboard.
+        // What was wrong sits on the buttons, right above the keyboard; the
+        // answer itself is written in the sentence's gap.
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 10) {
+            VStack(spacing: 6) {
                 if let message = ClozeCard.message(for: word, attempt: attempt) {
                     Text(message.text)
                         .font(.subheadline.weight(.semibold))
@@ -121,29 +124,13 @@ struct ClozeSessionView: View {
                         .accessibilityIdentifier("cloze-message")
                 }
 
-                TextField(L.t("輸入英文單字", "Type the English word"), text: Binding(
+                WritingField(label: L.t("輸入英文單字", "Type the English word"), text: Binding(
                     get: { input },
                     set: { if !attempt.solved { input = $0 } }
-                ))
-                .font(.title2.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .keyboardType(.asciiCapable)
-                .submitLabel(attempt.solved ? .next : .done)
-                .focused($focused)
-                .onSubmit {
+                ), submitLabel: attempt.solved ? .next : .done, focus: $focused, identifier: "cloze-input") {
                     attempt.solved ? next() : check()
                     keepKeyboard()
                 }
-                .padding(.vertical, 14)
-                .padding(.horizontal, 16)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(focused ? Palette.accent.opacity(0.45) : .clear, lineWidth: 2)
-                )
-                .accessibilityIdentifier("cloze-input")
                 actions(word, attempt)
             }
             .padding(.top, 8)

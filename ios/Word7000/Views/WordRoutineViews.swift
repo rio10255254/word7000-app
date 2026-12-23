@@ -260,16 +260,19 @@ struct RoutineSpellView: View {
         ScrollView {
             VStack(spacing: 16) {
                 RoutineCatLine(text: catLine(word, attempt), mood: attempt.solved ? (attempt.outcome == .missed ? .encourage : .cheer) : .thinking)
-                ClozeCard(word: word, sentence: sentence, attempt: attempt, input: input, comeBack: comeBack, chinese: model.learnsChinese)
+                ClozeCard(word: word, sentence: sentence, attempt: attempt, input: input, comeBack: comeBack, chinese: model.learnsChinese, writing: focused)
+                    .onTapGesture { focused = true }
                     .shake(trigger: misses, enabled: !reduceMotion)
                     .pulse(trigger: solves, scale: 1.03, enabled: !reduceMotion)
                     .id(word.id)
                     .transition(.questionSwap(reduceMotion))
                     // A touch on the card holds the next question back.
                     .simultaneousGesture(TapGesture().onEnded { advancing = false })
+                WritingEnd()
             }
-            .padding(.bottom, 16)
+            .padding(.bottom, 8)
         }
+        .modifier(FollowsWriting(question: word.id, focused: focused, writing: !input.isEmpty))
         .scrollDismissesKeyboard(.never)
         // The steps stay put above the question: in the scroll they slid
         // under the close key when the keyboard came up.
@@ -277,11 +280,10 @@ struct RoutineSpellView: View {
             RoutineStepStrip(routine: model.activeRoutine ?? routine)
                 .padding(.top, 4)
         }
-        // The answer box sits on the buttons, right above the keyboard, so
-        // it is never pushed under them.
+        // The answer is written in the sentence's gap; the keys and what was
+        // wrong sit right above the keyboard, so they are never pushed under it.
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 10) {
-                // What was wrong sits right on the answer box, never scrolled under it.
+            VStack(spacing: 6) {
                 if let message = ClozeCard.message(for: word, attempt: attempt, chinese: model.learnsChinese) {
                     Text(message.text)
                         .font(.headline)
@@ -303,27 +305,13 @@ struct RoutineSpellView: View {
 
     private func inputField(_ attempt: ClozeAttempt) -> some View {
         // A learner of Chinese writes the Chinese, on their own keyboard.
-        TextField(model.learnsChinese ? L.t("輸入中文", "Type it in Chinese") : L.t("輸入英文單字", "Type the English word"), text: Binding(
+        WritingField(label: model.learnsChinese ? L.t("輸入中文", "Type it in Chinese") : L.t("輸入英文單字", "Type the English word"), text: Binding(
             get: { input },
             set: { if !attempt.solved { input = $0 } }
-        ))
-        .font(.title.weight(.semibold))
-        .multilineTextAlignment(.center)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .keyboardType(model.learnsChinese ? .default : .asciiCapable)
-        .submitLabel(attempt.solved ? .next : .done)
-        .focused($focused)
-        .onSubmit {
+        ), chinese: model.learnsChinese, submitLabel: attempt.solved ? .next : .done, focus: $focused, identifier: "routine-input") {
             attempt.solved ? next() : check()
             keepKeyboard()
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .stroke(focused ? Palette.accent.opacity(0.45) : .clear, lineWidth: 2))
-        .accessibilityIdentifier("routine-input")
     }
 
     /// The cat asks with the Chinese cue, never the word itself.
@@ -594,6 +582,7 @@ struct ExamQuestionBody: View {
     /// from the start, so the one word it says is the answer.
     var chinese = false
     var choose: (Int) -> Void
+    @ScaledMetric(relativeTo: .title2) private var handSize: CGFloat = 26
 
     /// For a learner of English the Chinese meaning of each word; for a
     /// learner of Chinese the English gloss of each Chinese word.
@@ -667,6 +656,8 @@ struct ExamQuestionBody: View {
                 var blank = AttributedString(chosen == nil ? "\u{00A0}______\u{00A0}" : "\u{00A0}\(question.answer)\u{00A0}")
                 blank.foregroundColor = chosen == nil ? Palette.secondaryLabel : Palette.known
                 blank.backgroundColor = chosen == nil ? Palette.accent.opacity(0.12) : Palette.known.opacity(0.2)
+                // Written in once it is known.
+                if chosen != nil { blank.font = .hand(handSize) }
                 text += blank
             }
         }
@@ -698,10 +689,7 @@ struct ExamQuestionBody: View {
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
                 if chosen != nil, isAnswer || index == chosen {
-                    Image(systemName: isAnswer ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(.title2)
-                        .foregroundStyle(tint)
-                        .popIn()
+                    PenMark(right: isAnswer, size: 30)
                 }
             }
             .padding(.horizontal, 16)

@@ -393,7 +393,8 @@ struct StudySessionView: View {
         .shadow(color: .black.opacity(appStyle == .collage ? 0.08 * dragProgress : 0.06 + 0.06 * dragProgress),
                 radius: 12 + 10 * dragProgress, y: 4 + 6 * dragProgress)
         .rotationEffect(.degrees(appStyle == .collage ? -0.8 : 0))
-        .overlay { swipeMark }
+        // Low on the card, under the words, whatever the phone's height.
+        .overlay(alignment: .bottom) { swipeMark }
         .scaleEffect(cardScale)
         .rotationEffect(.degrees(reduceMotion ? 0 : Double(dragOffset / max(cardWidth, 1)) * 8), anchor: .bottom)
         .offset(x: dragOffset)
@@ -454,7 +455,7 @@ struct StudySessionView: View {
             }
             .scaleEffect(reduceMotion || !armed ? 1 : 1.1)
             .animation(reduceMotion ? nil : Motion.pop, value: armed)
-            .offset(y: cardWidth * 0.36)
+            .padding(.bottom, 40)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }

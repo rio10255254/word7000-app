@@ -402,7 +402,7 @@ struct ShadowStepView: View {
     /// While the translation is hidden, the key keeps calling for attention:
     /// it hops every few seconds inside a ring that ripples out. Until the
     /// learner has opened a translation once, 翻譯 is written under it too.
-    /// Only while the hand is on the record key, the first time, does it wait.
+    /// Only while the record key is breathing, the first time, does it wait.
     private var translationKeyCalls: Bool {
         !showsTranslation && !AppRuntime.uiTesting && model.hintLearned(.repeatKey)
     }

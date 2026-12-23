@@ -645,7 +645,7 @@ enum AppearancePreference: String, Codable, CaseIterable, Identifiable, Sendable
 enum AppRuntime {
     /// Under UI tests: ambient wandering stays put, so elements hold still to be measured and tapped.
     static let uiTesting = ProcessInfo.processInfo.arguments.contains { $0.hasPrefix("-uiTesting") }
-    /// Things show by themselves how they are used (TapHand); tests ask for it.
+    /// Things show by themselves how they are used (Invitations); tests ask for it.
     static let demos = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingDemos")
     /// How long a demonstration stays open: long enough for a slow simulator to be photographed.
     static func demoHold(_ milliseconds: Int) -> Duration { uiTesting ? .seconds(8) : .milliseconds(milliseconds) }

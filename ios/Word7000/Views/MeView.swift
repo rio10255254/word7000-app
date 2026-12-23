@@ -803,9 +803,8 @@ struct ActivityCalendarView: View {
     var today: String
     @State private var width: CGFloat = 300
     @State private var selected: Cell?
-    /// The square a hand is tapping, to show that the days open.
+    /// The square floating up by itself, to show that the days open.
     @State private var demo: Cell?
-    @State private var demoPressed = false
 
     /// A square, by its week (column) and its weekday from Monday (row).
     struct Cell: Equatable { var week: Int; var day: Int }
@@ -832,7 +831,6 @@ struct ActivityCalendarView: View {
                 .accessibilityLabel(L.t("最近 \(weeks.count) 週學了 \(active) 天", "\(active) days in the last \(weeks.count) weeks"))
                 .accessibilityIdentifier("me-calendar")
                 .overlay(alignment: .topLeading) { tooltip }
-                .overlay(alignment: .topLeading) { demoHand }
         }
         .task { await showADay() }
         .background {
@@ -878,6 +876,13 @@ struct ActivityCalendarView: View {
                     RoundedRectangle(cornerRadius: 2.5, style: .continuous).stroke(Palette.ink, lineWidth: 1.5)
                 }
             }
+            .background {
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(Palette.known.opacity(demo == cell ? 0.45 : 0))
+                    .padding(-4)
+                    .blur(radius: 5)
+            }
+            .scaleEffect(demo == cell ? 1.16 : 1)
             .contentShape(Rectangle().inset(by: -gap / 2))
             .onTapGesture {
                 guard actions != nil else { return }
@@ -887,7 +892,7 @@ struct ActivityCalendarView: View {
             }
     }
 
-    /// The last day practised opens under a tapping hand and closes again,
+    /// The last day practised floats up, opens and settles back again,
     /// twice at most in all, or until a day has been tapped.
     private func showADay() async {
         guard AppRuntime.demos, !reduceMotion, !voiceOver, !model.hintLearned(.calendarDay),
@@ -895,15 +900,14 @@ struct ActivityCalendarView: View {
         try? await Task.sleep(for: .milliseconds(900))
         guard !Task.isCancelled, selected == nil, !model.hintLearned(.calendarDay) else { return }
         model.noteHintShown(.calendarDay, limit: 2)
-        withAnimation(.easeOut(duration: 0.3)) { demo = cell }
-        await TapDemo.play(times: 1) { down in
-            demoPressed = down
-            if !down, demo == cell { selected = cell }
-        }
-        try? await Task.sleep(for: AppRuntime.demoHold(1200))
+        withAnimation(.smooth(duration: 0.7)) { demo = cell }
+        try? await Task.sleep(for: .milliseconds(550))
+        guard !Task.isCancelled, demo == cell else { return }
+        withAnimation(.smooth(duration: 0.5)) { selected = cell }
+        try? await Task.sleep(for: AppRuntime.demoHold(2000))
         // Someone who took over keeps what they opened.
         guard demo == cell else { return }
-        withAnimation(.easeOut(duration: 0.25)) { demo = nil; selected = nil }
+        withAnimation(.smooth(duration: 0.6)) { demo = nil; selected = nil }
     }
 
     private var lastActive: Cell? {
@@ -911,17 +915,6 @@ struct ActivityCalendarView: View {
             if let day = weeks[week].lastIndex(where: { ($0 ?? 0) > 0 }) { return Cell(week: week, day: day) }
         }
         return nil
-    }
-
-    /// Beside the square, on the side with room, so its bubble stays clear.
-    @ViewBuilder private var demoHand: some View {
-        if let demo {
-            let left = CGFloat(demo.week) * (side + gap)
-            let y = monthHeight + 2 + CGFloat(demo.day) * (rowHeight + gap) + rowHeight / 2
-            TapHand(pressed: demoPressed, size: 22, label: L.t("點一格看那天", "Tap a day"))
-                .position(x: demo.week == 0 ? left + side + 12 : left - 8, y: y + (demo.day >= 3 ? 6 : -5))
-                .transition(.opacity)
-        }
     }
 
     /// The day tapped, in a bubble above its square (below it for the top rows).

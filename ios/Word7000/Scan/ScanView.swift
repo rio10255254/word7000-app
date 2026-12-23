@@ -409,9 +409,9 @@ struct ScanView: View {
         try? await Task.sleep(for: .milliseconds(1200))
         guard !Task.isCancelled, let first = rows.first?.id else { return }
         model.noteHintShown(.swipeDelete, limit: 2)
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { slidRow = first }
+        withAnimation(.smooth(duration: 0.7)) { slidRow = first }
         try? await Task.sleep(for: AppRuntime.demoHold(1100))
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { slidRow = nil }
+        withAnimation(.smooth(duration: 0.7)) { slidRow = nil }
     }
 
     private var review: some View {

@@ -1292,7 +1292,7 @@ private struct PromptArrival: ViewModifier {
 
 /// The question, which turns over into the learner's own language when
 /// tapped (and back on a second tap). Until the learner has tried it once in
-/// a practice, and once the record key has been used, a small tapping hand under the question shows how.
+/// a practice, and once the record key has been used, a soft light breathes behind the translation key.
 private struct TranslatableQuestion: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -1365,7 +1365,7 @@ private struct TranslatableQuestion: View {
     private var hintVisible: Bool { showsHint && canTranslate && !translated }
 
     /// Translation on a key beside the question. Until it has been used in a
-    /// practice, a hand taps it over and over to show what it does.
+    /// practice, a soft light breathes behind it.
     private var translateKey: some View {
         Button { toggle() } label: {
             Image(systemName: translated ? "character.bubble.fill" : "character.bubble")
@@ -1375,20 +1375,9 @@ private struct TranslatableQuestion: View {
                 .background {
                     if hintVisible {
                         Circle().fill(Palette.accent.opacity(0.14))
-                            .phaseAnimator(reduceMotion ? [1.0] : [0.85, 1.2]) { ring, scale in
+                            .phaseAnimator(reduceMotion ? [1.0] : [0.85, 1.25]) { ring, scale in
                                 ring.scaleEffect(scale)
-                            } animation: { _ in .easeInOut(duration: 0.9) }
-                    }
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    if hintVisible {
-                        Image(systemName: "hand.tap.fill")
-                            .font(.footnote)
-                            .foregroundStyle(Palette.accent)
-                            .phaseAnimator(reduceMotion ? [false] : [false, true, false]) { hand, pressed in
-                                hand.scaleEffect(pressed ? 0.8 : 1).offset(x: 8, y: pressed ? 8 : 10)
-                            } animation: { pressed in pressed ? .easeIn(duration: 0.18) : .spring(duration: 0.5) }
-                            .transition(.opacity)
+                            } animation: { _ in .easeInOut(duration: 1.7) }
                     }
                 }
         }

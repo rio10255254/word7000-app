@@ -61,27 +61,26 @@ final class ExperienceTests: XCTestCase {
         XCTAssertTrue(app.buttons["study-show-answer"].waitForExistence(timeout: 5))
     }
 
-    /// The first card shows what it does instead of saying it: a hand taps it
-    /// until the learner has, and only then does it lean both ways.
+    /// The first card shows what it does instead of saying it: its corner
+    /// lifts until the learner has turned one, and only then does it lean both ways.
     func testCardShowsHowToTapThenHowToSwipe() {
         let app = launch(["-uiTestingTips", "-uiTestingDemos"])
         app.buttons["today-start"].tap()
         waitForReadyCard(app)
-        let hand = app.images["點卡片看答案"].firstMatch
-        XCTAssertTrue(hand.waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertGreaterThan(hand.frame.minY, app.staticTexts["study-pinyin-text"].frame.maxY,
-                             "the hand is under the word, not on its pronunciation")
+        let corner = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "點卡片看答案")).firstMatch
+        XCTAssertTrue(corner.waitForExistence(timeout: 10), app.debugDescription)
+        sleep(2)
         snapshot(app, "card-tap-hint")
         app.scrollViews["study-card"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()
         XCTAssertTrue(app.buttons["study-grade-known"].waitForExistence(timeout: 5))
         for n in 1...5 { snapshot(app, "card-swipe-demo-\(n)") }
         sleep(3)
-        XCTAssertFalse(hand.exists)
+        XCTAssertFalse(corner.exists)
         app.buttons["study-grade-known"].tap()
         waitForReadyCard(app)
         XCTAssertTrue(app.staticTexts["study-position"].label.hasPrefix("2 /"))
         sleep(4)
-        XCTAssertFalse(hand.exists, "tapped once: the hand does not come back")
+        XCTAssertFalse(corner.exists, "tapped once: the corner stays down")
     }
 
     /// The calendar opens its last practised day by itself, then closes it.

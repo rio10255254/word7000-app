@@ -18,7 +18,6 @@ struct SpeakingAnswerPanel: View {
     let request: SpeakingCoach.Request
     @Binding var answer: String
     @Binding var needsTranscriptReview: Bool
-    @State private var pencilNod = 0
     let session: SpeakingCoachSession
     /// The recording, and the bar's keys pressed for the question `contextID`.
     let composer: AnswerComposer
@@ -311,24 +310,14 @@ struct SpeakingAnswerPanel: View {
             HStack(alignment: .bottom, spacing: 0) {
                 Spacer(minLength: showsPencil ? 4 : 48)
                 if showsPencil {
-                    // Misheard: the words can be put right. It nods until used once.
+                    // Misheard: the words can be put right. It draws a line until used once.
                     Button { answerFocused = true } label: {
-                        Image(systemName: "pencil")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(Palette.accent)
-                            .symbolEffect(.bounce, options: .repeat(3), value: pencilNod)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
+                        PencilMark(draws: !model.hintLearned(.fixTranscript))
                     }
                     .buttonStyle(SoftPressStyle())
                     .accessibilityLabel(L.t("修改回答", "Edit your answer"))
                     .accessibilityIdentifier("coach-edit-answer")
                     .transition(.opacity)
-                    .task {
-                        guard !reduceMotion, !model.hintLearned(.fixTranscript) else { return }
-                        try? await Task.sleep(for: .milliseconds(700))
-                        if !Task.isCancelled { pencilNod += 1 }
-                    }
                 }
                 answerEditor()
                     .padding(.horizontal, 10)

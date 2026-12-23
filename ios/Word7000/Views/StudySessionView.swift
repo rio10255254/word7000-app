@@ -41,10 +41,10 @@ struct StudySessionView: View {
     /// moment so the spacing of reviews can be seen; `comeBackTick` restarts it.
     @State private var comeBack: (text: String, known: Bool)?
     @State private var comeBackTick = 0
-    /// A hand taps the card, with the answer just showing through, until the
-    /// learner has tapped a card once (or it has been shown on five cards).
-    @State private var tapHint = false
-    @State private var tapHintPressed = false
+    /// How far the card's corner has lifted by itself, the answer soaking
+    /// through, until the learner has tapped a card once (or it has been shown
+    /// on five cards).
+    @State private var lift: CGFloat = 0
 
     private enum CardPhase { case idle, dragging, leaving, arriving }
     private var committing: Bool { phase == .leaving || phase == .arriving }
@@ -311,11 +311,10 @@ struct StudySessionView: View {
                         .overlay(alignment: .bottom) {
                             // Hangs from the bottom of the word, without moving it.
                             Color.clear.frame(height: 0).overlay(alignment: .top) {
-                                if tapHint, !showsAnswer, phase == .idle {
-                                    CardTapHint(answer: face.answer, pressed: tapHintPressed)
+                                if !showsAnswer {
+                                    InkThrough(text: face.answer, lift: lift)
                                         .fixedSize(horizontal: false, vertical: true)
-                                        .padding(.top, 28)
-                                        .transition(.opacity)
+                                        .padding(.top, 30)
                                 }
                             }
                         }
@@ -341,13 +340,22 @@ struct StudySessionView: View {
         .padding(.leading, appStyle == .collage ? 16 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            if appStyle == .collage {
-                // Collage: a ruled index card with a red margin, taped on.
-                PaperSurface(kind: .ruled)
-                    .overlay { Rectangle().strokeBorder(Collage.ink.opacity(0.12), lineWidth: 1) }
-            } else {
-                PremiumSurface(radius: Metrics.wordCardRadius)
+            Group {
+                if appStyle == .collage {
+                    // Collage: a ruled index card with a red margin, taped on.
+                    PaperSurface(kind: .ruled)
+                        .overlay { Rectangle().strokeBorder(Collage.ink.opacity(0.12), lineWidth: 1) }
+                } else {
+                    PremiumSurface(radius: Metrics.wordCardRadius)
+                }
             }
+            .clipShape(LiftedCornerCut(lift: lift))
+        }
+        .overlay(alignment: .bottomTrailing) {
+            LiftedCorner(lift: lift, paper: appStyle == .collage ? PaperKind.ruled.color : Palette.surface)
+                .accessibilityElement()
+                .accessibilityLabel(L.t("點卡片看答案", "Tap the card for the answer"))
+                .accessibilityHidden(lift == 0)
         }
         .overlay(alignment: .top) {
             if appStyle == .collage { TapeStrip(width: 74, angle: 3).offset(y: -10) }
@@ -363,7 +371,7 @@ struct StudySessionView: View {
                 radius: 12 + 10 * dragProgress, y: 4 + 6 * dragProgress)
         .rotationEffect(.degrees(appStyle == .collage ? -0.8 : 0))
         .overlay(alignment: .top) { swipeBadge }
-        .scaleEffect(cardScale * (tapHintPressed ? 0.975 : 1))
+        .scaleEffect(cardScale)
         .rotationEffect(.degrees(reduceMotion ? 0 : Double(dragOffset / max(cardWidth, 1)) * 8), anchor: .bottom)
         .offset(x: dragOffset)
         .opacity(cardOpacity)
@@ -375,6 +383,7 @@ struct StudySessionView: View {
                     guard !committing else { return }
                     guard phase == .dragging || abs(value.translation.width) > abs(value.translation.height) * 1.25 else { return }
                     phase = .dragging
+                    if lift > 0 { withAnimation(.smooth(duration: 0.3)) { lift = 0 } }
                     dragOffset = value.translation.width
                     armed = abs(dragOffset) >= threshold
                 }
@@ -454,19 +463,24 @@ struct StudySessionView: View {
         showHowToSwipe()
     }
 
-    /// A card left alone for a moment shows that it can be tapped: a hand
-    /// presses it a few times, the card gives, and the answer shows through
-    /// blurred. With Reduce Motion the hand only appears.
+    /// A card left alone for a moment shows that it can be turned: its corner
+    /// lifts slowly, the answer soaking through, and settles into a dog-ear.
+    /// With Reduce Motion the dog-ear is simply there.
     private func inviteTap() async {
-        tapHintPressed = false
-        withAnimation(.easeOut(duration: 0.15)) { tapHint = false }
+        if lift > 0 { withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { lift = 0 } }
         guard !showsAnswer, !voiceOver, AppRuntime.demos, !model.hintLearned(.cardTap) else { return }
         try? await Task.sleep(for: .milliseconds(1500))
         guard !Task.isCancelled, visible, phase == .idle else { return }
-        withAnimation(.easeOut(duration: 0.3)) { tapHint = true }
         model.noteHintShown(.cardTap, limit: 5)
-        guard !reduceMotion else { return }
-        await TapDemo.play(times: 4) { tapHintPressed = $0 && phase == .idle }
+        guard !reduceMotion else { lift = 0.5; return }
+        for _ in 0..<3 {
+            withAnimation(.smooth(duration: 1.1)) { lift = 1 }
+            try? await Task.sleep(for: AppRuntime.demoHold(1800))
+            guard !Task.isCancelled else { return }
+            withAnimation(.smooth(duration: 1.4)) { lift = 0.3 }
+            try? await Task.sleep(for: .milliseconds(3200))
+            guard !Task.isCancelled, phase == .idle else { return }
+        }
     }
 
     private func grade(_ grade: StudyGrade) {
@@ -506,6 +520,7 @@ struct StudySessionView: View {
                 cardOpacity = 0
                 revealed = false
                 armed = false
+                lift = 0
                 model.gradeCurrentCard(grade, expectedWordId: wordId)
             }
             // When it comes back: the schedule made visible, as Anki prints it on its keys.
@@ -548,8 +563,8 @@ struct StudySessionView: View {
                 // A learner who has started on the card takes over.
                 guard visible, phase == .idle, showsAnswer, model.studySession?.currentCardId == cardId else { return }
                 model.noteTipSeen(.study)
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) { dragOffset = offset }
-                try? await Task.sleep(for: .milliseconds(offset == 0 ? 300 : 750))
+                withAnimation(.smooth(duration: 0.75)) { dragOffset = offset }
+                try? await Task.sleep(for: .milliseconds(offset == 0 ? 650 : 1150))
             }
         }
     }
@@ -578,27 +593,6 @@ struct StudySessionView: View {
             cardScale = 1
             armed = false
         }
-    }
-}
-
-/// A hand tapping under the word, and the answer blurred behind it: what a
-/// tap on the card does, without a line of text.
-private struct CardTapHint: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var answer: String
-    var pressed: Bool
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Text(answer)
-                .font(.display(.title2, weight: .bold))
-                .lineLimit(1)
-                .blur(radius: 7)
-                .opacity(pressed || reduceMotion ? 0.5 : 0.2)
-                .accessibilityHidden(true)
-            TapHand(pressed: pressed, label: L.t("點卡片看答案", "Tap the card for the answer"))
-        }
-        .allowsHitTesting(false)
     }
 }
 

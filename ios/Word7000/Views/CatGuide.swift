@@ -180,11 +180,11 @@ extension AppModel {
         case repeatKey = "repeat-key"
         case answerKey = "answer-key"
         case fixTranscript = "fix-transcript"
-        /// The hand that taps the study card.
+        /// The corner of the study card lifting by itself.
         case cardTap = "card-tap"
         /// The first scanned word sliding aside to show it can be deleted.
         case swipeDelete = "swipe-delete"
-        /// A day of the calendar opening by itself.
+        /// A day of the calendar floating up and opening.
         case calendarDay = "calendar-day"
     }
 
@@ -239,14 +239,6 @@ struct GuideRing: View {
                 .rotationEffect(.degrees(-6))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .offset(x: -6, y: -14)
-                .opacity(reduceMotion || drawn >= 1 ? 1 : 0)
-            Image(systemName: "hand.point.up.left.fill")
-                .font(.title3)
-                .foregroundStyle(Palette.accent)
-                .rotationEffect(.degrees(-20))
-                .offset(x: breathe ? 4 : 0, y: breathe ? 4 : 0)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .offset(x: 6, y: 10)
                 .opacity(reduceMotion || drawn >= 1 ? 1 : 0)
         }
         .allowsHitTesting(false)

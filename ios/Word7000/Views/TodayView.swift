@@ -1195,7 +1195,6 @@ struct StartHereSticker: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: "hand.point.down.fill")
             Text(L.t("從這裡開始！", "Start here!"))
         }
         .font(.caption.weight(.heavy))

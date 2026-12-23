@@ -106,6 +106,7 @@ struct ChapterPageView: View {
                     chip(L.t("\(progress.streak) 天", "\(progress.streak)d"), icon: "flame.fill")
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: m.large ? 0 : 36)
         }
         .padding(m.heroPadding)

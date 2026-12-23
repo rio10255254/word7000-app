@@ -311,6 +311,8 @@ struct ClassicTodayView: View {
                 .accessibilityLabel(L.t("連續 \(progress.streak) 天", "\(progress.streak)-day streak"))
             }
         }
+        // At its own height, or its words shrink to a share of the page.
+        .fixedSize(horizontal: false, vertical: true)
         // The numbers roll rather than jump when a word is learned.
         .animation(reduceMotion ? nil : Motion.fill, value: progress.studiedToday)
         let ring = ProgressRing(fraction: model.dailyFraction, color: Self.cream, lineWidth: m.compact ? 9 : m.tall ? 12 : 11, track: Self.cream.opacity(0.22)) {

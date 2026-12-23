@@ -569,6 +569,8 @@ private struct ProfileCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 membershipBadge
+                    // The name needs the room at the largest text sizes.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .fixedSize()
                     .layoutPriority(1)
             }
@@ -664,7 +666,7 @@ private struct ProfileCard: View {
                 Button { signInOpen = true } label: {
                     Label(L.t("Apple 登入", "Sign in"), systemImage: "apple.logo")
                         .font(.headline)
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                         .frame(maxWidth: .infinity)
                 }
                 .secondaryAction()
@@ -696,7 +698,7 @@ private struct ProfileCard: View {
             // "Subscription" (the Chinese 管理訂閱 fits).
             Label(paying ? L.t("管理訂閱", "Subscription") : P.upgradePlus, systemImage: "sparkles")
                 .font(.headline)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(1).minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity)
         }
         if paying {
@@ -736,6 +738,8 @@ private struct LevelProgress: View {
                     .font(.display(.headline, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
                     .accessibilityLabel(L.t("再 \(Self.wordsPerLevel - into) 字升級", "\(Self.wordsPerLevel - into) to go"))
             }
             SessionBar(fraction: Double(into) / Double(Self.wordsPerLevel), tint: Palette.accent)
@@ -856,6 +860,8 @@ struct ActivityCalendarView: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Palette.secondaryLabel)
                         .fixedSize()
+                        // The squares under it keep their size too.
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         .frame(width: side, height: monthHeight, alignment: .leading)
                 }
             }

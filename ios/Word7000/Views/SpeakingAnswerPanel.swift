@@ -342,8 +342,8 @@ struct SpeakingAnswerPanel: View {
 
     private func answerEditor() -> some View {
         let placeholder = live ? L.t("請說…", "Go ahead…")
-            : chinese ? L.t("在這裡用中文寫下你的回答", "Write your answer in Chinese here")
-            : L.t("在這裡用英文寫下你的回答", "Write your answer in English here")
+            : chinese ? L.t("寫下中文回答", "Write in Chinese")
+            : L.t("寫下英文回答", "Write in English")
         return PracticeAnswerEditor(text: $answer, focused: $answerFocused,
                                     editable: !live && recording.state != .finishing,
                                     ruled: false,

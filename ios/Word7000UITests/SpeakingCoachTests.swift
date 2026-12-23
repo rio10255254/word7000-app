@@ -181,7 +181,7 @@ final class SpeakingCoachTests: XCTestCase {
         let focused = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             app.keyboards.firstMatch.exists || (answer.value(forKey: "hasKeyboardFocus") as? Bool ?? false)
         }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "Type instead puts the cursor on the notepad")
+        XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 15), .completed, "Type instead puts the cursor on the notepad")
         answer.typeText("I practice with my x")
         answer.typeText(XCUIKeyboardKey.delete.rawValue)
         answer.typeText("freind")

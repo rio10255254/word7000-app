@@ -61,6 +61,27 @@ final class ExperienceTests: XCTestCase {
         XCTAssertTrue(app.buttons["study-show-answer"].waitForExistence(timeout: 5))
     }
 
+    /// The first card shows what it does instead of saying it: a hand taps it
+    /// until the learner has, and only then does it lean both ways.
+    func testCardShowsHowToTapThenHowToSwipe() {
+        let app = launch(["-uiTestingTips", "-uiTestingCardDemos"])
+        app.buttons["today-start"].tap()
+        waitForReadyCard(app)
+        let hand = app.images["點卡片看答案"].firstMatch
+        XCTAssertTrue(hand.waitForExistence(timeout: 10), app.debugDescription)
+        snapshot(app, "card-tap-hint")
+        app.scrollViews["study-card"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()
+        XCTAssertTrue(app.buttons["study-grade-known"].waitForExistence(timeout: 5))
+        for n in 1...5 { snapshot(app, "card-swipe-demo-\(n)") }
+        sleep(3)
+        XCTAssertFalse(hand.exists)
+        app.buttons["study-grade-known"].tap()
+        waitForReadyCard(app)
+        XCTAssertTrue(app.staticTexts["study-position"].label.hasPrefix("2 /"))
+        sleep(4)
+        XCTAssertFalse(hand.exists, "tapped once: the hand does not come back")
+    }
+
     /// A round of the missed words, opened with today's set half done,
     /// plays the missed words (it used to be swapped back to today's set the
     /// moment it opened); Today's button then brings today's set back.

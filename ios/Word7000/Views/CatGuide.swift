@@ -182,6 +182,8 @@ extension AppModel {
         case repeatKey = "repeat-key"
         case answerKey = "answer-key"
         case fixTranscript = "fix-transcript"
+        /// The hand that taps the study card.
+        case cardTap = "card-tap"
     }
 
     func hintLearned(_ hint: KeyHint) -> Bool { (settings.seenTips ?? []).contains(hint.rawValue) }
@@ -270,8 +272,9 @@ extension View {
     /// up from the bottom to say it, until "Got it" or a tap anywhere. Over
     /// everything on purpose and only once, so nothing is half covered and
     /// it cannot be missed.
-    func catTip(_ tip: CatTip) -> some View {
-        modifier(CatTipModifier(tip: tip))
+    /// `enabled` is false where the screen shows the same thing by itself.
+    func catTip(_ tip: CatTip, enabled: Bool = true) -> some View {
+        modifier(CatTipModifier(tip: tip, enabled: enabled))
     }
 }
 
@@ -279,6 +282,7 @@ private struct CatTipModifier: ViewModifier {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let tip: CatTip
+    var enabled = true
     @State private var shown = false
 
     func body(content: Content) -> some View {
@@ -291,10 +295,9 @@ private struct CatTipModifier: ViewModifier {
                 }
             }
             .task {
-                guard model.tipDue(tip) else { return }
+                guard enabled, model.tipDue(tip) else { return }
                 try? await Task.sleep(for: .milliseconds(700))
-                // Asked again: the screen may have taught it another way meanwhile
-                // (the first card's swipe demo marks the study tip seen).
+                // Asked again: the screen may have taught it another way meanwhile.
                 guard !Task.isCancelled, model.tipDue(tip) else { return }
                 // Seen once shown: it never comes back.
                 model.noteTipSeen(tip)

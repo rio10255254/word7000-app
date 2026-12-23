@@ -41,6 +41,11 @@ struct StudySessionView: View {
     /// moment so the spacing of reviews can be seen; `comeBackTick` restarts it.
     @State private var comeBack: (text: String, known: Bool)?
     @State private var comeBackTick = 0
+    /// A hand taps the card, with the answer just showing through, until the
+    /// learner has tapped a card once (or turned three of them with the key).
+    @State private var tapHint = false
+    @State private var tapHintPressed = false
+    @State private var tapHintCards = 0
 
     private enum CardPhase { case idle, dragging, leaving, arriving }
     private var committing: Bool { phase == .leaving || phase == .arriving }
@@ -106,9 +111,11 @@ struct StudySessionView: View {
                                         if model.settings.speech?.appVoices ?? true {
                                             VoiceLibrary.shared.prepare(face.examplePrimary, language: face.speakLanguage)
                                         }
-                                        if session.done == 0 { showHowToSwipe() }
+                                        // Every card opens with its answer: straight to the swipe.
+                                        if autoReveal { showHowToSwipe() }
                                     }
                                     .onChange(of: proxy.size.width) { _, value in cardWidth = value }
+                                    .task(id: showsAnswer) { await inviteTap() }
                                     .id("\(word.id)-\(session.index)")
                             }
                             .overlay(alignment: .bottom) {
@@ -255,7 +262,7 @@ struct StudySessionView: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: feedback) { _, _ in model.settings.hapticsEnabled ?? true }
         .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, new in new && (model.settings.hapticsEnabled ?? true) }
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: revealed) { _, new in new && (model.settings.hapticsEnabled ?? true) }
-        .catTip(.study)
+        .catTip(.study, enabled: reduceMotion || voiceOver || !AppRuntime.cardDemos)
     }
 
     /// How far the card has been dragged toward a verdict, 0 to 1.
@@ -302,6 +309,13 @@ struct StudySessionView: View {
                             }
                         }
                         .frame(maxWidth: .infinity)
+                        .overlay(alignment: .bottom) {
+                            if tapHint, !showsAnswer, phase == .idle {
+                                CardTapHint(answer: face.answer, pressed: tapHintPressed)
+                                    .alignmentGuide(.bottom) { $0[.top] - 14 }
+                                    .transition(.opacity)
+                            }
+                        }
                         .padding(.top, showsAnswer ? 18 : 0)
                         .padding(.bottom, 12)
 
@@ -346,12 +360,12 @@ struct StudySessionView: View {
                 radius: 12 + 10 * dragProgress, y: 4 + 6 * dragProgress)
         .rotationEffect(.degrees(appStyle == .collage ? -0.8 : 0))
         .overlay(alignment: .top) { swipeBadge }
-        .scaleEffect(cardScale)
+        .scaleEffect(cardScale * (tapHintPressed ? 0.975 : 1))
         .rotationEffect(.degrees(reduceMotion ? 0 : Double(dragOffset / max(cardWidth, 1)) * 8), anchor: .bottom)
         .offset(x: dragOffset)
         .opacity(cardOpacity)
         .contentShape(Rectangle())
-        .onTapGesture { reveal() }
+        .onTapGesture { reveal(byCard: true) }
         .simultaneousGesture(
             DragGesture(minimumDistance: 20)
                 .onChanged { value in
@@ -429,9 +443,35 @@ struct StudySessionView: View {
         }
     }
 
-    private func reveal() {
+    private func reveal(byCard: Bool = false) {
         guard !committing, phase != .dragging, !showsAnswer else { return }
         withAnimation(reduceMotion ? nil : Motion.reveal) { revealed = true }
+        // Learned by doing it; someone happy with the key is not nagged either.
+        if byCard || tapHintCards >= 3 { model.noteHintLearned(.cardTap) }
+        showHowToSwipe()
+    }
+
+    /// A card left alone for a moment shows that it can be tapped: a hand
+    /// presses it a few times, the card gives, and the answer shows through
+    /// blurred. With Reduce Motion the hand only appears.
+    private func inviteTap() async {
+        tapHintPressed = false
+        withAnimation(.easeOut(duration: 0.15)) { tapHint = false }
+        guard !showsAnswer, !voiceOver, AppRuntime.cardDemos, !model.hintLearned(.cardTap) else { return }
+        try? await Task.sleep(for: .milliseconds(1500))
+        guard !Task.isCancelled, visible, phase == .idle else { return }
+        withAnimation(.easeOut(duration: 0.3)) { tapHint = true }
+        tapHintCards += 1
+        guard !reduceMotion else { return }
+        for _ in 0..<4 {
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled, phase == .idle else { return }
+            withAnimation(.easeIn(duration: 0.16)) { tapHintPressed = true }
+            try? await Task.sleep(for: .milliseconds(260))
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { tapHintPressed = false }
+            try? await Task.sleep(for: .milliseconds(1100))
+        }
     }
 
     private func grade(_ grade: StudyGrade) {
@@ -501,17 +541,18 @@ struct StudySessionView: View {
         Speaker.shared.speak(face.speakText, language: face.speakLanguage, preferences: preferences)
     }
 
-    /// The first card ever shows how it goes instead of saying it: it
-    /// leans right until 認得 shows, then left to 不熟, and settles. With
-    /// Reduce Motion or VoiceOver the cat says it in words instead.
+    /// The first answer ever turned over shows what comes next instead of
+    /// saying it: the card leans right until 認得 shows, then left to 不熟,
+    /// and settles. With Reduce Motion or VoiceOver the cat says it in words.
     private func showHowToSwipe() {
-        guard model.tipDue(.study), !reduceMotion, !voiceOver, !AppRuntime.uiTesting else { return }
-        model.noteTipSeen(.study)
+        guard model.tipDue(.study), !reduceMotion, !voiceOver, AppRuntime.cardDemos else { return }
+        let cardId = model.studySession?.currentCardId
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(900))
             for offset in [72.0, 0, -72, 0] as [CGFloat] {
                 // A learner who has started on the card takes over.
-                guard visible, phase == .idle, !revealed else { return }
+                guard visible, phase == .idle, showsAnswer, model.studySession?.currentCardId == cardId else { return }
+                model.noteTipSeen(.study)
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) { dragOffset = offset }
                 try? await Task.sleep(for: .milliseconds(offset == 0 ? 300 : 750))
             }
@@ -542,6 +583,40 @@ struct StudySessionView: View {
             cardScale = 1
             armed = false
         }
+    }
+}
+
+/// A hand tapping under the word, and the answer blurred behind it: what a
+/// tap on the card does, without a line of text.
+private struct CardTapHint: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var answer: String
+    var pressed: Bool
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(answer)
+                .font(.display(.title2, weight: .bold))
+                .lineLimit(1)
+                .blur(radius: 7)
+                .opacity(pressed || reduceMotion ? 0.5 : 0.2)
+                .accessibilityHidden(true)
+            Image(systemName: "hand.tap.fill")
+                .font(.title)
+                .foregroundStyle(Palette.accent)
+                .scaleEffect(pressed ? 0.82 : 1)
+                .offset(y: pressed ? -4 : 0)
+                .background {
+                    // The tap's ripple: tight as the finger lands, then out and away.
+                    Circle()
+                        .strokeBorder(Palette.accent, lineWidth: 2)
+                        .frame(width: 44, height: 44)
+                        .scaleEffect(pressed ? 0.6 : 1.8)
+                        .opacity(pressed ? 0.6 : 0)
+                }
+                .accessibilityLabel(L.t("點卡片看答案", "Tap the card for the answer"))
+        }
+        .allowsHitTesting(false)
     }
 }
 

@@ -645,6 +645,8 @@ enum AppearancePreference: String, Codable, CaseIterable, Identifiable, Sendable
 enum AppRuntime {
     /// Under UI tests: ambient wandering stays put, so elements hold still to be measured and tapped.
     static let uiTesting = ProcessInfo.processInfo.arguments.contains { $0.hasPrefix("-uiTesting") }
+    /// The study card shows by itself how it is tapped and swiped; tests ask for it.
+    static let cardDemos = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingCardDemos")
     /// Screenshot tests of the cat's chat, memory and study tip, which need
     /// the online AI: sample content stands in for it.
     static let catShowcase = ProcessInfo.processInfo.arguments.contains("-uiTestingCatShowcase")

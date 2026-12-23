@@ -260,7 +260,7 @@ struct MascotChatSheet: View {
                             .foregroundStyle(.white)
                             .frame(width: 20, height: 20)
                             .background(Palette.accent, in: Circle())
-                        Text(step).font(.subheadline)
+                        Text(step).font(.body)
                     }
                 }
             })))
@@ -299,7 +299,7 @@ struct MascotChatSheet: View {
                     if !turn.remembered.isEmpty {
                         Label(L.t("記住了：\(turn.remembered.joined(separator: "、"))", "Noted: \(turn.remembered.joined(separator: ", "))"),
                               systemImage: "pin.fill")
-                            .font(.caption)
+                            .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                     if !turn.practiceIds.isEmpty {

@@ -331,10 +331,10 @@ struct ShadowStepView: View {
                     .accessibilityIdentifier("shadow-partner-line")
                 if chinese {
                     let pinyin = ChineseDisplay.readablePinyin(ChineseDisplay.sentencePinyin(partner.line))
-                    if !pinyin.isEmpty { Text(pinyin).font(.footnote).foregroundStyle(.secondary) }
+                    if !pinyin.isEmpty { Text(pinyin).font(.callout).foregroundStyle(.secondary) }
                 }
                 if showsTranslation, !partner.gloss.isEmpty {
-                    Text(partner.gloss).font(.subheadline).foregroundStyle(Palette.accent)
+                    Text(partner.gloss).font(.body).foregroundStyle(Palette.accent)
                         .transition(.opacity)
                 }
             }
@@ -390,7 +390,7 @@ struct ShadowStepView: View {
             .accessibilityLabel(sentence)
             .accessibilityIdentifier("shadow-sentence")
             if showsTranslation, !translation.isEmpty {
-                Text(translation).font(.subheadline).foregroundStyle(Palette.accent)
+                Text(translation).font(.body).foregroundStyle(Palette.accent)
                     .accessibilityIdentifier("shadow-translation-text")
                     .transition(.opacity)
             }
@@ -400,31 +400,21 @@ struct ShadowStepView: View {
     }
 
     /// While the translation is hidden, the key keeps calling for attention:
-    /// it hops every few seconds inside a ring that ripples out. Until the
-    /// learner has opened a translation once, 翻譯 is written under it too.
+    /// it hops every few seconds inside a ring that ripples out.
     /// Only while the record key is breathing, the first time, does it wait.
     private var translationKeyCalls: Bool {
         !showsTranslation && !AppRuntime.uiTesting && model.hintLearned(.repeatKey)
     }
-    private var translationKeyLabelled: Bool { translationKeyCalls && !model.hintLearned(.translation) }
 
     @ViewBuilder
     private var translateKey: some View {
         if !translation.isEmpty || !partner.gloss.isEmpty {
             Button { toggleTranslation() } label: {
-                VStack(spacing: 2) {
-                    Image(systemName: showsTranslation ? "character.bubble.fill" : "character.bubble")
-                        .font(.title3)
-                        .symbolEffect(.bounce.up, value: reduceMotion ? 0 : translationNudge)
-                        .background { if translationKeyCalls { TranslationKeyRipple(still: reduceMotion) } }
-                    if translationKeyLabelled {
-                        Text(L.t("翻譯", "Translate"))
-                            .font(.caption2.weight(.bold))
-                            .fixedSize()
-                            .transition(.opacity)
-                    }
-                }
-                .foregroundStyle(Palette.accent)
+                Image(systemName: showsTranslation ? "character.bubble.fill" : "character.bubble")
+                    .font(.title3)
+                    .symbolEffect(.bounce.up, value: reduceMotion ? 0 : translationNudge)
+                    .background { if translationKeyCalls { TranslationKeyRipple(still: reduceMotion) } }
+                    .foregroundStyle(Palette.accent)
             }
             .buttonStyle(.borderless)
             .task(id: "\(sentence)-\(translationKeyCalls)") {
@@ -501,27 +491,32 @@ struct ShadowStepView: View {
     /// The first turn, or reduced motion: no typing pause.
     private var arrived: Bool { partnerArrived || earlier.isEmpty || reduceMotion }
 
-    /// Under the learner's bubble, on its side: the score as a small badge,
+    /// Under the learner's bubble, on its side: the score,
     /// what to fix in a line, and what the colours mean only when asked.
     private func chatResult(_ check: ShadowingCheck, tones: [Int: ToneAnalysis.Syllable]) -> some View {
         VStack(alignment: .trailing, spacing: 4) {
-            HStack(spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Spacer(minLength: 0)
-                Text(resultLine(check))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(check.allRecognized ? Palette.known : Palette.review)
-                    .multilineTextAlignment(.trailing)
-                Text("\(Int((check.score * 100).rounded()))%")
-                    .font(.caption.weight(.heavy))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(check.allRecognized ? Palette.known : Palette.review, in: Capsule())
-                    .symbolEffect(.bounce, value: reduceMotion ? false : check.passed)
+                // All right: the green sentence and the score say it.
+                if !check.perfect {
+                    Text(resultLine(check))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(check.allRecognized ? Palette.known : Palette.review)
+                        .multilineTextAlignment(.trailing)
+                }
+                if check.score > 0 {
+                    let score = "\(Int((check.score * 100).rounded()))%"
+                    Text(score)
+                        .font(.display(.title, weight: .heavy))
+                        .monospacedDigit()
+                        .foregroundStyle(check.allRecognized ? Palette.known : Palette.review)
+                        .fixedSize()
+                        .popIn(delay: 0.1)
+                        .accessibilityLabel(check.perfect ? "\(resultLine(check)) \(score)" : score)
+                }
                 if check.heardCount < check.scoredCount {
                     Button { withAnimation(reduceMotion ? nil : Motion.reveal) { legendShown.toggle() } } label: {
-                        Image(systemName: "questionmark.circle").font(.subheadline)
+                        Image(systemName: "questionmark.circle").font(.body)
                     }
                     .buttonStyle(SoftPressStyle())
                     .foregroundStyle(Palette.secondaryLabel)
@@ -531,7 +526,7 @@ struct ShadowStepView: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("shadow-result")
             if let note = toneNote(check, tones: tones) {
-                Text(note).font(.footnote).foregroundStyle(Palette.review)
+                Text(note).font(.body).foregroundStyle(Palette.review)
             }
             if legendShown, check.heardCount < check.scoredCount {
                 HStack(spacing: 10) {
@@ -539,15 +534,9 @@ struct ShadowStepView: View {
                     if check.toneCount > 0 { legend(Palette.review, L.t("聲調不同", "Other tone")) }
                     if check.units.contains(where: { $0.mark == .missed }) { legend(Palette.miss, L.t("沒聽到", "Not heard")) }
                 }
-                .font(.caption)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .transition(.opacity)
-            }
-            if PushRegistration.shared.isTester {
-                Text("\(diagnostics)・音高 \(tones.count)/\(check.scoredCount) 字")
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.tertiary)
-                    .accessibilityIdentifier("shadow-diagnostics")
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -560,13 +549,6 @@ struct ShadowStepView: View {
             : listener.text.isEmpty && listener.support == .live ? L.t("沒聽清楚，靠近一點再說一次", "Didn't catch that. Closer, once more")
             : check.passed ? L.t("差一點，黃色紅色的再念一次", "Almost. The yellow and red again")
             : L.t("再念一次看看", "Once more")
-    }
-
-    /// Test phones: which recognizers listened and how often each answered
-    /// while speaking (live colouring needs those answers).
-    private var diagnostics: String {
-        let used = ["new": "新版", "old": "舊版", "both": "新版＋舊版"][listener.recognizerUsed] ?? "無"
-        return "辨識：\(used)・\(listener.takePath)・即時 \(listener.liveUpdates) 次（新 \(listener.newUpdates)／舊 \(listener.oldUpdates)）"
     }
 
     private func legend(_ color: Color, _ text: String) -> some View {
@@ -828,26 +810,26 @@ struct ShadowUnitView: View {
 
     private var characterFont: Font {
         switch size {
+        case .large: .largeTitle.weight(.semibold)
+        case .medium: .title.weight(.semibold)
+        case .small: .title2.weight(.semibold)
+        }
+    }
+
+    private var wordFont: Font {
+        switch size {
         case .large: .title.weight(.semibold)
         case .medium: .title2.weight(.semibold)
         case .small: .title3.weight(.semibold)
         }
     }
 
-    private var wordFont: Font {
-        switch size {
-        case .large: .title2.weight(.semibold)
-        case .medium: .title3.weight(.semibold)
-        case .small: .headline
-        }
-    }
-
     /// A character's column: wide enough for its pinyin, no wider.
     private var columnWidth: CGFloat {
         switch size {
-        case .large: 30
-        case .medium: 26
-        case .small: 22
+        case .large: 38
+        case .medium: 32
+        case .small: 26
         }
     }
 
@@ -855,7 +837,7 @@ struct ShadowUnitView: View {
         if chinese {
             VStack(spacing: 1) {
                 Text(pinyin)
-                    .font(.caption.weight(unit.mark == nil ? .regular : .semibold))
+                    .font((size == .small ? Font.footnote : .subheadline).weight(unit.mark == nil ? .regular : .semibold))
                     .foregroundStyle(unit.mark == nil ? Palette.secondaryLabel : color)
                     .lineLimit(1)
                     .fixedSize()

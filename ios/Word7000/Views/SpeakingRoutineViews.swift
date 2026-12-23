@@ -78,7 +78,7 @@ struct SpeakingStepStrip: View {
                     Text(index == current ? caption(index) : " ")
                         .monospacedDigit()
                         .contentTransition(.opacity)
-                        .font(.caption.weight(.heavy))
+                        .font(.subheadline.weight(.heavy))
                         .foregroundStyle(Palette.accent)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -129,10 +129,11 @@ struct SpeakingListenView: View {
     @State private var played = false
 
     private var partner: String { lines.first { !$0.mine }?.role ?? "" }
+    /// The other person's first line carries their name, as a new chat would.
+    private var introduction: Int? { lines.first { !$0.mine }?.id }
 
     var body: some View {
         VStack(spacing: 0) {
-            chatHeader
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 12) {
@@ -172,41 +173,24 @@ struct SpeakingListenView: View {
         .onDisappear { stopPlayback() }
     }
 
-    /// Who the learner is talking to, like the top of a chat.
-    private var chatHeader: some View {
-        HStack(spacing: 10) {
-            RoleAvatar(name: partner, size: 40, named: true)
-            Text(partner.isEmpty ? title : partner)
-                .font(.display(.headline, weight: .bold))
-                .foregroundStyle(Palette.ink)
-            Spacer(minLength: 0)
-            if playTask != nil {
-                Image(systemName: "waveform")
-                    .font(.headline)
-                    .accessibilityLabel(L.t("對話中", "Talking"))
-                    // Adaptive, so it stays legible at night.
-                    .foregroundStyle(Palette.known)
-                    .symbolEffect(.variableColor.iterative, isActive: !reduceMotion)
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background { PremiumSurface(radius: 18) }
-    }
-
     private func bubble(_ line: Line) -> some View {
         let speaking = playing == line.id
         let shape = UnevenRoundedRectangle(topLeadingRadius: line.mine ? 20 : 6, bottomLeadingRadius: 20,
                                            bottomTrailingRadius: 20, topTrailingRadius: line.mine ? 6 : 20, style: .continuous)
         return HStack(alignment: .top, spacing: 8) {
-            if line.mine { Spacer(minLength: 44) } else { RoleAvatar(name: line.role) }
+            if line.mine { Spacer(minLength: 44) } else { RoleAvatar(name: line.role, named: line.id == introduction) }
             VStack(alignment: .leading, spacing: 4) {
+                if line.id == introduction, !line.role.isEmpty {
+                    Text(line.role)
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(Palette.accent)
+                }
                 Text(line.text)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Palette.ink)
                 if !line.gloss.isEmpty {
                     Text(line.gloss)
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(Palette.secondaryLabel)
                 }
             }
@@ -427,18 +411,18 @@ struct UseTodaysWordView: View {
         return Button { choose(entry.id) } label: {
             VStack(spacing: 2) {
                 Text(entry.word)
-                    .font(.title3.weight(.bold))
+                    .font(.display(.title, weight: .bold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
                 Text(ChineseDisplay.conciseMeaning(entry.meaningZh))
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(Palette.secondaryLabel)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: 68)
+            .frame(maxWidth: .infinity, minHeight: 92)
             .background(selected ? Palette.known.opacity(0.16) : Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -452,8 +436,7 @@ struct UseTodaysWordView: View {
 
     /// The word's example sentence, the word picked out, as a model to lean on.
     private func example(_ word: WordEntry) -> some View {
-        var text = AttributedString(L.t("例如：", "For example: "))
-        text.foregroundColor = Palette.secondaryLabel
+        var text = AttributedString()
         if let sentence = Cloze.sentence(for: word) {
             for piece in sentence.pieces {
                 switch piece {
@@ -461,7 +444,7 @@ struct UseTodaysWordView: View {
                 case .blank:
                     var mark = AttributedString(sentence.answer)
                     mark.foregroundColor = Palette.known
-                    mark.font = .body.weight(.bold)
+                    mark.font = .title3.weight(.bold)
                     text += mark
                 }
             }
@@ -470,7 +453,7 @@ struct UseTodaysWordView: View {
         }
         // While speaking it hides, so the sentence is the learner's own.
         return Text(text)
-            .font(.body)
+            .font(.title3)
             .opacity(live ? 0 : 1)
             .overlay {
                 if live {
@@ -538,7 +521,6 @@ struct UseTodaysWordView: View {
                     .accessibilityIdentifier("speaking-word-heard")
                 if verdict == .usedOtherForm, let word {
                     Text(L.t("用了 \(word.word) 的變化形，也算！", "A form of \(word.word): that counts!"))
-                        .font(.subheadline)
                         .foregroundStyle(Palette.known)
                 }
                 if verdict.counts, let word, model.wordUseCounts(word.id) {
@@ -546,7 +528,7 @@ struct UseTodaysWordView: View {
                     // when one is due (or the word was shaky).
                     Label(L.t("算你複習一次", "Counts as a review"),
                           systemImage: "arrow.up.circle.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Palette.known)
                         .accessibilityIdentifier("speaking-word-credit")
                 }

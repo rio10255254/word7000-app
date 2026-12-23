@@ -21,10 +21,10 @@ struct SessionVerdict: View {
             if let verdict {
                 CatSays(mood: mood, size: 26) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(verdict.verdict).font(.display(.footnote, weight: .semibold))
+                        Text(verdict.verdict).font(.display(.body, weight: .semibold))
                         if !verdict.tip.isEmpty {
                             Label { Text(verdict.tip) } icon: { Image(systemName: "lightbulb").foregroundStyle(Palette.known) }
-                                .font(.footnote)
+                                .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -90,7 +90,7 @@ struct StuckWordTip: View {
                     .font(.display(.headline, weight: .bold))
                     .foregroundStyle(Palette.accent)
                 Text(L.t("我不是生氣，我是失望。來，這樣記：", "I'm not angry, just disappointed. Here's how to remember it:"))
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Group {
                     if let explanation {
@@ -109,7 +109,7 @@ struct StuckWordTip: View {
                         }
                     }
                 }
-                .font(.subheadline)
+                .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -191,7 +191,6 @@ struct QuizContrast: View {
                          "\(face.prompt) means \u{201C}\(correct)\u{201D}. Remember it. I'm not saying it twice."))
                     .fontWeight(.semibold)
             }
-            .font(.subheadline)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("quiz-contrast")

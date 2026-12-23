@@ -46,7 +46,7 @@ struct ClassicMetrics {
     var tileSpacing: CGFloat { compact ? 8 : tall ? 12 : 10 }
     /// Type and icon sizes, which grow with the room the tiles have.
     func tileStyle(tallCard: Bool) -> ClassicTileStyle {
-        if compact { return ClassicTileStyle(icon: 36, title: .subheadline, detail: .caption) }
+        if compact { return ClassicTileStyle(icon: 36, title: .subheadline, detail: .footnote) }
         if tallCard { return ClassicTileStyle(icon: 52, title: .title2, detail: .subheadline) }
         // Small enough beside the icon that a four-character title stays on one line.
         return ClassicTileStyle(icon: tall ? 48 : 44, title: .title3, detail: .subheadline)
@@ -235,7 +235,7 @@ struct ClassicTodayView: View {
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(.secondary)
             }
-            .font(.footnote.weight(.semibold))
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(.primary)
             .padding(.horizontal, 12)
             .frame(minHeight: 36)
@@ -294,7 +294,7 @@ struct ClassicTodayView: View {
                 .foregroundStyle(Self.cream)
                 .contentTransition(.opacity)
             Text(model.routineHeroLine ?? L.todayPlan(due: plan.review, fresh: plan.fresh))
-                .font(m.tall ? .subheadline : .footnote)
+                .font(m.tall ? .body : .subheadline)
                 .foregroundStyle(Self.cream.opacity(0.85))
             HStack(spacing: 6) {
                 heroChip {
@@ -320,7 +320,7 @@ struct ClassicTodayView: View {
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(progress.studiedToday)))
                 Text(L.ofTarget(progress.dailyTarget))
-                    .font(.display(.caption2, weight: .semibold))
+                    .font(.display(.footnote, weight: .semibold))
                     .opacity(0.8)
             }
             .foregroundStyle(Self.cream)
@@ -408,7 +408,7 @@ struct ClassicTodayView: View {
 
     private func heroChip<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
-            .font(.display(.footnote, weight: .semibold))
+            .font(.display(.subheadline, weight: .semibold))
             .foregroundStyle(Self.cream)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
@@ -447,7 +447,7 @@ struct ClassicTodayView: View {
                 Label {
                     Text(L.t("今天的 \(model.progress.studiedToday) 個字還沒存，登入才保得住。",
                              "Today's \(model.progress.studiedToday) words aren't saved. Sign in to keep them."))
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                 } icon: {
@@ -464,7 +464,7 @@ struct ClassicTodayView: View {
             Label {
                 Text(L.t("貓罐頭幫你保住了連續 \(model.progress.streak) 天，今天學 1 個字就能接下去。",
                          "A Cat Can kept your \(model.progress.streak)-day streak. One word today keeps it going."))
-                    .font(.footnote)
+                    .font(.subheadline)
             } icon: {
                 Image(systemName: "shield.lefthalf.filled").foregroundStyle(Palette.review)
             }
@@ -967,7 +967,7 @@ struct ClassicTile: View {
 
     private func pill(_ text: String) -> some View {
         Text(text)
-            .font(.display(.caption, weight: .bold))
+            .font(.display(.footnote, weight: .bold))
             .monospacedDigit()
             .foregroundStyle(.white)
             .padding(.horizontal, 7)

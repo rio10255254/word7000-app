@@ -463,8 +463,8 @@ struct PlusBenefitRow: View {
                 .frame(width: 32, height: 32)
                 .background(highlighted ? AnyShapeStyle(PlusStyle.gradient) : AnyShapeStyle(Palette.accent.opacity(0.12)), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text(benefit.title).font(.subheadline.weight(.semibold))
-                Text(benefit.detail).font(.footnote).foregroundStyle(.secondary)
+                Text(benefit.title).font(.headline)
+                Text(benefit.detail).font(.subheadline).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -493,7 +493,7 @@ struct PlanCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(plan.yearly ? P.yearly : P.monthly).font(.headline)
                     Text(plan.perMonth.map { P.perMonth($0) } ?? P.monthlyDetail)
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
@@ -501,7 +501,7 @@ struct PlanCard: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(plan.displayPrice).font(.display(.title3, weight: .bold)).monospacedDigit()
-                    Text(plan.yearly ? P.perYear : P.perMonthUnit).font(.caption).foregroundStyle(.secondary)
+                    Text(plan.yearly ? P.perYear : P.perMonthUnit).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
             .padding(16)
@@ -513,7 +513,7 @@ struct PlanCard: View {
             .overlay(alignment: .topTrailing) {
                 if plan.monthsSaved > 0 {
                     Text(P.saveMonths(plan.monthsSaved))
-                        .font(.caption2.weight(.bold))
+                        .font(.footnote.weight(.bold))
                         .foregroundStyle(Palette.surface)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)

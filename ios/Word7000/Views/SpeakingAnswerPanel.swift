@@ -365,6 +365,7 @@ struct SpeakingAnswerPanel: View {
             .overlay(alignment: .topLeading) {
                 if answer.isEmpty {
                     Text(placeholder)
+                        .font(.title3)
                         .foregroundStyle(.tertiary)
                         .padding(.top, 8)
                         .padding(.leading, 5)
@@ -383,19 +384,20 @@ struct SpeakingAnswerPanel: View {
             if let reflection, hasText {
                 if answerEchoesQuestion {
                     Label(L.t("像是把題目念了一遍", "Sounds like the question"), systemImage: "exclamationmark.circle")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Palette.review)
+                        .font(.body.weight(.semibold)).foregroundStyle(Palette.review)
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .accessibilityIdentifier("coach-echo")
                 } else {
-                    Label(reflection.containsTarget ? L.t("用到 \(request.keyword)", "Used \(request.keyword)")
-                          : L.t("還沒用到 \(request.keyword)", "\(request.keyword) not used yet"),
-                          systemImage: reflection.containsTarget ? "checkmark.circle.fill" : "circle.dashed")
-                        .font(.footnote.weight(.semibold))
+                    // The word itself, ticked off once it is in the answer.
+                    Label(request.keyword, systemImage: reflection.containsTarget ? "checkmark.circle.fill" : "circle.dashed")
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(reflection.containsTarget ? Palette.known : Color.secondary)
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .sensoryFeedback(.selection, trigger: reflection.containsTarget) { _, used in
                             used && (model.settings.hapticsEnabled ?? true)
                         }
+                        .accessibilityLabel(reflection.containsTarget ? L.t("用到 \(request.keyword)", "Used \(request.keyword)")
+                                            : L.t("還沒用到 \(request.keyword)", "\(request.keyword) not used yet"))
                         .accessibilityIdentifier("coach-answer-check")
                 }
             }
@@ -433,7 +435,7 @@ struct SpeakingAnswerPanel: View {
                 Image(systemName: recording.state == .playing ? "stop.fill" : "play.fill")
                     .contentTransition(.symbolEffect(.replace))
             }
-            .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 36))
+            .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 42))
             .transition(Self.toolArrival)
             .disabled(recording.busy && recording.state != .playing)
             .accessibilityLabel(recording.state == .playing ? L.t("停止回放", "Stop playback") : L.t("回放", "Play"))
@@ -442,7 +444,7 @@ struct SpeakingAnswerPanel: View {
         if answerFocused {
             // Typing: put the keyboard away, on the same row as Check.
             Button { dismissKeyboard() } label: { Image(systemName: "keyboard.chevron.compact.down") }
-                .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 36))
+                .buttonStyle(CoachDiscStyle(tint: Palette.accent, size: 42))
                 .accessibilityLabel(L.t("收起鍵盤", "Dismiss keyboard"))
                 .accessibilityIdentifier("coach-keyboard-done")
                 .transition(Self.toolArrival)
@@ -469,7 +471,7 @@ struct SpeakingAnswerPanel: View {
                         // Without Premium, one check to see what it does.
                         if provider.isFreeCheck {
                             Text(L.t("免費 1 次", "1 free"))
-                                .font(.caption2.weight(.heavy))
+                                .font(.caption.weight(.heavy))
                                 .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(.white.opacity(0.25), in: Capsule())
                                 .accessibilityIdentifier("coach-free-badge")
@@ -490,7 +492,7 @@ struct SpeakingAnswerPanel: View {
                     HStack(spacing: 6) {
                         Label(L.t("批改", "Check"), systemImage: "sparkles")
                         Text("Premium")
-                            .font(.caption2.weight(.heavy))
+                            .font(.caption.weight(.heavy))
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(.white.opacity(0.25), in: Capsule())
                     }
@@ -507,21 +509,21 @@ struct SpeakingAnswerPanel: View {
     private var padStatus: some View {
         if recording.support == .recordOnly && recording.hasRecording && !hasText {
             Text(L.t("這部手機沒有離線辨識，可以回放後自己輸入。", "No offline transcription on this iPhone. Replay and type your answer."))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(.secondary)
         }
         if !fixes.isEmpty, hasText {
             // What recognition misheard and was put right, undone in one tap.
             HStack(spacing: 8) {
                 Image(systemName: "wand.and.stars").foregroundStyle(Palette.accent)
                 Text(fixes.map { "\($0.heard) → \($0.corrected)" }.joined(separator: "、"))
-                    .font(.footnote.weight(.semibold))
-                Text(L.t("已自動修正", "fixed")).font(.footnote).foregroundStyle(.secondary)
+                    .font(.body.weight(.semibold))
+                Text(L.t("已自動修正", "fixed")).font(.subheadline).foregroundStyle(.secondary)
                 Spacer(minLength: 4)
                 Button(L.t("還原", "Undo")) {
                     answer = TranscriptCorrection.undo(fixes, in: answer)
                     fixes = []
                 }
-                .font(.footnote.weight(.semibold))
+                .font(.body.weight(.semibold))
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("coach-undo-fix")
             }
@@ -530,7 +532,7 @@ struct SpeakingAnswerPanel: View {
         }
         if answer.count > SpeakingCoach.maximumAnswerCharacters {
             Text(L.t("請將回答精簡至 600 字以內再批改。", "Shorten your answer to 600 characters to get it checked."))
-                .font(.footnote).foregroundStyle(Palette.miss)
+                .font(.subheadline).foregroundStyle(Palette.miss)
         }
     }
 
@@ -554,7 +556,7 @@ struct SpeakingAnswerPanel: View {
                                 .accessibilityHidden(true)
                         }
                         Text(pendingSubmission ? L.t("正在完成輸入…", "Finishing input…") : L.t("傻貓批改中…", "Silly Cat is checking…"))
-                            .font(.subheadline)
+                            .font(.body)
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
@@ -580,7 +582,7 @@ struct SpeakingAnswerPanel: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("coach-unavailable")
                 }
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 if !unavailableIsSettled {
                     Button {
@@ -655,6 +657,7 @@ struct SpeakingAnswerPanel: View {
             CoachHeader(title: L.t("更自然的說法", "More natural"), icon: "sparkles")
             HStack(alignment: .top) {
                 Text(comparison.map { highlighted($0.rewrite) } ?? AttributedString(feedback.rewrite))
+                    .font(.title3.weight(.semibold))
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("coach-rewrite")
@@ -665,12 +668,12 @@ struct SpeakingAnswerPanel: View {
             ForEach(Array(feedback.corrections.enumerated()), id: \.offset) { offset, correction in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "pencil.tip")
-                        .font(.footnote.weight(.bold))
+                        .font(.body.weight(.bold))
                         .foregroundStyle(Palette.miss)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(correctionLine(correction))
-                        Text(correction.reason).font(.subheadline).foregroundStyle(.secondary)
+                        Text(correction.reason).font(.callout).foregroundStyle(.secondary)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -680,7 +683,7 @@ struct SpeakingAnswerPanel: View {
             // The tip, as a line of the cat's message.
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: "lightbulb.fill").foregroundStyle(Palette.review).accessibilityHidden(true)
-                Text(feedback.tip).font(.subheadline).textSelection(.enabled)
+                Text(feedback.tip).font(.body).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("coach-tip")
             }
@@ -694,18 +697,18 @@ struct SpeakingAnswerPanel: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(feedback.followUp).font(.headline).textSelection(.enabled)
+                    Text(feedback.followUp).font(.title3.weight(.semibold)).textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("coach-follow-up")
                     if chinese {
                         let pinyin = ChineseDisplay.readablePinyin(ChineseDisplay.sentencePinyin(feedback.followUp))
                         if !pinyin.isEmpty {
-                            Text(pinyin).font(.footnote).foregroundStyle(.secondary)
+                            Text(pinyin).font(.callout).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     if let translation = feedback.followUpTranslation {
-                        Text(translation).font(.subheadline).foregroundStyle(.secondary)
+                        Text(translation).font(.body).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("coach-follow-up-translation")
                     }
@@ -730,15 +733,14 @@ struct SpeakingAnswerPanel: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(L.t("追問", "Follow-up")).font(.caption.weight(.bold)).foregroundStyle(Palette.accent)
-                    Text(followUp).font(.headline).fixedSize(horizontal: false, vertical: true)
+                    Text(followUp).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("coach-question")
                     if chinese {
                         let pinyin = ChineseDisplay.readablePinyin(ChineseDisplay.sentencePinyin(followUp))
-                        if !pinyin.isEmpty { Text(pinyin).font(.footnote).foregroundStyle(.secondary) }
+                        if !pinyin.isEmpty { Text(pinyin).font(.callout).foregroundStyle(.secondary) }
                     }
                     if let followUpTranslation, !followUpTranslation.isEmpty {
-                        Text(followUpTranslation).font(.subheadline).foregroundStyle(.secondary)
+                        Text(followUpTranslation).font(.body).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -859,13 +861,13 @@ private struct ChatSendKey: View {
 
     var body: some View {
         configuration.label
-            .font(.subheadline.weight(.bold))
+            .font(.headline)
             .lineLimit(1)
             // Its words are never squeezed into "…" by keys beside it.
             .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(prominent ? Color.white : Palette.accent)
             .padding(.horizontal, 16)
-            .frame(minHeight: 38)
+            .frame(minHeight: 44)
             .background(prominent ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(Palette.accent.opacity(0.14)), in: Capsule())
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.45)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)

@@ -32,7 +32,7 @@ struct LearnerSays: View {
 
     var body: some View {
         Text(text)
-            .font(.subheadline.weight(.semibold))
+            .font(.body.weight(.semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -217,7 +217,7 @@ struct CatVerdict: View {
 
     var body: some View {
         CatSays(mood: mood, size: 26) {
-            Text(text).font(.display(.footnote, weight: .semibold))
+            Text(text).font(.display(.body, weight: .semibold))
         }
         .frame(maxWidth: 360)
         .accessibilityElement(children: .ignore)

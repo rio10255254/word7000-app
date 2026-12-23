@@ -140,7 +140,7 @@ struct LevelEstimateSection: View {
                 CatSays(mood: .thinking, size: 28) {
                     Text(L.t("再多學幾個字，我就看得出你的程度。",
                              "Learn a few more words and I'll tell you your level."))
-                        .font(.subheadline)
+                        .font(.body)
                 }
                 .padding(.vertical, 4)
             } else {
@@ -148,7 +148,7 @@ struct LevelEstimateSection: View {
                 VStack(alignment: .leading, spacing: 12) {
                     CatSays(mood: .smug, size: 28) {
                         Text(line(ability: estimate.ability, favoured: favoured))
-                            .font(.subheadline)
+                            .font(.body)
                     }
                     LevelTrack(ability: estimate.ability, favoured: favoured, top: Self.topLevel)
                 }
@@ -565,9 +565,9 @@ private struct ProfileCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text(name)
-                    .font(.display(.title3, weight: .bold))
+                    .font(.display(.title2, weight: .bold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
                 membershipBadge
                     .fixedSize()
                     .layoutPriority(1)
@@ -582,7 +582,7 @@ private struct ProfileCard: View {
                         .lineLimit(2)
                         .contentTransition(.opacity)
                 }
-                .font(.caption)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .animation(reduceMotion ? nil : Motion.reveal, value: syncSymbol)
             }
@@ -631,7 +631,7 @@ private struct ProfileCard: View {
         switch plus.access {
         case .subscribed:
             Text("PREMIUM")
-                .font(.caption2.weight(.heavy))
+                .font(.caption.weight(.heavy))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
@@ -639,7 +639,7 @@ private struct ProfileCard: View {
                 .accessibilityLabel(P.memberTitle)
         case .trial(let daysLeft):
             Text(L.t("試用剩 \(daysLeft) 天", "Trial · \(daysLeft)d"))
-                .font(.caption2.weight(.bold))
+                .font(.caption.weight(.bold))
                 .foregroundStyle(Palette.review)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
@@ -647,7 +647,7 @@ private struct ProfileCard: View {
         case .expired:
             if plus.subscriptionAwaitsSignIn {
                 Text(L.t("PREMIUM · 待登入", "PREMIUM · sign in"))
-                    .font(.caption2.weight(.heavy))
+                    .font(.caption.weight(.heavy))
                     .foregroundStyle(Palette.review)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
@@ -663,7 +663,8 @@ private struct ProfileCard: View {
             if account.configured, !account.isPermanent {
                 Button { signInOpen = true } label: {
                     Label(L.t("Apple 登入", "Sign in"), systemImage: "apple.logo")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline)
+                        .lineLimit(1).minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
                 }
                 .secondaryAction()
@@ -676,7 +677,7 @@ private struct ProfileCard: View {
         if plus.subscriptionAwaitsSignIn {
             Text(L.t("這個 Apple ID 還有 Premium 訂閱：用 Apple 登入就能使用。不想續訂，請按「管理訂閱」取消。",
                      "This Apple ID still has Premium: sign in with Apple to use it. To stop renewing, cancel it under Subscription."))
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -694,7 +695,8 @@ private struct ProfileCard: View {
             // "Manage subscription" was cut short beside Sign in: here it is
             // "Subscription" (the Chinese 管理訂閱 fits).
             Label(paying ? L.t("管理訂閱", "Subscription") : P.upgradePlus, systemImage: "sparkles")
-                .font(.subheadline.weight(.semibold))
+                .font(.headline)
+                .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
         }
         if paying {
@@ -717,7 +719,7 @@ private struct LevelProgress: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 8) {
                 Text("Lv.\(level)")
-                    .font(.display(.subheadline, weight: .heavy))
+                    .font(.display(.headline, weight: .heavy))
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .contentTransition(.numericText(value: Double(level)))
@@ -725,13 +727,16 @@ private struct LevelProgress: View {
                     .padding(.vertical, 3)
                     .background(LinearGradient(colors: [Palette.accent, Palette.review], startPoint: .leading, endPoint: .trailing), in: Capsule())
                 Text(Self.title(for: level))
-                    .font(.display(.headline, weight: .bold))
+                    .font(.display(.title3, weight: .bold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
                 Spacer(minLength: 4)
-                Text(L.t("再 \(Self.wordsPerLevel - into) 字升級", "\(Self.wordsPerLevel - into) to go"))
-                    .font(.caption)
+                // The bar under it fills up to the next level: only the count is written.
+                Text("\(into)/\(Self.wordsPerLevel)")
+                    .font(.display(.headline, weight: .bold))
+                    .monospacedDigit()
                     .foregroundStyle(.secondary)
+                    .accessibilityLabel(L.t("再 \(Self.wordsPerLevel - into) 字升級", "\(Self.wordsPerLevel - into) to go"))
             }
             SessionBar(fraction: Double(into) / Double(Self.wordsPerLevel), tint: Palette.accent)
         }
@@ -810,10 +815,10 @@ struct ActivityCalendarView: View {
     struct Cell: Equatable { var week: Int; var day: Int }
 
     private let gap: CGFloat = 3
-    private let monthHeight: CGFloat = 15
+    private let monthHeight: CGFloat = 18
     /// Each day is short and wide: the weeks fill the width, the seven
     /// rows stay flat.
-    private let rowHeight: CGFloat = 12
+    private let rowHeight: CGFloat = 14
 
     /// As GitHub lays it out, a week to a column, Monday on top, but the
     /// columns stretched across the card.
@@ -848,7 +853,7 @@ struct ActivityCalendarView: View {
             HStack(spacing: gap) {
                 ForEach(weeks.indices, id: \.self) { week in
                     Text(monthLabel(week) ?? "")
-                        .font(.caption2.weight(.semibold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(Palette.secondaryLabel)
                         .fixedSize()
                         .frame(width: side, height: monthHeight, alignment: .leading)
@@ -923,11 +928,11 @@ struct ActivityCalendarView: View {
            let actions = weeks[selected.week][selected.day] {
             let x = CGFloat(selected.week) * (side + gap) + side / 2
             let top = monthHeight + 2 + CGFloat(selected.day) * (rowHeight + gap)
-            let y = selected.day >= 3 ? top - 22 : top + rowHeight + 22
+            let y = selected.day >= 3 ? top - 28 : top + rowHeight + 28
             VStack(spacing: 1) {
-                Text(dayTitle(selected)).font(.caption2.weight(.bold))
+                Text(dayTitle(selected)).font(.subheadline.weight(.bold))
                 Text(actions > 0 ? L.t("練習 \(actions) 次", "\(actions) practised") : L.t("沒有練習", "No practice"))
-                    .font(.caption2)
+                    .font(.subheadline)
             }
             .foregroundStyle(Palette.surface)
             .padding(.horizontal, 9)

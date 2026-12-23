@@ -135,7 +135,7 @@ struct ChoiceChips<Value: Hashable>: View {
             .font(.subheadline.weight(.bold))
             if let detail = option.detail {
                 Text(detail)
-                    .font(.caption2.weight(.semibold))
+                    .font(.footnote.weight(.semibold))
                     .opacity(0.8)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -269,7 +269,7 @@ struct ReminderTimeSheet: View {
                     ) { minute = $0 }
                     VStack(alignment: .leading, spacing: 6) {
                         Text(L.t("其他時間", "Another time"))
-                            .font(.footnote.weight(.bold))
+                            .font(.subheadline.weight(.bold))
                             .foregroundStyle(Palette.secondaryLabel)
                         DatePicker("", selection: Binding(
                             get: { Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date() },

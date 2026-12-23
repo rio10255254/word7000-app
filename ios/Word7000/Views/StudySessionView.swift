@@ -12,7 +12,6 @@ struct StudySessionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var promptSize = 42.0
     var startQuiz: () -> Void
 
     @State private var revealed = false
@@ -275,7 +274,6 @@ struct StudySessionView: View {
         let face = model.face(word)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
-                CardStatusChip(status: progress.status)
                 Spacer()
                 Button { model.toggleFavorite(word.id) } label: {
                     Image(systemName: progress.favorite ? "star.fill" : "star")
@@ -295,14 +293,10 @@ struct StudySessionView: View {
                 ScrollView {
                     VStack(spacing: 28) {
                         VStack(spacing: 10) {
-                            Text(face.prompt)
-                                .font(.displaySize(promptSize, weight: .bold))
-                                .minimumScaleFactor(0.6)
-                                .lineLimit(4)
-                                .multilineTextAlignment(.center)
+                            HeadWord(text: face.prompt)
                                 .accessibilityIdentifier("study-prompt")
                             if !face.promptDetail.isEmpty, pinyinFirst || showsAnswer {
-                                Text(face.promptDetail).font(.title3).foregroundStyle(.secondary)
+                                Text(face.promptDetail).font(.title2).foregroundStyle(.secondary)
                                     .transition(.opacity)
                                     .accessibilityIdentifier("study-pinyin-text")
                             }
@@ -318,7 +312,7 @@ struct StudySessionView: View {
                                 }
                             }
                         }
-                        .padding(.top, showsAnswer ? 18 : 0)
+                        .padding(.top, showsAnswer ? 6 : 0)
                         .padding(.bottom, 12)
 
                         if showsAnswer {
@@ -366,6 +360,10 @@ struct StudySessionView: View {
         }
         .overlay(alignment: .top) {
             if appStyle == .collage { TapeStrip(width: 74, angle: 3).offset(y: -10) }
+        }
+        .overlay(alignment: .topLeading) {
+            StatusRibbon(status: progress.status)
+                .padding(.leading, appStyle == .collage ? 42 : 28)
         }
         .overlay {
             // The verdict colours the card as it is dragged toward it.
@@ -442,19 +440,19 @@ struct StudySessionView: View {
         ButtonRow {
             if showsAnswer {
                 Button { grade(.review) } label: {
-                    Label(L.dontKnow, systemImage: "xmark").font(.headline).frame(maxWidth: .infinity)
+                    Label(L.dontKnow, systemImage: "xmark").font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
                 .secondaryAction(tint: Palette.miss)
                 .accessibilityIdentifier("study-grade-review")
 
                 Button { grade(.known) } label: {
-                    Label(L.knowIt, systemImage: "checkmark").font(.headline).frame(maxWidth: .infinity)
+                    Label(L.knowIt, systemImage: "checkmark").font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
                 .prominentAction(tint: Palette.known)
                 .accessibilityIdentifier("study-grade-known")
             } else {
                 Button { reveal() } label: {
-                    Text(L.showAnswer).font(.headline).frame(maxWidth: .infinity)
+                    Text(L.showAnswer).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
                 .prominentAction()
                 .accessibilityIdentifier("study-show-answer")
@@ -611,46 +609,12 @@ struct WordAnswer: View {
 
     var body: some View {
         let face = model.face(word)
-        VStack(alignment: .leading, spacing: 12) {
-            Divider()
-            VStack(alignment: .leading, spacing: 4) {
-                if !face.answerLabel.isEmpty {
-                    Text(face.answerLabel)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Palette.accent)
-                }
-                Text(face.answer)
-                    .font(.display(.title2, weight: .bold))
-                if !face.answerDetail.isEmpty {
-                    Text(face.answerDetail)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                if !face.supplemental.isEmpty {
-                    Text(face.supplemental)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-            }
+        VStack(alignment: .leading, spacing: 20) {
+            WordMeaning(face: face)
             .entrance(0, distance: 8)
             if !face.examplePrimary.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(face.examplePrimary).lineSpacing(4)
-                        Spacer(minLength: 4)
-                        SpeakButton(text: face.examplePrimary, language: face.speakLanguage)
-                    }
-                    if !face.examplePinyin.isEmpty {
-                        Text(face.examplePinyin).font(.footnote).foregroundStyle(.secondary)
-                    }
-                    if !face.exampleSecondary.isEmpty {
-                        Text(face.exampleSecondary)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.top, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                ExampleSentence(primary: face.examplePrimary, pinyin: face.examplePinyin,
+                                translation: face.exampleSecondary, speaks: face.speakLanguage)
                 .entrance(1, distance: 8)
             }
             if CloudAssistant.shared.offered {
@@ -665,28 +629,6 @@ struct WordAnswer: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .sheet(isPresented: $aiOpen) { AIWordSheet(word: word).compactSheet() }
-    }
-}
-
-/// Whether the card is new, still being learned, or a scheduled review.
-struct CardStatusChip: View {
-    var status: WordStatus
-
-    private var style: (text: String, color: Color) {
-        switch status {
-        case .new: (L.t("新字", "New"), Palette.accent)
-        case .review: (L.t("還不熟", "Still learning"), Palette.review)
-        case .mastered: (L.t("已會", "Known"), Palette.known)
-        }
-    }
-
-    var body: some View {
-        Text(style.text)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(style.color)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(style.color.opacity(0.14), in: Capsule())
     }
 }
 

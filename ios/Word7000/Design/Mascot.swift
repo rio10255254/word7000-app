@@ -949,18 +949,18 @@ struct MascotBubble: View {
         HStack(spacing: 5) {
             if actionable {
                 Image(systemName: "sparkles")
-                    .font(.caption2.weight(.bold))
+                    .font(.caption.weight(.bold))
                     .foregroundStyle(Palette.accent)
                     .symbolEffect(.pulse, options: .repeat(2))
             }
             Text(text)
             if actionable {
                 Image(systemName: "chevron.right")
-                    .font(.caption2.weight(.bold))
+                    .font(.caption.weight(.bold))
                     .foregroundStyle(Palette.accent)
             }
         }
-            .font(large ? .display(.headline, weight: .bold) : .display(.footnote, weight: .semibold))
+            .font(large ? .display(.headline, weight: .bold) : .display(.subheadline, weight: .semibold))
             .foregroundStyle(Color(red: 0.23, green: 0.15, blue: 0.11))
             // Room for a whole line from the cat: it is never cut off mid-sentence.
             .lineLimit(large ? 6 : 5)

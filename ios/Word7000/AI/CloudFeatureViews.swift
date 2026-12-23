@@ -148,7 +148,7 @@ struct AskAISection: View {
                             ForEach(Array(suggestions.enumerated()), id: \.element) { offset, suggestion in
                                 Button { send(suggestion) } label: {
                                     Text(suggestion)
-                                        .font(.footnote)
+                                        .font(.subheadline)
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 7)
                                         .background(Palette.accent.opacity(0.12), in: Capsule())
@@ -268,7 +268,7 @@ struct AIExplanationSection: View {
                         // Spends one more request; the current explanation stays until the new one arrives.
                         Button(action: start) {
                             Label(L.t("聽不懂，換個講法", "Didn't get it. Explain it differently"), systemImage: "arrow.clockwise")
-                                .font(.footnote)
+                                .font(.subheadline)
                         }
                         .accessibilityIdentifier("ai-explain-again")
                     }
@@ -314,7 +314,7 @@ struct AIExplanationSection: View {
                 Text(explanation.collocations.joined(separator: " · "))
                 if model.studyMode == .chinese {
                     let pinyin = explanation.collocations.map(ChineseDisplay.sentencePinyin).filter { !$0.isEmpty }.joined(separator: " · ")
-                    if !pinyin.isEmpty { Text(pinyin).font(.footnote).foregroundStyle(.secondary) }
+                    if !pinyin.isEmpty { Text(pinyin).font(.callout).foregroundStyle(.secondary) }
                 }
             }
             .padding(.vertical, 2)
@@ -326,7 +326,7 @@ struct AIExplanationSection: View {
                     Text(example.sentence)
                     if model.studyMode == .chinese {
                         let pinyin = ChineseDisplay.sentencePinyin(example.sentence)
-                        if !pinyin.isEmpty { Text(pinyin).font(.footnote).foregroundStyle(.secondary) }
+                        if !pinyin.isEmpty { Text(pinyin).font(.callout).foregroundStyle(.secondary) }
                     }
                     if !example.translation.isEmpty {
                         Text(example.translation).font(.subheadline).foregroundStyle(.secondary)
@@ -565,7 +565,7 @@ struct AIInsightsSection: View {
                             .frame(width: 20, height: 20)
                             .background(Palette.accent, in: Circle())
                             .popIn(delay: 0.3 + Double(index) * 0.1)
-                        Text(step).font(.subheadline)
+                        Text(step).font(.body)
                     }
                 }
             }
@@ -621,7 +621,7 @@ struct PlusAIUpsell: View {
                         Text(assistant.lastFailure == .quota
                              ? L.t("Premium 每天可問 \(PlusAI.plusDaily) 次", "Premium gets \(PlusAI.plusDaily) AI answers a day")
                              : L.t("想要更聰明的回答？", "Want sharper answers?"))
-                            .font(.footnote.weight(.semibold))
+                            .font(.subheadline.weight(.semibold))
                         Text(L.t("免費版是快速回答。Premium 會讓 AI 先深入思考，再回答口說、單字解說和學習分析，每天 \(PlusAI.plusDaily) 次。",
                                  "Free gives quick answers. With Premium the AI thinks deeper before coaching, explaining words and analyzing your progress, \(PlusAI.plusDaily) times a day."))
                             .font(.caption).foregroundStyle(.secondary)
@@ -652,7 +652,7 @@ private struct AIThinkingRow: View {
         HStack(spacing: compact ? 8 : 10) {
             Mascot(mood: .thinking, size: compact ? 24 : 32)
             Text(text)
-                .font(compact ? .footnote : .body)
+                .font(compact ? .subheadline : .body)
                 .foregroundStyle(.secondary)
             ThinkingDots()
         }
@@ -691,7 +691,7 @@ struct AIFailureNote: View {
             Mascot(mood: failure == .quota ? .sleepy : .encourage, size: 26)
                 .popIn(delay: 0.05)
             Text(failure.message)
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)

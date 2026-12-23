@@ -71,13 +71,6 @@ struct QuizSessionView: View {
                             .contentTransition(.numericText(value: Double(index)))
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    if chosen != nil, !finished {
-                        Button(index + 1 >= questions.count ? L.seeResults : L.nextQuestion, action: next)
-                            .fontWeight(.semibold)
-                            .accessibilityIdentifier("quiz-next-toolbar")
-                    }
-                }
             }
         }
         .onDisappear {
@@ -151,16 +144,13 @@ struct QuizSessionView: View {
 
             let prompt = model.studyMode == .chinese ? (ChineseDisplay.meaningParts(word.meaningZh).first ?? face.prompt) : face.prompt
             VStack(spacing: 6) {
-                Text(prompt)
-                    .font(.displaySize(42, weight: .bold))
-                    .minimumScaleFactor(0.4)
-                    .lineLimit(3)
+                HeadWord(text: prompt, lineLimit: 3)
                 // Learners of Chinese read the pinyin under the characters.
                 if model.studyMode == .chinese {
                     let pinyin = ChineseDisplay.pronunciationWithTones(prompt)
                     if !pinyin.isEmpty {
                         Text(pinyin)
-                            .font(.title3)
+                            .font(.title2)
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("quiz-pinyin")
                     }
@@ -168,7 +158,7 @@ struct QuizSessionView: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
+            .padding(.vertical, 28)
             .background {
                 // Collage: the question written on a torn scrap of graph paper.
                 if appStyle == .collage {
@@ -202,16 +192,9 @@ struct QuizSessionView: View {
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
                 }
                 if !face.examplePrimary.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(face.examplePrimary)
-                        if !face.examplePinyin.isEmpty {
-                            Text(face.examplePinyin).font(.footnote).foregroundStyle(.secondary)
-                        }
-                        Text(face.exampleSecondary).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    ExampleSentence(primary: face.examplePrimary, pinyin: face.examplePinyin, translation: face.exampleSecondary)
+                    .padding(.horizontal, 6)
+                    .padding(.top, 8)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
                 }
             }
@@ -280,11 +263,12 @@ struct QuizSessionView: View {
         return Button { answer(option) } label: {
             HStack {
                 Text(option.text)
-                    .font(.body.weight(.medium))
+                    .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
                 if let highlight {
                     Image(systemName: option.correct ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .font(.title2)
                         .foregroundStyle(highlight)
                         .transition(.scale.combined(with: .opacity))
                         .symbolEffect(.bounce, value: reduceMotion ? false : answered)
@@ -295,8 +279,8 @@ struct QuizSessionView: View {
                 }
             }
             .foregroundStyle(answered && highlight == nil ? Color.secondary : Color.primary)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 16)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 if appStyle == .collage {

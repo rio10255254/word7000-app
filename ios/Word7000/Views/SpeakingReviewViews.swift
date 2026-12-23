@@ -38,7 +38,7 @@ struct SpeakingReview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(heading)
-                .font(.headline)
+                .font(.title3.weight(.bold))
                 .foregroundStyle(Palette.ink)
                 .padding(.bottom, 4)
                 .accessibilityAddTraits(.isHeader)
@@ -66,21 +66,23 @@ struct SpeakingReview: View {
                 .padding(.top, 1)
                 .accessibilityLabel(line.mark == .said ? L.t("說好了", "Said") : line.mark == .again ? L.t("可以再練", "To polish") : L.t("還沒說", "Not said yet"))
             VStack(alignment: .leading, spacing: 3) {
-                Text(line.text).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                Text(line.text).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
                 if !line.missed.isEmpty {
                     Text(L.t("留意：\(line.missed.prefix(4).joined(separator: "、"))", "Mind: \(line.missed.prefix(4).joined(separator: ", "))"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Palette.review)
                 }
                 if !line.reply.isEmpty {
-                    Text(L.t("你說：\(line.reply)", "You said: \(line.reply)"))
-                        .font(.subheadline)
+                    // One's own words, in one's own colour.
+                    Text("\u{201C}\(line.reply)\u{201D}")
+                        .font(.body)
                         .foregroundStyle(Palette.accent)
+                        .accessibilityLabel(L.t("你說：\(line.reply)", "You said: \(line.reply)"))
                 }
                 // The sample answer, once it has been played.
                 if !line.sample.isEmpty, heard.contains(line.id) {
                     Text(line.sample)
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(Palette.secondaryLabel)
                         .transition(.opacity)
                 }

@@ -182,9 +182,10 @@ struct SpeakingSessionView: View {
                     if index < count {
                         VStack(spacing: 0) {
                             Text(stageTitle)
-                                .font(.caption.weight(.semibold))
+                                .font(routineStep == nil ? .subheadline.weight(.bold) : .headline)
                                 .foregroundStyle(Palette.accent)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                                 .accessibilityIdentifier("speaking-stage")
                             // A stage's steps already say which line it is on.
                             if routineStep == nil {
@@ -612,7 +613,7 @@ struct SpeakingSessionView: View {
             let word = words[index]
             let face = model.face(word)
             VStack(alignment: .leading, spacing: 2) {
-                Text(card.keyword).font(.display(.title3, weight: .bold)).foregroundStyle(Palette.accent)
+                Text(card.keyword).font(.display(.title, weight: .bold)).foregroundStyle(Palette.accent)
                 if !card.keywordPronunciation.isEmpty {
                     Text(card.keywordPronunciation).foregroundStyle(.secondary)
                 }
@@ -621,9 +622,9 @@ struct SpeakingSessionView: View {
                     // The word's own part of speech (the face's label names the
                     // answer's language when learning Chinese).
                     if !word.partOfSpeech.isEmpty {
-                        Text(word.partOfSpeech).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent.opacity(0.85))
+                        Text(word.partOfSpeech).font(.body.weight(.semibold)).foregroundStyle(Palette.accent.opacity(0.85))
                     }
-                    Text(face.answer).font(.subheadline).foregroundStyle(.secondary)
+                    Text(face.answer).font(.body).foregroundStyle(.secondary)
                 }
                 .padding(.top, 2)
                 .accessibilityElement(children: .combine)
@@ -642,7 +643,7 @@ struct SpeakingSessionView: View {
 
     /// Whether there is anything to say under the question before it is answered.
     private func showsSupport(at index: Int, card: ConversationPromptCard) -> Bool {
-        scenarioRef != nil || index == 0 || isExample(words[index]) || opener(card) != nil
+        scenarioRef != nil || !isExample(words[index]) || index == 0 || !card.referenceAnswer.isEmpty
     }
 
     /// Answering, as the chat itself, for role-plays and open questions alike.
@@ -682,68 +683,16 @@ struct SpeakingSessionView: View {
                             onTranslate: { translationTried = true; model.noteHintLearned(.translation) }
                         )
                         .id("question-\(index)")
-                        // What to answer, from the cat: in a word, and a word to use.
-                        // Once there is an answer it goes, and the chat is just
-                        // the question and the reply.
+                        // The learner's own message, open and waiting: what to
+                        // answer and a word to use are pencilled in it, and
+                        // what they say takes its place.
                         if !answeredHere, showsSupport(at: index, card: card) {
-                        HStack(alignment: .top, spacing: 8) {
-                            if scenarioRef == nil {
-                                // Open questions: the cat asked just above, so its face is not repeated.
-                                Color.clear.frame(width: 40, height: 1)
-                            } else {
-                                Mascot(mood: .happy, size: 40)
-                                    .accessibilityHidden(true)
+                            Group {
+                                if examplesOnly { exampleNote(at: index, card: card) } else { waitingBubble(at: index, card: card) }
                             }
-                            VStack(alignment: .leading, spacing: 6) {
-                                // A word with no question builds on its example: shown first, with its translation.
-                                if examplesOnly, !card.referenceAnswer.isEmpty {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(card.referenceAnswer)
-                                            .font(.body)
-                                            .foregroundStyle(Palette.ink)
-                                            .accessibilityIdentifier("speaking-reference-answer")
-                                        if !card.referenceTranslation.isEmpty {
-                                            Text(card.referenceTranslation)
-                                                .font(.subheadline)
-                                                .foregroundStyle(Palette.secondaryLabel)
-                                                .accessibilityIdentifier("speaking-example-translation")
-                                        }
-                                    }
-                                    .fixedSize(horizontal: false, vertical: true)
-                                }
-                                // Open questions ask the same way every time: said on the first only.
-                                if scenarioRef != nil || index == 0 {
-                                    Text(card.questionSupport)
-                                        .font(.body.weight(.semibold))
-                                        .foregroundStyle(Palette.ink)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                                // The hardest part of an open answer is its first words.
-                                if scenarioRef == nil, !examplesOnly,
-                                   let opener = opener(card) {
-                                    Text(L.t("可以這樣開頭：\(opener)", "You could start with: \(opener)"))
-                                        .font(.subheadline)
-                                        .foregroundStyle(Palette.accent)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                        .accessibilityIdentifier("speaking-opener")
-                                }
-                                if scenarioRef != nil, !card.keyword.isEmpty, !card.questionSupport.localizedCaseInsensitiveContains(card.keyword) {
-                                    Label(L.t("試著用「\(card.keyword)」", "Try using \u{201C}\(card.keyword)\u{201D}"), systemImage: "lightbulb.fill")
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(Palette.accent)
-                                }
-                            }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            // A lighter note than the question itself, in either theme.
-                            .background(Palette.accent.opacity(0.1), in: BubbleShape(tail: .leading))
-                            .overlay { BubbleShape(tail: .leading).stroke(Palette.accent.opacity(0.25), lineWidth: 1) }
-                            Spacer(minLength: 24)
-                        }
-                        .modifier(ChatRise(step: 1, from: 20))
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("speaking-support")
-                        .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
+                            .modifier(ChatRise(step: 1, from: 20))
+                            .accessibilityIdentifier("speaking-support")
+                            .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .trailing)))
                         }
                         if revealed, !examplesOnly, !card.referenceAnswer.isEmpty {
                             sampleBubble(card)
@@ -790,6 +739,58 @@ struct SpeakingSessionView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
     }
 
+    /// Before anything is said: the learner's bubble with a cursor in it.
+    private func waitingBubble(at index: Int, card: ConversationPromptCard) -> some View {
+        let scenario = scenarioRef != nil
+        // The step's name says whose turn it is already.
+        let cue = scenario ? Self.withoutLeadIn(card.questionSupport)
+            : index == 0 ? L.t("說兩三句你自己的想法", "Two or three sentences of your own") : nil
+        let spelledOut = scenario && card.questionSupport.localizedCaseInsensitiveContains(card.keyword)
+        return WaitingBubble(cue: cue, start: scenario ? nil : opener(card), word: spelledOut ? "" : card.keyword)
+    }
+
+    /// "換你說：你想喝什麼？" without its first words.
+    private static func withoutLeadIn(_ text: String) -> String {
+        guard let colon = text.firstIndex(where: { $0 == "：" || $0 == ":" }),
+              text.distance(from: text.startIndex, to: colon) <= 10 else { return text }
+        let rest = text[text.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+        return rest.prefix(1).uppercased() + rest.dropFirst()
+    }
+
+    /// A word with no question builds on its example, shown first with its translation.
+    private func exampleNote(at index: Int, card: ConversationPromptCard) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            // The cat asked just above, so its face is not repeated.
+            Color.clear.frame(width: 40, height: 1)
+            VStack(alignment: .leading, spacing: 6) {
+                if !card.referenceAnswer.isEmpty {
+                    Text(card.referenceAnswer)
+                        .font(.title3)
+                        .foregroundStyle(Palette.ink)
+                        .accessibilityIdentifier("speaking-reference-answer")
+                    if !card.referenceTranslation.isEmpty {
+                        Text(card.referenceTranslation)
+                            .foregroundStyle(Palette.secondaryLabel)
+                            .accessibilityIdentifier("speaking-example-translation")
+                    }
+                }
+                // Asked the same way every time: said on the first only.
+                if index == 0 {
+                    Text(card.questionSupport)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            // A lighter note than the question itself, in either theme.
+            .background(Palette.accent.opacity(0.1), in: BubbleShape(tail: .leading))
+            Spacer(minLength: 24)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     /// The bar under the chat: the record key with typing instead on its
     /// shoulder, a peek at the script (the sample answer) above it, Skip and Next.
     private func answerDock(at index: Int, card: ConversationPromptCard, hasSample: Bool) -> some View {
@@ -817,10 +818,10 @@ struct SpeakingSessionView: View {
                         Label(revealed ? L.t("收起參考", "Hide sample") : scenarioRef != nil ? L.t("偷看台詞", "Peek at the line")
                               : attempted ? L.t("跟參考回答比一比", "Compare with a sample") : L.showSample,
                               systemImage: revealed ? "eye.slash" : "eye")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.body.weight(.semibold))
                             .foregroundStyle(Palette.accent)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 34)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 40)
                             .background(Palette.accent.opacity(0.1), in: Capsule())
                             .contentTransition(.opacity)
                     }
@@ -857,9 +858,9 @@ struct SpeakingSessionView: View {
         HStack(alignment: .bottom, spacing: 8) {
             Spacer(minLength: 40)
             VStack(alignment: .leading, spacing: 4) {
-                Text(card.referenceAnswer).lineSpacing(3).accessibilityIdentifier("speaking-reference-answer")
+                Text(card.referenceAnswer).font(.title3).lineSpacing(3).accessibilityIdentifier("speaking-reference-answer")
                 if !card.referenceTranslation.isEmpty {
-                    Text(card.referenceTranslation).font(.subheadline).foregroundStyle(.secondary)
+                    Text(card.referenceTranslation).font(.body).foregroundStyle(.secondary)
                 }
                 HStack(spacing: 4) {
                     SpeakButton(text: card.referenceAnswer, language: speakLanguage)
@@ -1140,7 +1141,7 @@ struct SpeakingSessionView: View {
                         if let ref { StagePathView(current: ref, progress: path).entrance(3) }
                         Label(streak < 1 ? L.t("今天的口說完成", "Today's speaking done") : L.t("連續 \(streak) 天", "\(streak)-day streak"),
                               systemImage: "flame.fill")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.title3.weight(.bold))
                             .foregroundStyle(Palette.accent)
                             .symbolEffect(.bounce, value: starsLanded)
                             .padding(.horizontal, 12)
@@ -1162,7 +1163,7 @@ struct SpeakingSessionView: View {
             VStack(spacing: 12) {
                 if wrapsUpTheDay {
                     Button { dismiss() } label: {
-                        Text(L.done).font(.headline).frame(maxWidth: .infinity)
+                        Text(L.done).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                     }
                     .prominentAction()
                     .accessibilityIdentifier("speaking-done")
@@ -1176,7 +1177,7 @@ struct SpeakingSessionView: View {
                     Text(ref == nil ? L.nextSession
                          : result.cleared ? (wrapsUpTheDay ? L.t("再一關", "One more stage") : L.t("下一關", "Next stage"))
                          : L.t("再試一次", "Try again"))
-                        .font(.headline).frame(maxWidth: .infinity)
+                        .font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
                 .accessibilityIdentifier("speaking-again")
                 if wrapsUpTheDay {
@@ -1185,7 +1186,7 @@ struct SpeakingSessionView: View {
                     nextButton.prominentAction()
                     Button { dismiss() } label: {
                         Text(result.cleared ? L.t("今天先到這裡", "That's it for today") : L.done)
-                            .font(.headline).frame(maxWidth: .infinity)
+                            .font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                     }
                     .secondaryAction()
                 }
@@ -1230,6 +1231,74 @@ struct SpeakingSessionView: View {
 
 }
 
+/// The learner's message before it is said: their bubble, open on their side
+/// of the chat, with a cursor, the first words pencilled in and the word to
+/// use marked as with a highlighter.
+private struct WaitingBubble: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// What to answer.
+    var cue: String?
+    /// How the answer could begin.
+    var start: String?
+    /// The word to use; empty where the cue has it.
+    var word: String
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 56)
+            VStack(alignment: .leading, spacing: 10) {
+                if let cue {
+                    Text(cue)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    cursor
+                    Text(pencilled)
+                        .font(.title3)
+                        .foregroundStyle(Palette.secondaryLabel)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Palette.accent.opacity(0.1), in: BubbleShape(tail: .trailing))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([cue, start.map { L.t("可以這樣開頭：\($0)", "You could start with: \($0)") },
+                             word.isEmpty ? nil : L.t("試著用「\(word)」", "Try using \u{201C}\(word)\u{201D}")]
+            .compactMap(\.self).joined(separator: " "))
+    }
+
+    private var cursor: some View {
+        Capsule().fill(Palette.accent)
+            .frame(width: 2.5, height: 22)
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+            .phaseAnimator(reduceMotion ? [1.0] : [1.0, 0.15]) { bar, light in
+                bar.opacity(light)
+            } animation: { _ in .easeInOut(duration: 0.7) }
+    }
+
+    private var pencilled: AttributedString {
+        guard let start else { return word.isEmpty ? AttributedString("…") : marked(word) + AttributedString(" …") }
+        guard !word.isEmpty else { return AttributedString(start) }
+        // The whole word, never part of a longer one ("as" in "classmate").
+        let latin = word.unicodeScalars.allSatisfy(\.isASCII)
+        let pattern = NSRegularExpression.escapedPattern(for: word)
+        guard let range = start.range(of: latin ? "\\b\(pattern)\\b" : pattern, options: [.regularExpression, .caseInsensitive])
+        else { return AttributedString(start) }
+        return AttributedString(String(start[..<range.lowerBound])) + marked(String(start[range]))
+            + AttributedString(String(start[range.upperBound...]))
+    }
+
+    private func marked(_ word: String) -> AttributedString {
+        var text = AttributedString(word)
+        text.backgroundColor = Palette.review.opacity(0.35)
+        text.foregroundColor = Palette.ink
+        return text
+    }
+}
+
 /// How long the take is; the ring around the key shows when it ends.
 private struct RecordingClock: View {
     let listener: LiveListener
@@ -1256,7 +1325,7 @@ private struct ReactionBubble: View {
                 Text(reaction.reaction).font(.title3.weight(.semibold))
                     .accessibilityIdentifier("speaking-reaction")
                 if translated, !reaction.translation.isEmpty {
-                    Text(reaction.translation).font(.subheadline).foregroundStyle(Palette.accent)
+                    Text(reaction.translation).font(.body).foregroundStyle(Palette.accent)
                         .transition(.opacity)
                 }
             }
@@ -1334,7 +1403,7 @@ private struct TranslatableQuestion: View {
                                 .accessibilityIdentifier("speaking-question")
                                 .accessibilityAction(named: L.t("看中文翻譯", "Show in English")) { toggle() }
                             if !pinyin.isEmpty {
-                                Text(pinyin).font(.subheadline).foregroundStyle(.secondary)
+                                Text(pinyin).font(.callout).foregroundStyle(.secondary)
                                     .accessibilityIdentifier("speaking-question-pinyin")
                             }
                         }

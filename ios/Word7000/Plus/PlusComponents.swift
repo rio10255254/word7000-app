@@ -80,7 +80,7 @@ struct PlusNudgeBanner: View {
                     let guest = plus.needsSignIn && nudge == .trialEnded
                     VStack(alignment: .leading, spacing: 2) {
                         Text(guest ? L.t("用 Apple 登入，保存你的進度", "Sign in with Apple to keep your progress") : P.nudgeTitle(nudge)).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                        Text(guest ? P.guestNudgeText : P.nudgeText(nudge)).font(.footnote).foregroundStyle(.secondary)
+                        Text(guest ? P.guestNudgeText : P.nudgeText(nudge)).font(.subheadline).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
@@ -266,7 +266,7 @@ struct PlusUpsellCard: View {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(title)
-                                .font(.subheadline.weight(.bold))
+                                .font(.headline)
                                 .foregroundStyle(Palette.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text("PREMIUM")
@@ -277,11 +277,11 @@ struct PlusUpsellCard: View {
                                 .background(PlusStyle.gradient, in: Capsule())
                         }
                         Text(detail)
-                            .font(.footnote)
+                            .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(offer)
-                            .font(.footnote.weight(.semibold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Palette.review)
                     }
                     .multilineTextAlignment(.leading)

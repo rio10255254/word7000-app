@@ -181,7 +181,7 @@ final class ExperienceTests: XCTestCase {
         XCTAssertEqual(app.staticTexts["study-position"].label, position)
     }
 
-    func testQuizLengthAndPersistentTopNextAction() {
+    func testQuizLengthAndPersistentNextAction() {
         let app = launch()
         app.openPractice("practice-meaning")
         XCTAssertTrue(app.buttons["quiz-start"].waitForExistence(timeout: 5))
@@ -190,8 +190,8 @@ final class ExperienceTests: XCTestCase {
         XCTAssertTrue(app.buttons["quiz-option-0"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["1 / 20"].exists)
         app.buttons["quiz-option-0"].tap()
-        XCTAssertTrue(app.buttons["quiz-next-toolbar"].waitForExistence(timeout: 5))
-        app.buttons["quiz-next-toolbar"].tap()
+        XCTAssertTrue(app.buttons["quiz-next"].waitForExistence(timeout: 5))
+        app.buttons["quiz-next"].tap()
         XCTAssertTrue(app.staticTexts["2 / 20"].waitForExistence(timeout: 5))
         app.buttons["quiz-close"].tap()
         app.openPractice("practice-meaning")

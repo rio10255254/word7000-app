@@ -207,7 +207,7 @@ struct ScanView: View {
                 tools
                 if case .trial = plus.access {
                     Label(P.scansLeft(plus.policy.trialScansLeft), systemImage: "sparkles")
-                        .font(.caption.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(plus.policy.trialScansLeft <= 1 ? Palette.review : Palette.accent)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
@@ -220,7 +220,7 @@ struct ScanView: View {
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill").popIn(delay: 0.1)
                     }
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(Palette.review)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("scan-message")
@@ -427,7 +427,7 @@ struct ScanView: View {
                     .accessibilityIdentifier("scan-source-preview")
                     if pageCount > sourcePreviews.count {
                         Text(L.t("已辨識全部 \(pageCount) 頁，預覽顯示前 \(sourcePreviews.count) 頁。", "All \(pageCount) pages were read. Preview shows the first \(sourcePreviews.count)."))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -453,12 +453,12 @@ struct ScanView: View {
                             if let decision = decisions[row.id] { importStatus(decision, id: row.id) }
                             if row.needsReview {
                                 Label(L.t("相近拼字，請對照原圖後勾選", "Similar readings: compare with the source before selecting"), systemImage: "exclamationmark.circle")
-                                    .font(.caption).foregroundStyle(Palette.review)
+                                    .font(.subheadline).foregroundStyle(Palette.review)
                             }
                             entryFields($row)
                             if row.id.contains("-ai-") {
                                 Label(S.organizedByAI, systemImage: "sparkles")
-                                    .font(.caption)
+                                    .font(.subheadline)
                                     .foregroundStyle(.secondary)
                             }
                             if let original = row.originalWord {
@@ -469,7 +469,7 @@ struct ScanView: View {
                                     }
                                 } label: {
                                     Label(S.corrected(original), systemImage: "wand.and.stars")
-                                        .font(.caption)
+                                        .font(.subheadline)
                                         .foregroundStyle(Palette.review)
                                 }
                                 .buttonStyle(SoftPressStyle())
@@ -483,7 +483,7 @@ struct ScanView: View {
                                     }
                                 } label: {
                                     Label(L.t("改用建議拼字「\(suggestion)」", "Use suggested spelling: \(suggestion)"), systemImage: "text.badge.checkmark")
-                                        .font(.caption)
+                                        .font(.subheadline)
                                 }
                                 .buttonStyle(.borderless)
                                 .accessibilityIdentifier("scan-suggestion-\(row.id)")
@@ -540,7 +540,7 @@ struct ScanView: View {
             if plan.duplicateCount > 0 {
                 Section {
                     Text(L.t("\(plan.duplicateCount) 筆相同拼字與意思不會再次加入；同字不同義會保留。", "\(plan.duplicateCount) identical entries will be skipped. Different meanings are kept."))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(.secondary)
                         .accessibilityIdentifier("scan-duplicates-summary")
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
@@ -587,7 +587,7 @@ struct ScanView: View {
             let pinyin = ChineseDisplay.pronunciationWithTones(ChineseDisplay.conciseMeaning(row.wrappedValue.meaning))
             if !pinyin.isEmpty {
                 Text(pinyin)
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
             englishField(row, font: .subheadline)
@@ -630,13 +630,13 @@ struct ScanView: View {
         switch decision {
         case .duplicateInBank:
             Label(L.t("此字庫已有相同單字與意思，略過", "Already in this bank; will be skipped"), systemImage: "checkmark.circle")
-                .font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("scan-duplicate-\(id)")
+                .font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("scan-duplicate-\(id)")
         case .duplicateInScan:
             Label(L.t("與本次勾選的單字重複，略過", "Duplicate in this scan; will be skipped"), systemImage: "doc.on.doc")
-                .font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("scan-duplicate-\(id)")
+                .font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("scan-duplicate-\(id)")
         case .additionalMeaning:
             Label(L.t("同字不同義或詞性，保留為另一筆", "Different meaning or word class; kept separately"), systemImage: "text.badge.plus")
-                .font(.caption).foregroundStyle(Palette.accent).accessibilityIdentifier("scan-new-meaning-\(id)")
+                .font(.subheadline).foregroundStyle(Palette.accent).accessibilityIdentifier("scan-new-meaning-\(id)")
         case .newWord, .incomplete:
             EmptyView()
         }
@@ -674,7 +674,7 @@ struct ScanView: View {
             if case .trial = plus.access {
                 Button { paywall = .general } label: {
                     Label(P.scansLeft(plus.policy.trialScansLeft), systemImage: "sparkles")
-                        .font(.footnote.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                 }
             }
             Button {

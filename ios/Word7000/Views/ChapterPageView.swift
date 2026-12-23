@@ -166,7 +166,7 @@ struct ChapterPageView: View {
 
     private func chip(_ text: String, icon: String) -> some View {
         Label(text, systemImage: icon)
-            .font(.display(.footnote, weight: .semibold))
+            .font(.display(.subheadline, weight: .semibold))
             .foregroundStyle(TodayView.cream)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
@@ -381,7 +381,7 @@ private struct ChapterStepCard: View {
             Text(startTitle)
             Image(systemName: "arrow.right")
         }
-        .font((compact ? Font.caption : .subheadline).weight(.heavy))
+        .font((compact ? Font.footnote : .subheadline).weight(.heavy))
         .foregroundStyle(.white)
         .lineLimit(1)
         .fixedSize()
@@ -417,7 +417,7 @@ private struct ChapterStepCard: View {
                 }
                 if let detail {
                     Text(detail)
-                        .font(compact ? .caption : .subheadline)
+                        .font(compact ? .subheadline : .body)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)

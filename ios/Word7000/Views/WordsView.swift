@@ -431,11 +431,11 @@ struct BankShelf: View {
                 }
                 Spacer(minLength: 0)
                 Text(name)
-                    .font(.display(.subheadline, weight: .bold))
+                    .font(.display(.headline, weight: .bold))
                     .lineLimit(2)
                     .foregroundStyle(filled ? .white : collage ? Collage.ink : .primary)
                 HStack {
-                    Text(L.bankWordCount(count)).font(.caption)
+                    Text(L.bankWordCount(count)).font(.subheadline)
                         .foregroundStyle(filled ? .white.opacity(0.9) : .secondary)
                     Spacer(minLength: 4)
                     if filled { Image(systemName: "checkmark.circle.fill").foregroundStyle(.white).popIn(delay: 0.05) }
@@ -504,22 +504,22 @@ struct WordRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: progress.status == .mastered ? "checkmark.circle.fill" : progress.status == .review ? "arrow.counterclockwise" : "circle")
-                .font(.caption.weight(.semibold))
+                .font(.subheadline.weight(.semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(progress.status == .new ? Palette.tertiaryLabel : color)
-                .frame(width: 16)
+                .frame(width: 20)
                 .accessibilityLabel(L.statusLabel(progress.status))
             VStack(alignment: .leading, spacing: 2) {
                 let face = model.face(word)
-                SearchHighlightedText(text: face.prompt, query: query).font(.display(.body, weight: .semibold))
+                SearchHighlightedText(text: face.prompt, query: query).font(.display(.title3, weight: .bold))
                 SearchHighlightedText(text: face.answer, query: query)
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
             if progress.favorite {
-                Image(systemName: "star.fill").font(.caption).foregroundStyle(Palette.review)
+                Image(systemName: "star.fill").font(.subheadline).foregroundStyle(Palette.review)
                     .transition(.scale(scale: 0.3).combined(with: .opacity))
             }
         }
@@ -558,7 +558,8 @@ struct WordDetailView: View {
     @State private var bankMenuOpen = false
     /// Bumped when the word joins a bank, for a short success tap.
     @State private var addedToBank = 0
-    @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 38.0
+    /// The word at the top of the page is on screen: the bar need not repeat it.
+    @State private var headerVisible = true
 
     var body: some View {
         let word = model.customSets.customWords.first { $0.id == self.word.id } ?? self.word
@@ -567,14 +568,10 @@ struct WordDetailView: View {
         List {
             Section {
                 VStack(spacing: 6) {
-                    Text(face.prompt)
-                        .font(.displaySize(titleSize, weight: .bold))
-                        .lineLimit(4)
-                        .minimumScaleFactor(0.6)
-                        .multilineTextAlignment(.center)
+                    HeadWord(text: face.prompt)
                         .textSelection(.enabled)
                     if !face.promptDetail.isEmpty {
-                        Text(face.promptDetail).font(.title3).foregroundStyle(.secondary)
+                        Text(face.promptDetail).font(.title2).foregroundStyle(.secondary)
                     }
                     SpeakButton(text: face.speakText, language: face.speakLanguage)
                 }
@@ -596,22 +593,13 @@ struct WordDetailView: View {
                 }
                 .padding(.top, appStyle == .collage ? 12 : 0)
                 .entrance(0)
+                .onAppear { withAnimation(.easeOut(duration: 0.2)) { headerVisible = true } }
+                .onDisappear { withAnimation(.easeOut(duration: 0.2)) { headerVisible = false } }
                 .listRowBackground(Color.clear)
             }
             Group {
                 Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if !face.answerLabel.isEmpty {
-                            Text(face.answerLabel).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
-                        }
-                        Text(face.answer).font(.display(.title3, weight: .bold))
-                        if !face.answerDetail.isEmpty {
-                            Text(face.answerDetail).foregroundStyle(.secondary)
-                        }
-                        if !face.supplemental.isEmpty {
-                            Text(face.supplemental).foregroundStyle(.secondary)
-                        }
-                    }
+                    WordMeaning(face: face)
                     .padding(.vertical, 4)
                     .entrance(1, distance: 10)
                 }
@@ -620,15 +608,7 @@ struct WordDetailView: View {
             if !face.examplePrimary.isEmpty {
                 Group {
                     Section {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(face.examplePrimary)
-                            if !face.examplePinyin.isEmpty {
-                                Text(face.examplePinyin).font(.footnote).foregroundStyle(.secondary)
-                            }
-                            if !face.exampleSecondary.isEmpty {
-                                Text(face.exampleSecondary).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
+                        ExampleSentence(primary: face.examplePrimary, pinyin: face.examplePinyin, translation: face.exampleSecondary)
                         .padding(.vertical, 4)
                         .entrance(2, distance: 10)
                     }
@@ -659,6 +639,13 @@ struct WordDetailView: View {
             WordEditorSheet(word: word, setId: model.customSets.sets.first { $0.wordIds.contains(word.id) }?.id ?? model.settings.activeBankId)
         }
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(face.prompt)
+                    .font(.display(.headline, weight: .bold))
+                    .lineLimit(1)
+                    .opacity(headerVisible ? 0 : 1)
+                    .accessibilityHidden(headerVisible)
+            }
             if model.customSets.customWords.contains(where: { $0.id == word.id }) {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { editing = true } label: { Image(systemName: "pencil") }
@@ -736,12 +723,14 @@ struct WordProgressCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                CardStatusChip(status: progress.status)
                 // The companion's take on this word: curious, rooting for it, or pleased.
-                Mascot(mood: progress.status == .new ? .thinking : progress.status == .review ? .encourage : .happy, size: 30)
+                Mascot(mood: progress.status == .new ? .thinking : progress.status == .review ? .encourage : .happy, size: 40)
+                Text(StatusRibbon.name(progress.status))
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(StatusRibbon.tint(progress.status))
                 Spacer()
                 if !level.isEmpty {
-                    Text(level).font(.subheadline).foregroundStyle(.secondary)
+                    Text(level).foregroundStyle(.secondary)
                 }
             }
             HStack(spacing: 4) {
@@ -749,7 +738,7 @@ struct WordProgressCard: View {
                     let on = step < (reduceMotion ? filled : lit)
                     Capsule()
                         .fill(on ? tint : Palette.fill)
-                        .frame(height: 6)
+                        .frame(height: 10)
                         .scaleEffect(y: on || reduceMotion ? 1 : 0.6)
                         .animation(reduceMotion ? nil : Motion.pop.delay(0.15 + Double(step) * 0.08), value: lit)
                 }
@@ -759,7 +748,6 @@ struct WordProgressCard: View {
             .onChange(of: filled) { _, value in lit = value }
             if let caption {
                 Text(caption)
-                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
         }

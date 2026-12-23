@@ -241,7 +241,7 @@ struct TodayView: View {
                     Text(L.t("離考試 \(days) 天", "\(days) days to the exam"))
                         .accessibilityIdentifier("today-exam-countdown")
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.headline)
                 .foregroundStyle(Palette.accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -304,10 +304,11 @@ struct TodayView: View {
                     .minimumScaleFactor(0.7)
                 if let detail = focusDetail(node) {
                     Text(detail)
-                        .font(.headline)
-                        .opacity(0.85)
+                        .font(.title3.weight(.semibold))
+                        .opacity(0.9)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                 }
             }
             .foregroundStyle(Self.cream)
@@ -352,7 +353,8 @@ struct TodayView: View {
         }
     }
 
-    /// The step's sign in an embossed disc, with today's count as a ring.
+    /// Today's count, large, inside its own ring; the step's sign where
+    /// there is nothing to count.
     private func focusEmblem(_ node: TodayNode?, size: CGFloat) -> some View {
         let fraction = node == .speaking ? (model.speakingDoneToday ? 1 : 0) : model.dailyFraction
         return ZStack {
@@ -360,19 +362,28 @@ struct TodayView: View {
             Circle().fill(Self.cream.opacity(0.14))
             Circle().strokeBorder(Self.cream.opacity(0.35), lineWidth: 1.5).padding(10)
             ProgressRing(fraction: fraction, color: Self.cream, lineWidth: size * 0.075, track: Self.cream.opacity(0.18)) { EmptyView() }
-            Image(systemName: node?.icon ?? "checkmark.seal.fill")
-                .font(.system(size: size * 0.34, weight: .bold))
-                .foregroundStyle(Self.cream)
-                .symbolEffect(.bounce, value: greetingHops)
             if node?.isWords == true {
-                Text("\(model.progress.studiedToday)/\(model.progress.dailyTarget)")
-                    .font(.display(.caption, weight: .heavy))
-                    .monospacedDigit()
+                VStack(spacing: -2) {
+                    Text("\(model.progress.studiedToday)")
+                        .font(.displaySize(size * 0.4, weight: .heavy))
+                        .contentTransition(.numericText(value: Double(model.progress.studiedToday)))
+                        .animation(reduceMotion ? nil : Motion.fill, value: model.progress.studiedToday)
+                    Text("/ \(model.progress.dailyTarget)")
+                        .font(.displaySize(size * 0.16, weight: .bold))
+                        .opacity(0.85)
+                }
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(Self.cream)
+                .padding(.horizontal, size * 0.17)
+                // Large text must not push the number out of its ring.
+                .dynamicTypeSize(...DynamicTypeSize.large)
+            } else {
+                Image(systemName: node?.icon ?? "checkmark.seal.fill")
+                    .font(.system(size: size * 0.34, weight: .bold))
                     .foregroundStyle(Self.cream)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Color.black.opacity(0.22), in: Capsule())
-                    .offset(y: size * 0.36)
+                    .symbolEffect(.bounce, value: greetingHops)
             }
         }
         .frame(width: size, height: size)
@@ -412,7 +423,7 @@ struct TodayView: View {
                         .rotationEffect(.degrees(done ? -10 : 0))
                         .scaleEffect(now && !reduceMotion ? 1.08 : 1)
                         Text(title(node))
-                            .font(.caption.weight(.heavy))
+                            .font(.subheadline.weight(.heavy))
                             .foregroundStyle(Self.cream.opacity(now ? 1 : 0.75))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -502,7 +513,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.display(.title3, weight: .bold)).foregroundStyle(Palette.ink)
                     if let detail {
-                        Text(detail).font(.subheadline).foregroundStyle(Palette.secondaryLabel).lineLimit(2)
+                        Text(detail).font(.body).foregroundStyle(Palette.secondaryLabel).lineLimit(2)
                     }
                 }
                 Spacer(minLength: 4)
@@ -523,12 +534,12 @@ struct TodayView: View {
         guard let node = currentNode else { return L.extraAction }
         let routine = model.activeRoutine
         switch node {
-        case .cards: return model.progress.studiedToday > 0 || (model.studySession?.index ?? 0) > 0 ? L.t("繼續翻卡", "Keep flipping") : L.t("開始翻卡", "Start the cards")
-        case .spell: return routine?.step == .spell ? L.t("繼續拼字", "Continue spelling") : L.t("開始拼字", "Start spelling")
-        case .quiz: return L.t("繼續考考看", "Continue the quiz")
-        case .speaking: return speakingStage.number.map { L.t("開始第 \($0) 關", "Start stage \($0)") } ?? L.t("開始口說", "Start speaking")
-        case .weekly: return L.t("開始週考", "Start the Sunday quiz")
-        case .mockExam: return L.t("開始模擬考", "Start the mock exam")
+        case .cards: return model.progress.studiedToday > 0 || (model.studySession?.index ?? 0) > 0 ? L.t("繼續", "Continue") : L.t("開始", "Start")
+        case .spell: return routine?.step == .spell ? L.t("繼續", "Continue") : L.t("開始", "Start")
+        case .quiz: return L.t("開始", "Start")
+        case .speaking: return L.t("開始", "Start")
+        case .weekly: return L.t("開始", "Start")
+        case .mockExam: return L.t("開始", "Start")
         case .chest: return L.extraAction
         }
     }
@@ -545,7 +556,7 @@ struct TodayView: View {
                 Text(empty ? L.t("換個學習範圍", "Change what to study") : mainTitle)
                 Image(systemName: "arrow.right").symbolEffect(.bounce, value: greetingHops)
             }
-            .font(.title3.weight(.heavy))
+            .font(.title2.weight(.heavy))
             .foregroundStyle(node == .speaking ? Self.speakingDeep : node == nil ? Self.doneDeep : Self.deep)
             .frame(maxWidth: .infinity)
             .padding(.vertical, roomy ? 17 : 14)
@@ -1197,7 +1208,7 @@ struct StartHereSticker: View {
         HStack(spacing: 4) {
             Text(L.t("從這裡開始！", "Start here!"))
         }
-        .font(.caption.weight(.heavy))
+        .font(.subheadline.weight(.heavy))
         .foregroundStyle(.white)
         .padding(.horizontal, 9)
         .padding(.vertical, 4)

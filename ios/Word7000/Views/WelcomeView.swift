@@ -268,7 +268,7 @@ struct WelcomeView: View {
                     }
                     .frame(height: 6)
                     Text(phaseTitle(item))
-                        .font(.caption2.weight(.bold))
+                        .font(.footnote.weight(.bold))
                         .foregroundStyle(item == current ? Palette.accent : Palette.tertiaryLabel)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -541,7 +541,7 @@ struct WelcomeView: View {
                             Label(text("跳過程度測驗", "Skip the level check"), systemImage: "forward.fill")
                                 .font(.headline)
                             Text(text("從第 1 章開始，之後可以在學習計畫再測", "Start at chapter 1; you can take it later in your plan"))
-                                .font(.caption.weight(.semibold))
+                                .font(.subheadline)
                                 .opacity(0.8)
                         }
                         .frame(maxWidth: .infinity)
@@ -1201,7 +1201,7 @@ private struct LanguageChoice: View {
                     .font(.display(.title, weight: .heavy))
                     .foregroundStyle(Palette.ink)
                 Text(subtitle)
-                    .font(.footnote.weight(.semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
@@ -1209,7 +1209,7 @@ private struct LanguageChoice: View {
                 HStack(spacing: 4) {
                     ForEach(samples, id: \.self) { sample in
                         Text(sample)
-                            .font(.caption2.weight(.semibold))
+                            .font(.footnote.weight(.semibold))
                             .foregroundStyle(Palette.accent)
                             .lineLimit(1)
                             .padding(.horizontal, 6)
@@ -1257,12 +1257,12 @@ private struct StickyNote: View {
         Button(action: action) {
             VStack(spacing: 2) {
                 Text("\(count)")
-                    .font(.displaySize(36, weight: .heavy))
+                    .font(.displaySize(44, weight: .heavy))
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink)
-                Text(unit).font(.caption).foregroundStyle(.secondary)
+                Text(unit).font(.subheadline).foregroundStyle(.secondary)
                 Text(label)
-                    .font(.subheadline.weight(.bold))
+                    .font(.headline)
                     .foregroundStyle(selected ? Palette.accent : Palette.ink.opacity(0.75))
                     .padding(.top, 2)
             }
@@ -1539,7 +1539,7 @@ private struct ResultShelf: View {
                             }
                             .frame(height: 74 * (index % 3 == 1 ? 0.9 : index % 3 == 2 ? 0.95 : 1))
                         Text("\(index + 1)")
-                            .font(.caption2.weight(index == current ? .heavy : .semibold))
+                            .font(.footnote.weight(index == current ? .heavy : .semibold))
                             .foregroundStyle(index == current ? Palette.accent : Palette.secondaryLabel)
                     }
                     .frame(maxWidth: .infinity)

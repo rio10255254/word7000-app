@@ -112,7 +112,7 @@ struct LearningPathView: View {
                 // The rule, for someone who has not started; the locks show it after.
                 if mastered == 0 {
                     Text(L.t("會了八成，下一章就打開。", "Know four in five and the next one opens."))
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(cream.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                 }

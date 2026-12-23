@@ -55,7 +55,7 @@ struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
         VStack(spacing: 8) {
             extra
             hint
-                .font(.subheadline.weight(.semibold))
+                .font(.body.weight(.semibold))
                 .foregroundStyle(live ? Palette.miss : Palette.secondaryLabel)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -68,7 +68,7 @@ struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
             }
             if let message = listener.message {
                 VStack(spacing: 4) {
-                    Text(message).font(.footnote).foregroundStyle(Palette.miss)
+                    Text(message).font(.subheadline).foregroundStyle(Palette.miss)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                     // Only a permission is put right in Settings.
@@ -76,7 +76,7 @@ struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
                         Button(L.t("系統設定", "System Settings")) {
                             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                         }
-                        .font(.footnote.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .buttonStyle(.borderless)
                     }
                 }

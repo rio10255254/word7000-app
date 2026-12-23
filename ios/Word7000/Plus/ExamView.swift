@@ -135,7 +135,7 @@ struct ExamView: View {
             BuddyProgressBar(fraction: Double(answers.count) / Double(max(1, questions.count)),
                              tint: Palette.review, mood: .thinking)
             Text("\(index + 1) / \(questions.count)")
-                .font(.display(.footnote, weight: .semibold))
+                .font(.display(.headline, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText(value: Double(index)))
                 .accessibilityIdentifier("exam-position")
@@ -305,7 +305,7 @@ struct ExamView: View {
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(shownScore)))
                             .accessibilityLabel("\(score)")
-                        Text(L.t("分", "points")).font(.caption).foregroundStyle(.secondary)
+                        Text(L.t("分", "points")).font(.body).foregroundStyle(.secondary)
                     }
                 }
                 .frame(width: 140, height: 140)

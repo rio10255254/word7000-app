@@ -242,7 +242,7 @@ struct StagePathView: View {
             }
             // Its stars; the size and colour already say which comes next.
             Text(stars > 0 ? String(repeating: "★", count: stars) : " ")
-                .font(.caption2.weight(.semibold))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(Palette.review)
                 .lineLimit(1)
                 .fixedSize()
@@ -394,10 +394,10 @@ struct ScenarioPickerView: View {
                 .background(Circle().fill(stars > 0 ? Palette.known : next ? tint : Palette.fill))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.body.weight(next ? .bold : .regular))
+                    .font(.title3.weight(next ? .bold : .regular))
                     .foregroundStyle(Palette.ink)
                 if current, !next {
-                    Text(L.t("正在練", "Playing now")).font(.caption.weight(.semibold)).foregroundStyle(Palette.secondaryLabel)
+                    Text(L.t("正在練", "Playing now")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.secondaryLabel)
                 }
             }
             Spacer(minLength: 4)
@@ -409,7 +409,7 @@ struct ScenarioPickerView: View {
                 HStack(spacing: 2) {
                     ForEach(0..<3, id: \.self) { star in
                         Image(systemName: star < stars ? "star.fill" : "star")
-                            .font(.caption)
+                            .font(.subheadline)
                             .foregroundStyle(star < stars ? Palette.review : Palette.khaki)
                     }
                 }

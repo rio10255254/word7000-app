@@ -88,7 +88,7 @@ struct InkThrough: View, Animatable {
 
     var body: some View {
         Text(text)
-            .font(.display(.title2, weight: .bold))
+            .font(.display(.title, weight: .bold))
             .lineLimit(1)
             .foregroundStyle(Palette.ink)
             .blur(radius: 7 - 3 * lift)

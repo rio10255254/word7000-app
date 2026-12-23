@@ -203,7 +203,7 @@ struct PracticeView: View {
                         .foregroundStyle(TodayView.cream)
                     if let count = item.count {
                         Text(count)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.body.weight(.semibold))
                             .foregroundStyle(TodayView.cream.opacity(0.85))
                             .lineLimit(1)
                     }
@@ -299,10 +299,10 @@ extension PracticeView {
             icon(item, size: 46)
             Spacer(minLength: 10)
             Text(item.title)
-                .font(.display(.headline, weight: .bold))
+                .font(.display(.title2, weight: .bold))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.65)
         }
     }
 
@@ -311,7 +311,7 @@ extension PracticeView {
         HStack(spacing: 10) {
             icon(item, size: 40)
             Text(item.title)
-                .font(.display(.subheadline, weight: .bold))
+                .font(.display(.title3, weight: .bold))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)

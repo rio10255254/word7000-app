@@ -55,11 +55,11 @@ enum PaperKind {
 
     var color: Color {
         switch self {
-        case .graph: Collage.tone(0xF2F4EC, 0x2A2C27)
+        case .graph: Collage.tone(0xF2F4EC, 0x31352E)
         case .ruled, .ivory: Collage.tone(0xFBF8F2, 0x2E2B26)
-        case .peach: Collage.tone(0xF2CDB0, 0x4A3528)
-        case .mustard: Collage.tone(0xDDB04E, 0x5A4620)
-        case .sage: Collage.tone(0xDCE5D0, 0x2F3A2B)
+        case .peach: Collage.tone(0xF2CDB0, 0x634231)
+        case .mustard: Collage.tone(0xDDB04E, 0x6E5524)
+        case .sage: Collage.tone(0xDCE5D0, 0x3D4F38)
         }
     }
 }

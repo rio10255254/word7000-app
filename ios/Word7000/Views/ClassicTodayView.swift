@@ -29,7 +29,7 @@ struct ClassicMetrics {
     var compact: Bool { tier == .compact }
     var tall: Bool { tier == .tall }
     var spacing: CGFloat { compact ? 12 : tall ? 20 : 16 }
-    var ring: CGFloat { compact ? 84 : tall ? 116 : 100 }
+    var ring: CGFloat { compact ? 84 : tall ? 136 : 122 }
     var heroPadding: CGFloat { compact ? 16 : tall ? 22 : 20 }
     var mascot: CGFloat { compact ? 58 : tall ? 80 : 70 }
     /// Where there is room, the companion stands on the hero card's top edge
@@ -47,7 +47,7 @@ struct ClassicMetrics {
     /// Type and icon sizes, which grow with the room the tiles have.
     func tileStyle(tallCard: Bool) -> ClassicTileStyle {
         if compact { return ClassicTileStyle(icon: 36, title: .subheadline, detail: .footnote) }
-        if tallCard { return ClassicTileStyle(icon: 52, title: .title2, detail: .subheadline) }
+        if tallCard { return ClassicTileStyle(icon: 56, title: .title, detail: .subheadline) }
         // Small enough beside the icon that a four-character title stays on one line.
         return ClassicTileStyle(icon: tall ? 48 : 44, title: .title3, detail: .subheadline)
     }
@@ -58,6 +58,10 @@ struct ClassicMetrics {
         if tallCard { return (112, 172) }
         return compact ? (54, 92) : tall ? (70, 112) : (62, 122)
     }
+
+    /// Missed words, a strip above the tiles: three ruled lines tall, so its
+    /// words stand on a line instead of being struck through by one.
+    var stripHeight: (min: CGFloat, max: CGFloat) { compact ? (54, 60) : (78, 78) }
 
     /// The tallest a practice tile grows when it shares the room left on the
     /// page: past this it would read as stretched, and the gaps take the rest.
@@ -208,7 +212,7 @@ struct ClassicTodayView: View {
                              : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
         return layout {
             Text(greeting)
-                .font(.display(m.tall ? .title : .title2, weight: .bold))
+                .font(.display(m.compact ? .title2 : m.tall ? .largeTitle : .title, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             // The greeting stays whole ("Afternoon!", not "Afternoo…"); a
@@ -239,7 +243,7 @@ struct ClassicTodayView: View {
             .foregroundStyle(.primary)
             .padding(.horizontal, 12)
             .frame(minHeight: 36)
-            .background { PremiumSurface(radius: 18) }
+            .background(Palette.surface, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(SoftPressStyle())
@@ -258,7 +262,7 @@ struct ClassicTodayView: View {
                     withAnimation(reduceMotion ? nil : Motion.reveal) { model.setStudyMode(mode) }
                 } label: {
                     Text(mode == .english ? "EN" : "中")
-                        .font(.footnote.weight(.bold))
+                        .font(.subheadline.weight(.bold))
                         .foregroundStyle(selected ? Color.white : Color.secondary)
                         .frame(minWidth: 34, minHeight: 30)
                         .background(selected ? Palette.accent : Color.clear, in: Capsule())
@@ -271,7 +275,7 @@ struct ClassicTodayView: View {
             }
         }
         .padding(3)
-        .background { PremiumSurface(radius: 18) }
+        .background(Palette.surface, in: Capsule())
         // A small control: with the largest text it would be squeezed and
         // cut "EN" in half, so it keeps its size and stops growing at a point.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -288,28 +292,28 @@ struct ClassicTodayView: View {
         let plan = model.studyPlan
         let summary = VStack(alignment: .leading, spacing: m.compact ? 6 : 8) {
             Text(model.goalDone ? L.goalDoneTitle : L.goalTitle)
-                .font(.display(m.compact ? .title3 : .title2, weight: .bold))
+                .font(.display(m.compact ? .title3 : .title, weight: .bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(Self.cream)
                 .contentTransition(.opacity)
-            Text(model.routineHeroLine ?? L.todayPlan(due: plan.review, fresh: plan.fresh))
-                .font(m.tall ? .body : .subheadline)
-                .foregroundStyle(Self.cream.opacity(0.85))
+            planLine(model.routineHeroLine ?? L.todayPlan(due: plan.review, fresh: plan.fresh))
+                .font(m.compact ? .subheadline : .title3)
+                .foregroundStyle(Self.cream.opacity(0.92))
+            // The flame and its days, written on the card: a frame around
+            // them read as one more button.
             HStack(spacing: 6) {
-                heroChip {
-                    Label {
-                        Text(L.t("\(progress.streak) 天", "\(progress.streak)d"))
-                            .contentTransition(.numericText(value: Double(progress.streak)))
-                    } icon: {
-                        Image(systemName: "flame.fill")
-                            .foregroundStyle(LinearGradient(colors: [Color(red: 1, green: 0.85, blue: 0.35), Color(red: 1, green: 0.55, blue: 0.25)],
-                                                            startPoint: .top, endPoint: .bottom))
-                            .symbolEffect(.bounce, value: flameBounce)
-                    }
-                }
-                .accessibilityLabel(L.t("連續 \(progress.streak) 天", "\(progress.streak)-day streak"))
+                Image(systemName: "flame.fill")
+                    .foregroundStyle(LinearGradient(colors: [Color(red: 1, green: 0.85, blue: 0.35), Color(red: 1, green: 0.55, blue: 0.25)],
+                                                    startPoint: .top, endPoint: .bottom))
+                    .symbolEffect(.bounce, value: flameBounce)
+                Text(L.t("\(progress.streak) 天", "\(progress.streak)d"))
+                    .foregroundStyle(Self.cream)
+                    .contentTransition(.numericText(value: Double(progress.streak)))
             }
+            .font(.display(m.compact ? .subheadline : .title3, weight: .bold))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(L.t("連續 \(progress.streak) 天", "\(progress.streak)-day streak"))
         }
         // At its own height, or its words shrink to a share of the page.
         .fixedSize(horizontal: false, vertical: true)
@@ -318,12 +322,12 @@ struct ClassicTodayView: View {
         let ring = ProgressRing(fraction: model.dailyFraction, color: Self.cream, lineWidth: m.compact ? 9 : m.tall ? 12 : 11, track: Self.cream.opacity(0.22)) {
             VStack(spacing: 0) {
                 Text("\(progress.studiedToday)")
-                    .font(.display(m.compact ? .title2 : m.tall ? .largeTitle : .title, weight: .bold))
+                    .font(.displaySize(m.compact ? 26 : m.tall ? 54 : 48, weight: .bold))
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(progress.studiedToday)))
                 Text(L.ofTarget(progress.dailyTarget))
-                    .font(.display(.footnote, weight: .semibold))
-                    .opacity(0.8)
+                    .font(.display(m.compact ? .footnote : .callout, weight: .semibold))
+                    .opacity(0.9)
             }
             .foregroundStyle(Self.cream)
             .lineLimit(1)
@@ -349,7 +353,7 @@ struct ClassicTodayView: View {
             }
         }
         .padding(m.heroPadding)
-        .background { HeroBackground(tone: model.goalDone ? .done : .words) }
+        .background { HeroBackground(tone: model.goalDone ? .done : .words, loops: false) }
         .background {
             GeometryReader { proxy in
                 Color.clear
@@ -374,6 +378,17 @@ struct ClassicTodayView: View {
         .animation(reduceMotion ? nil : Motion.reveal, value: model.goalDone)
     }
 
+    /// Reviews and new words on one line, or one under the other: never
+    /// broken in the middle of a count.
+    private func planLine(_ line: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(line).lineLimit(1)
+            Text(line.replacingOccurrences(of: " · ", with: "\n"))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(line)
+    }
+
     /// Nothing left in the range studied, and no checks waiting either.
     private var nothingToStudy: Bool { model.studyPlan.total == 0 && !model.routinePending }
 
@@ -388,7 +403,7 @@ struct ClassicTodayView: View {
                 Image(systemName: "arrow.right")
                     .symbolEffect(.bounce, value: greetingHops)
             }
-            .font(.headline)
+            .font(m.compact ? .headline : .title3.weight(.bold))
             .foregroundStyle(model.goalDone ? Self.doneDeep : Self.deep)
             .frame(maxWidth: .infinity)
             .padding(.vertical, m.compact ? 13 : m.tall ? 17 : 15)
@@ -406,18 +421,6 @@ struct ClassicTodayView: View {
             }
         }
         .accessibilityIdentifier("today-start")
-    }
-
-    private func heroChip<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        content()
-            .font(.display(.subheadline, weight: .semibold))
-            .foregroundStyle(Self.cream)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Self.cream.opacity(0.16), in: Capsule())
-            .overlay(Capsule().strokeBorder(Self.cream.opacity(0.28), lineWidth: 1))
     }
 
     /// For a new learner: every stop the cat will show them, and the next one.
@@ -547,9 +550,6 @@ struct ClassicTodayView: View {
         let columns = m.large ? 1 : 2
         let rows = stride(from: 0, to: items.count, by: columns).map { Array(items[$0..<min($0 + columns, items.count)]) }
         return VStack(alignment: .leading, spacing: m.tileSpacing) {
-            Text(L.practice)
-                .font(.display(m.compact ? .headline : .title3, weight: .bold))
-                .padding(.leading, 4)
             if let review = reviewTile {
                 tile(review, tallCard: false, m, fill: fill, order: 1, grows: false)
             }
@@ -570,7 +570,7 @@ struct ClassicTodayView: View {
     /// taller phones), up to a size that still looks like a tile; past it
     /// the room goes to the gaps (see `page`).
     private func tile(_ item: ClassicTileItem, tallCard: Bool, _ m: ClassicMetrics, fill: Bool, order: Int, grows: Bool = true) -> some View {
-        let height = m.tileHeight(tallCard: tallCard)
+        let height = grows ? m.tileHeight(tallCard: tallCard) : m.stripHeight
         return Button {
             tileTaps[item.id, default: 0] += 1
             item.action()
@@ -751,12 +751,17 @@ struct ClassicTile: View {
     /// bigger icon and title, so a tile filling a tall phone reads as
     /// designed for it rather than as a stretched row.
     @State private var height: CGFloat = 0
-    private static let cardHeight: CGFloat = 118
+    private static let cardHeight: CGFloat = 92
 
     private var radius: CGFloat { appStyle == .collage ? 0 : tallCard ? 22 : 18 }
     private var cardLike: Bool { tallCard || height >= Self.cardHeight }
-    private var cardIcon: CGFloat { tallCard ? style.icon : min(56, max(style.icon, (height * 0.34).rounded())) }
-    private var cardTitle: Font.TextStyle { tallCard || height < 150 ? style.title : .title2 }
+    /// A card on a small phone: everything one size down.
+    private var smallCard: Bool { !tallCard && height < 112 }
+    /// What the title and the padding leave of the tile, up to a size.
+    private var cardIcon: CGFloat { tallCard ? style.icon : smallCard ? min(44, height - 56) : min(58, height - 68) }
+    private var cardTitle: Font.TextStyle { tallCard ? style.title : smallCard ? .title3 : height < 150 ? .title2 : .title }
+    /// The strip has the page's width to itself: its words are set large.
+    private var rowTitle: Font.TextStyle { item.id == "today-review" && roomy ? .title2 : style.title }
 
     /// In the collage each way of practising is cut from its own paper; a
     /// chapter's steps take the same papers as their tiles on Today.
@@ -782,6 +787,12 @@ struct ClassicTile: View {
     }
     private var roomy: Bool { style.icon > 40 }
 
+    /// Ruled paper has a line every 26 points: slid up so that the strip's
+    /// words, centred in it, stand between two of them at any height.
+    private var ruleShift: CGFloat {
+        26 - (height / 2 + 13).truncatingRemainder(dividingBy: 26)
+    }
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         Group {
@@ -792,14 +803,15 @@ struct ClassicTile: View {
                         Spacer(minLength: 4)
                         corner
                     }
-                    Spacer(minLength: 10)
+                    Spacer(minLength: 4)
                     Text(item.title)
                         .font(.display(cardTitle, weight: .bold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
-                .padding(14)
+                .padding(.horizontal, 14)
+                .padding(.vertical, smallCard ? 12 : 14)
             } else {
                 HStack(spacing: roomy ? 12 : 10) {
                     icon(size: style.icon)
@@ -807,7 +819,7 @@ struct ClassicTile: View {
                         // A Chinese title stays on one line (shrinking a little if it
                         // must); an English one may take two ("Speaking practice").
                         Text(item.title)
-                            .font(.display(style.title, weight: .bold))
+                            .font(.display(rowTitle, weight: .bold))
                             .foregroundStyle(.primary)
                             .lineLimit(item.title.contains(" ") ? 2 : 1)
                             .minimumScaleFactor(0.7)
@@ -815,8 +827,11 @@ struct ClassicTile: View {
                     // The words come before the badge: a narrow tile keeps
                     // "Exam" whole and shows only the lock.
                     .layoutPriority(1)
-                    Spacer(minLength: 2)
-                    rowEnd
+                    // Nothing at the end leaves its room to the title.
+                    if item.next || item.locked || item.badge != nil {
+                        Spacer(minLength: 2)
+                        rowEnd
+                    }
                 }
                 .padding(.horizontal, roomy ? 14 : 12)
                 .padding(.vertical, roomy ? 10 : 8)
@@ -832,9 +847,11 @@ struct ClassicTile: View {
         .background {
             if appStyle == .collage {
                 PaperSurface(kind: paper)
+                    .padding(.top, paper == .ruled ? -ruleShift : 0)
                     .overlay(alignment: .topTrailing) {
                         // A little halftone in a corner of the plainer papers.
-                        if paper == .mustard || paper == .peach { Halftone().frame(width: 70, height: 50) }
+                        if paper == .mustard || paper == .peach { Halftone().frame(width: 84, height: 60)
+                            .mask { LinearGradient(colors: [.black, .clear], startPoint: .topTrailing, endPoint: .bottomLeading) } }
                     }
                     .clipShape(TornEdgeShape(edges: paper == .peach ? [.bottom] : [], depth: 4, seed: item.id.count))
             } else {
@@ -911,7 +928,7 @@ struct ClassicTile: View {
             .shadow(color: item.tint.opacity(0.3), radius: 5, y: 2)
     }
 
-    /// The tall card's top corner: the Plus mark when locked, else a small arrow.
+    /// The card's top corner: the Plus mark when locked, or a count.
     @ViewBuilder
     private var corner: some View {
         if item.next {
@@ -920,13 +937,6 @@ struct ClassicTile: View {
             PlusBadgeFitting()
         } else if let badge = item.badge {
             pill(badge)
-        } else {
-            Image(systemName: "arrow.up.right")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(item.tint)
-                .frame(width: 26, height: 26)
-                .background(item.tint.opacity(0.12), in: Circle())
-                .accessibilityHidden(true)
         }
     }
 
@@ -942,7 +952,7 @@ struct ClassicTile: View {
                 // The count, set large: it carries the row's right side.
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(badge)
-                        .font(.displaySize(style.icon * 0.7, weight: .bold))
+                        .font(.displaySize(style.icon * 0.82, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(item.tint)
                         .contentTransition(.numericText())

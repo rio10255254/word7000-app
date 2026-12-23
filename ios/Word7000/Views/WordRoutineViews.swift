@@ -641,7 +641,11 @@ struct ExamQuestionBody: View {
             .modifier(QuestionCardSurface())
             VStack(spacing: 10) {
                 ForEach(Array(question.options.enumerated()), id: \.offset) { index, option in
-                    optionButton(index, option)
+                    // Once answered only the pick and the right one stay, which
+                    // leaves room for what they mean.
+                    if chosen == nil || index == question.answerIndex || index == chosen {
+                        optionButton(index, option).transition(.opacity)
+                    }
                 }
             }
             if let chosen {

@@ -52,12 +52,14 @@ describe('native speaking recency integration', () => {
     expect(same).toContain('if old == "guest" { return new.hasPrefix("guest:") }');
     expect(same).toContain('return old.dropFirst("guest:".count) == new.dropFirst("account:".count)');
     expect(view).toContain('historyOwnerKey = model.speakingHistoryOwnerKey');
-    // Moving on is the only question action that writes history (showing the
-    // sample answer no longer does), and it is guarded.
-    expect(view.match(/guard historyOwnerKey == model\.speakingHistoryOwnerKey else \{ start\(\); return \}/g)).toHaveLength(1);
-    const next = view.slice(view.indexOf('private func next()'), view.indexOf('private var finished:'));
-    expect(next.indexOf('guard historyOwnerKey == model.speakingHistoryOwnerKey')).toBeGreaterThan(-1);
-    expect(next.indexOf('guard historyOwnerKey == model.speakingHistoryOwnerKey')).toBeLessThan(next.indexOf('model.recordSpeaking('));
+    // Moving on, a line repeated and a line said again at the end are the
+    // only actions that write history, and each is guarded.
+    expect(view.match(/guard historyOwnerKey == model\.speakingHistoryOwnerKey else \{ start\(\); return \}/g)).toHaveLength(2);
+    for (const [from, to] of [['private func repeated(', 'private func next()'], ['private func next()', 'private func countPractice('], ['private func saidAgain(', 'private func partnerAnswers(']]) {
+      const action = view.slice(view.indexOf(from), view.indexOf(to));
+      expect(action.indexOf('guard historyOwnerKey == model.speakingHistoryOwnerKey')).toBeGreaterThan(-1);
+      expect(action.indexOf('countPractice(')).toBeGreaterThan(action.indexOf('guard historyOwnerKey == model.speakingHistoryOwnerKey'));
+    }
     expect(view.match(/model\.recordSpeaking\(/g)).toHaveLength(1);
   });
 

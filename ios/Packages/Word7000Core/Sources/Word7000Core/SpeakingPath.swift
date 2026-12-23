@@ -1,8 +1,8 @@
 import Foundation
 
 /// Speaking practice as a path of short stages, one a day (the everyday
-/// scenarios, in order), each item said after a model first and then in the
-/// learner's own words. Word practice clears stages too, for the streak.
+/// scenarios, in order): every model reply said after hearing it, then the
+/// conversation once more without the script. Word practice clears stages too, for the streak.
 public enum SpeakingPath {
     public static let wordsPerStage = 5
 
@@ -28,6 +28,40 @@ public enum SpeakingPath {
         public var stars: Int {
             guard cleared else { return 0 }
             return 1 + (shadowed >= words ? 1 : 0) + (answered >= words ? 1 : 0)
+        }
+    }
+
+    /// Where a stage was left, so it can be picked up again: only its place
+    /// and what was said, never a recording. Kept on the phone.
+    public struct Resume: Codable, Equatable, Sendable {
+        /// The stage's key.
+        public var stage: String
+        /// The replies have all been said once; the conversation is on.
+        public var performing: Bool
+        /// The turn to go on with, within that part.
+        public var index: Int
+        /// Turns whose model reply was said well enough.
+        public var said: Set<Int>
+        /// Turns answered in the conversation.
+        public var answered: Set<Int>
+        /// What was answered, by turn.
+        public var replies: [Int: String]
+
+        public init(stage: String, performing: Bool = false, index: Int = 0, said: Set<Int> = [],
+                    answered: Set<Int> = [], replies: [Int: String] = [:]) {
+            self.stage = stage
+            self.performing = performing
+            self.index = index
+            self.said = said
+            self.answered = answered
+            self.replies = replies
+        }
+
+        /// It can be gone on with in a stage of `turns` turns: there is
+        /// something behind it and something still ahead.
+        public func fits(stage key: String, turns: Int) -> Bool {
+            stage == key && index >= 0 && index < turns && (performing || index > 0)
+                && said.union(answered).union(replies.keys).allSatisfy { (0..<turns).contains($0) }
         }
     }
 

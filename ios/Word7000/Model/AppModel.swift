@@ -533,19 +533,6 @@ final class AppModel {
         return ranked.compactMap { word(id: $0.key) }
     }
 
-    /// Share of correct quiz answers in the last seven days, once there are enough of them.
-    var quizAccuracy: (percent: Int, correct: Int, total: Int)? {
-        let analytics = progress.analytics ?? LearningAnalyticsState()
-        var correct = 0, wrong = 0
-        for back in 0..<7 {
-            let day = analytics.day(DayMath.addDays(today, -back) ?? today)
-            correct += day.quizCorrect
-            wrong += day.quizWrong
-        }
-        guard correct + wrong >= HistorySummary.minimumAnswers else { return nil }
-        return (Int((Double(correct) / Double(correct + wrong) * 100).rounded()), correct, correct + wrong)
-    }
-
     // MARK: Streak protection
 
     /// Protection covered yesterday; studying today keeps the streak going.
@@ -1169,6 +1156,12 @@ final class AppModel {
     /// This learner's speaking path in the current study mode.
     var speakingPath: SpeakingPath.Progress { settings.currentSpeakingPath }
 
+    /// Where this learner left a stage halfway; nil once it is finished.
+    var speakingResume: SpeakingPath.Resume? {
+        get { settings.currentSpeakingResume }
+        set { if settings.currentSpeakingResume != newValue { settings.currentSpeakingResume = newValue } }
+    }
+
     /// Records a played stage (`stage` is its key; nil for word practice);
     /// one with nothing said is not cleared.
     func finishSpeakingStage(_ stage: String?, result: SpeakingPath.Result) {
@@ -1182,6 +1175,15 @@ final class AppModel {
         let filter = settings.speakingFilter ?? FilterSelection()
         return bank.filter(state: progress, query: "", filter: filter.status, options: filter.options)
     }
+
+    /// Words met before in this study mode, asked about first when speaking.
+    var studiedWordIds: Set<String> {
+        Set(progress.words.lazy.filter { $0.value.status != .new }.map(\.key))
+    }
+
+    /// The chapter open questions come from when too few words were studied:
+    /// where the learner's level test placed them, or the first.
+    var speakingChapter: Int { learnerProfile.startChapter ?? 1 }
 
     // MARK: Word sets
 

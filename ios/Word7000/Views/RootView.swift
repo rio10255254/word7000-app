@@ -43,6 +43,9 @@ struct RootView: View {
     @State private var signInForScan = false
     @State private var pendingActivity: Activity?
     @State private var scanAfterSignIn = false
+    /// What a locked key was tapped for: opened once Premium is bought from
+    /// the paywall it led to, rather than making the learner find it again.
+    @State private var afterPurchase: Activity?
     @State private var plansAfterRecap = false
     @State private var welcomeOpen = false
     @State private var studyAfterWelcome = false
@@ -91,8 +94,6 @@ struct RootView: View {
                 }
             }
         }
-        // A retired version shows only the way to update, over everything:
-        // whatever was open is closed first so nothing sits above it.
         // A retired version shows only the way to update, in a window above
         // everything; practice in progress is closed behind it.
         .onChange(of: updateGate.required, initial: true) { _, required in
@@ -164,7 +165,7 @@ struct RootView: View {
         .task { Feel.enabled = model.settings.hapticsEnabled ?? true }
         .onChange(of: model.settings.hapticsEnabled) { _, on in Feel.enabled = on ?? true }
         .environment(\.locale, Locale(identifier: L.zh ? "zh_Hant_TW" : "en_US"))
-        .sheet(item: Binding(get: { plus.paywallReason }, set: { plus.paywallReason = $0 })) { reason in
+        .sheet(item: Binding(get: { plus.paywallReason }, set: { plus.paywallReason = $0 }), onDismiss: afterPaywall) { reason in
             PaywallView(reason: reason)
         }
         .sheet(isPresented: Binding(get: { plus.trialRecapPending && plus.paywallReason == nil && activity == nil && !signInForScan && !welcomeOpen && model.settings.onboardingComplete == true },
@@ -174,7 +175,7 @@ struct RootView: View {
             TrialRecapView(seePlans: { plansAfterRecap = true })
         }
         .sheet(isPresented: $signInForScan, onDismiss: {
-            if scanAfterSignIn { scanAfterSignIn = false; plus.require(.scan) { activity = .scan } }
+            if scanAfterSignIn { scanAfterSignIn = false; open(.scan, needing: .scan) } else { openRequestedPractice() }
         }) {
             SignInSheet(reason: .scan, onSignedIn: {
                 scanAfterSignIn = true
@@ -349,7 +350,7 @@ struct RootView: View {
     /// Premium first, and scanning for an account.
     private func startActivity(_ next: Activity) {
         if next == .exam {
-            plus.require(.examPractice) { activity = .exam }
+            open(.exam, needing: .examPractice)
         } else if next == .scan {
             openScan()
         } else {
@@ -363,8 +364,22 @@ struct RootView: View {
         if account.configured, !account.isPermanent {
             signInForScan = true
         } else {
-            plus.require(.scan) { activity = .scan }
+            open(.scan, needing: .scan)
         }
+    }
+
+    /// Opens a Premium activity, or the paywall for it.
+    private func open(_ next: Activity, needing feature: PlusFeature) {
+        plus.require(feature) { activity = next }
+        afterPurchase = plus.paywallReason == nil ? nil : next
+    }
+
+    /// The paywall has gone: on to what it was opened for if it was bought,
+    /// otherwise to practice a shortcut asked for meanwhile.
+    private func afterPaywall() {
+        let next = afterPurchase
+        afterPurchase = nil
+        if let next, plus.subscribed, activity == nil { activity = next } else { openRequestedPractice() }
     }
 
     private func openRequestedPractice() {

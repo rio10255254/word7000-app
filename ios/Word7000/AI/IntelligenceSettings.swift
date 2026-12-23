@@ -34,6 +34,8 @@ final class IntelligenceSettings {
     var scanAllowed: Bool { enabled && policy?.scanAssistantEnabled != false }
     /// Online AI may be offered (consent may still be pending).
     var cloudOffered: Bool { enabled && cloudEnabled && cloudConsent != false && policy?.cloudEnabled != false }
+    /// One spoken answer may be checked for free (see CloudAssistant.freeCheckLeft).
+    var freeCoachCheckOffered: Bool { coachAllowed && cloudOffered && policy?.freeCoachCheck == true }
     /// Online AI may be used right now.
     var cloudAllowed: Bool { cloudOffered && cloudConsent == true }
     /// A scan photo may go to the online AI.

@@ -36,6 +36,7 @@ struct AppSettings: Codable, Equatable, Sendable {
     var coachPrivacySeen: Bool?
     /// WordCat Next: the tip to download the iPhone's natural voice was put
     /// away until this day (yyyy-MM-dd); nil means it shows while it helps.
+    /// No longer read: the strip offering the iPhone's natural voice is gone.
     var voiceTipHiddenUntil: String?
     var speakingFilter: FilterSelection?
     var speakingActivity: SpeakingPractice.Activity?
@@ -48,6 +49,9 @@ struct AppSettings: Codable, Equatable, Sendable {
     /// The speaking path (stages and their stars) of each owner and study
     /// mode, keyed `owner|mode` with the owner keyed as for speaking history.
     var speakingPathByOwner: [String: SpeakingPath.Progress]?
+    /// Where a speaking stage was left halfway, keyed as the path; gone once
+    /// the stage is finished.
+    var speakingResumeByOwner: [String: SpeakingPath.Resume]?
     /// Speaking opens on word practice rather than the scenario path; nil means the path.
     var speakingWordsTab: Bool?
     /// The look of the whole app; nil means the default, the paper collage.
@@ -162,13 +166,28 @@ struct AppSettings: Codable, Equatable, Sendable {
         migrateSpeakingHistory()
         let owner = Self.speakingHistoryKey(ownerId: ownerId, anonymous: anonymous)
         speakingHistoryByOwner?.removeValue(forKey: owner)
-        for mode in [StudyMode.english, .chinese] { speakingPathByOwner?.removeValue(forKey: Self.speakingPathKey(owner: owner, mode: mode)) }
+        for mode in [StudyMode.english, .chinese] {
+            speakingPathByOwner?.removeValue(forKey: Self.speakingPathKey(owner: owner, mode: mode))
+            speakingResumeByOwner?.removeValue(forKey: Self.speakingPathKey(owner: owner, mode: mode))
+        }
     }
 
     static func speakingPathKey(owner: String, mode: StudyMode) -> String { "\(owner)|\(mode.rawValue)" }
 
     var currentSpeakingPath: SpeakingPath.Progress {
         speakingPathByOwner?[Self.speakingPathKey(owner: speakingHistoryOwnerKey, mode: studyMode ?? .english)] ?? SpeakingPath.Progress()
+    }
+
+    /// The stage this learner left halfway in the current study mode.
+    var currentSpeakingResume: SpeakingPath.Resume? {
+        get { speakingResumeByOwner?[Self.speakingPathKey(owner: speakingHistoryOwnerKey, mode: studyMode ?? .english)] }
+        set {
+            let key = Self.speakingPathKey(owner: speakingHistoryOwnerKey, mode: studyMode ?? .english)
+            guard newValue != nil || speakingResumeByOwner?[key] != nil else { return }
+            var places = speakingResumeByOwner ?? [:]
+            places[key] = newValue
+            speakingResumeByOwner = places
+        }
     }
 
     /// `stage` is the path stage's key; nil for word practice.
@@ -183,6 +202,10 @@ struct AppSettings: Codable, Equatable, Sendable {
     /// in each study mode; a path is never copied to another learner.
     private mutating func moveSpeakingPath(from old: String, to new: String) {
         for mode in [StudyMode.english, .chinese] {
+            // The stage they were in the middle of goes with them.
+            if let place = speakingResumeByOwner?.removeValue(forKey: Self.speakingPathKey(owner: old, mode: mode)) {
+                speakingResumeByOwner?[Self.speakingPathKey(owner: new, mode: mode)] = place
+            }
             guard let moved = speakingPathByOwner?.removeValue(forKey: Self.speakingPathKey(owner: old, mode: mode)) else { continue }
             let key = Self.speakingPathKey(owner: new, mode: mode)
             if (speakingPathByOwner?[key]?.cleared ?? -1) < moved.cleared { speakingPathByOwner?[key] = moved }

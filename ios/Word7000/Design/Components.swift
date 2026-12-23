@@ -68,7 +68,7 @@ struct StatTile: View {
         let shown = rolled || reduceMotion ? value : value.map { _ in 0 }
         VStack(spacing: 2) {
             Text(shown.map { String($0) } ?? "–")
-                .font(.displaySize(26, weight: .bold))
+                .font(.displaySize(36, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(color)
                 .contentTransition(.numericText(value: Double(shown ?? 0)))
@@ -76,8 +76,10 @@ struct StatTile: View {
                 .animation(reduceMotion ? nil : Motion.fill, value: value)
                 .accessibilityLabel(value.map { String($0) } ?? L.t("尚無資料", "No data"))
             Text(label)
-                .font(.caption)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -129,7 +131,7 @@ struct Tag: View {
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.semibold))
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)

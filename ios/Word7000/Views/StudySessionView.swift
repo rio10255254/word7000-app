@@ -12,7 +12,6 @@ struct StudySessionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var promptSize = 42.0
     var startQuiz: () -> Void
 
     @State private var revealed = false
@@ -41,6 +40,10 @@ struct StudySessionView: View {
     /// moment so the spacing of reviews can be seen; `comeBackTick` restarts it.
     @State private var comeBack: (text: String, known: Bool)?
     @State private var comeBackTick = 0
+    /// How far the card's corner has lifted by itself, the answer soaking
+    /// through, until the learner has tapped a card once (or it has been shown
+    /// on five cards).
+    @State private var lift: CGFloat = 0
 
     private enum CardPhase { case idle, dragging, leaving, arriving }
     private var committing: Bool { phase == .leaving || phase == .arriving }
@@ -101,9 +104,16 @@ struct StudySessionView: View {
                                         cardWidth = proxy.size.width
                                         enterCard()
                                         speakIfAutomatic(word)
-                                        if session.done == 0 { showHowToSwipe() }
+                                        // Its example is on the phone by the time the card is turned.
+                                        let face = model.face(word)
+                                        if model.settings.speech?.appVoices ?? true {
+                                            VoiceLibrary.shared.prepare(face.examplePrimary, language: face.speakLanguage)
+                                        }
+                                        // Every card opens with its answer: straight to the swipe.
+                                        if autoReveal { showHowToSwipe() }
                                     }
                                     .onChange(of: proxy.size.width) { _, value in cardWidth = value }
+                                    .task(id: showsAnswer) { await inviteTap() }
                                     .id("\(word.id)-\(session.index)")
                             }
                             .overlay(alignment: .bottom) {
@@ -250,7 +260,7 @@ struct StudySessionView: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: feedback) { _, _ in model.settings.hapticsEnabled ?? true }
         .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, new in new && (model.settings.hapticsEnabled ?? true) }
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.55), trigger: revealed) { _, new in new && (model.settings.hapticsEnabled ?? true) }
-        .catTip(.study)
+        .catTip(.study, shownByItself: true)
     }
 
     /// How far the card has been dragged toward a verdict, 0 to 1.
@@ -264,14 +274,6 @@ struct StudySessionView: View {
         let face = model.face(word)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
-                CardStatusChip(status: progress.status)
-                // At accessibility text sizes the level would crowd the buttons.
-                if !word.group.isEmpty, !dynamicTypeSize.isAccessibilitySize {
-                    Text(L.levelName(word.group))
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
                 Spacer()
                 Button { model.toggleFavorite(word.id) } label: {
                     Image(systemName: progress.favorite ? "star.fill" : "star")
@@ -291,20 +293,26 @@ struct StudySessionView: View {
                 ScrollView {
                     VStack(spacing: 28) {
                         VStack(spacing: 10) {
-                            Text(face.prompt)
-                                .font(.displaySize(promptSize, weight: .bold))
-                                .minimumScaleFactor(0.6)
-                                .lineLimit(4)
-                                .multilineTextAlignment(.center)
+                            HeadWord(text: face.prompt)
                                 .accessibilityIdentifier("study-prompt")
                             if !face.promptDetail.isEmpty, pinyinFirst || showsAnswer {
-                                Text(face.promptDetail).font(.title3).foregroundStyle(.secondary)
+                                Text(face.promptDetail).font(.title2).foregroundStyle(.secondary)
                                     .transition(.opacity)
                                     .accessibilityIdentifier("study-pinyin-text")
                             }
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.top, showsAnswer ? 18 : 0)
+                        .overlay(alignment: .bottom) {
+                            // Hangs from the bottom of the word, without moving it.
+                            Color.clear.frame(height: 0).overlay(alignment: .top) {
+                                if !showsAnswer {
+                                    InkThrough(text: face.answer, lift: lift)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                        .padding(.top, 30)
+                                }
+                            }
+                        }
+                        .padding(.top, showsAnswer ? 6 : 0)
                         .padding(.bottom, 12)
 
                         if showsAnswer {
@@ -319,21 +327,6 @@ struct StudySessionView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollDisabled(phase == .dragging || committing)
-                .overlay(alignment: .bottom) {
-                    if !showsAnswer {
-                        Label {
-                            Text(L.tapToReveal)
-                        } icon: {
-                            Image(systemName: "hand.tap")
-                                .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
-                        }
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .padding(.bottom, 6)
-                            .transition(.opacity)
-                            .allowsHitTesting(false)
-                    }
-                }
             }
         }
         .padding(20)
@@ -341,16 +334,36 @@ struct StudySessionView: View {
         .padding(.leading, appStyle == .collage ? 16 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            if appStyle == .collage {
-                // Collage: a ruled index card with a red margin, taped on.
-                PaperSurface(kind: .ruled)
-                    .overlay { Rectangle().strokeBorder(Collage.ink.opacity(0.12), lineWidth: 1) }
-            } else {
-                PremiumSurface(radius: Metrics.wordCardRadius)
+            Group {
+                if appStyle == .collage {
+                    // Collage: a ruled index card with a red margin, taped on.
+                    PaperSurface(kind: .ruled)
+                        .overlay { Rectangle().strokeBorder(Collage.ink.opacity(0.12), lineWidth: 1) }
+                } else {
+                    PremiumSurface(radius: Metrics.wordCardRadius)
+                }
             }
+            .clipShape(LiftedCornerCut(lift: lift))
+        }
+        .overlay(alignment: .bottomTrailing) {
+            LiftedCorner(lift: lift, paper: appStyle == .collage ? PaperKind.ruled.color : Palette.surface)
+                .accessibilityHidden(true)
+                .overlay {
+                    // For UI tests, only while it is up; VoiceOver never sees it lift.
+                    if lift > 0 {
+                        Color.clear.accessibilityElement()
+                            .accessibilityLabel(L.t("點卡片看答案", "Tap the card for the answer"))
+                            .allowsHitTesting(false)
+                            .transition(.identity)
+                    }
+                }
         }
         .overlay(alignment: .top) {
             if appStyle == .collage { TapeStrip(width: 74, angle: 3).offset(y: -10) }
+        }
+        .overlay(alignment: .topLeading) {
+            StatusRibbon(status: progress.status)
+                .padding(.leading, appStyle == .collage ? 42 : 28)
         }
         .overlay {
             // The verdict colours the card as it is dragged toward it.
@@ -368,13 +381,14 @@ struct StudySessionView: View {
         .offset(x: dragOffset)
         .opacity(cardOpacity)
         .contentShape(Rectangle())
-        .onTapGesture { reveal() }
+        .onTapGesture { reveal(byCard: true) }
         .simultaneousGesture(
             DragGesture(minimumDistance: 20)
                 .onChanged { value in
                     guard !committing else { return }
                     guard phase == .dragging || abs(value.translation.width) > abs(value.translation.height) * 1.25 else { return }
                     phase = .dragging
+                    if lift > 0 { withAnimation(.smooth(duration: 0.3)) { lift = 0 } }
                     dragOffset = value.translation.width
                     armed = abs(dragOffset) >= threshold
                 }
@@ -426,19 +440,19 @@ struct StudySessionView: View {
         ButtonRow {
             if showsAnswer {
                 Button { grade(.review) } label: {
-                    Label(L.dontKnow, systemImage: "xmark").font(.headline).frame(maxWidth: .infinity)
+                    Label(L.dontKnow, systemImage: "xmark").font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
                 .secondaryAction(tint: Palette.miss)
                 .accessibilityIdentifier("study-grade-review")
 
                 Button { grade(.known) } label: {
-                    Label(L.knowIt, systemImage: "checkmark").font(.headline).frame(maxWidth: .infinity)
+                    Label(L.knowIt, systemImage: "checkmark").font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
                 .prominentAction(tint: Palette.known)
                 .accessibilityIdentifier("study-grade-known")
             } else {
                 Button { reveal() } label: {
-                    Text(L.showAnswer).font(.headline).frame(maxWidth: .infinity)
+                    Text(L.showAnswer).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
                 .prominentAction()
                 .accessibilityIdentifier("study-show-answer")
@@ -446,9 +460,32 @@ struct StudySessionView: View {
         }
     }
 
-    private func reveal() {
+    private func reveal(byCard: Bool = false) {
         guard !committing, phase != .dragging, !showsAnswer else { return }
         withAnimation(reduceMotion ? nil : Motion.reveal) { revealed = true }
+        // Learned by doing it.
+        if byCard { model.noteHintLearned(.cardTap) }
+        showHowToSwipe()
+    }
+
+    /// A card left alone for a moment shows that it can be turned: its corner
+    /// lifts slowly, the answer soaking through, and settles into a dog-ear.
+    /// With Reduce Motion the dog-ear is simply there.
+    private func inviteTap() async {
+        if lift > 0 { withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { lift = 0 } }
+        guard !showsAnswer, !voiceOver, AppRuntime.demos, !model.hintLearned(.cardTap) else { return }
+        try? await Task.sleep(for: .milliseconds(1500))
+        guard !Task.isCancelled, visible, phase == .idle else { return }
+        model.noteHintShown(.cardTap, limit: 5)
+        guard !reduceMotion else { lift = 0.5; return }
+        for _ in 0..<3 {
+            withAnimation(.smooth(duration: 1.1)) { lift = 1 }
+            try? await Task.sleep(for: AppRuntime.demoHold(1800))
+            guard !Task.isCancelled else { return }
+            withAnimation(.smooth(duration: 1.4)) { lift = 0.3 }
+            try? await Task.sleep(for: .milliseconds(3200))
+            guard !Task.isCancelled, phase == .idle else { return }
+        }
     }
 
     private func grade(_ grade: StudyGrade) {
@@ -488,6 +525,7 @@ struct StudySessionView: View {
                 cardOpacity = 0
                 revealed = false
                 armed = false
+                lift = 0
                 model.gradeCurrentCard(grade, expectedWordId: wordId)
             }
             // When it comes back: the schedule made visible, as Anki prints it on its keys.
@@ -518,19 +556,20 @@ struct StudySessionView: View {
         Speaker.shared.speak(face.speakText, language: face.speakLanguage, preferences: preferences)
     }
 
-    /// The first card ever shows how it goes instead of saying it: it
-    /// leans right until 認得 shows, then left to 不熟, and settles. With
-    /// Reduce Motion or VoiceOver the cat says it in words instead.
+    /// The first answer ever turned over shows what comes next instead of
+    /// saying it: the card leans right until 認得 shows, then left to 不熟,
+    /// and settles. With Reduce Motion or VoiceOver the cat says it in words.
     private func showHowToSwipe() {
-        guard model.tipDue(.study), !reduceMotion, !voiceOver, !AppRuntime.uiTesting else { return }
-        model.noteTipSeen(.study)
+        guard model.tipDue(.study), !reduceMotion, !voiceOver, AppRuntime.demos else { return }
+        let cardId = model.studySession?.currentCardId
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(900))
             for offset in [72.0, 0, -72, 0] as [CGFloat] {
                 // A learner who has started on the card takes over.
-                guard visible, phase == .idle, !revealed else { return }
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) { dragOffset = offset }
-                try? await Task.sleep(for: .milliseconds(offset == 0 ? 300 : 750))
+                guard visible, phase == .idle, showsAnswer, model.studySession?.currentCardId == cardId else { return }
+                model.noteTipSeen(.study)
+                withAnimation(.smooth(duration: 0.75)) { dragOffset = offset }
+                try? await Task.sleep(for: .milliseconds(offset == 0 ? 650 : 1150))
             }
         }
     }
@@ -570,47 +609,12 @@ struct WordAnswer: View {
 
     var body: some View {
         let face = model.face(word)
-        VStack(alignment: .leading, spacing: 12) {
-            Divider()
-            VStack(alignment: .leading, spacing: 4) {
-                if !face.answerLabel.isEmpty {
-                    Text(face.answerLabel)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Palette.accent)
-                }
-                Text(face.answer)
-                    .font(.display(.title2, weight: .bold))
-                if !face.answerDetail.isEmpty {
-                    Text(face.answerDetail)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                if !face.supplemental.isEmpty {
-                    Text(face.supplemental)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-            }
+        VStack(alignment: .leading, spacing: 20) {
+            WordMeaning(face: face)
             .entrance(0, distance: 8)
             if !face.examplePrimary.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(L.example).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        Spacer()
-                        SpeakButton(text: face.examplePrimary, language: face.speakLanguage)
-                    }
-                    Text(face.examplePrimary).lineSpacing(4)
-                    if !face.examplePinyin.isEmpty {
-                        Text(face.examplePinyin).font(.footnote).foregroundStyle(.secondary)
-                    }
-                    if !face.exampleSecondary.isEmpty {
-                        Text(face.exampleSecondary)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.top, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                ExampleSentence(primary: face.examplePrimary, pinyin: face.examplePinyin,
+                                translation: face.exampleSecondary, speaks: face.speakLanguage)
                 .entrance(1, distance: 8)
             }
             if CloudAssistant.shared.offered {
@@ -625,28 +629,6 @@ struct WordAnswer: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .sheet(isPresented: $aiOpen) { AIWordSheet(word: word).compactSheet() }
-    }
-}
-
-/// Whether the card is new, still being learned, or a scheduled review.
-struct CardStatusChip: View {
-    var status: WordStatus
-
-    private var style: (text: String, color: Color) {
-        switch status {
-        case .new: (L.t("新字", "New"), Palette.accent)
-        case .review: (L.t("還不熟", "Still learning"), Palette.review)
-        case .mastered: (L.t("已會", "Known"), Palette.known)
-        }
-    }
-
-    var body: some View {
-        Text(style.text)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(style.color)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(style.color.opacity(0.14), in: Capsule())
     }
 }
 
@@ -697,7 +679,7 @@ struct SessionSummary: View {
                 PlusUpsellCard(feature: .smartAI,
                                title: session.reviewIds.count == 1 ? L.t("這個字，讓傻貓講給你聽", "Let Silly Cat explain this word")
                                    : L.t("這 \(session.reviewIds.count) 個字，讓傻貓講給你聽", "Let Silly Cat explain these \(session.reviewIds.count) words"),
-                               detail: L.t("用法、例句、跟哪個字容易搞混，一個一個說清楚，下次就記得。", "Usage, examples and what they get mixed up with, one by one, so they stick."))
+                               detail: L.t("用法、例句、容易搞混的字", "Usage, examples, look-alikes"))
                     .entrance(4)
             }
             HStack(spacing: 10) {
@@ -709,9 +691,11 @@ struct SessionSummary: View {
                     .entrance(5)
             }
             .accessibilityElement(children: .contain)
-            Text(reachedGoal ? L.quizTodaysWordsHint : left == 0 ? L.sessionGoalDone : L.sessionGoalLeft(left))
-                .font(.subheadline.weight(.semibold))
-                .entrance(6)
+            if left > 0 {
+                Text(L.sessionGoalLeft(left))
+                    .font(.subheadline.weight(.semibold))
+                    .entrance(6)
+            }
             RoundEndActions(done: done, doneId: "study-done",
                             extra: reachedGoal ? quizTodaysWords : nil,
                             extraTitle: L.quizTodaysWords, extraId: "study-quiz-today",
@@ -744,12 +728,14 @@ private struct SummaryChip: View {
         let shown = rolled || reduceMotion ? value : 0
         VStack(spacing: 4) {
             Label("\(shown)", systemImage: icon)
-                .font(.display(.title3, weight: .bold))
+                .font(.display(.title, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .monospacedDigit()
                 .foregroundStyle(tint)
                 .contentTransition(.numericText(value: Double(shown)))
             Text(label)
-                .font(.caption)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -904,8 +890,7 @@ struct GuestKeepCard: View {
     var body: some View {
         VStack(spacing: 10) {
             Label {
-                Text(L.t("訪客模式不會保存這 \(count) 個字的進度。用 Apple 登入，現在的進度就會留下來。",
-                         "As a guest, these \(count) words won't be kept. Sign in with Apple and today's progress stays."))
+                Text(L.t("這 \(count) 個字還沒保存。", "These \(count) words aren't saved."))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {

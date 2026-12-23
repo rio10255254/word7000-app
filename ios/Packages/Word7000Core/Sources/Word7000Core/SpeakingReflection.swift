@@ -56,6 +56,9 @@ public struct IntelligencePolicy: Codable, Equatable, Sendable {
     public let scanAssistantEnabled: Bool
     /// The online (Claude) AI; missing means on. Off sends every feature back to the on-device model.
     public let cloudEnabled: Bool?
+    /// Learners signed in without Plus may have one spoken answer checked, once;
+    /// missing means no. The server keeps the count.
+    public let freeCoachCheck: Bool?
 
     public static func decode(_ data: Data) -> IntelligencePolicy? {
         guard data.count <= 4096, let policy = try? JSONDecoder().decode(Self.self, from: data),

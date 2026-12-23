@@ -191,13 +191,17 @@ struct TodayView: View {
             }
             // The header's buttons stay above the cat standing on the card.
             .zIndex(1)
+            // At its own height: offered only a share of the page, its words
+            // would shrink to fit while room is left over below.
             focusCard(roomy: roomy)
+                .fixedSize(horizontal: false, vertical: true)
             if let nudge = plus.nudge {
                 PlusNudgeBanner(nudge: nudge)
                     .card(padding: 10)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
             note
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)
@@ -206,30 +210,16 @@ struct TodayView: View {
 
     // MARK: Header
 
-    /// The greeting and the days to the exam (or the date); the streak and
-    /// the words mastered as two small pills.
+    /// The greeting with the streak and the words mastered as two small
+    /// pills, and the days to the exam under it when there is one.
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // The language is chosen in Settings: it is not an everyday switch.
-            Text(greeting)
-                .font(.display(.title, weight: .bold))
-                .lineLimit(1)
             HStack(spacing: 8) {
-                HStack(spacing: 4) {
-                    Image(systemName: memory.daysToExam == nil ? daySymbol : "graduationcap.fill")
-                        .symbolRenderingMode(.multicolor)
-                        .symbolEffect(.bounce, value: greetingHops)
-                    if let days = memory.daysToExam {
-                        Text(L.t("離考試 \(days) 天", "\(days) days to the exam"))
-                            .accessibilityIdentifier("today-exam-countdown")
-                    } else {
-                        Text(Date.now, format: .dateTime.month(.abbreviated).day().weekday(.abbreviated))
-                    }
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(memory.daysToExam == nil ? Palette.secondaryLabel : Palette.accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                // The language is chosen in Settings: it is not an everyday switch.
+                Text(greeting)
+                    .font(.display(.title, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Spacer(minLength: 4)
                 chip(id: "today-streak", label: L.t("連續 \(model.progress.streak) 天", "\(model.progress.streak)-day streak"), action: { open(.week) }) {
                     Image(systemName: "flame.fill")
@@ -246,6 +236,19 @@ struct TodayView: View {
                         .contentTransition(.numericText(value: Double(model.stats.mastered)))
                         .animation(reduceMotion ? nil : Motion.fill, value: model.stats.mastered)
                 }
+            }
+            if let days = memory.daysToExam {
+                HStack(spacing: 4) {
+                    Image(systemName: "graduationcap.fill")
+                        .symbolRenderingMode(.multicolor)
+                        .symbolEffect(.bounce, value: greetingHops)
+                    Text(L.t("離考試 \(days) 天", "\(days) days to the exam"))
+                        .accessibilityIdentifier("today-exam-countdown")
+                }
+                .font(.headline)
+                .foregroundStyle(Palette.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
         }
         .zIndex(1)
@@ -296,10 +299,6 @@ struct TodayView: View {
         let node = currentNode
         let tone: HeroTone = node == .speaking ? .speaking : node == nil ? .done : .words
         let card = VStack(spacing: roomy ? 18 : 12) {
-            Text(focusKicker(node))
-                .font(.display(.subheadline, weight: .bold))
-                .foregroundStyle(Self.cream.opacity(0.8))
-                .frame(maxWidth: .infinity, alignment: .leading)
             focusEmblem(node, size: roomy ? 132 : 104)
             VStack(spacing: 6) {
                 Text(focusTitle(node))
@@ -307,33 +306,26 @@ struct TodayView: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
-                Text(focusDetail(node))
-                    .font(.headline)
-                    .opacity(0.85)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                if let detail = focusDetail(node) {
+                    Text(detail)
+                        .font(.title3.weight(.semibold))
+                        .opacity(0.9)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                }
             }
             .foregroundStyle(Self.cream)
             stamps
             mainButton(roomy: roomy)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 18)
+        .padding(.top, roomy ? 30 : 20)
         .padding(.bottom, 22)
         .frame(maxWidth: .infinity)
         .background { HeroBackground(tone: tone) }
         return standing(card)
             .animation(reduceMotion ? nil : Motion.reveal, value: node)
-    }
-
-    private func focusKicker(_ node: TodayNode?) -> String {
-        switch node {
-        case .speaking: return L.t("今天的口說", "Today's speaking")
-        case nil: return L.t("今天的份", "Today")
-        default:
-            let chapter = model.readingChapter.map { $0 + 1 }
-            return chapter.map { L.t("今天的單字 · 第 \($0) 章", "Today's words · chapter \($0)") } ?? L.t("今天的單字", "Today's words")
-        }
     }
 
     private func focusTitle(_ node: TodayNode?) -> String {
@@ -347,24 +339,26 @@ struct TodayView: View {
         }
     }
 
-    private func focusDetail(_ node: TodayNode?) -> String {
+    /// How much there is to do, in numbers; nil where the title says it all.
+    private func focusDetail(_ node: TodayNode?) -> String? {
         let plan = model.studyPlan
         let routine = model.activeRoutine
         switch node {
         case .cards: return model.routineHeroLine ?? L.todayPlan(due: plan.review, fresh: plan.fresh)
         case .spell:
             let left = routine?.spellLeft.count ?? 0
-            return left > 0 ? L.t("剛學的 \(left) 個字，寫給貓看", "\(left) new words. Spell them for the cat") : L.t("剛學的字，寫給貓看", "Spell the new words for the cat")
+            return left > 0 ? L.t("\(left) 個字", "\(left) words") : nil
         case .quiz:
             let left = routine?.examLeft.count ?? 0
             return left > 0 ? L.t("\(model.examStyleName) \(left) 題", "\(left) exam-style questions") : model.examStyleName
-        case .speaking: return L.t("聽、跟讀、回答、用今天的字", "Listen, repeat, answer, use a word")
-        case nil: return L.t("\(model.progress.studiedToday) 個字 · 想加碼就再一組", "\(model.progress.studiedToday) words. One more set?")
-        default: return ""
+        case .speaking: return nil
+        case nil: return L.t("\(model.progress.studiedToday) 個字", "\(model.progress.studiedToday) words")
+        default: return nil
         }
     }
 
-    /// The step's sign in an embossed disc, with today's count as a ring.
+    /// Today's count, large, inside its own ring; the step's sign where
+    /// there is nothing to count.
     private func focusEmblem(_ node: TodayNode?, size: CGFloat) -> some View {
         let fraction = node == .speaking ? (model.speakingDoneToday ? 1 : 0) : model.dailyFraction
         return ZStack {
@@ -372,19 +366,28 @@ struct TodayView: View {
             Circle().fill(Self.cream.opacity(0.14))
             Circle().strokeBorder(Self.cream.opacity(0.35), lineWidth: 1.5).padding(10)
             ProgressRing(fraction: fraction, color: Self.cream, lineWidth: size * 0.075, track: Self.cream.opacity(0.18)) { EmptyView() }
-            Image(systemName: node?.icon ?? "checkmark.seal.fill")
-                .font(.system(size: size * 0.34, weight: .bold))
-                .foregroundStyle(Self.cream)
-                .symbolEffect(.bounce, value: greetingHops)
             if node?.isWords == true {
-                Text("\(model.progress.studiedToday)/\(model.progress.dailyTarget)")
-                    .font(.display(.caption, weight: .heavy))
-                    .monospacedDigit()
+                VStack(spacing: -2) {
+                    Text("\(model.progress.studiedToday)")
+                        .font(.displaySize(size * 0.4, weight: .heavy))
+                        .contentTransition(.numericText(value: Double(model.progress.studiedToday)))
+                        .animation(reduceMotion ? nil : Motion.fill, value: model.progress.studiedToday)
+                    Text("/ \(model.progress.dailyTarget)")
+                        .font(.displaySize(size * 0.16, weight: .bold))
+                        .opacity(0.85)
+                }
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(Self.cream)
+                .padding(.horizontal, size * 0.17)
+                // Large text must not push the number out of its ring.
+                .dynamicTypeSize(...DynamicTypeSize.large)
+            } else {
+                Image(systemName: node?.icon ?? "checkmark.seal.fill")
+                    .font(.system(size: size * 0.34, weight: .bold))
                     .foregroundStyle(Self.cream)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Color.black.opacity(0.22), in: Capsule())
-                    .offset(y: size * 0.36)
+                    .symbolEffect(.bounce, value: greetingHops)
             }
         }
         .frame(width: size, height: size)
@@ -424,7 +427,7 @@ struct TodayView: View {
                         .rotationEffect(.degrees(done ? -10 : 0))
                         .scaleEffect(now && !reduceMotion ? 1.08 : 1)
                         Text(title(node))
-                            .font(.caption.weight(.heavy))
+                            .font(.subheadline.weight(.heavy))
                             .foregroundStyle(Self.cream.opacity(now ? 1 : 0.75))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -476,12 +479,12 @@ struct TodayView: View {
         if account.configured, !account.isPermanent, model.progress.studiedToday > 0 {
             noteSlip(id: "today-guest", icon: "exclamationmark.icloud.fill", tint: Palette.miss, paper: .peach,
                      title: L.t("今天的 \(model.progress.studiedToday) 個字還沒存", "Today's \(model.progress.studiedToday) words aren't saved"),
-                     detail: L.t("訪客模式，關掉 App 就沒了。登入才保得住。", "As a guest, closing the app loses them. Sign in to keep them.")) {
+                     detail: L.t("登入才保得住", "Sign in to keep them")) {
                 signInOpen = true
             }
         } else if model.weeklyQuizDue {
             noteSlip(id: "today-weekly-quiz", icon: "trophy.fill", tint: Palette.chinese, paper: .mustard,
-                     title: L.t("週日週考", "Sunday quiz"), detail: L.t("這週學過的字，最多 \(ExamRound.weeklyCount) 題", "This week's words, up to \(ExamRound.weeklyCount)")) {
+                     title: L.t("週日週考", "Sunday quiz"), detail: nil) {
                 start(.weeklyExam)
             }
         } else if let days = memory.daysToExam, days <= 30, days >= 0, plus.decide(.examPractice) == .allowed {
@@ -489,19 +492,19 @@ struct TodayView: View {
             // here. The days to the exam are already at the top of Today.
             noteSlip(id: "today-exam", icon: "timer", tint: Palette.review, paper: .peach,
                      title: L.t("完整模擬考", "Full mock exam"),
-                     detail: L.t("\(ExamView.questionCount) 題，限時 \(ExamView.minutes) 分鐘", "\(ExamView.questionCount) questions, \(ExamView.minutes) minutes")) {
+                     detail: L.t("\(ExamView.minutes) 分鐘", "\(ExamView.minutes) minutes")) {
                 start(.exam)
             }
         } else if model.stats.review > 0 {
             noteSlip(id: "today-review", icon: "arrow.counterclockwise", tint: Palette.miss, paper: .ruled,
-                     title: L.t("錯題本", "Missed words"), detail: L.t("\(model.stats.review) 個還不熟的字", "\(model.stats.review) still shaky")) {
+                     title: L.t("錯題本", "Missed words"), detail: L.t("\(model.stats.review) 個字", "\(model.stats.review) words")) {
                 model.startStudySession(onlyIds: model.missedRoundIds)
                 start(.study)
             }
         }
     }
 
-    private func noteSlip(id: String, icon: String, tint: Color, paper: PaperKind, title: String, detail: String,
+    private func noteSlip(id: String, icon: String, tint: Color, paper: PaperKind, title: String, detail: String?,
                           action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
@@ -513,7 +516,9 @@ struct TodayView: View {
                     .background(tint, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.display(.title3, weight: .bold)).foregroundStyle(Palette.ink)
-                    Text(detail).font(.subheadline).foregroundStyle(Palette.secondaryLabel).lineLimit(2)
+                    if let detail {
+                        Text(detail).font(.body).foregroundStyle(Palette.secondaryLabel).lineLimit(2)
+                    }
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right").font(.headline).foregroundStyle(tint)
@@ -533,12 +538,12 @@ struct TodayView: View {
         guard let node = currentNode else { return L.extraAction }
         let routine = model.activeRoutine
         switch node {
-        case .cards: return model.progress.studiedToday > 0 || (model.studySession?.index ?? 0) > 0 ? L.t("繼續翻卡", "Keep flipping") : L.t("開始翻卡", "Start the cards")
-        case .spell: return routine?.step == .spell ? L.t("繼續拼字", "Continue spelling") : L.t("開始拼字", "Start spelling")
-        case .quiz: return L.t("繼續考考看", "Continue the quiz")
-        case .speaking: return speakingStage.number.map { L.t("開始第 \($0) 關", "Start stage \($0)") } ?? L.t("開始口說", "Start speaking")
-        case .weekly: return L.t("開始週考", "Start the Sunday quiz")
-        case .mockExam: return L.t("開始模擬考", "Start the mock exam")
+        case .cards: return model.progress.studiedToday > 0 || (model.studySession?.index ?? 0) > 0 ? L.t("繼續", "Continue") : L.t("開始", "Start")
+        case .spell: return routine?.step == .spell ? L.t("繼續", "Continue") : L.t("開始", "Start")
+        case .quiz: return L.t("開始", "Start")
+        case .speaking: return L.t("開始", "Start")
+        case .weekly: return L.t("開始", "Start")
+        case .mockExam: return L.t("開始", "Start")
         case .chest: return L.extraAction
         }
     }
@@ -555,7 +560,7 @@ struct TodayView: View {
                 Text(empty ? L.t("換個學習範圍", "Change what to study") : mainTitle)
                 Image(systemName: "arrow.right").symbolEffect(.bounce, value: greetingHops)
             }
-            .font(.title3.weight(.heavy))
+            .font(.title2.weight(.heavy))
             .foregroundStyle(node == .speaking ? Self.speakingDeep : node == nil ? Self.doneDeep : Self.deep)
             .frame(maxWidth: .infinity)
             .padding(.vertical, roomy ? 17 : 14)
@@ -595,13 +600,12 @@ struct TodayView: View {
     static func speakingChoices(model: AppModel, stage: String?, start: @escaping (Activity) -> Void) -> [WarmAction] {
         [
             WarmAction(title: L.t("情境對話", "Role-play"), icon: "bubble.left.and.text.bubble.right.fill",
-                       detail: stage ?? L.t("跟著說，一步步帶你", "Say it after me, step by step"),
+                       detail: stage,
                        identifier: "speaking-choice-scenario") {
                 model.settings.speakingWordsTab = false
                 start(.speaking)
             },
             WarmAction(title: L.t("開放式問答", "Open questions"), icon: "mic.fill",
-                       detail: L.t("用學過的字自由回答", "Answer freely with your words"),
                        identifier: "speaking-choice-questions") {
                 model.settings.speakingWordsTab = true
                 start(.speaking)
@@ -739,7 +743,7 @@ struct TodayView: View {
                     }
                     .accessibilityIdentifier("today-study-filter")
                     Button { afterClosing { showWords() } } label: {
-                        sheetRow(L.t("單字本", "All words"), value: L.t("搜尋、收藏、拍講義", "Search, saved, scan"))
+                        sheetRow(L.t("單字本", "All words"), value: "")
                     }
                     .accessibilityIdentifier("today-words")
                 }
@@ -852,15 +856,6 @@ struct TodayView: View {
                L.t("單字們在哭，你有聽到嗎？", "Hear that? Your words are crying."),
                L.t("蛤？你還沒開始？", "Wait. You haven't even started?"),
                L.t("你是來讀書的，還是來看我的？", "Are you here to study or just to look at me?")]
-    }
-
-    private var daySymbol: String {
-        let hour = Calendar.current.component(.hour, from: Date())
-        switch hour {
-        case 5..<17: return "sun.max.fill"
-        case 17..<19: return "sunset.fill"
-        default: return "moon.stars.fill"
-        }
     }
 
     private var greeting: String {
@@ -1215,10 +1210,9 @@ struct StartHereSticker: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: "hand.point.down.fill")
             Text(L.t("從這裡開始！", "Start here!"))
         }
-        .font(.caption.weight(.heavy))
+        .font(.subheadline.weight(.heavy))
         .foregroundStyle(.white)
         .padding(.horizontal, 9)
         .padding(.vertical, 4)

@@ -61,6 +61,60 @@ final class ExperienceTests: XCTestCase {
         XCTAssertTrue(app.buttons["study-show-answer"].waitForExistence(timeout: 5))
     }
 
+    /// The first card shows what it does instead of saying it: its corner
+    /// lifts until the learner has turned one, and only then does it lean both ways.
+    func testCardShowsHowToTapThenHowToSwipe() {
+        let app = launch(["-uiTestingTips", "-uiTestingDemos"])
+        app.buttons["today-start"].tap()
+        waitForReadyCard(app)
+        let corner = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "點卡片看答案")).firstMatch
+        XCTAssertTrue(corner.waitForExistence(timeout: 10), app.debugDescription)
+        sleep(2)
+        snapshot(app, "card-tap-hint")
+        app.scrollViews["study-card"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()
+        XCTAssertTrue(app.buttons["study-grade-known"].waitForExistence(timeout: 5))
+        for n in 1...5 { snapshot(app, "card-swipe-demo-\(n)") }
+        sleep(3)
+        XCTAssertFalse(corner.exists)
+        app.buttons["study-grade-known"].tap()
+        waitForReadyCard(app)
+        XCTAssertTrue(app.staticTexts["study-position"].label.hasPrefix("2 /"))
+        sleep(4)
+        XCTAssertFalse(corner.exists, "tapped once: the corner stays down")
+    }
+
+    /// The same corner on the other card: rounded leather, in the dark.
+    func testCardCornerLiftsInTheDarkLeatherStyle() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestingReset", "-uiTestingDark", "-uiTestingLeather", "-uiTestingSampleProgress",
+                               "-uiTestingFakePlans", "-uiTestingDemos"]
+        app.launch()
+        XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
+        app.buttons["today-start"].tap()
+        waitForReadyCard(app)
+        let corner = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "點卡片看答案")).firstMatch
+        XCTAssertTrue(corner.waitForExistence(timeout: 10), app.debugDescription)
+        sleep(2)
+        snapshot(app, "card-tap-hint-dark-leather")
+    }
+
+    /// The calendar opens its last practised day by itself, then closes it.
+    func testCalendarShowsThatItsDaysOpen() {
+        let app = launch(["-uiTestingDemos"])
+        app.buttons["today-start"].tap()
+        waitForReadyCard(app)
+        app.buttons["study-show-answer"].tap()
+        app.buttons["study-grade-known"].tap()
+        waitForReadyCard(app)
+        app.buttons["study-close"].tap()
+        XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
+        app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["我", "Me"])).firstMatch.tap()
+        let detail = app.descendants(matching: .any)["me-calendar-detail"].firstMatch
+        XCTAssertTrue(detail.waitForExistence(timeout: 10), app.debugDescription)
+        snapshot(app, "demo-calendar-day")
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 20))
+    }
+
     /// A round of the missed words, opened with today's set half done,
     /// plays the missed words (it used to be swapped back to today's set the
     /// moment it opened); Today's button then brings today's set back.
@@ -127,7 +181,7 @@ final class ExperienceTests: XCTestCase {
         XCTAssertEqual(app.staticTexts["study-position"].label, position)
     }
 
-    func testQuizLengthAndPersistentTopNextAction() {
+    func testQuizLengthAndPersistentNextAction() {
         let app = launch()
         app.openPractice("practice-meaning")
         XCTAssertTrue(app.buttons["quiz-start"].waitForExistence(timeout: 5))
@@ -136,8 +190,8 @@ final class ExperienceTests: XCTestCase {
         XCTAssertTrue(app.buttons["quiz-option-0"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["1 / 20"].exists)
         app.buttons["quiz-option-0"].tap()
-        XCTAssertTrue(app.buttons["quiz-next-toolbar"].waitForExistence(timeout: 5))
-        app.buttons["quiz-next-toolbar"].tap()
+        XCTAssertTrue(app.buttons["quiz-next"].waitForExistence(timeout: 5))
+        app.buttons["quiz-next"].tap()
         XCTAssertTrue(app.staticTexts["2 / 20"].waitForExistence(timeout: 5))
         app.buttons["quiz-close"].tap()
         app.openPractice("practice-meaning")
@@ -207,18 +261,8 @@ final class ExperienceTests: XCTestCase {
         if snap { snapshot(app, "welcome-3-words") }
     }
 
-    /// Start, then past the last scene: how to download the natural voice,
-    /// which shows when the simulator only has a standard one.
     private func startFromWelcome(_ app: XCUIApplication, snap: Bool = false) {
         app.buttons["welcome-start"].tap()
-        let later = app.buttons["welcome-voice-done"]
-        guard later.waitForExistence(timeout: 4) else { return }
-        let steps = app.descendants(matching: .any)["welcome-voice-steps"]
-        let switched = app.descendants(matching: .any)["welcome-voice-switched"]
-        XCTAssertTrue(steps.exists || switched.exists, app.debugDescription)
-        if steps.exists { XCTAssertTrue(app.buttons["welcome-voice-settings"].exists) }
-        if snap { snapshot(app, "welcome-4-voice") }
-        later.tap()
     }
 
     func testFirstPracticeHasFiveWordsAndWelcomeIsNotRepeated() {

@@ -26,6 +26,15 @@ final class AccountModel {
     private(set) var session: AuthSession?
     private(set) var supportsCustomReminderTime = false
     private(set) var busy = false
+    /// Whether the line under the name is worth reading: something failed or
+    /// is under way, or a guest's progress is not kept. Synced says nothing.
+    var needsAttention: Bool {
+        switch status {
+        case .error: true
+        case .local: false
+        case .loading, .ready, .syncing: !isPermanent || message == A.offline || message == A.signedOutReminderUnconfirmed
+        }
+    }
     /// A short line for the account section.
     private(set) var message: String
 

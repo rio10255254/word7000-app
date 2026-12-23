@@ -9,7 +9,6 @@ import Word7000Core
 struct ScanToolCard<Art: View>: View {
     @Environment(\.appStyle) private var appStyle
     var title: String
-    var subtitle: String
     var paper: PaperKind
     var tilt: Double
     var identifier: String
@@ -29,10 +28,6 @@ struct ScanToolCard<Art: View>: View {
                         .foregroundStyle(Palette.ink)
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
-                    Text(subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
                 }
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -479,7 +474,7 @@ struct ScanNotepad: View {
                 }
             } label: {
                 Label(S.paste, systemImage: "doc.on.clipboard")
-                    .font(.footnote.weight(.semibold))
+                    .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
@@ -506,14 +501,14 @@ struct ScanNotepad: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Label(S.catSuggests, systemImage: "sparkles")
-                        .font(.caption.weight(.bold))
+                        .font(.subheadline.weight(.bold))
                         .foregroundStyle(Palette.accent)
                     Spacer()
                     if helper.suggestions.count > 1 {
                         Button(S.fillAll) {
                             withAnimation(reduceMotion ? nil : Motion.reveal) { text = helper.completed(text) }
                         }
-                        .font(.caption.weight(.bold))
+                        .font(.subheadline.weight(.bold))
                         .accessibilityIdentifier("scan-note-fill-all")
                     }
                 }
@@ -525,7 +520,7 @@ struct ScanNotepad: View {
                             Text(suggestion.line)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
-                            Image(systemName: "arrow.right").font(.caption2).foregroundStyle(.tertiary)
+                            Image(systemName: "arrow.right").font(.footnote).foregroundStyle(.tertiary)
                             HStack(spacing: 6) {
                                 Text(suggestion.word).fontWeight(.semibold).foregroundStyle(Palette.ink)
                                 if !suggestion.partOfSpeech.isEmpty {
@@ -537,12 +532,12 @@ struct ScanNotepad: View {
                             .minimumScaleFactor(0.8)
                             Spacer(minLength: 4)
                             if suggestion.fromAI {
-                                Image(systemName: "sparkles").font(.caption2).foregroundStyle(Palette.accent)
+                                Image(systemName: "sparkles").font(.footnote).foregroundStyle(Palette.accent)
                                     .accessibilityLabel("AI")
                             }
                             Image(systemName: "plus.circle.fill").foregroundStyle(Palette.accent)
                         }
-                        .font(.subheadline)
+                        .font(.body)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(SoftPressStyle())
@@ -555,13 +550,13 @@ struct ScanNotepad: View {
                         ProgressView().controlSize(.mini)
                         Text(S.lookingUp(line)).lineLimit(1)
                     }
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .transition(.opacity)
                 }
                 if !waiting.isEmpty, CloudAssistant.shared.needsConsent {
                     Button(action: askCloud) {
-                        Label(S.letAIFill, systemImage: "sparkles").font(.footnote.weight(.semibold))
+                        Label(S.letAIFill, systemImage: "sparkles").font(.subheadline.weight(.semibold))
                     }
                     .accessibilityIdentifier("scan-note-ask-ai")
                 }

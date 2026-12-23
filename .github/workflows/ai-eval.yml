@@ -33,7 +33,7 @@ on:
         type: string
         default: ''
       only:
-        description: 'Only these tasks (coach, scan, scanPhoto, explain, quizWhy, fillWord, insights, ask, chat, lines, verdict); empty = all'
+        description: 'Only these tasks (coach, scan, scanPhoto, explain, quizWhy, fillWord, insights, ask, chat, lines, verdict, react); empty = all'
         type: string
         default: ''
 

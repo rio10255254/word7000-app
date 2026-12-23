@@ -240,9 +240,10 @@ struct StagePathView: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(stars > 0 || next ? .white : Palette.secondaryLabel)
             }
-            Text(stars > 0 ? String(repeating: "★", count: stars) : (next ? L.t("下一關", "Next") : "\(SpeakingScenarios.number(ref))"))
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(stars > 0 ? Palette.review : next ? Palette.accent : Palette.secondaryLabel)
+            // Its stars; the size and colour already say which comes next.
+            Text(stars > 0 ? String(repeating: "★", count: stars) : " ")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Palette.review)
                 .lineLimit(1)
                 .fixedSize()
         }
@@ -299,16 +300,10 @@ struct ScenarioPickerView: View {
             HStack(spacing: 12) {
                 Mascot(mood: cleared == 0 ? .smug : .happy, size: 60)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(L.t("已過 \(cleared) / \(total) 關", "\(cleared) of \(total) stages"))
-                        .font(.display(.title3, weight: .heavy))
-                        .foregroundStyle(TodayView.cream)
-                        .monospacedDigit()
-                    Text(cleared == 0 ? L.t("從點餐開始，開口就對了。", "Start with ordering. Just open your mouth.")
-                                      : L.t("一關一關來，我記著你的星星。", "One stage at a time. I'm counting your stars."))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(TodayView.cream.opacity(0.85))
-                }
+                Text(L.t("已過 \(cleared) / \(total) 關", "\(cleared) of \(total) stages"))
+                    .font(.display(.title3, weight: .heavy))
+                    .foregroundStyle(TodayView.cream)
+                    .monospacedDigit()
             }
             GeometryReader { proxy in
                 Capsule().fill(TodayView.cream.opacity(0.2))
@@ -352,7 +347,6 @@ struct ScenarioPickerView: View {
         let tint = Self.tints[index % Self.tints.count]
         let refs = scenario.stages.indices.map { SpeakingScenarios.StageRef(scenario: index, stage: $0) }
         let done = refs.filter { progress.stars(SpeakingScenarios.key($0)) > 0 }.count
-        let stars = refs.map { progress.stars(SpeakingScenarios.key($0)) }.reduce(0, +)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Image(systemName: scenario.icon)
@@ -360,15 +354,9 @@ struct ScenarioPickerView: View {
                     .foregroundStyle(Palette.surface)
                     .frame(width: 42, height: 42)
                     .background { RaisedFill(shape: RoundedRectangle(cornerRadius: 12, style: .continuous), tint: tint, depth: 3) }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L.t(scenario.title.zh, scenario.title.en))
-                        .font(.display(.headline, weight: .bold))
-                        .foregroundStyle(Palette.ink)
-                    Text(L.t("\(done)/\(refs.count) 關 · ★ \(stars)/\(refs.count * 3)", "\(done)/\(refs.count) stages · ★ \(stars)/\(refs.count * 3)"))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Palette.secondaryLabel)
-                        .monospacedDigit()
-                }
+                Text(L.t(scenario.title.zh, scenario.title.en))
+                    .font(.display(.headline, weight: .bold))
+                    .foregroundStyle(Palette.ink)
                 Spacer(minLength: 4)
                 if done == refs.count, !refs.isEmpty {
                     Image(systemName: "checkmark.seal.fill")
@@ -406,12 +394,10 @@ struct ScenarioPickerView: View {
                 .background(Circle().fill(stars > 0 ? Palette.known : next ? tint : Palette.fill))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.body.weight(next ? .bold : .regular))
+                    .font(.title3.weight(next ? .bold : .regular))
                     .foregroundStyle(Palette.ink)
-                if next {
-                    Text(L.t("下一關", "Up next")).font(.caption.weight(.heavy)).foregroundStyle(tint)
-                } else if current {
-                    Text(L.t("正在練", "Playing now")).font(.caption.weight(.semibold)).foregroundStyle(Palette.secondaryLabel)
+                if current, !next {
+                    Text(L.t("正在練", "Playing now")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.secondaryLabel)
                 }
             }
             Spacer(minLength: 4)
@@ -423,7 +409,7 @@ struct ScenarioPickerView: View {
                 HStack(spacing: 2) {
                     ForEach(0..<3, id: \.self) { star in
                         Image(systemName: star < stars ? "star.fill" : "star")
-                            .font(.caption)
+                            .font(.subheadline)
                             .foregroundStyle(star < stars ? Palette.review : Palette.khaki)
                     }
                 }

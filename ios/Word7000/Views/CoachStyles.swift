@@ -1,25 +1,5 @@
 import SwiftUI
 
-/// A row of bars that rise and fall with the microphone level.
-struct CoachLevelMeter: View {
-    var level: Double
-    var reduceMotion: Bool
-    /// Fixed per-bar heights so the row reads as a waveform, not a block.
-    private static let weights: [Double] = (0..<28).map { 0.35 + 0.65 * abs(sin(Double($0) * 0.83)) }
-
-    var body: some View {
-        HStack(spacing: 3) {
-            ForEach(Self.weights.indices, id: \.self) { index in
-                Capsule()
-                    .fill(Palette.miss.opacity(0.35 + 0.65 * min(1, level * 1.3)))
-                    .frame(width: 3, height: 4 + 20 * CGFloat(min(1, level * 1.4 * Self.weights[index])))
-            }
-        }
-        .frame(minHeight: 24)
-        .animation(reduceMotion ? nil : .spring(response: 0.18, dampingFraction: 0.62), value: level)
-    }
-}
-
 /// Settles a suggestion into place a beat after the one above it. It never
 /// starts fully transparent, so it stays readable while it moves.
 struct CoachArrival: ViewModifier {

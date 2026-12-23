@@ -3,7 +3,7 @@
     "name": "Word7000",
     "slug": "word7000",
     "owner": "rio10255254",
-    "version": "2.1.2",
+    "version": "2.1.3",
     "ios": {
       "bundleIdentifier": "com.rio.word7000"
     },

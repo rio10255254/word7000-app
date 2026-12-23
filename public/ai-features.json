@@ -1,5 +1,6 @@
 {
   "version": 1,
   "speakingCoachEnabled": true,
-  "scanAssistantEnabled": true
+  "scanAssistantEnabled": true,
+  "freeCoachCheck": true
 }

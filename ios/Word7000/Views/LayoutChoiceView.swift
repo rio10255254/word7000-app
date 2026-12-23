@@ -27,19 +27,12 @@ struct LayoutChoiceView: View {
                        icon: "square.grid.2x2.fill",
                        title: L.t("經典模式", "Classic"),
                        badge: L.t("預設", "Default"),
-                       detail: L.t("首頁就是練習磚塊：翻卡、看字選意思、口說、拼字、模擬考，想練什麼自己挑。",
-                                   "Today is your practice tiles: cards, quizzes, speaking, writing, mock exams. Pick what you feel like."))
+                       detail: L.t("想練什麼，自己挑。", "Pick what you feel like."))
                 option(classic: false,
                        icon: "wand.and.stars",
                        title: L.t("懶人模式", "Easy mode"),
                        badge: nil,
-                       detail: L.t("每天幫你排好一條路：翻卡 → 寫字 → 考考看 → 口說，照著按下一步就好。",
-                                   "Each day is laid out for you: cards → writing → quiz → speaking. Just tap Next."))
-                Text(L.t("之後隨時可以在「設定 → 版面」換。", "You can switch any time in Settings → Layout."))
-                    .font(.footnote)
-                    .foregroundStyle(Palette.secondaryLabel)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 2)
+                       detail: L.t("每天排好，照著按下一步。", "Each day laid out. Just tap Next."))
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.top, 28)

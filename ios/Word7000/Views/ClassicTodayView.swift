@@ -46,7 +46,7 @@ struct ClassicMetrics {
     var tileSpacing: CGFloat { compact ? 8 : tall ? 12 : 10 }
     /// Type and icon sizes, which grow with the room the tiles have.
     func tileStyle(tallCard: Bool) -> ClassicTileStyle {
-        if compact { return ClassicTileStyle(icon: 36, title: .subheadline, detail: .caption) }
+        if compact { return ClassicTileStyle(icon: 36, title: .subheadline, detail: .footnote) }
         if tallCard { return ClassicTileStyle(icon: 52, title: .title2, detail: .subheadline) }
         // Small enough beside the icon that a four-character title stays on one line.
         return ClassicTileStyle(icon: tall ? 48 : 44, title: .title3, detail: .subheadline)
@@ -200,30 +200,17 @@ struct ClassicTodayView: View {
 
     // MARK: Header
 
-    /// The greeting and date, with the language switch and the bank being
+    /// The greeting, with the language switch and the bank being
     /// studied (a chip that opens the study scope).
     private func header(_ m: ClassicMetrics) -> some View {
         // At accessibility text sizes the controls drop below the greeting.
         let layout = m.large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                              : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
         return layout {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(greeting)
-                    .font(.display(m.tall ? .title : .title2, weight: .bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                // Formatted in the interface language, which follows the study mode.
-                HStack(spacing: 4) {
-                    Image(systemName: daySymbol)
-                        .symbolRenderingMode(.multicolor)
-                        .symbolEffect(.bounce, value: greetingHops)
-                    Text(Date.now, format: .dateTime.month(.abbreviated).day().weekday(.abbreviated))
-                }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            Text(greeting)
+                .font(.display(m.tall ? .title : .title2, weight: .bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            }
+                .minimumScaleFactor(0.7)
             // The greeting stays whole ("Afternoon!", not "Afternoo…"); a
             // long bank name is the one shortened.
             .layoutPriority(1)
@@ -248,7 +235,7 @@ struct ClassicTodayView: View {
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(.secondary)
             }
-            .font(.footnote.weight(.semibold))
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(.primary)
             .padding(.horizontal, 12)
             .frame(minHeight: 36)
@@ -299,7 +286,6 @@ struct ClassicTodayView: View {
     private func hero(_ m: ClassicMetrics) -> some View {
         let progress = model.progress
         let plan = model.studyPlan
-        let left = max(0, progress.dailyTarget - progress.studiedToday)
         let summary = VStack(alignment: .leading, spacing: m.compact ? 6 : 8) {
             Text(model.goalDone ? L.goalDoneTitle : L.goalTitle)
                 .font(.display(m.compact ? .title3 : .title2, weight: .bold))
@@ -308,7 +294,7 @@ struct ClassicTodayView: View {
                 .foregroundStyle(Self.cream)
                 .contentTransition(.opacity)
             Text(model.routineHeroLine ?? L.todayPlan(due: plan.review, fresh: plan.fresh))
-                .font(m.tall ? .subheadline : .footnote)
+                .font(m.tall ? .body : .subheadline)
                 .foregroundStyle(Self.cream.opacity(0.85))
             HStack(spacing: 6) {
                 heroChip {
@@ -323,17 +309,10 @@ struct ClassicTodayView: View {
                     }
                 }
                 .accessibilityLabel(L.t("連續 \(progress.streak) 天", "\(progress.streak)-day streak"))
-                heroChip {
-                    if model.goalDone {
-                        Label(L.t("達成", "Done"), systemImage: "checkmark.seal.fill")
-                    } else {
-                        Label(L.t("差 \(left) 個", "\(left) to go"), systemImage: "target")
-                            .contentTransition(.numericText(value: Double(left)))
-                    }
-                }
-                .accessibilityLabel(model.goalDone ? L.t("目標達成", "Goal reached") : L.t("還差 \(left) 個", "\(left) to go"))
             }
         }
+        // At its own height, or its words shrink to a share of the page.
+        .fixedSize(horizontal: false, vertical: true)
         // The numbers roll rather than jump when a word is learned.
         .animation(reduceMotion ? nil : Motion.fill, value: progress.studiedToday)
         let ring = ProgressRing(fraction: model.dailyFraction, color: Self.cream, lineWidth: m.compact ? 9 : m.tall ? 12 : 11, track: Self.cream.opacity(0.22)) {
@@ -343,7 +322,7 @@ struct ClassicTodayView: View {
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(progress.studiedToday)))
                 Text(L.ofTarget(progress.dailyTarget))
-                    .font(.display(.caption2, weight: .semibold))
+                    .font(.display(.footnote, weight: .semibold))
                     .opacity(0.8)
             }
             .foregroundStyle(Self.cream)
@@ -431,7 +410,7 @@ struct ClassicTodayView: View {
 
     private func heroChip<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
-            .font(.display(.footnote, weight: .semibold))
+            .font(.display(.subheadline, weight: .semibold))
             .foregroundStyle(Self.cream)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
@@ -468,9 +447,9 @@ struct ClassicTodayView: View {
         if account.configured, !account.isPermanent, model.progress.studiedToday > 0 {
             Button { signInOpen = true } label: {
                 Label {
-                    Text(L.t("訪客模式：今天的 \(model.progress.studiedToday) 個字還沒存，登入才保得住。",
-                             "As a guest, today's \(model.progress.studiedToday) words aren't saved. Sign in to keep them."))
-                        .font(.footnote)
+                    Text(L.t("今天的 \(model.progress.studiedToday) 個字還沒存，登入才保得住。",
+                             "Today's \(model.progress.studiedToday) words aren't saved. Sign in to keep them."))
+                        .font(.subheadline)
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                 } icon: {
@@ -487,7 +466,7 @@ struct ClassicTodayView: View {
             Label {
                 Text(L.t("貓罐頭幫你保住了連續 \(model.progress.streak) 天，今天學 1 個字就能接下去。",
                          "A Cat Can kept your \(model.progress.streak)-day streak. One word today keeps it going."))
-                    .font(.footnote)
+                    .font(.subheadline)
             } icon: {
                 Image(systemName: "shield.lefthalf.filled").foregroundStyle(Palette.review)
             }
@@ -606,6 +585,7 @@ struct ClassicTodayView: View {
         }
         .entrance(order, distance: 12)
         .accessibilityIdentifier(item.id)
+        .accessibilityHint(item.detail)
         .accessibilityValue(model.guideStep?.tileId == item.id ? L.t("傻貓推薦", "Silly Cat suggests") : "")
     }
 
@@ -700,15 +680,6 @@ struct ClassicTodayView: View {
                L.t("你是來讀書的，還是來看我的？", "Are you here to study or just to look at me?")]
     }
 
-    private var daySymbol: String {
-        let hour = Calendar.current.component(.hour, from: Date())
-        switch hour {
-        case 5..<17: return "sun.max.fill"
-        case 17..<19: return "sunset.fill"
-        default: return "moon.stars.fill"
-        }
-    }
-
     private var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
         switch hour {
@@ -731,6 +702,7 @@ struct ClassicTileItem: Identifiable {
     var icon: String
     var tint: Color
     var title: String
+    /// What it is, for VoiceOver; the icon and the name say it on the page.
     var detail: String
     var locked = false
     var badge: String? = nil
@@ -826,12 +798,6 @@ struct ClassicTile: View {
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
-                    Text(item.detail)
-                        .font(style.detail)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .padding(.top, 2)
                 }
                 .padding(14)
             } else {
@@ -845,11 +811,6 @@ struct ClassicTile: View {
                             .foregroundStyle(.primary)
                             .lineLimit(item.title.contains(" ") ? 2 : 1)
                             .minimumScaleFactor(0.7)
-                        Text(item.detail)
-                            .font(style.detail)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
                     }
                     // The words come before the badge: a narrow tile keeps
                     // "Exam" whole and shows only the lock.
@@ -985,9 +946,6 @@ struct ClassicTile: View {
                         .monospacedDigit()
                         .foregroundStyle(item.tint)
                         .contentTransition(.numericText())
-                    Text(L.t("個字", "words"))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -1011,7 +969,7 @@ struct ClassicTile: View {
 
     private func pill(_ text: String) -> some View {
         Text(text)
-            .font(.display(.caption, weight: .bold))
+            .font(.display(.footnote, weight: .bold))
             .monospacedDigit()
             .foregroundStyle(.white)
             .padding(.horizontal, 7)

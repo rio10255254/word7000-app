@@ -279,20 +279,6 @@ struct ClozeSessionView: View {
                 stat(L.t("複習", "Reviewed"), summary.reviewed, Palette.chinese)
             }
             .entrance(1)
-            if summary.alreadyKnew > 0 {
-                Text(L.t("你本來就會的 \(summary.alreadyKnew) 個字，我直接幫你往後排了。",
-                         "The \(summary.alreadyKnew) you already knew move further out."))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .entrance(2)
-            }
-            if summary.missed > 0 {
-                Text(L.t("有 \(summary.missed) 個字會比較快再出現。", "\(summary.missed) to see again soon."))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .entrance(3)
-            }
             Text(CatQuips.verdict(score, source: catLines))
                 .font(.subheadline)
                 .multilineTextAlignment(.center)

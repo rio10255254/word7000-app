@@ -150,6 +150,12 @@ extension AppModel {
         Usage.log("exam_round", "\(kind.rawValue).\(asked).\(right)")
     }
 
+    /// Whether today has words to use at the end of a speaking stage: a quick
+    /// look, before the stage works out which.
+    var studiedTodayForSpeaking: Bool {
+        studyMode == .english && progress.words.values.contains { $0.status != .new && $0.lastStudied == today }
+    }
+
     /// The words to offer at the end of a speaking stage: today's, those
     /// marked known in today's cards first. Learners of English.
     func todaysWordChoices() -> [String] {

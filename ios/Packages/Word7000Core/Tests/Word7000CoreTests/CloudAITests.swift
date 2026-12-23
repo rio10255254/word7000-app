@@ -80,6 +80,7 @@ final class CloudAITests: XCTestCase {
         let cases: [(String, Int, CloudAI.Failure)] = [
             (#"{"error":"quota"}"#, 429, .quota),
             (#"{"error":"busy","retryAfter":3}"#, 429, .busy),
+            (#"{"error":"plus_required"}"#, 403, .plusRequired),
             (#"{"error":"invalid_input"}"#, 400, .invalidInput),
             (#"{"error":"unauthorized"}"#, 401, .signInRequired),
             (#"{"error":"unavailable"}"#, 503, .unavailable),
@@ -136,5 +137,18 @@ final class CloudAITests: XCTestCase {
         XCTAssertEqual(cleaned.examples.count, 3)
         XCTAssertThrowsError(try CloudAI.Explanation(summary: " ", usage: "", collocations: [], examples: [], pitfall: "", memoryTip: "").cleaned())
         XCTAssertThrowsError(try CloudAI.QuizExplanation(explanation: "", memoryTip: "x").cleaned())
+    }
+
+    func testAReactionIsShortNoQuestionAndInThePractisedLanguage() {
+        func cleaned(_ said: String, _ meaning: String = "", _ mode: ConversationPromptMode = .english) -> String? {
+            CloudAI.Reaction(reaction: said, translation: meaning).cleaned(mode: mode)?.reaction
+        }
+        XCTAssertEqual(cleaned("  Good choice! ", "好選擇！"), "Good choice!")
+        XCTAssertEqual(cleaned("好，沒問題。", "Sure.", .chinese), "好，沒問題。")
+        XCTAssertNil(cleaned(""))
+        XCTAssertNil(cleaned("What size?"))
+        XCTAssertNil(cleaned("好的。"))
+        XCTAssertNil(cleaned("Sure.", "", .chinese))
+        XCTAssertNil(cleaned(String(repeating: "word ", count: 40)))
     }
 }

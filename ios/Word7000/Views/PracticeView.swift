@@ -18,7 +18,10 @@ struct PracticeView: View {
         var icon: String
         var tint: Color
         var title: String
+        /// What it is, for VoiceOver; the icon and the name say it on the page.
         var detail: String
+        /// How many are waiting, the one line worth showing.
+        var count: String? = nil
         var locked = false
         var action: () -> Void
     }
@@ -28,7 +31,8 @@ struct PracticeView: View {
         if model.stats.review > 0 {
             items.append(Item(id: "practice-missed", icon: "arrow.counterclockwise", tint: Palette.miss,
                               title: L.t("錯題本", "Missed words"),
-                              detail: L.t("\(model.stats.review) 個還不熟", "\(model.stats.review) still shaky")) {
+                              detail: L.t("\(model.stats.review) 個還不熟", "\(model.stats.review) still shaky"),
+                              count: L.t("\(model.stats.review) 個字", "\(model.stats.review) words")) {
                 model.startStudySession(onlyIds: model.missedRoundIds)
                 start(.study)
             })
@@ -194,16 +198,15 @@ struct PracticeView: View {
                     .frame(width: 52, height: 52)
                     .background(Circle().fill(TodayView.cream.opacity(0.16)))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L.t("現在最值得練", "Worth doing now"))
-                        .font(.display(.caption, weight: .bold))
-                        .foregroundStyle(TodayView.cream.opacity(0.8))
                     Text(item.title)
                         .font(.display(.title2, weight: .heavy))
                         .foregroundStyle(TodayView.cream)
-                    Text(item.detail)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(TodayView.cream.opacity(0.85))
-                        .lineLimit(1)
+                    if let count = item.count {
+                        Text(count)
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(TodayView.cream.opacity(0.85))
+                            .lineLimit(1)
+                    }
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "arrow.right.circle.fill")
@@ -217,6 +220,7 @@ struct PracticeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressStyle())
+        .accessibilityHint(item.detail)
         .accessibilityIdentifier(item.id)
     }
 
@@ -283,25 +287,22 @@ struct PracticeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressStyle())
+        .accessibilityHint(item.detail)
         .accessibilityIdentifier(item.id)
     }
 }
 
 extension PracticeView {
-    /// Icon on top, the name, and two lines on what it is.
+    /// Icon on top, the name at the foot.
     private func tallTile(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             icon(item, size: 46)
             Spacer(minLength: 10)
             Text(item.title)
-                .font(.display(.headline, weight: .bold))
+                .font(.display(.title2, weight: .bold))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(item.detail)
-                .font(.caption)
-                .foregroundStyle(Palette.secondaryLabel)
-                .lineLimit(2)
+                .minimumScaleFactor(0.65)
         }
     }
 
@@ -309,18 +310,11 @@ extension PracticeView {
     private func shortTile(_ item: Item) -> some View {
         HStack(spacing: 10) {
             icon(item, size: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title)
-                    .font(.display(.subheadline, weight: .bold))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                Text(item.detail)
-                    .font(.caption)
-                    .foregroundStyle(Palette.secondaryLabel)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
+            Text(item.title)
+                .font(.display(.title3, weight: .bold))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
             Spacer(minLength: 0)
         }
         .frame(maxHeight: .infinity)

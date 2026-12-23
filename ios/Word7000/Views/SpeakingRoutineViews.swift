@@ -2,74 +2,68 @@ import SwiftUI
 import AVFoundation
 import Word7000Core
 
-// WordCat Next: a speaking stage as four steps. First listen to the whole
-// conversation; then, turn by turn, say the model reply after hearing it and
-// answer in one's own words (SpeakingSessionView, as before); last, use one
-// of today's words in a sentence of one's own. Big type, and the cat says
-// what to do.
+// A speaking stage as a rehearsal. First listen to the whole conversation;
+// then repeat every reply, one after another; then act the conversation out
+// once without the script (SpeakingSessionView); last, use one of today's
+// words in a sentence of one's own. Big type, and the cat says what to do.
 
 /// Where a speaking stage is.
 enum SpeakingStep: Int, Comparable {
     case listen, shadow, answer, useWord, done
 
     static func < (a: SpeakingStep, b: SpeakingStep) -> Bool { a.rawValue < b.rawValue }
+
+    /// For the usage numbers.
+    var name: String {
+        switch self {
+        case .listen: "listen"
+        case .shadow: "repeat"
+        case .answer: "act"
+        case .useWord: "word"
+        case .done: "done"
+        }
+    }
 }
 
-/// WordCat Next: where a scenario stage is, in three named parts: listen to
-/// the whole conversation, then the conversation turn by turn (repeat, then
-/// answer), then one of today's words. Each part says what it is under its
-/// bar, so the third bar is never a mystery; finished parts get a check.
+/// Where a scenario stage is, in named parts: listen to the conversation,
+/// repeat its replies, act it out, and one of today's words when there is one
+/// to use. It is the stage's only progress indicator: the part under way also
+/// says which line it is on, and finished parts get a check.
 struct SpeakingStepStrip: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var step: SpeakingStep
-    /// The turn under way (0-based) and how many there are.
-    var turns: Int
+    /// The line under way (0-based) and how many there are.
     var turn: Int
+    var turns: Int
+    /// The stage ends with one of today's words.
+    var endsWithWord: Bool
 
-    init(step: SpeakingStep, turn: Int, turns: Int) {
-        self.step = step
-        self.turn = turn
-        self.turns = turns
-    }
+    private var parts: [SpeakingStep] { endsWithWord ? [.listen, .shadow, .answer, .useWord] : [.listen, .shadow, .answer] }
+    private var current: Int { parts.firstIndex(of: step) ?? (step == .done ? parts.count : parts.count - 1) }
 
-    private var current: Int {
+    private func fill(_ index: Int) -> Double {
+        if index != current { return index < current ? 1 : 0 }
         switch step {
-        case .listen: 0
-        case .shadow, .answer: 1
-        case .useWord, .done: 2
+        case .shadow, .answer: return max(0.08, Double(turn) / Double(max(1, turns)))
+        default: return 0.2
         }
     }
 
-    private var fills: [Double] {
-        let talk = Double(turn) / Double(max(1, turns))
-        switch step {
-        case .listen: return [0.15, 0, 0]
-        case .shadow, .answer: return [1, max(0.06, talk), 0]
-        case .useWord: return [1, 1, 0.15]
-        case .done: return [1, 1, 1]
-        }
-    }
-
-    /// "先聽一遍", "對話 2/5 · 跟讀", "用今天的字".
-    private func caption(_ part: Int) -> String {
-        switch part {
-        case 0:
-            return L.t("先聽一遍", "Listen")
-        case 1:
-            let talk = L.t("對話", "Talk")
-            guard current == 1 else { return talk }
-            let doing = step == .shadow ? L.t("跟讀", "Repeat") : L.t("回答", "Answer")
-            return "\(talk) \(min(turn + 1, turns))/\(turns) · \(doing)"
-        default:
-            return L.t("用今天的字", "Today's word")
+    /// "先聽", "跟讀 2/5", "換你演", "今天的字".
+    private func caption(_ index: Int) -> String {
+        let place = index == current ? " \(min(turn + 1, turns))/\(turns)" : ""
+        switch parts[index] {
+        case .listen: return L.t("先聽", "Listen")
+        case .shadow: return L.t("跟讀", "Repeat") + place
+        case .answer: return L.t("換你演", "Act") + place
+        case .useWord, .done: return L.t("今天的字", "Word")
         }
     }
 
     var body: some View {
-        let parts = fills
         HStack(alignment: .top, spacing: 8) {
-            ForEach(0..<3, id: \.self) { index in
-                let fill = parts[index]
+            ForEach(Array(parts.indices), id: \.self) { index in
+                let fill = fill(index)
                 VStack(alignment: .leading, spacing: 5) {
                     GeometryReader { proxy in
                         Capsule().fill(Palette.fill)
@@ -80,18 +74,14 @@ struct SpeakingStepStrip: View {
                             }
                     }
                     .frame(height: 8)
-                    HStack(spacing: 3) {
-                        if index < current {
-                            Image(systemName: "checkmark").font(.caption2.weight(.heavy))
-                                .transition(.scale.combined(with: .opacity))
-                        }
-                        Text(caption(index))
-                            .contentTransition(.opacity)
-                    }
-                    .font(.caption.weight(index == current ? .heavy : .semibold))
-                    .foregroundStyle(index < current ? Palette.known : index == current ? Palette.accent : Palette.tertiaryLabel)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    // Only the step it is on is named; the bars say the rest.
+                    Text(index == current ? caption(index) : " ")
+                        .monospacedDigit()
+                        .contentTransition(.opacity)
+                        .font(.subheadline.weight(.heavy))
+                        .foregroundStyle(Palette.accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -99,7 +89,8 @@ struct SpeakingStepStrip: View {
         .animation(reduceMotion ? nil : Motion.reveal, value: current)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L.t("第 \(current + 1) 步，共 3 步，", "Step \(current + 1) of 3, ") + caption(current))
+        .accessibilityLabel(L.t("第 \(min(current + 1, parts.count)) 步，共 \(parts.count) 步，", "Step \(min(current + 1, parts.count)) of \(parts.count), ")
+                            + caption(min(current, parts.count - 1)))
         .accessibilityIdentifier("speaking-steps")
     }
 }
@@ -138,26 +129,20 @@ struct SpeakingListenView: View {
     @State private var played = false
 
     private var partner: String { lines.first { !$0.mine }?.role ?? "" }
+    /// The other person's first line carries their name, as a new chat would.
+    private var introduction: Int? { lines.first { !$0.mine }?.id }
 
     var body: some View {
         VStack(spacing: 0) {
-            chatHeader
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 12) {
-                        Text(L.t("先聽一遍他們怎麼說", "First, listen to how it goes"))
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Palette.secondaryLabel)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 5)
-                            .background(Palette.fill, in: Capsule())
-                            .padding(.top, 8)
                         ForEach(lines.prefix(shown)) { line in
                             bubble(line)
                                 .id(line.id)
                                 .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
                         }
-                        if typing { typingBubble.id("typing").transition(.opacity) }
+                        if typing { ChatTypingBubble(role: partner).id("typing").transition(.opacity) }
                     }
                     .padding(.horizontal, 4)
                     .padding(.bottom, 12)
@@ -188,57 +173,24 @@ struct SpeakingListenView: View {
         .onDisappear { stopPlayback() }
     }
 
-    /// Who the learner is talking to, like the top of a chat.
-    private var chatHeader: some View {
-        HStack(spacing: 10) {
-            avatar(partner, size: 40)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(partner.isEmpty ? title : partner)
-                    .font(.display(.headline, weight: .bold))
-                    .foregroundStyle(Palette.ink)
-                // The stage's name is already at the top of the screen.
-                Text(L.t("\(lines.count) 句對話", "\(lines.count) lines"))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Palette.secondaryLabel)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            if playTask != nil {
-                Label(L.t("對話中", "Talking"), systemImage: "waveform")
-                    .font(.caption.weight(.bold))
-                    // Adaptive, so it stays legible at night.
-                    .foregroundStyle(Palette.known)
-                    .symbolEffect(.variableColor.iterative, isActive: !reduceMotion)
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background { PremiumSurface(radius: 18) }
-    }
-
-    private func avatar(_ name: String, size: CGFloat) -> some View {
-        Text(String(name.prefix(1)))
-            .font(.system(size: size * 0.42, weight: .heavy))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(Circle().fill(LinearGradient(colors: [Palette.review.opacity(0.85), Palette.accent], startPoint: .topLeading, endPoint: .bottomTrailing)))
-            .overlay(Circle().strokeBorder(.white.opacity(0.7), lineWidth: 2))
-            .accessibilityHidden(true)
-    }
-
     private func bubble(_ line: Line) -> some View {
         let speaking = playing == line.id
         let shape = UnevenRoundedRectangle(topLeadingRadius: line.mine ? 20 : 6, bottomLeadingRadius: 20,
                                            bottomTrailingRadius: 20, topTrailingRadius: line.mine ? 6 : 20, style: .continuous)
         return HStack(alignment: .top, spacing: 8) {
-            if line.mine { Spacer(minLength: 44) } else { avatar(line.role, size: 32) }
+            if line.mine { Spacer(minLength: 44) } else { RoleAvatar(name: line.role, named: line.id == introduction) }
             VStack(alignment: .leading, spacing: 4) {
+                if line.id == introduction, !line.role.isEmpty {
+                    Text(line.role)
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(Palette.accent)
+                }
                 Text(line.text)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Palette.ink)
                 if !line.gloss.isEmpty {
                     Text(line.gloss)
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(Palette.secondaryLabel)
                 }
             }
@@ -256,27 +208,6 @@ struct SpeakingListenView: View {
             if !line.mine { Spacer(minLength: 44) }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// The other person typing: three dots.
-    private var typingBubble: some View {
-        HStack(alignment: .top, spacing: 8) {
-            avatar(partner, size: 32)
-            HStack(spacing: 5) {
-                ForEach(0..<3, id: \.self) { dot in
-                    Circle()
-                        .fill(Palette.tertiaryLabel)
-                        .frame(width: 8, height: 8)
-                        .phaseAnimator([0.3, 1.0]) { content, phase in content.opacity(phase) } animation: { _ in
-                            .easeInOut(duration: 0.45).delay(Double(dot) * 0.15)
-                        }
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            Spacer(minLength: 0)
-        }
     }
 
     /// Where a chat's input bar would be: play it again, or go on.
@@ -362,7 +293,9 @@ struct SpeakingListenView: View {
 }
 
 /// The last step: pick one of today's words and say a sentence of one's
-/// own with it. The phone checks the word was said, in a sentence.
+/// own with it. The phone checks the word was said, in a sentence, and that
+/// the sentence is not just the example read out: the example shows how the
+/// word is used, and hides while the learner speaks.
 struct UseTodaysWordView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -395,7 +328,6 @@ struct UseTodaysWordView: View {
                     if let word {
                         example(word)
                             .transition(.opacity)
-                        recorder(word)
                     }
                     if let verdict, listener.isFinal {
                         heard(verdict)
@@ -404,25 +336,7 @@ struct UseTodaysWordView: View {
                 }
                 .padding(.vertical, 4)
             }
-            ButtonRow {
-                Button {
-                    listener.clear()
-                    onDone(chosen, false)
-                } label: {
-                    Text(L.t("跳過", "Skip")).font(.headline).frame(maxWidth: .infinity)
-                }
-                .secondaryAction()
-                .accessibilityIdentifier("speaking-word-skip")
-                Button {
-                    listener.clear()
-                    onDone(chosen, true)
-                } label: {
-                    Text(L.t("完成", "Done")).font(.headline).frame(maxWidth: .infinity)
-                }
-                .prominentAction(tint: Palette.known)
-                .disabled(!done || listener.busy)
-                .accessibilityIdentifier("speaking-word-done")
-            }
+            dock
         }
         .onAppear { if chosen == nil { choose(wordIds.first) } }
         .task { await listener.refresh(language: "en-US") }
@@ -430,7 +344,7 @@ struct UseTodaysWordView: View {
         .onChange(of: listener.isFinal) { _, final in
             guard final, let word else { return }
             withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.25)) {
-                verdict = TodaysWordUse.check(heard: listener.text, word: word.word)
+                verdict = TodaysWordUse.check(heard: listener.text, word: word.word, example: word.example)
             }
         }
         // Stops by itself once the learner stops speaking.
@@ -470,7 +384,8 @@ struct UseTodaysWordView: View {
             return L.t("挑一個今天背的字，\n在\(place)用它說一句話。", "Pick one of today's words\nand say a sentence with it at \(place).")
         }
         switch verdict {
-        case .used, .usedOtherForm: return L.t("有用到 \(word.word)！今天的字活起來了。", "You used \(word.word)! Today's word came alive.")
+        case .used, .usedOtherForm: return L.t("有用到 \(word.word)！\n今天的字活起來了。", "You used \(word.word)!\nToday's word came alive.")
+        case .copied: return L.t("這是例句喔。\n換成你自己的事，再說一次？", "That was the example.\nMake it about you, and say it again?")
         case .tooShort: return L.t("說一整句，不要只說單字。", "A whole sentence, not just the word.")
         case .missing: return L.t("沒聽到 \(word.word)，再說一次？", "Didn't hear \(word.word). Once more?")
         }
@@ -484,8 +399,10 @@ struct UseTodaysWordView: View {
             chosen = id
         }
         #if DEBUG
-        // A simulated take says the example sentence, which has the word in it.
-        listener.simulatedText = model.word(id: id)?.example
+        // A simulated take says a sentence of its own with the word in it, or
+        // reads the example out where a test asks for that.
+        listener.simulatedText = ProcessInfo.processInfo.arguments.contains("-uiTestingSpeakingCopy")
+            ? model.word(id: id)?.example : model.word(id: id).map { "Today I will say \($0.word) to my best friend" }
         #endif
     }
 
@@ -494,18 +411,18 @@ struct UseTodaysWordView: View {
         return Button { choose(entry.id) } label: {
             VStack(spacing: 2) {
                 Text(entry.word)
-                    .font(.title3.weight(.bold))
+                    .font(.display(.title, weight: .bold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
                 Text(ChineseDisplay.conciseMeaning(entry.meaningZh))
-                    .font(.footnote)
+                    .font(.body)
                     .foregroundStyle(Palette.secondaryLabel)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: 68)
+            .frame(maxWidth: .infinity, minHeight: 92)
             .background(selected ? Palette.known.opacity(0.16) : Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -519,8 +436,7 @@ struct UseTodaysWordView: View {
 
     /// The word's example sentence, the word picked out, as a model to lean on.
     private func example(_ word: WordEntry) -> some View {
-        var text = AttributedString(L.t("例如：", "For example: "))
-        text.foregroundColor = Palette.secondaryLabel
+        var text = AttributedString()
         if let sentence = Cloze.sentence(for: word) {
             for piece in sentence.pieces {
                 switch piece {
@@ -528,70 +444,67 @@ struct UseTodaysWordView: View {
                 case .blank:
                     var mark = AttributedString(sentence.answer)
                     mark.foregroundColor = Palette.known
-                    mark.font = .body.weight(.bold)
+                    mark.font = .title3.weight(.bold)
                     text += mark
                 }
             }
         } else {
             text += AttributedString(word.example)
         }
+        // While speaking it hides, so the sentence is the learner's own.
         return Text(text)
-            .font(.body)
+            .font(.title3)
+            .opacity(live ? 0 : 1)
+            .overlay {
+                if live {
+                    Image(systemName: "eye.slash.fill")
+                        .font(.title3)
+                        .foregroundStyle(Palette.secondaryLabel)
+                        .transition(.opacity)
+                }
+            }
+            .animation(reduceMotion ? nil : Motion.reveal, value: live)
+            .accessibilityHidden(live)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
-    private func recorder(_ word: WordEntry) -> some View {
-        VStack(spacing: 8) {
-            ZStack {
-                if live && !reduceMotion {
-                    Circle()
-                        .stroke(Palette.miss.opacity(0.3), lineWidth: 3)
-                        .frame(width: 112, height: 112)
-                        .scaleEffect(1.15 + CGFloat(listener.level) * 0.35)
-                        .animation(.spring(response: 0.2, dampingFraction: 0.6), value: listener.level)
-                }
-                Button {
-                    if live {
-                        listener.stop()
-                    } else {
-                        Speaker.shared.stop()
-                        withAnimation(reduceMotion ? nil : Motion.reveal) { verdict = nil }
-                        listener.start(hints: [word.word])
-                    }
-                } label: {
-                    Image(systemName: live ? "stop.fill" : (listener.hasRecording ? "arrow.counterclockwise" : "mic.fill"))
-                        .font(.system(size: 40, weight: .semibold))
-                        .contentTransition(.symbolEffect(.replace))
-                }
-                .buttonStyle(MicKeyStyle(live: live))
-                .disabled(listener.state == .requesting || listener.state == .finishing)
-                .accessibilityLabel(live ? L.t("停止", "Stop") : L.t("開始說", "Start speaking"))
-                .accessibilityIdentifier("speaking-word-record")
-            }
-            .frame(height: 130)
-            Group {
+    /// The same bar as the other steps: the record key, Skip and Done.
+    private var dock: some View {
+        let ready = done && !listener.busy
+        return SpeakingDock(
+            listener: listener, again: listener.hasRecording, micID: "speaking-word-record", micDisabled: word == nil, endsAfter: 1.5,
+            skip: DockKey(title: L.t("跳過", "Skip"), id: "speaking-word-skip", enabled: !ready) {
+                listener.clear()
+                onDone(chosen, false)
+            },
+            next: DockKey(title: L.t("完成", "Done"), id: "speaking-word-done", icon: "checkmark", tint: Palette.known, enabled: ready) {
+                listener.clear()
+                onDone(chosen, true)
+            },
+            onMic: {
+                guard let word else { return }
                 if live {
-                    Text(L.t("說吧，說完會自動停", "Go ahead; it stops when you're done"))
+                    listener.stop()
+                } else {
+                    Speaker.shared.stop()
+                    withAnimation(reduceMotion ? nil : Motion.reveal) { verdict = nil }
+                    listener.start(hints: [word.word])
+                }
+            },
+            extra: { EmptyView() },
+            hint: {
+                if live {
+                    Text(L.t("請說…", "Go ahead…"))
                 } else if listener.state == .finishing {
                     HStack(spacing: 6) { ProgressView(); Text(L.t("聽聽看你說了什麼…", "Listening back…")) }
-                } else if listener.hasRecording {
-                    Text(L.t("按一下再說一次", "Tap to say it again"))
                 } else {
-                    Text(L.t("按一下，用 \(word.word) 說一句話", "Tap, then say a sentence with \(word.word)"))
+                    Text(" ").accessibilityHidden(true)
                 }
-            }
-            .font(.headline)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            if let message = listener.message {
-                Text(message).font(.footnote).foregroundStyle(Palette.miss)
-                    .multilineTextAlignment(.center)
-                    .transition(.opacity)
-            }
-        }
-        .animation(reduceMotion ? nil : Motion.reveal, value: listener.message)
+            },
+            corner: { EmptyView() }
+        )
     }
 
     /// What was heard, with the word marked when it was.
@@ -608,18 +521,14 @@ struct UseTodaysWordView: View {
                     .accessibilityIdentifier("speaking-word-heard")
                 if verdict == .usedOtherForm, let word {
                     Text(L.t("用了 \(word.word) 的變化形，也算！", "A form of \(word.word): that counts!"))
-                        .font(.subheadline)
                         .foregroundStyle(Palette.known)
                 }
-                if verdict.counts, let word {
+                if verdict.counts, let word, model.wordUseCounts(word.id) {
                     // Saying it is the strongest recall: it counts as a review
-                    // when one is due (or the word was shaky); a word just
-                    // learned keeps its wait, and the line says that instead.
-                    Label(model.wordUseCounts(word.id)
-                          ? L.t("說得出來才是真的會，這次算你複習一次。", "Saying it is knowing it: that counts as a review.")
-                          : L.t("說得出來，這個字就更牢了。", "Said it: that word is sticking."),
+                    // when one is due (or the word was shaky).
+                    Label(L.t("算你複習一次", "Counts as a review"),
                           systemImage: "arrow.up.circle.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Palette.known)
                         .accessibilityIdentifier("speaking-word-credit")
                 }

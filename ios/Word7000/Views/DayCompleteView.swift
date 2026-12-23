@@ -95,12 +95,15 @@ struct DayCompleteView: View {
                 }
             week
                 .entrance(2)
-            Text(canLine)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Self.cream)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .entrance(3)
+            // The full can beside the week says it; only its absence needs words.
+            if let canLine {
+                Text(canLine)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Self.cream)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .entrance(3)
+            }
             Spacer(minLength: 8)
             VStack(spacing: 12) {
                 Button {
@@ -203,11 +206,8 @@ struct DayCompleteView: View {
         .accessibilityLabel(L.t("這週學了 \(model.weekStamps.filter { $0.mark == .studied }.count) 天", "\(model.weekStamps.filter { $0.mark == .studied }.count) days this week"))
     }
 
-    private var canLine: String {
-        if model.catCanReady {
-            return L.t("貓罐頭在你這：漏學 1 天也不會斷。", "You have a Cat Can: miss a day and your streak is safe.")
-        }
-        guard let ready = model.streakProtectionReadyOn else { return "" }
+    private var canLine: String? {
+        guard !model.catCanReady, let ready = model.streakProtectionReadyOn else { return nil }
         let parts = ready.split(separator: "-").compactMap { Int($0) }
         let date = parts.count == 3 ? "\(parts[1])/\(parts[2])" : ready
         return L.t("貓罐頭 \(date) 回來，這幾天別漏掉喔。", "Your Cat Can is back on \(date). Don't miss a day till then.")

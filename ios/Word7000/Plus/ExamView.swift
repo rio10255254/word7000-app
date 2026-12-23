@@ -75,10 +75,8 @@ struct ExamView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     if !finished, !questions.isEmpty {
-                        Button(L.t("交卷", "Submit")) {
-                            if answers.count < questions.count { confirmingSubmit = true } else { submit() }
-                        }
-                        .accessibilityIdentifier("exam-submit")
+                        Button(L.t("交卷", "Submit")) { handIn() }
+                            .accessibilityIdentifier("exam-submit")
                     }
                 }
             }
@@ -137,7 +135,7 @@ struct ExamView: View {
             BuddyProgressBar(fraction: Double(answers.count) / Double(max(1, questions.count)),
                              tint: Palette.review, mood: .thinking)
             Text("\(index + 1) / \(questions.count)")
-                .font(.display(.footnote, weight: .semibold))
+                .font(.display(.headline, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText(value: Double(index)))
                 .accessibilityIdentifier("exam-position")
@@ -225,10 +223,11 @@ struct ExamView: View {
                     }
                     .secondaryAction()
                 } else {
-                    Button { submit() } label: {
+                    Button { handIn() } label: {
                         Text(L.t("交卷", "Submit")).font(.headline).frame(maxWidth: .infinity)
                     }
                     .prominentAction()
+                    .accessibilityIdentifier("exam-submit-last")
                 }
             }
         }
@@ -240,6 +239,11 @@ struct ExamView: View {
         let exit: Edge = forward ? .leading : .trailing
         return .asymmetric(insertion: .move(edge: edge).combined(with: .opacity),
                            removal: .move(edge: exit).combined(with: .opacity))
+    }
+
+    /// Either Submit key: asks once while questions are left unanswered.
+    private func handIn() {
+        if answers.count < questions.count { confirmingSubmit = true } else { submit() }
     }
 
     private func submit() {
@@ -301,7 +305,7 @@ struct ExamView: View {
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(shownScore)))
                             .accessibilityLabel("\(score)")
-                        Text(L.t("分", "points")).font(.caption).foregroundStyle(.secondary)
+                        Text(L.t("分", "points")).font(.body).foregroundStyle(.secondary)
                     }
                 }
                 .frame(width: 140, height: 140)

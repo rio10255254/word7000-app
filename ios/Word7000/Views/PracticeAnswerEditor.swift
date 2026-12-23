@@ -32,7 +32,8 @@ struct PracticeAnswerEditor: UIViewRepresentable {
         view.ruled = ruled
         view.delegate = context.coordinator
         view.backgroundColor = .clear
-        view.font = .preferredFont(forTextStyle: .body)
+        // The size of the other lines of the conversation.
+        view.font = .preferredFont(forTextStyle: .title3)
         view.adjustsFontForContentSizeCategory = true
         view.textColor = .label
         view.accessibilityIdentifier = "coach-answer"
@@ -122,7 +123,7 @@ final class RuledTextView: UITextView {
     static func firstLineTop(for font: UIFont) -> CGFloat { topInset + lineHeight(for: font) - font.lineHeight }
 
     func applyRuling() {
-        let font = self.font ?? .preferredFont(forTextStyle: .body)
+        let font = self.font ?? .preferredFont(forTextStyle: .title3)
         if ruled {
             textContainerInset = UIEdgeInsets(top: Self.topInset, left: Self.textLeft - textContainer.lineFragmentPadding,
                                               bottom: 8, right: 8)
@@ -176,7 +177,7 @@ final class RuledTextView: UITextView {
     override func layoutSubviews() {
         super.layoutSubviews()
         guard ruled else { return }
-        let font = self.font ?? .preferredFont(forTextStyle: .body)
+        let font = self.font ?? .preferredFont(forTextStyle: .title3)
         let height = Self.lineHeight(for: font)
         let bottom = max(contentSize.height, bounds.height) + height
         CATransaction.begin()

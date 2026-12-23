@@ -113,6 +113,17 @@ final class SpeakingPathTests: XCTestCase {
         XCTAssertEqual(path.stars("restaurant-1"), 3)
     }
 
+    func testAStageLeftHalfwayCanBePickedUp() throws {
+        let left = SpeakingPath.Resume(stage: "cafe-1", performing: true, index: 2, said: [0, 1, 3], answered: [0], replies: [0: "A latte, please."])
+        XCTAssertEqual(try JSONDecoder().decode(SpeakingPath.Resume.self, from: JSONEncoder().encode(left)), left)
+        XCTAssertTrue(left.fits(stage: "cafe-1", turns: 5))
+        XCTAssertFalse(left.fits(stage: "cafe-2", turns: 5), "Another stage starts afresh")
+        XCTAssertFalse(left.fits(stage: "cafe-1", turns: 2), "A stage that got shorter starts afresh")
+        XCTAssertFalse(SpeakingPath.Resume(stage: "cafe-1").fits(stage: "cafe-1", turns: 5), "Nothing done yet")
+        XCTAssertTrue(SpeakingPath.Resume(stage: "cafe-1", index: 1).fits(stage: "cafe-1", turns: 5))
+        XCTAssertTrue(SpeakingPath.Resume(stage: "cafe-1", performing: true).fits(stage: "cafe-1", turns: 5), "All said, the conversation still ahead")
+    }
+
     func testProgressDecodesAndEncodes() throws {
         let path = SpeakingPath.Progress(best: ["cafe-1": 3], lastDay: "2026-11-04", streak: 4)
         let decoded = try JSONDecoder().decode(SpeakingPath.Progress.self, from: JSONEncoder().encode(path))

@@ -645,6 +645,10 @@ enum AppearancePreference: String, Codable, CaseIterable, Identifiable, Sendable
 enum AppRuntime {
     /// Under UI tests: ambient wandering stays put, so elements hold still to be measured and tapped.
     static let uiTesting = ProcessInfo.processInfo.arguments.contains { $0.hasPrefix("-uiTesting") }
+    /// Things show by themselves how they are used (Invitations); tests ask for it.
+    static let demos = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingDemos")
+    /// How long a demonstration stays open: long enough for a slow simulator to be photographed.
+    static func demoHold(_ milliseconds: Int) -> Duration { uiTesting ? .seconds(8) : .milliseconds(milliseconds) }
     /// Screenshot tests of the cat's chat, memory and study tip, which need
     /// the online AI: sample content stands in for it.
     static let catShowcase = ProcessInfo.processInfo.arguments.contains("-uiTestingCatShowcase")
@@ -655,6 +659,9 @@ enum AppRuntime {
     /// conversation and ends with using one of today's words. UI tests of
     /// the stage itself start straight on its first turn.
     static let speakingRoutine = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingSpeakingRoutine")
+    /// UI tests of answering start on the conversation, without repeating its
+    /// lines first.
+    static let speakingActsFirst = ProcessInfo.processInfo.arguments.contains("-uiTestingSpeakingAnswer")
     /// Speaking from Today asks first: the scenario stage or open questions.
     /// UI tests of the stage go straight to it unless a test asks for it.
     static let speakingChoice = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingSpeakingChoice")

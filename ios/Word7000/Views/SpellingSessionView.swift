@@ -118,18 +118,18 @@ struct SpellingSessionView: View {
                 VStack(spacing: 8) {
                     if !word.partOfSpeech.isEmpty {
                         Text(word.partOfSpeech)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.body.weight(.semibold))
                             .foregroundStyle(Palette.accent)
                     }
                     Text(chinese ? word.word : ChineseDisplay.conciseMeaning(word.meaningZh))
-                        .font(.display(.title, weight: .bold))
+                        .font(.display(.largeTitle, weight: .bold))
                         .multilineTextAlignment(.center)
                         .accessibilityIdentifier("spelling-meaning")
                     if chinese, result == nil {
                         // One blank per syllable; each hint fills in the next.
                         let syllables = target(word).syllables
                         Text(ChineseSpelling.pattern(syllables, revealed: hints))
-                            .font(.system(.title3, design: .rounded).weight(.semibold))
+                            .font(.system(.title2, design: .rounded).weight(.semibold))
                             .foregroundStyle(.secondary)
                             .contentTransition(.numericText())
                             .accessibilityLabel("\(syllables.count) syllables")
@@ -137,7 +137,7 @@ struct SpellingSessionView: View {
                     } else if result == nil {
                         // Each hint flips the next letter into place.
                         Text(Spelling.pattern(word.word, revealed: hints))
-                            .font(.system(.title3, design: .monospaced).weight(.semibold))
+                            .font(.system(.title2, design: .monospaced).weight(.semibold))
                             .foregroundStyle(.secondary)
                             .contentTransition(.numericText())
                             .accessibilityLabel(L.t("\(word.word.count) 個字母", "\(word.word.count) letters"))
@@ -205,40 +205,31 @@ struct SpellingSessionView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(chinese ? target(word).text : word.word)
-                    .font(.display(.title, weight: .bold))
+                    .font(.display(.largeTitle, weight: .bold))
                     .accessibilityIdentifier("spelling-answer")
                 if chinese {
                     Text(target(word).syllables.joined(separator: " ")).foregroundStyle(.secondary)
                     let others = ChineseSpelling.targets(word.meaningZh).dropFirst()
                     if !others.isEmpty {
-                        Text("Also accepted: \(others.joined(separator: "、"))").font(.footnote).foregroundStyle(.secondary)
+                        Text("Also accepted: \(others.joined(separator: "、"))").font(.callout).foregroundStyle(.secondary)
                     }
                 } else if !WordFace.pronunciation(word).isEmpty {
                     Text(WordFace.pronunciation(word)).foregroundStyle(.secondary)
                 }
                 if result != .correct {
                     Text(L.t("你的答案：\(input.trimmed)", "You typed: \(input.trimmed)"))
-                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.top, 4)
                     if !chinese, let note = WordNotes.note(for: word.word) {
-                        Text(L.t(note.explanationZh, note.explanationEn)).font(.subheadline)
+                        Text(L.t(note.explanationZh, note.explanationEn))
                     }
                 }
             }
             if chinese, !word.exampleZh.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(word.exampleZh)
-                    let pinyin = ChineseDisplay.sentencePinyin(word.exampleZh)
-                    if !pinyin.isEmpty { Text(pinyin).font(.footnote).foregroundStyle(.secondary) }
-                    Text(word.example).font(.subheadline).foregroundStyle(.secondary)
-                }
+                ExampleSentence(primary: word.exampleZh, pinyin: ChineseDisplay.sentencePinyin(word.exampleZh), translation: word.example)
                 .padding(.top, 4)
             } else if !word.example.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(word.example)
-                    Text(word.exampleZh).font(.subheadline).foregroundStyle(.secondary)
-                }
+                ExampleSentence(primary: word.example, translation: word.exampleZh)
                 .padding(.top, 4)
             }
         }

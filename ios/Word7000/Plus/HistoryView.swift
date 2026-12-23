@@ -74,8 +74,6 @@ struct HistoryView: View {
                         }
                     } header: {
                         Text(L.t("弱點單字", "Weak words"))
-                    } footer: {
-                        Text(L.t("忘記越多次的字排越前面，可以優先複習。", "Words forgotten most often come first."))
                     }
                 }
             }

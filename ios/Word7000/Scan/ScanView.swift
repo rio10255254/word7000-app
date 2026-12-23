@@ -10,6 +10,7 @@ struct ScanView: View {
     @Environment(PlusModel.self) private var plus
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var onStudy: () -> Void
 
@@ -43,6 +44,8 @@ struct ScanView: View {
 
     @State private var phase: Phase = .choose
     @State private var rows: [Row] = []
+    /// The row sliding aside to show it can be deleted.
+    @State private var slidRow: Row.ID?
     @State private var pasted = (ProcessInfo.processInfo.arguments.contains("-uiTestingReset")
         || ProcessInfo.processInfo.arguments.contains("-uiTestingScanText"))
         ? ProcessInfo.processInfo.environment["WORD7000_SCAN_TEST_TEXT"] ?? "" : ""
@@ -64,6 +67,9 @@ struct ScanView: View {
     @State private var paywall: PaywallReason?
     @State private var askCloud = false
     @State private var afterCloudAnswer: (() -> Void)?
+    /// ✕ or Scan again with words read but not saved: asked once, then done.
+    @State private var confirmingDiscard = false
+    @State private var afterDiscard: (() -> Void)?
     @State private var newBankName = WordBanks.defaultScanBankName(chineseMode: L.mode == .chinese)
 
     private var destinationBanks: [CustomVocabSet] { model.customSets.sets }
@@ -119,13 +125,14 @@ struct ScanView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     // A full screen closes with ✕, as every round does.
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                    Button { discard { dismiss() } } label: { Image(systemName: "xmark") }
                         .accessibilityLabel(L.close)
                         .accessibilityIdentifier("scan-close")
                 }
                 if phase == .review {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(S.rescan) { phase = .choose; rows = [] }
+                        Button(S.rescan) { discard { phase = .choose; rows = [] } }
+                            .accessibilityIdentifier("scan-rescan")
                     }
                 }
             }
@@ -142,6 +149,15 @@ struct ScanView: View {
             let action = afterCloudAnswer
             afterCloudAnswer = nil
             action?()
+        }
+        .warmConfirm(isPresented: $confirmingDiscard,
+                     title: L.t("這些單字還沒存", "These words aren't saved yet"),
+                     message: L.t("離開後，這次讀到的 \(foundCount) 個單字不會保留。",
+                                  foundCount == 1 ? "The word read this time will be lost." : "The \(foundCount) words read this time will be lost."),
+                     confirmTitle: L.t("不存了", "Discard"), destructive: true, confirmIdentifier: "scan-discard-confirm",
+                     cancelTitle: L.t("回去存", "Keep checking"), mood: .thinking) {
+            afterDiscard?()
+            afterDiscard = nil
         }
         .sheet(isPresented: $previewOpen) {
             NavigationStack {
@@ -191,7 +207,7 @@ struct ScanView: View {
                 tools
                 if case .trial = plus.access {
                     Label(P.scansLeft(plus.policy.trialScansLeft), systemImage: "sparkles")
-                        .font(.caption.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(plus.policy.trialScansLeft <= 1 ? Palette.review : Palette.accent)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
@@ -204,7 +220,7 @@ struct ScanView: View {
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill").popIn(delay: 0.1)
                     }
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(Palette.review)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("scan-message")
@@ -221,10 +237,6 @@ struct ScanView: View {
                                                        dictionary: meaningDictionary()))
                 })
                 .padding(.top, 4)
-                Text(S.pasteHint)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(Metrics.gutter)
             .padding(.bottom, 12)
@@ -238,17 +250,17 @@ struct ScanView: View {
         let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 14))
         layout {
             if DocumentScanner.isAvailable {
-                ScanToolCard(title: S.scanTitle, subtitle: S.scanSubtitle, paper: .graph, tilt: -0.8,
+                ScanToolCard(title: S.scanTitle, paper: .graph, tilt: -0.8,
                              identifier: "scan-document", action: { allowScan { documentScannerOpen = true } }) {
                     ScannerArt()
                 }
             } else if CameraPicker.isAvailable {
-                ScanToolCard(title: S.takePhoto, subtitle: S.scanSubtitle, paper: .graph, tilt: -0.8,
+                ScanToolCard(title: S.takePhoto, paper: .graph, tilt: -0.8,
                              identifier: "scan-camera", action: { allowScan { cameraOpen = true } }) {
                     ScannerArt()
                 }
             }
-            ScanToolCard(title: S.choosePhoto, subtitle: S.photoSubtitle, paper: .peach, tilt: 0.7,
+            ScanToolCard(title: S.choosePhoto, paper: .peach, tilt: 0.7,
                          identifier: "scan-choose-photo", action: { allowScan { photoLibraryOpen = true } }) {
                 PhotoPileArt()
             }
@@ -323,6 +335,13 @@ struct ScanView: View {
         }
     }
 
+    /// Leaves the words just read, asking first when there are any to lose.
+    private func discard(_ action: @escaping () -> Void) {
+        guard phase == .review, foundCount > 0 else { action(); return }
+        afterDiscard = action
+        confirmingDiscard = true
+    }
+
     private func startReading(_ images: [UIImage]) {
         scanTask?.cancel()
         scanTask = Task { await read(images) }
@@ -384,6 +403,17 @@ struct ScanView: View {
     /// Rows with a word in them: a blank row added by hand is not a word found.
     private var foundCount: Int { rows.filter { !$0.word.trimmed.isEmpty }.count }
 
+    /// The first word slides aside and back, twice at most in all.
+    private func showSwipeToDelete() async {
+        guard AppRuntime.demos, !reduceMotion, !voiceOver, !model.hintLearned(.swipeDelete) else { return }
+        try? await Task.sleep(for: .milliseconds(1200))
+        guard !Task.isCancelled, let first = rows.first?.id else { return }
+        model.noteHintShown(.swipeDelete, limit: 2)
+        withAnimation(.smooth(duration: 0.7)) { slidRow = first }
+        try? await Task.sleep(for: AppRuntime.demoHold(1100))
+        withAnimation(.smooth(duration: 0.7)) { slidRow = nil }
+    }
+
     private var review: some View {
         let plan = importPlan
         let count = plan.additions.count
@@ -397,7 +427,7 @@ struct ScanView: View {
                     .accessibilityIdentifier("scan-source-preview")
                     if pageCount > sourcePreviews.count {
                         Text(L.t("已辨識全部 \(pageCount) 頁，預覽顯示前 \(sourcePreviews.count) 頁。", "All \(pageCount) pages were read. Preview shows the first \(sourcePreviews.count)."))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -423,12 +453,12 @@ struct ScanView: View {
                             if let decision = decisions[row.id] { importStatus(decision, id: row.id) }
                             if row.needsReview {
                                 Label(L.t("相近拼字，請對照原圖後勾選", "Similar readings: compare with the source before selecting"), systemImage: "exclamationmark.circle")
-                                    .font(.caption).foregroundStyle(Palette.review)
+                                    .font(.subheadline).foregroundStyle(Palette.review)
                             }
                             entryFields($row)
                             if row.id.contains("-ai-") {
                                 Label(S.organizedByAI, systemImage: "sparkles")
-                                    .font(.caption)
+                                    .font(.subheadline)
                                     .foregroundStyle(.secondary)
                             }
                             if let original = row.originalWord {
@@ -439,7 +469,7 @@ struct ScanView: View {
                                     }
                                 } label: {
                                     Label(S.corrected(original), systemImage: "wand.and.stars")
-                                        .font(.caption)
+                                        .font(.subheadline)
                                         .foregroundStyle(Palette.review)
                                 }
                                 .buttonStyle(SoftPressStyle())
@@ -453,7 +483,7 @@ struct ScanView: View {
                                     }
                                 } label: {
                                     Label(L.t("改用建議拼字「\(suggestion)」", "Use suggested spelling: \(suggestion)"), systemImage: "text.badge.checkmark")
-                                        .font(.caption)
+                                        .font(.subheadline)
                                 }
                                 .buttonStyle(.borderless)
                                 .accessibilityIdentifier("scan-suggestion-\(row.id)")
@@ -462,8 +492,24 @@ struct ScanView: View {
                     }
                     .opacity(row.include ? 1 : 0.5)
                     .animation(reduceMotion ? nil : Motion.reveal, value: row.include)
+                    // The first word slides aside once, as a swipe would do it.
+                    .offset(x: row.id == slidRow ? -68 : 0)
+                    .background(alignment: .trailing) {
+                        if row.id == slidRow {
+                            Image(systemName: "trash.fill")
+                                .foregroundStyle(.white)
+                                .frame(width: 56)
+                                .frame(maxHeight: .infinity)
+                                .background(Palette.miss, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .transition(.move(edge: .trailing).combined(with: .opacity))
+                                .accessibilityLabel(S.reviewHint)
+                        }
+                    }
                 }
-                .onDelete { rows.remove(atOffsets: $0) }
+                .onDelete {
+                    model.noteHintLearned(.swipeDelete)
+                    rows.remove(atOffsets: $0)
+                }
                 Button {
                     withAnimation(reduceMotion ? nil : Motion.reveal) {
                         rows.append(Row(id: "manual-\(UUID().uuidString)", word: "", partOfSpeech: "", meaning: ""))
@@ -475,7 +521,8 @@ struct ScanView: View {
                 Text(S.found(foundCount))
                     .contentTransition(.numericText(value: Double(foundCount)))
             } footer: {
-                Text(S.reviewHint)
+                // Without motion it is still said.
+                if reduceMotion, !model.hintLearned(.swipeDelete) { Text(S.reviewHint) }
             }
 
             Section(S.saveTo) {
@@ -493,13 +540,14 @@ struct ScanView: View {
             if plan.duplicateCount > 0 {
                 Section {
                     Text(L.t("\(plan.duplicateCount) 筆相同拼字與意思不會再次加入；同字不同義會保留。", "\(plan.duplicateCount) identical entries will be skipped. Different meanings are kept."))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(.secondary)
                         .accessibilityIdentifier("scan-duplicates-summary")
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                 }
             }
         }
+        .task { await showSwipeToDelete() }
         .warmList()
         .scrollDismissesKeyboard(.interactively)
         // The save key on its own bar at the bottom, as on the other screens,
@@ -539,7 +587,7 @@ struct ScanView: View {
             let pinyin = ChineseDisplay.pronunciationWithTones(ChineseDisplay.conciseMeaning(row.wrappedValue.meaning))
             if !pinyin.isEmpty {
                 Text(pinyin)
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
             englishField(row, font: .subheadline)
@@ -582,13 +630,13 @@ struct ScanView: View {
         switch decision {
         case .duplicateInBank:
             Label(L.t("此字庫已有相同單字與意思，略過", "Already in this bank; will be skipped"), systemImage: "checkmark.circle")
-                .font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("scan-duplicate-\(id)")
+                .font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("scan-duplicate-\(id)")
         case .duplicateInScan:
             Label(L.t("與本次勾選的單字重複，略過", "Duplicate in this scan; will be skipped"), systemImage: "doc.on.doc")
-                .font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("scan-duplicate-\(id)")
+                .font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("scan-duplicate-\(id)")
         case .additionalMeaning:
             Label(L.t("同字不同義或詞性，保留為另一筆", "Different meaning or word class; kept separately"), systemImage: "text.badge.plus")
-                .font(.caption).foregroundStyle(Palette.accent).accessibilityIdentifier("scan-new-meaning-\(id)")
+                .font(.subheadline).foregroundStyle(Palette.accent).accessibilityIdentifier("scan-new-meaning-\(id)")
         case .newWord, .incomplete:
             EmptyView()
         }
@@ -626,7 +674,7 @@ struct ScanView: View {
             if case .trial = plus.access {
                 Button { paywall = .general } label: {
                     Label(P.scansLeft(plus.policy.trialScansLeft), systemImage: "sparkles")
-                        .font(.footnote.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                 }
             }
             Button {
@@ -722,13 +770,11 @@ private enum S {
     static var title: String { L.t("掃描單字表", "Scan a word list") }
     static var intro: String { L.t("印刷的、手寫的單字表我都讀得懂。", "Printed or handwritten, I can read it.") }
     static var scanTitle: String { L.t("掃描單字表", "Scan a list") }
-    static var scanSubtitle: String { L.t("可多頁，手寫也行", "Several pages, handwriting OK") }
-    static var photoSubtitle: String { L.t("挑一張單字表照片", "Pick a photo of a list") }
     static var takePhoto: String { L.t("拍照", "Take Photo") }
-    static var organizedByAI: String { L.t("由 Apple Intelligence 從頁面整理，請確認", "Organized from the page by Apple Intelligence; please check") }
+    /// The online AI or the iPhone's own did it, so neither is named.
+    static var organizedByAI: String { L.t("由 AI 從頁面整理，請確認", "Organized from the page by AI; please check") }
     static func corrected(_ original: String) -> String { L.t("還原為「\(original)」", "Restore \u{201C}\(original)\u{201D}") }
     static var choosePhoto: String { L.t("從相簿選擇", "Choose Photo") }
-    static var pasteHint: String { L.t("也可以在「照片」App 長按文字拷貝（原況文字），再貼到筆記本上。", "Or in Photos, touch and hold text to copy it (Live Text) and paste it onto the notepad.") }
     static var reading: String { L.t("正在手機上辨識…", "Reading on your iPhone…") }
     static var loadingPhoto: String { L.t("正在載入照片…", "Loading your photo…") }
     static var photoLoadFailed: String { L.t("無法載入這張照片。若照片在 iCloud，請確認網路連線後再試一次，或改選另一張照片。", "Could not load this photo. If it is in iCloud, check your connection and try again, or choose another photo.") }
@@ -744,7 +790,7 @@ private enum S {
     }
     static var readFailed: String { L.t("辨識失敗，請換一張更清楚的照片再試一次。", "Could not read that photo. Try a clearer one.") }
     static func found(_ count: Int) -> String { L.t("找到 \(count) 個單字", count == 1 ? "1 word found" : "\(count) words found") }
-    static var reviewHint: String { L.t("儲存前可以直接修改英文或中文；取消勾選的不會存入。左滑可以刪除。", "Fix any word or meaning before saving. Unchecked rows are skipped; swipe left to delete.") }
+    static var reviewHint: String { L.t("左滑可以刪除。", "Swipe left to delete.") }
     static var noneFound: String { L.t("沒有找到成對的英文和中文意思。可以換一張更清楚的照片，或用「新增一列」手動加入。", "No word and meaning pairs were found. Try a clearer photo, or add rows by hand.") }
     static var word: String { L.t("英文", "English meaning") }
     static var meaning: String { L.t("中文意思", "Chinese meaning") }

@@ -67,7 +67,6 @@ enum P {
     static var perYear: String { L.t("每年", "per year") }
     static var perMonthUnit: String { L.t("每月", "per month") }
     static func saveMonths(_ months: Int) -> String { L.t("最划算 · 省 \(months) 個月", "Best value · \(months) months free") }
-    static func perMonthAndDay(_ month: String, _ day: String) -> String { L.t("每月 \(month) · 每天只要 \(day)", "\(month) a month · just \(day) a day") }
     static func cta(_ plan: PlusPlan?) -> String {
         guard let plan else { return L.t("訂閱 Premium", "Subscribe") }
         if let days = plan.freeTrialDays { return L.t("免費試用 \(days) 天", "Try free for \(days) days") }

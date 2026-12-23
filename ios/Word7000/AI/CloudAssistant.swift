@@ -33,6 +33,28 @@ final class CloudAssistant {
     /// The online AI could be used once the learner agrees.
     var offered: Bool { reachable && IntelligenceSettings.shared.cloudOffered }
     var needsConsent: Bool { offered && IntelligenceSettings.shared.cloudConsent == nil }
+    /// The same for having a spoken answer checked, which may be the free try.
+    var needsCoachConsent: Bool { (offered || freeCheckLeft) && IntelligenceSettings.shared.cloudConsent == nil }
+
+    /// Signed in without Plus: one spoken answer checked for free, once per
+    /// account, to see what checking does. The server keeps the count; the
+    /// phone remembers it too, so the key says what it will really do.
+    var freeCheckLeft: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-uiTestingReset") { return false }
+        #endif
+        guard account?.canUseCloudAI == true, plus?.subscribed != true, let owner = account?.session?.user.id else { return false }
+        return IntelligenceSettings.shared.freeCoachCheckOffered && !freeChecksUsed.contains(owner)
+    }
+
+    private static let freeChecksKey = "intelligence.freeCoachChecksUsed"
+    private var freeChecksUsed = Set(UserDefaults.standard.stringArray(forKey: CloudAssistant.freeChecksKey) ?? [])
+
+    private func noteFreeCheckUsed() {
+        guard let owner = account?.session?.user.id else { return }
+        freeChecksUsed.insert(owner)
+        UserDefaults.standard.set(Array(freeChecksUsed), forKey: Self.freeChecksKey)
+    }
     /// Agreed to text before photos were asked about: ask again before a scan.
     var needsPhotoConsent: Bool {
         offered && IntelligenceSettings.shared.cloudConsent == true && IntelligenceSettings.shared.cloudPhotoConsent == nil
@@ -43,20 +65,31 @@ final class CloudAssistant {
         return pausedUntil.map { Date() >= $0 } ?? true
     }
 
+    /// Remarks in a role-play are an extra: they leave the last of the day's
+    /// allowance to the answers and questions the learner asks about.
+    var reactionsReady: Bool {
+        ready && (usage == nil || usageDay != DayMath.today() || (usage?.remaining ?? 0) > 15)
+    }
+
     @ObservationIgnored private var quotaDay = DayMath.today()
     private var sameDay: Bool { quotaDay == DayMath.today() }
 
     func run<Value: Decodable>(_ kind: CloudAI.Kind, _ input: [String: JSONValue], as type: Value.Type = Value.self) async throws -> Value {
-        guard ready, let account else { throw CloudAI.Failure.unavailable }
+        let free = kind == .coach && freeCheckLeft && IntelligenceSettings.shared.cloudConsent == true
+        guard free || ready, let account else { throw CloudAI.Failure.unavailable }
         do {
             let reply = try await account.runAI(kind, input: input, entitlement: plus?.entitlementJWS, as: type)
             lastFailure = nil
+            // The free check says nothing about a day's allowance.
+            if free { noteFreeCheckUsed(); return reply.value }
             if let usage = reply.usage { self.usage = usage; usageDay = DayMath.today() }
             return reply.value
         } catch is CancellationError {
             throw CancellationError()
         } catch {
             let failure = (error as? CloudAI.Failure) ?? .unavailable
+            // A role-play's small remark that did not come holds nothing else up.
+            if kind == .react, failure != .quota { throw failure }
             lastFailure = failure
             switch failure {
             case .busy: pausedUntil = Date().addingTimeInterval(45)
@@ -64,6 +97,8 @@ final class CloudAssistant {
                 quotaDay = DayMath.today()
                 if let usage { self.usage = CloudAI.Usage(tier: usage.tier, limit: usage.limit, remaining: 0) }
             case .unavailable: pausedUntil = Date().addingTimeInterval(20)
+            // The server has the last word: used on another iPhone, say.
+            case .plusRequired: if free { noteFreeCheckUsed() }
             case .invalidInput, .signInRequired: break
             }
             throw failure
@@ -127,8 +162,8 @@ extension L {
     // and Don't Allow, never as a notice with only "OK".
     static var cloudConsentTitle: String { t("允許把資料傳給 Anthropic 嗎？", "Allow sharing data with Anthropic?") }
     static var cloudConsentWho: String {
-        t("Premium 的 AI 功能（口說教練、單字解說與提問、測驗講解、掃描、單字建議、學習分析）使用第三方 AI 服務：Anthropic, PBC（美國）的 Claude。",
-          "Premium's AI features (speaking coach, word explanations and questions, quiz explanations, scanning, word suggestions, learning insights) use a third-party AI service: Claude by Anthropic, PBC (USA).")
+        t("Premium 的 AI 功能（口說教練與對話、單字解說與提問、測驗講解、掃描、單字建議、學習分析），以及免費的一次口說批改，使用第三方 AI 服務：Anthropic, PBC（美國）的 Claude。",
+          "Premium's AI features (speaking coach and conversation, word explanations and questions, quiz explanations, scanning, word suggestions, learning insights) and the one free speaking check use a third-party AI service: Claude by Anthropic, PBC (USA).")
     }
     static var cloudConsentSentHeader: String { t("你允許後，使用這些功能時會傳送給 Anthropic：", "If you allow it, using these features sends to Anthropic:") }
     static var cloudConsentSent: [String] {

@@ -76,7 +76,7 @@ struct ClozeCard: View {
                     }
                 }
                 (chinese ? englishPrompt : chineseSentence)
-                    .font(.title2)
+                    .font(.title2.weight(.medium))
                     .accessibilityIdentifier("cloze-chinese")
                 if let wanted = wantedChip {
                     // No marked part: say which word is wanted.
@@ -91,11 +91,9 @@ struct ClozeCard: View {
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Divider().padding(.horizontal, 20)
-
             HStack(alignment: .top) {
                 englishSentence
-                    .font(.title2)
+                    .font(.title2.weight(.medium))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("cloze-sentence")
                     // UI tests read the answer here to type it.
@@ -107,6 +105,10 @@ struct ClozeCard: View {
             .padding(20)
         }
         .modifier(QuestionCardSurface(wash: attempt.solved ? Palette.known.opacity(0.16) : .clear))
+        // Its sentence is on the phone by the time it can be heard.
+        .task(id: word.id) {
+            VoiceLibrary.shared.prepare(chinese ? word.exampleZh : word.example, language: chinese ? "zh-TW" : "en-US")
+        }
         .overlay(shape.stroke(border, lineWidth: 2))
         .overlay(alignment: .topLeading) {
             if attempt.solved {

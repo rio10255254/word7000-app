@@ -34,7 +34,7 @@ struct GuideChecklist: View {
                             }
                             .accessibilityHidden(true)
                             Text("\(doneCount)/\(stops.count)")
-                                .font(.caption.weight(.bold))
+                                .font(.subheadline.weight(.bold))
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
                                 .contentTransition(.numericText(value: Double(doneCount)))
@@ -42,7 +42,7 @@ struct GuideChecklist: View {
                         }
                         if let current {
                             Label(L.t("下一步：\(current.title)", "Next: \(current.title)"), systemImage: current.icon)
-                                .font(.caption.weight(.semibold))
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Palette.accent)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)

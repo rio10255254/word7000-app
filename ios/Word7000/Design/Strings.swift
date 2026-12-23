@@ -53,7 +53,6 @@ enum L {
     static var close: String { t("關閉", "Close") }
     static func cardCount(done: Int, total: Int) -> String { "\(min(done + 1, total)) / \(total)" }
     static var showAnswer: String { t("看答案", "Show answer") }
-    static var tapToReveal: String { t("點一下看答案", "Tap to see the answer") }
     // The answer is Chinese when learning English and English when learning Chinese.
     static var autoReveal: String { t("直接顯示中文", "Show English right away") }
     static var showPinyin: String { t("顯示拼音", "Show pinyin") }
@@ -66,10 +65,8 @@ enum L {
     static var undoPlain: String { t("復原", "Undo") }
     static var sessionCompleteTitle: String { t("這一組完成了", "Set complete") }
     static func sessionCompleteText(known: Int, review: Int) -> String { t("認識 \(known) 個 · 不熟 \(review) 個", "Knew \(known) · Not yet \(review)") }
-    static var sessionGoalDone: String { t("今天的目標已達成", "Today's goal reached") }
     static var goalReachedTitle: String { t("今天的目標達成了！", "You reached today's goal!") }
     static var goalReachedBanner: String { t("今天的目標達成了", "Today's goal reached") }
-    static var quizTodaysWordsHint: String { t("趁記憶還新鮮，選選看今天這些字的意思。", "While they are fresh, pick the meanings of today's words.") }
     static var quizTodaysWords: String { t("複習今天的字", "Review today's words") }
     static func sessionGoalLeft(_ left: Int) -> String { t("今天還差 \(left) 個", "\(left) more for today") }
     static var done: String { t("完成", "Done") }
@@ -102,7 +99,6 @@ enum L {
     static var speakingPrompt: String { t("用英文回答", "Answer in Chinese") }
     static var spokeIt: String { t("我說完了", "I answered") }
     static var showSample: String { t("看參考回答", "Sample answer") }
-    static var sampleAnswer: String { t("參考回答", "Sample answer") }
     static var speakingFinished: String { t("口說練習完成", "Speaking practice complete") }
     static func speakingScore(_ count: Int) -> String { t("完成 \(count) 張口說卡", "\(count) prompts answered") }
 
@@ -169,8 +165,6 @@ enum L {
     static var favoriteWord: String { t("收藏", "Save") }
     static var unfavoriteWord: String { t("取消收藏", "Unsave") }
     static var pronounce: String { t("發音", "Pronounce") }
-    static var meaning: String { t("意思", "Meaning") }
-    static var example: String { t("例句", "Example") }
     static var status: String { t("狀態", "Status") }
     static var nextReviewTitle: String { t("下次複習", "Next review") }
     static var level: String { t("章節", "Chapter") }
@@ -180,9 +174,6 @@ enum L {
     static var mastered: String { t("已會", "Known") }
     static var reviewing: String { t("還不熟", "Still learning") }
     static var thisWeek: String { t("這 7 天", "Last 7 days") }
-    static func quizAccuracy(_ percent: Int, correct: Int, total: Int) -> String {
-        t("近 7 天答對率 \(percent)%（\(correct)/\(total) 題）", "Last 7 days: \(percent)% right (\(correct) of \(total))")
-    }
     static var settings: String { t("設定", "Settings") }
     static var studyModeTitle: String { t("學習內容", "Learning") }
     static func studyModeLabel(_ mode: StudyMode) -> String {
@@ -192,10 +183,8 @@ enum L {
         }
     }
     static var dailyTargetTitle: String { t("每日目標", "Daily goal") }
-    static var dailyTargetText: String { t("每日目標也是每組卡片的張數。", "The daily goal is also the size of each set.") }
     static func wordsPerDay(_ count: Int) -> String { t("\(count) 個", "\(count) words") }
     static var reminder: String { t("學習提醒", "Study reminder") }
-    static var reminderText: String { t("每天提醒一次；連續天數快斷時，鎖定畫面會倒數。", "One reminder a day; the lock screen counts down before your streak ends.") }
     static var appearance: String { t("外觀", "Appearance") }
     static var themeSystem: String { t("自動", "Automatic") }
     static var themeLight: String { t("淺色", "Light") }

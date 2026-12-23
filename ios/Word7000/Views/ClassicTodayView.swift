@@ -751,13 +751,15 @@ struct ClassicTile: View {
     /// bigger icon and title, so a tile filling a tall phone reads as
     /// designed for it rather than as a stretched row.
     @State private var height: CGFloat = 0
-    private static let cardHeight: CGFloat = 112
+    private static let cardHeight: CGFloat = 92
 
     private var radius: CGFloat { appStyle == .collage ? 0 : tallCard ? 22 : 18 }
     private var cardLike: Bool { tallCard || height >= Self.cardHeight }
+    /// A card on a small phone: everything one size down.
+    private var smallCard: Bool { !tallCard && height < 112 }
     /// What the title and the padding leave of the tile, up to a size.
-    private var cardIcon: CGFloat { tallCard ? style.icon : min(58, max(40, height - 72)) }
-    private var cardTitle: Font.TextStyle { tallCard ? style.title : height < 150 ? .title2 : .title }
+    private var cardIcon: CGFloat { tallCard ? style.icon : smallCard ? min(44, height - 56) : min(58, height - 68) }
+    private var cardTitle: Font.TextStyle { tallCard ? style.title : smallCard ? .title3 : height < 150 ? .title2 : .title }
     /// The strip has the page's width to itself: its words are set large.
     private var rowTitle: Font.TextStyle { item.id == "today-review" && roomy ? .title2 : style.title }
 
@@ -785,6 +787,12 @@ struct ClassicTile: View {
     }
     private var roomy: Bool { style.icon > 40 }
 
+    /// Ruled paper has a line every 26 points: slid up so that the strip's
+    /// words, centred in it, stand between two of them at any height.
+    private var ruleShift: CGFloat {
+        26 - (height / 2 + 13).truncatingRemainder(dividingBy: 26)
+    }
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         Group {
@@ -795,14 +803,15 @@ struct ClassicTile: View {
                         Spacer(minLength: 4)
                         corner
                     }
-                    Spacer(minLength: 6)
+                    Spacer(minLength: 4)
                     Text(item.title)
                         .font(.display(cardTitle, weight: .bold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
-                .padding(14)
+                .padding(.horizontal, 14)
+                .padding(.vertical, smallCard ? 12 : 14)
             } else {
                 HStack(spacing: roomy ? 12 : 10) {
                     icon(size: style.icon)
@@ -818,8 +827,11 @@ struct ClassicTile: View {
                     // The words come before the badge: a narrow tile keeps
                     // "Exam" whole and shows only the lock.
                     .layoutPriority(1)
-                    Spacer(minLength: 2)
-                    rowEnd
+                    // Nothing at the end leaves its room to the title.
+                    if item.next || item.locked || item.badge != nil {
+                        Spacer(minLength: 2)
+                        rowEnd
+                    }
                 }
                 .padding(.horizontal, roomy ? 14 : 12)
                 .padding(.vertical, roomy ? 10 : 8)
@@ -835,6 +847,7 @@ struct ClassicTile: View {
         .background {
             if appStyle == .collage {
                 PaperSurface(kind: paper)
+                    .padding(.top, paper == .ruled ? -ruleShift : 0)
                     .overlay(alignment: .topTrailing) {
                         // A little halftone in a corner of the plainer papers.
                         if paper == .mustard || paper == .peach { Halftone().frame(width: 84, height: 60)

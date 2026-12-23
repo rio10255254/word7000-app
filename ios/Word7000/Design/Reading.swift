@@ -74,10 +74,12 @@ struct ExampleSentence: View {
 struct StatusRibbon: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var status: WordStatus
+    /// It hung there already, on the other side of the card.
+    var settled = false
     @State private var hangs = false
 
     var body: some View {
-        let down = hangs || reduceMotion
+        let down = hangs || settled || reduceMotion
         Image(systemName: Self.symbol(status))
             .font(.system(size: 13, weight: .heavy))
             .foregroundStyle(.white)

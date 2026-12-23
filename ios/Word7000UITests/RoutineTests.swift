@@ -50,7 +50,10 @@ final class RoutineTests: XCTestCase {
             if spelled == 0 {
                 snap(app, "routine-3-spell")
                 input.tap()
-                input.typeText("apple\n")
+                // Halfway through, the letters stand in the sentence's gap.
+                input.typeText("app")
+                snap(app, "routine-3b-writing")
+                input.typeText("le\n")
                 XCTAssertTrue(app.staticTexts["routine-message"].waitForExistence(timeout: 5))
                 snap(app, "routine-4-spell-another-word")
                 // The keyboard stays up after a try, the cursor after the text.

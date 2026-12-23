@@ -48,32 +48,21 @@ struct ClozeCard: View {
     /// A learner of Chinese: the English sentence on top with the gloss
     /// marked, the Chinese sentence below with the blank.
     var chinese = false
+    /// The learner is writing: a cursor stands in the gap.
+    var writing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The learner's hand, a little larger than the print around it.
+    @ScaledMetric(relativeTo: .title2) private var handSize: CGFloat = 26
     @Environment(\.appStyle) private var appStyle
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: appStyle == .collage ? 0 : Metrics.wordCardRadius, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
-                if secondLook || (attempt.solved && comeBack != nil) {
-                    HStack(spacing: 8) {
-                        if secondLook {
-                            Label(L.t("再考一次", "Once more"), systemImage: "arrow.counterclockwise")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Palette.review)
-                        }
-                        Spacer(minLength: 0)
-                        if attempt.solved, let comeBack {
-                            Text(comeBack)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(Palette.known)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 5)
-                                .background(Palette.known.opacity(0.16), in: Capsule())
-                                .popIn(delay: 0.15)
-                                .accessibilityIdentifier("cloze-comes-back")
-                        }
-                    }
+                if secondLook {
+                    Label(L.t("再考一次", "Once more"), systemImage: "arrow.counterclockwise")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.review)
                 }
                 (chinese ? englishPrompt : chineseSentence)
                     .font(.title2.weight(.medium))
@@ -112,13 +101,25 @@ struct ClozeCard: View {
         .overlay(shape.stroke(border, lineWidth: 2))
         .overlay(alignment: .topLeading) {
             if attempt.solved {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 38, weight: .bold))
-                    .foregroundStyle(Palette.known)
-                    .rotationEffect(.degrees(-12))
-                    .offset(x: -8, y: -14)
-                    .popIn(delay: 0)
-                    .accessibilityHidden(true)
+                // Ticked in the margin, as a teacher marks a page.
+                PenMark(right: true, size: 40)
+                    .offset(x: 2, y: -12)
+            }
+        }
+        // A tab on the card's edge: a line of its own made the card taller
+        // just as it was solved, and pushed the cat under the bar above.
+        .overlay(alignment: .topTrailing) {
+            if attempt.solved, let comeBack {
+                Text(comeBack)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Palette.known, in: RoundedRectangle(cornerRadius: appStyle == .collage ? 3 : 14, style: .continuous))
+                    .rotationEffect(.degrees(appStyle == .collage ? 2 : 0))
+                    .popIn(delay: 0.15)
+                    .offset(x: -14, y: -13)
+                    .accessibilityIdentifier("cloze-comes-back")
             }
         }
         .animation(reduceMotion ? nil : Motion.reveal, value: attempt.solved)
@@ -173,48 +174,64 @@ struct ClozeCard: View {
 
     static func glossShows(in word: WordEntry) -> Bool { glossRange(in: word) != nil }
 
-    private var englishSentence: Text {
+    @ViewBuilder private var englishSentence: some View {
+        if writing, !attempt.solved, !reduceMotion, !AppRuntime.uiTesting {
+            TimelineView(.periodic(from: .now, by: 0.55)) { context in
+                sentenceText(cursor: Int(context.date.timeIntervalSinceReferenceDate / 0.55).isMultiple(of: 2))
+            }
+        } else {
+            sentenceText(cursor: writing && !attempt.solved)
+        }
+    }
+
+    private func sentenceText(cursor: Bool) -> Text {
         var text = AttributedString()
         for piece in sentence.pieces {
             switch piece {
             case .text(let part): text += AttributedString(part)
-            case .blank: text += blank
+            case .blank: text += blank(cursor: cursor)
             }
         }
         return Text(text)
     }
 
-    private var blank: AttributedString {
+    /// The gap in the sentence, written in by hand: the letters so far, the
+    /// cursor, then the places still empty (or, once the answer is up, its
+    /// faint letters to trace over).
+    private func blank(cursor: Bool) -> AttributedString {
         let nbsp = "\u{00A0}"
         let typed = input.trimmed
-        let content: String
-        var tint = Palette.ink
-        var fill = Palette.accent.opacity(0.12)
+        let fill = attempt.solved ? Palette.known.opacity(0.2) : Palette.accent.opacity(0.12)
+
+        // Word joiners between every character: the gap never breaks across
+        // lines, so its highlight is never left behind on its own.
+        func run(_ text: String, _ tint: Color, hand: Bool = false, lined: Bool = false) -> AttributedString {
+            guard !text.isEmpty else { return AttributedString() }
+            var part = AttributedString(text.map { "\($0)\u{2060}" }.joined())
+            part.foregroundColor = tint
+            part.backgroundColor = fill
+            if hand { part.font = .hand(handSize) }
+            if lined { part.underlineStyle = Text.LineStyle.single }
+            return part
+        }
+        let bar = writing && !attempt.solved ? run("|", cursor ? Palette.accent : .clear) : AttributedString()
+        let edge = run(nbsp, .clear)
+
         if attempt.solved {
-            content = sentence.answer
-            tint = Palette.known
-            fill = Palette.known.opacity(0.2)
-        } else if attempt.answerShown {
-            // The answer to copy, faint until it is typed.
-            content = typed.isEmpty ? sentence.answer : typed
-            tint = typed.isEmpty ? Palette.tertiaryLabel : Palette.ink
-        } else if !typed.isEmpty {
-            content = typed
-        } else {
-            content = Spelling.pattern(sentence.answer, revealed: attempt.lettersShown).replacingOccurrences(of: " ", with: nbsp)
-            tint = Palette.secondaryLabel
+            return edge + run(sentence.answer, Palette.known, hand: true, lined: true) + edge
         }
-        // Word joiners between every character: the blank never breaks
-        // across lines, so its highlight is never left behind on its own.
-        let glued = (nbsp + content + nbsp).map(String.init).joined(separator: "\u{2060}")
-        var blank = AttributedString(glued)
-        blank.foregroundColor = tint
-        blank.backgroundColor = fill
-        // The letter slots are underscores already; typed letters get the line.
-        if attempt.solved || !typed.isEmpty || attempt.answerShown {
-            blank.underlineStyle = Text.LineStyle.single
+        if attempt.answerShown {
+            let rest = String(sentence.answer.dropFirst(typed.count))
+            return edge + run(typed, Palette.ink, hand: true, lined: true) + bar
+                + run(rest, Palette.tertiaryLabel, hand: true, lined: true) + edge
         }
-        return blank
+        if typed.isEmpty {
+            let slots = Spelling.pattern(sentence.answer, revealed: attempt.lettersShown).replacingOccurrences(of: " ", with: nbsp)
+            return edge + bar + run(slots, Palette.secondaryLabel) + edge
+        }
+        let left = max(0, sentence.answer.count - typed.count)
+        let slots = String(repeating: "\(nbsp)_", count: left)
+        return edge + run(typed, Palette.ink, hand: true, lined: true) + bar + run(slots, Palette.tertiaryLabel) + edge
     }
 
     private var border: Color {

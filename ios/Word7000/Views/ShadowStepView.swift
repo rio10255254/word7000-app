@@ -511,6 +511,8 @@ struct ShadowStepView: View {
                         .monospacedDigit()
                         .foregroundStyle(check.allRecognized ? Palette.known : Palette.review)
                         .fixedSize()
+                        // Full marks, underlined twice.
+                        .overlay(alignment: .bottom) { if check.perfect { FullMarksLine().offset(y: 6) } }
                         .popIn(delay: 0.1)
                         .accessibilityLabel(check.perfect ? "\(resultLine(check)) \(score)" : score)
                 }

@@ -83,6 +83,28 @@ final class ExperienceTests: XCTestCase {
         XCTAssertFalse(corner.exists, "tapped once: the corner stays down")
     }
 
+    /// The card turns over about its middle, a card not known yet is said to
+    /// come again, and today's paw is on the week's stamp card.
+    func testCardTurnsOverAndTodayGetsItsPaw() {
+        let app = launch(["-uiTestingSlowTurn"])
+        app.buttons["today-start"].tap()
+        waitForReadyCard(app)
+        app.buttons["study-show-answer"].tap()
+        for n in 1...6 { snapshot(app, "card-turn-\(n)") }
+        XCTAssertTrue(app.buttons["study-grade-review"].waitForExistence(timeout: 5))
+        sleep(6)
+        snapshot(app, "card-turned")
+        app.buttons["study-grade-review"].tap()
+        waitForReadyCard(app)
+        XCTAssertTrue(app.staticTexts["study-position"].label.hasPrefix("2 /"))
+        app.buttons["study-close"].tap()
+        let streak = app.buttons["today-streak"]
+        XCTAssertTrue(streak.waitForExistence(timeout: 10))
+        streak.tap()
+        sleep(2)
+        snapshot(app, "week-paws")
+    }
+
     /// The same corner on the other card: rounded leather, in the dark.
     func testCardCornerLiftsInTheDarkLeatherStyle() {
         let app = XCUIApplication()
@@ -216,6 +238,31 @@ final class ExperienceTests: XCTestCase {
         confirm.tap()
         XCTAssertTrue(app.staticTexts["exam-summary"].waitForExistence(timeout: 5))
         snapshot(app, "exam-results-small-screen")
+    }
+
+    /// The spelling round of the Practice tab: the letters stand in the
+    /// sentence's gap, and the keyboard stays up from one word to the next.
+    func testSpellingRoundIsWrittenInTheSentence() {
+        let app = launch()
+        app.openPractice("practice-spell")
+        let input = app.textFields["cloze-input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 10), app.debugDescription)
+        let sentence = app.staticTexts["cloze-sentence"]
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        for round in 0..<2 {
+            let answer = sentence.value as? String ?? ""
+            XCTAssertFalse(answer.isEmpty)
+            input.typeText(String(answer.prefix(2)))
+            if round == 0 { snapshot(app, "cloze-writing") }
+            input.typeText(String(answer.dropFirst(2)) + "\n")
+            let next = app.buttons["cloze-next"]
+            XCTAssertTrue(next.waitForExistence(timeout: 5), "round \(round)")
+            sleep(1)
+            if round == 0 { snapshot(app, "cloze-solved") }
+            XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard went away after round \(round)")
+            next.tap()
+            XCTAssertTrue(app.buttons["cloze-check"].waitForExistence(timeout: 5))
+        }
     }
 
     /// Writing practice for learners of Chinese, the word card's second step

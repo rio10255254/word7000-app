@@ -688,12 +688,8 @@ struct WelcomeView: View {
                                 // Once picked: a tick on the right one, a cross on a wrong pick.
                                 .overlay(alignment: .topTrailing) {
                                     if picked != nil, index == question.answerIndex || index == picked {
-                                        Image(systemName: index == question.answerIndex ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                            .font(.title3)
-                                            .foregroundStyle(index == question.answerIndex ? Palette.known : Palette.miss)
-                                            .background(Circle().fill(Palette.background))
-                                            .offset(x: 6, y: -6)
-                                            .transition(.scale(scale: 0.3).combined(with: .opacity))
+                                        PenMark(right: index == question.answerIndex, size: 24)
+                                            .padding(10)
                                     }
                                 }
                                 .scaleEffect(picked == index && !reduceMotion ? 1.04 : 1)
@@ -820,8 +816,10 @@ struct WelcomeView: View {
                     .padding(.vertical, 5)
                     .background(Palette.accent.opacity(0.12), in: Capsule())
                     .accessibilityIdentifier("welcome-spell-position")
-                ClozeCard(word: word, sentence: sentence, attempt: attempt, input: spellInput, comeBack: nil)
+                ClozeCard(word: word, sentence: sentence, attempt: attempt, input: spellInput, comeBack: nil, writing: spellFocused)
+                    .onTapGesture { spellFocused = true }
                     .id(word.id)
+                WritingEnd()
             } else {
                 ProgressView().frame(minHeight: 200)
             }
@@ -839,29 +837,15 @@ struct WelcomeView: View {
         .sensoryFeedback(.error, trigger: spellMisses) { _, _ in model.settings.hapticsEnabled ?? true }
     }
 
-    /// The answer box and its keys, pinned right above the keyboard (as in
-    /// the spelling round), so the keyboard never hides them.
+    /// The keys, pinned right above the keyboard (as in the spelling round),
+    /// so the keyboard never hides them; the answer is written on the card.
     @ViewBuilder private var spellBar: some View {
         if step == .spell, let attempt = spellAttempt {
             VStack(spacing: 10) {
-                TextField(text("輸入英文單字", "Type the English word"), text: Binding(
+                WritingField(label: text("輸入英文單字", "Type the English word"), text: Binding(
                     get: { spellInput },
                     set: { if !attempt.solved && !attempt.answerShown { spellInput = $0 } }
-                ))
-                .font(.title2.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .keyboardType(.asciiCapable)
-                .submitLabel(.done)
-                .focused($spellFocused)
-                .onSubmit { checkSpelling() }
-                .padding(.vertical, 12)
-                .padding(.horizontal, 16)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(spellFocused ? Palette.accent.opacity(0.45) : .clear, lineWidth: 2))
-                .accessibilityIdentifier("welcome-spell-input")
+                ), focus: $spellFocused, identifier: "welcome-spell-input") { checkSpelling() }
                 ButtonRow {
                     Button { giveUpSpelling() } label: {
                         Text(text("不會", "Don't know")).font(.headline).frame(maxWidth: .infinity)

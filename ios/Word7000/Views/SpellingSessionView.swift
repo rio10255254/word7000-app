@@ -115,67 +115,13 @@ struct SpellingSessionView: View {
                                          : CatQuips.wrong(index, word: word.word, misses: model.progress(for: word.id).reviewCount, source: catLines)
                                  })
 
-                VStack(spacing: 8) {
-                    if !word.partOfSpeech.isEmpty {
-                        Text(word.partOfSpeech)
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(Palette.accent)
-                    }
-                    Text(chinese ? word.word : ChineseDisplay.conciseMeaning(word.meaningZh))
-                        .font(.display(.largeTitle, weight: .bold))
-                        .multilineTextAlignment(.center)
-                        .accessibilityIdentifier("spelling-meaning")
-                    if chinese, result == nil {
-                        // One blank per syllable; each hint fills in the next.
-                        let syllables = target(word).syllables
-                        Text(ChineseSpelling.pattern(syllables, revealed: hints))
-                            .font(.system(.title2, design: .rounded).weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .contentTransition(.numericText())
-                            .accessibilityLabel("\(syllables.count) syllables")
-                            .accessibilityIdentifier("spelling-pattern")
-                    } else if result == nil {
-                        // Each hint flips the next letter into place.
-                        Text(Spelling.pattern(word.word, revealed: hints))
-                            .font(.system(.title2, design: .monospaced).weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .contentTransition(.numericText())
-                            .accessibilityLabel(L.t("\(word.word.count) 個字母", "\(word.word.count) letters"))
-                            .accessibilityIdentifier("spelling-pattern")
-                    }
+                VStack(spacing: 18) {
+                    asked(word)
+                    writingLine
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .entrance(0, distance: 10)
-                .id(index)
-                .overlay(alignment: .topTrailing) { SpeakButton(text: word.word, language: "en-US") }
-
-                TextField(L.t("輸入英文單字", "Characters or pinyin"), text: Binding(
-                    get: { input },
-                    set: { if result == nil { input = $0 } }
-                ))
-                .font(.title2.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                // Learners of Chinese may switch to a Chinese keyboard.
-                .keyboardType(chinese ? .default : .asciiCapable)
-                .submitLabel(result == nil ? .done : .next)
-                .focused($focused)
-                .onSubmit { result == nil ? check() : next() }
-                .padding(.vertical, 14)
-                .padding(.horizontal, 16)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(result.map(color) ?? (focused ? Palette.accent.opacity(0.45) : .clear), lineWidth: 2)
-                )
-                .shadow(color: (result.map(color) ?? .clear).opacity(0.35), radius: 10)
-                .animation(reduceMotion ? nil : Motion.reveal, value: focused)
-                // A miss shakes the field; getting it right makes it swell.
-                .shake(trigger: misses, enabled: !reduceMotion)
-                .pulse(trigger: correctCount, scale: 1.03, enabled: !reduceMotion)
-                .accessibilityIdentifier("spelling-input")
+                .padding(20)
+                .modifier(QuestionCardSurface())
+                .padding(.top, 8)
 
                 if let result {
                     feedback(result, word: word)
@@ -186,6 +132,78 @@ struct SpellingSessionView: View {
         }
         .scrollDismissesKeyboard(.never)
         .safeAreaInset(edge: .bottom) { actions(word) }
+    }
+
+    /// The word to write, with a place for each syllable or letter.
+    private func asked(_ word: WordEntry) -> some View {
+        VStack(spacing: 8) {
+            if !word.partOfSpeech.isEmpty {
+                Text(word.partOfSpeech)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Palette.accent)
+            }
+            Text(chinese ? word.word : ChineseDisplay.conciseMeaning(word.meaningZh))
+                .font(.display(.largeTitle, weight: .bold))
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("spelling-meaning")
+            if chinese, result == nil {
+                // One blank per syllable; each hint fills in the next.
+                let syllables = target(word).syllables
+                Text(ChineseSpelling.pattern(syllables, revealed: hints))
+                    .font(.system(.title2, design: .rounded).weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
+                    .accessibilityLabel("\(syllables.count) syllables")
+                    .accessibilityIdentifier("spelling-pattern")
+            } else if result == nil {
+                // Each hint flips the next letter into place.
+                Text(Spelling.pattern(word.word, revealed: hints))
+                    .font(.system(.title2, design: .monospaced).weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
+                    .accessibilityLabel(L.t("\(word.word.count) 個字母", "\(word.word.count) letters"))
+                    .accessibilityIdentifier("spelling-pattern")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .entrance(0, distance: 10)
+        .id(index)
+        .overlay(alignment: .topTrailing) { SpeakButton(text: word.word, language: "en-US") }
+    }
+
+    /// Written straight onto the page, on a line drawn by hand.
+    private var writingLine: some View {
+        TextField(L.t("輸入英文單字", "Characters or pinyin"), text: Binding(
+            get: { input },
+            set: { if result == nil { input = $0 } }
+        ))
+        .font(chinese ? Font.title.weight(.semibold) : Font.hand(32, relativeTo: .title))
+        .foregroundStyle(result.map(color) ?? Palette.ink)
+        .multilineTextAlignment(.center)
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
+        // Learners of Chinese may switch to a Chinese keyboard.
+        .keyboardType(chinese ? .default : .asciiCapable)
+        .submitLabel(result == nil ? .done : .next)
+        .focused($focused)
+        .onSubmit { result == nil ? check() : next() }
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) {
+            InkLine(seed: index, wobble: 1.2)
+                .stroke((result.map(color) ?? Palette.accent).opacity(focused || result != nil ? 0.8 : 0.4),
+                        style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .frame(height: 6)
+        }
+        // Marked beside what was written.
+        .overlay(alignment: .trailing) {
+            if let result, result != .almost { PenMark(right: result == .correct, size: 34).id(index) }
+        }
+        .padding(.horizontal, 12)
+        .animation(reduceMotion ? nil : Motion.reveal, value: focused)
+        // A miss shakes the field; getting it right makes it swell.
+        .shake(trigger: misses, enabled: !reduceMotion)
+        .pulse(trigger: correctCount, scale: 1.03, enabled: !reduceMotion)
+        .accessibilityIdentifier("spelling-input")
     }
 
     private func feedback(_ result: Spelling.Result, word: WordEntry) -> some View {
@@ -217,9 +235,6 @@ struct SpellingSessionView: View {
                     Text(WordFace.pronunciation(word)).foregroundStyle(.secondary)
                 }
                 if result != .correct {
-                    Text(L.t("你的答案：\(input.trimmed)", "You typed: \(input.trimmed)"))
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 4)
                     if !chinese, let note = WordNotes.note(for: word.word) {
                         Text(L.t(note.explanationZh, note.explanationEn))
                     }

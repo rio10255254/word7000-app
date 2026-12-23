@@ -649,6 +649,8 @@ enum AppRuntime {
     static let demos = !uiTesting || ProcessInfo.processInfo.arguments.contains("-uiTestingDemos")
     /// How long a demonstration stays open: long enough for a slow simulator to be photographed.
     static func demoHold(_ milliseconds: Int) -> Duration { uiTesting ? .seconds(8) : .milliseconds(milliseconds) }
+    /// A card turns slowly enough to be photographed on the way.
+    static let slowTurn = ProcessInfo.processInfo.arguments.contains("-uiTestingSlowTurn")
     /// Screenshot tests of the cat's chat, memory and study tip, which need
     /// the online AI: sample content stands in for it.
     static let catShowcase = ProcessInfo.processInfo.arguments.contains("-uiTestingCatShowcase")

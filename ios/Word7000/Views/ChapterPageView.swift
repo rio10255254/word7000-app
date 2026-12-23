@@ -101,8 +101,8 @@ struct ChapterPageView: View {
                         .foregroundStyle(cream)
                 }
                 HStack(spacing: 6) {
-                    chip(L.t("今天 \(progress.studiedToday)/\(progress.dailyTarget)", "Today \(progress.studiedToday)/\(progress.dailyTarget)"),
-                         icon: model.goalDone ? "checkmark.seal.fill" : "target")
+                    chip("\(progress.studiedToday)/\(progress.dailyTarget)", icon: model.goalDone ? "checkmark.seal.fill" : "target")
+                        .accessibilityLabel(L.t("今天 \(progress.studiedToday)/\(progress.dailyTarget)", "Today \(progress.studiedToday)/\(progress.dailyTarget)"))
                     chip(L.t("\(progress.streak) 天", "\(progress.streak)d"), icon: "flame.fill")
                 }
             }

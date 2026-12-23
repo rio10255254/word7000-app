@@ -667,6 +667,8 @@ private struct ProfileCard: View {
                     Label(L.t("Apple 登入", "Sign in"), systemImage: "apple.logo")
                         .font(.headline)
                         .lineLimit(1).minimumScaleFactor(0.5)
+                        // Whole words at the largest text sizes.
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .frame(maxWidth: .infinity)
                 }
                 .secondaryAction()
@@ -699,6 +701,8 @@ private struct ProfileCard: View {
             Label(paying ? L.t("管理訂閱", "Subscription") : P.upgradePlus, systemImage: "sparkles")
                 .font(.headline)
                 .lineLimit(1).minimumScaleFactor(0.5)
+                        // Whole words at the largest text sizes.
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .frame(maxWidth: .infinity)
         }
         if paying {
@@ -744,6 +748,7 @@ private struct LevelProgress: View {
             }
             SessionBar(fraction: Double(into) / Double(Self.wordsPerLevel), tint: Palette.accent)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("me-level")
     }

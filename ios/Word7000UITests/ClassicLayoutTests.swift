@@ -107,6 +107,43 @@ final class ClassicLayoutTests: XCTestCase {
         XCTAssertFalse(app.switches["settings-writing"].exists, "the writing switch is only for the classic layout")
     }
 
+    /// The classic layout's other pages in the dark, where the papers have to
+    /// stay apart from the page and from each other.
+    func testClassicPagesInTheDark() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestingReset", "-uiTestingDark", "-uiTestingSampleProgress", "-uiTestingClassic", "-uiTestingFakePlans"]
+        app.launch()
+        XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
+        tab(app, ["語言學習", "Language learning"]).tap()
+        let chapter = readingChapter(app)
+        XCTAssertTrue(chapter.waitForExistence(timeout: 5), app.debugDescription)
+        sleep(1)
+        snapshot(app, "classic-dark-path")
+        chapter.tap()
+        XCTAssertTrue(app.buttons["chapter-step-cards"].waitForExistence(timeout: 5), app.debugDescription)
+        sleep(1)
+        snapshot(app, "classic-dark-chapter")
+
+        tab(app, ["單字", "Words"]).tap()
+        XCTAssertTrue(app.buttons["words-add"].waitForExistence(timeout: 5))
+        sleep(1)
+        snapshot(app, "classic-dark-words")
+
+        tab(app, ["我", "Me"]).tap()
+        XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5))
+        sleep(1)
+        snapshot(app, "classic-dark-me")
+        let settings = app.buttons["me-settings"]
+        settings.scrollIntoView(in: app, swipes: 5)
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        sleep(1)
+        snapshot(app, "classic-dark-me-end")
+        settings.tap()
+        XCTAssertTrue(settings.waitForNonExistence(timeout: 5))
+        sleep(1)
+        snapshot(app, "classic-dark-settings")
+    }
+
     /// After the first launch a new learner picks classic (chosen already)
     /// or easy mode; easy mode brings today's path and the Practice tab.
     func testANewLearnerChoosesClassicOrEasyMode() {

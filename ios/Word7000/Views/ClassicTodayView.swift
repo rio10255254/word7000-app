@@ -787,12 +787,6 @@ struct ClassicTile: View {
     }
     private var roomy: Bool { style.icon > 40 }
 
-    /// Ruled paper has a line every 26 points: slid up so that the strip's
-    /// words, centred in it, stand between two of them at any height.
-    private var ruleShift: CGFloat {
-        26 - (height / 2 + 13).truncatingRemainder(dividingBy: 26)
-    }
-
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         Group {
@@ -846,8 +840,7 @@ struct ClassicTile: View {
         }
         .background {
             if appStyle == .collage {
-                PaperSurface(kind: paper)
-                    .padding(.top, paper == .ruled ? -ruleShift : 0)
+                PaperSurface(kind: paper, ruledAroundMiddle: true)
                     .overlay(alignment: .topTrailing) {
                         // A little halftone in a corner of the plainer papers.
                         if paper == .mustard || paper == .peach { Halftone().frame(width: 84, height: 60)

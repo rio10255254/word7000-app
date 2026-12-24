@@ -15,7 +15,7 @@ struct QuestionCardSurface: ViewModifier {
             .padding(.leading, appStyle == .collage ? 16 : 0)
             .background {
                 if appStyle == .collage {
-                    PaperSurface(kind: .ruled)
+                    PaperSurface(kind: .ruled, quiet: true)
                         .overlay { wash }
                         .overlay { Rectangle().strokeBorder(Collage.ink.opacity(0.12), lineWidth: 1) }
                 } else {

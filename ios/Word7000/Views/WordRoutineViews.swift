@@ -854,17 +854,18 @@ struct RoutineSummaryView: View {
     }
 
     private func tile(_ title: String, _ value: Int, _ tint: Color) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             CountUpText(value: value, delay: 0.35)
-                .font(.displaySize(40, weight: .bold))
+                .font(.displaySize(54, weight: .bold))
                 .foregroundStyle(tint)
             Text(title)
-                .font(.headline)
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(.vertical, 8)
     }
 }
 

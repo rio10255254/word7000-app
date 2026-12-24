@@ -45,9 +45,9 @@ struct WordsView: View {
             Section {
                 if filter.isActive {
                     HStack(alignment: .top) {
-                        Text(filterSummary).font(.caption).foregroundStyle(.secondary)
+                        Text(filterSummary).font(.subheadline).foregroundStyle(.secondary)
                         Spacer()
-                        Button(L.t("清除", "Clear")) { clearFilters() }.font(.caption.weight(.semibold))
+                        Button(L.t("清除", "Clear")) { clearFilters() }.font(.subheadline.weight(.semibold))
                     }
                 }
                 if results.isEmpty {
@@ -282,8 +282,8 @@ struct BankShelf: View {
     @State private var actionsSet: CustomVocabSet?
     @State private var bankActionsOpen = false
     @State private var paywall: PaywallReason?
-    @ScaledMetric(relativeTo: .body) private var shelfWidth = 140.0
-    @ScaledMetric(relativeTo: .body) private var shelfHeight = 124.0
+    @ScaledMetric(relativeTo: .body) private var shelfWidth = 158.0
+    @ScaledMetric(relativeTo: .body) private var shelfHeight = 132.0
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -334,7 +334,9 @@ struct BankShelf: View {
                         }
                         Spacer(minLength: 0)
                         Text(L.scanSheet)
-                            .font(.display(.subheadline, weight: .semibold))
+                            .font(.display(.title3, weight: .bold))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
                             .foregroundStyle(Palette.accent)
                     }
                     .padding(14)
@@ -431,11 +433,12 @@ struct BankShelf: View {
                 }
                 Spacer(minLength: 0)
                 Text(name)
-                    .font(.display(.headline, weight: .bold))
+                    .font(.display(.title3, weight: .bold))
                     .lineLimit(2)
+                    .minimumScaleFactor(0.8)
                     .foregroundStyle(filled ? .white : collage ? Collage.ink : .primary)
                 HStack {
-                    Text(L.bankWordCount(count)).font(.subheadline)
+                    Text(L.bankWordCount(count)).font(.body)
                         .foregroundStyle(filled ? .white.opacity(0.9) : .secondary)
                     Spacer(minLength: 4)
                     if filled { Image(systemName: "checkmark.circle.fill").foregroundStyle(.white).popIn(delay: 0.05) }
@@ -511,9 +514,9 @@ struct WordRow: View {
                 .accessibilityLabel(L.statusLabel(progress.status))
             VStack(alignment: .leading, spacing: 2) {
                 let face = model.face(word)
-                SearchHighlightedText(text: face.prompt, query: query).font(.display(.title3, weight: .bold))
+                SearchHighlightedText(text: face.prompt, query: query).font(.display(.title2, weight: .bold))
                 SearchHighlightedText(text: face.answer, query: query)
-                    .font(.body)
+                    .font(.title3)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -630,6 +633,8 @@ struct WordDetailView: View {
             .listRowBackground(StyledRowBackground(paper: .graph))
         }
         .warmList()
+        // The meaning, the sentence and the progress belong to one word: near each other.
+        .listSectionSpacing(14)
         .navigationTitle(face.prompt)
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.impact(weight: .light), trigger: progress.favorite) { _, _ in model.settings.hapticsEnabled ?? true }
@@ -726,11 +731,11 @@ struct WordProgressCard: View {
                 // The companion's take on this word: curious, rooting for it, or pleased.
                 Mascot(mood: progress.status == .new ? .thinking : progress.status == .review ? .encourage : .happy, size: 40)
                 Text(StatusRibbon.name(progress.status))
-                    .font(.title3.weight(.bold))
+                    .font(.title2.weight(.bold))
                     .foregroundStyle(StatusRibbon.tint(progress.status))
                 Spacer()
                 if !level.isEmpty {
-                    Text(level).foregroundStyle(.secondary)
+                    Text(level).font(.title3).foregroundStyle(.secondary)
                 }
             }
             HStack(spacing: 4) {
@@ -748,6 +753,7 @@ struct WordProgressCard: View {
             .onChange(of: filled) { _, value in lit = value }
             if let caption {
                 Text(caption)
+                    .font(.title3)
                     .foregroundStyle(.secondary)
             }
         }

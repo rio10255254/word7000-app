@@ -155,13 +155,11 @@ struct PracticeView: View {
         .padding(.bottom, Self.tabBarRoom)
     }
 
-    /// The words tiles and the speaking tiles under their headers, every row
+    /// The words tiles and the speaking tiles after them, every row
     /// `rowHeight` tall (nil: as tall as it needs).
     private func tiles(_ words: [Item], rowHeight: CGFloat?) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            header(L.t("單字", "Words")).padding(.top, 8)
             grid(Array(words.dropFirst()), rowHeight: rowHeight)
-            header(L.t("口說", "Speaking")).padding(.top, 8)
             grid(speakingItems, rowHeight: rowHeight)
         }
     }
@@ -171,12 +169,11 @@ struct PracticeView: View {
         return (words.count - 1 + columns - 1) / columns + (speakingItems.count + columns - 1) / columns
     }
 
-    /// The height left under the card, less the two headers, the gaps and
+    /// The height left under the card, less the gaps and
     /// the tab bar, shared by the rows; never taller than a comfortable tile.
     private func rowHeight(available: CGFloat, rows: Int) -> CGFloat {
-        let headers: CGFloat = 2 * 32
-        let gaps = CGFloat(rows + 1) * 10
-        let spare = available - Self.tabBarRoom - headers - gaps
+        let gaps = CGFloat(rows - 1) * 10
+        let spare = available - Self.tabBarRoom - gaps
         return min(Self.tallestTile, floor(spare / CGFloat(max(1, rows))))
     }
 
@@ -199,24 +196,21 @@ struct PracticeView: View {
                     .background(Circle().fill(TodayView.cream.opacity(0.16)))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.title)
-                        .font(.display(.title2, weight: .heavy))
+                        .font(.display(.title, weight: .heavy))
                         .foregroundStyle(TodayView.cream)
                     if let count = item.count {
                         Text(count)
-                            .font(.body.weight(.semibold))
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(TodayView.cream.opacity(0.85))
                             .lineLimit(1)
                     }
                 }
-                Spacer(minLength: 4)
-                Image(systemName: "arrow.right.circle.fill")
-                    .font(.system(size: 30))
-                    .foregroundStyle(TodayView.cream)
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { HeroBackground(tone: .words) }
+            .background { HeroBackground(tone: .words, loops: false) }
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressStyle())
@@ -238,13 +232,6 @@ struct PracticeView: View {
                 .frame(height: rowHeight)
             }
         }
-    }
-
-    private func header(_ text: String) -> some View {
-        Text(text)
-            .font(.display(.headline, weight: .heavy))
-            .foregroundStyle(Palette.secondaryLabel)
-            .padding(.leading, 4)
     }
 
     /// Every row on the same plain paper, laid down a little by hand: one
@@ -296,7 +283,7 @@ extension PracticeView {
     /// Icon on top, the name at the foot.
     private func tallTile(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            icon(item, size: 46)
+            icon(item, size: 52)
             Spacer(minLength: 10)
             Text(item.title)
                 .font(.display(.title2, weight: .bold))

@@ -59,10 +59,8 @@ struct ChapterPageView: View {
         return VStack(alignment: .leading, spacing: m.spacing) {
             cover(m, current: current)
                 .entrance(0, distance: 10)
-            // The gold stamps down the route say how many are done.
-            Text(L.t("今天的路線", "Today's route"))
-                .font(.display(m.compact ? .headline : .title3, weight: .bold))
-                .padding(.horizontal, 4)
+            // Numbers joined by a dashed line, gold stamps on those done: the
+            // route needs no heading.
             route(nodes, current: current, m, fill: fill)
         }
         .padding(.horizontal, Metrics.gutter)
@@ -81,7 +79,7 @@ struct ChapterPageView: View {
             VStack(alignment: .leading, spacing: m.compact ? 6 : 8) {
                 if let known {
                     Text(L.t("已會 \(known.mastered) / \(known.total) 個字", "\(known.mastered) of \(known.total) known"))
-                        .font(.display(m.compact ? .headline : .title3, weight: .bold))
+                        .font(.display(m.compact ? .title3 : .title2, weight: .bold))
                         .foregroundStyle(cream)
                         .monospacedDigit()
                         .lineLimit(1)
@@ -97,20 +95,21 @@ struct ChapterPageView: View {
                     .accessibilityHidden(true)
                 } else {
                     Text(L.t("今天的單字", "Today's words"))
-                        .font(.display(.title3, weight: .bold))
+                        .font(.display(.title2, weight: .bold))
                         .foregroundStyle(cream)
                 }
-                HStack(spacing: 6) {
+                HStack(spacing: m.compact ? 12 : 16) {
                     chip("\(progress.studiedToday)/\(progress.dailyTarget)", icon: model.goalDone ? "checkmark.seal.fill" : "target")
                         .accessibilityLabel(L.t("今天 \(progress.studiedToday)/\(progress.dailyTarget)", "Today \(progress.studiedToday)/\(progress.dailyTarget)"))
                     chip(L.t("\(progress.streak) 天", "\(progress.streak)d"), icon: "flame.fill")
                 }
+                .font(.display(m.compact ? .body : .title3, weight: .semibold))
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: m.large ? 0 : 36)
         }
         .padding(m.heroPadding)
-        .background { HeroBackground(tone: .done) }
+        .background { HeroBackground(tone: .done, loops: false) }
         // A bookmark hangs from the top edge, the cat sitting on it.
         .overlay(alignment: .topTrailing) {
             if !m.large {
@@ -165,16 +164,17 @@ struct ChapterPageView: View {
         .rotationEffect(.degrees(-3))
     }
 
+    /// Today's count and the streak: a sign and a number, without a frame
+    /// that read as a button.
     private func chip(_ text: String, icon: String) -> some View {
-        Label(text, systemImage: icon)
-            .font(.display(.subheadline, weight: .semibold))
-            .foregroundStyle(TodayView.cream)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(TodayView.cream.opacity(0.16), in: Capsule())
-            .overlay(Capsule().strokeBorder(TodayView.cream.opacity(0.28), lineWidth: 1))
+        HStack(spacing: 5) {
+            Image(systemName: icon)
+            Text(text).monospacedDigit()
+        }
+        .foregroundStyle(TodayView.cream)
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: The route
@@ -203,7 +203,7 @@ struct ChapterPageView: View {
                     .accessibilityValue(done ? L.t("完成", "Done") : next ? L.t("下一步", "Next") : detail(node) ?? "")
                     .accessibilityIdentifier("chapter-step-\(node.rawValue)")
                 }
-                .frame(minHeight: m.compact ? 62 : 74, maxHeight: fill ? (m.compact ? 84 : m.tall ? 112 : 104) : nil)
+                .frame(minHeight: m.compact ? 62 : 74, maxHeight: fill ? (m.compact ? 92 : m.tall ? 124 : 116) : nil)
                 .layoutPriority(1)
                 .entrance(1 + index, distance: 12)
                 if index < nodes.count - 1 {
@@ -396,9 +396,9 @@ private struct ChapterStepCard: View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: compact ? 16 : 19, weight: .semibold))
+                .font(.system(size: compact ? 18 : 23, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: compact ? 38 : 44, height: compact ? 38 : 44)
+                .frame(width: compact ? 42 : 54, height: compact ? 42 : 54)
                 .background(tint, in: Circle())
             // The next step's key sits on the title's line, so the title and
             // the detail under it keep the card's whole width ("Flip cards",
@@ -406,7 +406,7 @@ private struct ChapterStepCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(title)
-                        .font(.display(compact ? .headline : .title3, weight: .bold))
+                        .font(.display(compact ? .title3 : .title2, weight: .bold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
@@ -425,12 +425,6 @@ private struct ChapterStepCard: View {
                 }
             }
             .layoutPriority(1)
-            if !next {
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(.tertiary)
-            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, compact ? 8 : 10)

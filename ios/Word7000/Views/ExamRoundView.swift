@@ -57,7 +57,7 @@ struct ExamRoundView: View {
                 ToolbarItem(placement: .principal) {
                     if started, !finished, ids.count >= ExamRound.minimumWords {
                         Text("\(min(index + 1, ids.count)) / \(ids.count)")
-                            .font(.display(.subheadline, weight: .semibold))
+                            .font(.display(.headline, weight: .semibold))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(index)))
                             .animation(reduceMotion ? nil : Motion.swap, value: index)

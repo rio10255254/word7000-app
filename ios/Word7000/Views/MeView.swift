@@ -140,7 +140,7 @@ struct LevelEstimateSection: View {
                 CatSays(mood: .thinking, size: 28) {
                     Text(L.t("再多學幾個字，我就看得出你的程度。",
                              "Learn a few more words and I'll tell you your level."))
-                        .font(.body)
+                        .font(.title3)
                 }
                 .padding(.vertical, 4)
             } else {
@@ -148,7 +148,7 @@ struct LevelEstimateSection: View {
                 VStack(alignment: .leading, spacing: 12) {
                     CatSays(mood: .smug, size: 28) {
                         Text(line(ability: estimate.ability, favoured: favoured))
-                            .font(.body)
+                            .font(.title3)
                     }
                     LevelTrack(ability: estimate.ability, favoured: favoured, top: Self.topLevel)
                 }
@@ -186,7 +186,7 @@ private struct LevelTrack: View {
                 ForEach(1...top, id: \.self) { level in
                     Capsule()
                         .fill(color(for: level))
-                        .frame(height: 8)
+                        .frame(height: 10)
                 }
             }
         }
@@ -512,7 +512,7 @@ private struct ProfileCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                MascotBuddy(mood: model.progress.studiedToday > 0 ? .happy : .smug, size: 56, lines: buddyLines,
+                MascotBuddy(mood: model.progress.studiedToday > 0 ? .happy : .smug, size: 64, lines: buddyLines,
                             greeting: insightHeadline, tip: buddyTip, fidgets: true, speech: $spoken,
                             onTap: { chatOpen = true })
                     .accessibilityIdentifier("me-mascot")
@@ -565,7 +565,7 @@ private struct ProfileCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text(name)
-                    .font(.display(.title2, weight: .bold))
+                    .font(.display(.title, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 membershipBadge
@@ -733,7 +733,7 @@ private struct LevelProgress: View {
                     .padding(.vertical, 3)
                     .background(LinearGradient(colors: [Palette.accent, Palette.review], startPoint: .leading, endPoint: .trailing), in: Capsule())
                 Text(Self.title(for: level))
-                    .font(.display(.title3, weight: .bold))
+                    .font(.display(.title2, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 4)

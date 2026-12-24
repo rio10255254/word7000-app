@@ -160,7 +160,7 @@ struct StudySessionView: View {
                             // Today's words count their cards on the step strip instead.
                             if model.activeRoutine == nil {
                                 Text(L.cardCount(done: session.done, total: session.total))
-                                    .font(.display(.subheadline, weight: .semibold))
+                                    .font(.display(.headline, weight: .semibold))
                                     .monospacedDigit()
                                     .contentTransition(.numericText(value: Double(session.done)))
                                     .animation(reduceMotion ? nil : Motion.swap, value: session.done)
@@ -347,7 +347,7 @@ struct StudySessionView: View {
             Group {
                 if appStyle == .collage {
                     // Collage: a ruled index card with a red margin, taped on.
-                    PaperSurface(kind: .ruled)
+                    PaperSurface(kind: .ruled, quiet: true)
                         .overlay { Rectangle().strokeBorder(Collage.ink.opacity(0.12), lineWidth: 1) }
                 } else {
                     PremiumSurface(radius: Metrics.wordCardRadius)
@@ -655,7 +655,7 @@ struct WordAnswer: View {
             if CloudAssistant.shared.offered {
                 Button { aiOpen = true } label: {
                     Label(L.t("AI 解說與提問", "AI explanation and questions"), systemImage: "sparkles")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline)
                 }
                 .padding(.top, 4)
                 .entrance(2, distance: 8)
@@ -728,7 +728,7 @@ struct SessionSummary: View {
             .accessibilityElement(children: .contain)
             if left > 0 {
                 Text(L.sessionGoalLeft(left))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.title3.weight(.semibold))
                     .entrance(6)
             }
             RoundEndActions(done: done, doneId: "study-done",
@@ -763,28 +763,20 @@ private struct SummaryChip: View {
         let shown = rolled || reduceMotion ? value : 0
         VStack(spacing: 4) {
             Label("\(shown)", systemImage: icon)
-                .font(.display(.title, weight: .bold))
+                .font(.display(.largeTitle, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .monospacedDigit()
                 .foregroundStyle(tint)
                 .contentTransition(.numericText(value: Double(shown)))
             Text(label)
-                .font(.subheadline)
+                .font(.title3)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        // A card of its own on the paper: the ivory surface tinted by the
-        // stat's colour and edged in it, so it reads at a glance.
-        .background {
-            let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-            shape.fill(Palette.surface)
-                .overlay(shape.fill(tint.opacity(0.14)))
-                .overlay(shape.strokeBorder(tint.opacity(0.28), lineWidth: 1))
-        }
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
         .task {
             guard !rolled else { return }

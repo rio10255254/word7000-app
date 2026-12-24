@@ -393,6 +393,8 @@ extension View {
             .background { AmbientBackground(tint: tint) }
             // WordCat Next: switches in clay with a paw, not the iPhone's green.
             .toggleStyle(WarmToggleStyle())
+            // Section names large enough to find one's way by.
+            .headerProminence(.increased)
     }
 }
 

@@ -33,6 +33,8 @@ struct QuizSessionView: View {
     var skipSetup = false
     /// A missed word opened for its AI explanation from the results.
     @State private var aiWord: WordEntry?
+    /// The room for a question, to size the answers to the phone.
+    @State private var pageHeight: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -55,6 +57,7 @@ struct QuizSessionView: View {
             .padding(.horizontal, Metrics.gutter)
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.height.rounded() } action: { pageHeight = $0 }
             .background { AmbientBackground() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -66,7 +69,7 @@ struct QuizSessionView: View {
                 ToolbarItem(placement: .principal) {
                     if !finished, !questions.isEmpty {
                         Text("\(min(index + 1, questions.count)) / \(questions.count)")
-                            .font(.display(.subheadline, weight: .semibold))
+                            .font(.display(.headline, weight: .semibold))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(index)))
                     }
@@ -268,7 +271,7 @@ struct QuizSessionView: View {
         return Button { answer(option) } label: {
             HStack {
                 Text(option.text)
-                    .font(.title3.weight(.semibold))
+                    .font(.title2.weight(.semibold))
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
                 if highlight != nil {
@@ -281,15 +284,16 @@ struct QuizSessionView: View {
             }
             .foregroundStyle(answered && highlight == nil ? Color.secondary : Color.primary)
             .padding(.horizontal, 20)
-            .padding(.vertical, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 14)
+            // On a tall phone the strips take some of the empty half under them.
+            .frame(maxWidth: .infinity, minHeight: pageHeight > 700 && !answered ? 80 : 64, alignment: .leading)
             .background {
                 if appStyle == .collage {
                     // Collage: a strip of paper with an ink edge, tinted once answered.
                     Rectangle()
                         .fill(highlight.map { $0.opacity(0.18) } ?? Palette.surface)
                         .overlay { PaperGrain(opacity: 0.5) }
-                        .overlay { Rectangle().strokeBorder(Collage.ink.opacity(highlight == nil ? 0.55 : 0.8), lineWidth: 1.5) }
+                        .overlay { Rectangle().strokeBorder(Collage.ink.opacity(highlight == nil ? 0.32 : 0.7), lineWidth: 1.3) }
                 } else if let highlight {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .fill(highlight.opacity(0.16))

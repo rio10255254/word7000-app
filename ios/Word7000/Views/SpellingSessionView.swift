@@ -68,7 +68,7 @@ struct SpellingSessionView: View {
                 ToolbarItem(placement: .principal) {
                     if started, index < words.count {
                         Text("\(index + 1) / \(words.count)")
-                            .font(.display(.subheadline, weight: .semibold))
+                            .font(.display(.headline, weight: .semibold))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(index)))
                             .animation(reduceMotion ? nil : Motion.swap, value: index)

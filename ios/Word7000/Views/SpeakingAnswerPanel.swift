@@ -282,7 +282,7 @@ struct SpeakingAnswerPanel: View {
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(Palette.accent.opacity(0.12), in: BubbleShape(tail: .trailing))
+                .background(Palette.mine, in: BubbleShape(tail: .trailing))
                 .contentTransition(.opacity)
                 .accessibilityIdentifier("coach-live-text")
         }
@@ -322,7 +322,7 @@ struct SpeakingAnswerPanel: View {
                 answerEditor()
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Palette.accent.opacity(answerFocused ? 0.2 : 0.14), in: BubbleShape(tail: .trailing))
+                    .background(Palette.mine, in: BubbleShape(tail: .trailing))
                     .overlay {
                         BubbleShape(tail: .trailing)
                             .stroke(Palette.accent.opacity(answerFocused ? 0.5 : 0), lineWidth: 1.5)

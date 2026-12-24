@@ -99,20 +99,20 @@ struct LearningPathView: View {
         return HStack(spacing: 16) {
             ProgressRing(fraction: total > 0 ? Double(mastered) / Double(total) : 0, color: cream, lineWidth: 9, track: cream.opacity(0.22)) {
                 Image(systemName: "books.vertical.fill")
-                    .font(.system(size: 24, weight: .bold))
+                    .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(cream)
             }
-            .frame(width: 76, height: 76)
+            .frame(width: 88, height: 88)
             VStack(alignment: .leading, spacing: 4) {
                 Text(L.t("已會 \(mastered.formatted()) / \(total.formatted()) 個字", "\(mastered.formatted()) of \(total.formatted()) known"))
-                    .font(.display(.title3, weight: .bold))
+                    .font(.display(.title2, weight: .bold))
                     .foregroundStyle(cream)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 // The rule, for someone who has not started; the locks show it after.
                 if mastered == 0 {
                     Text(L.t("會了八成，下一章就打開。", "Know four in five and the next one opens."))
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(cream.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -120,7 +120,7 @@ struct LearningPathView: View {
             Spacer(minLength: 0)
         }
         .padding(18)
-        .background { HeroBackground(tone: .done) }
+        .background { HeroBackground(tone: .done, loops: false) }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("path-summary")
     }
@@ -138,7 +138,7 @@ struct LearningPathView: View {
     private func todayLink(note: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(note)
-                .font(.subheadline)
+                .font(.body)
                 .foregroundStyle(Palette.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
             NavigationLink {
@@ -150,10 +150,10 @@ struct LearningPathView: View {
                     Spacer()
                     Image(systemName: "chevron.right")
                 }
-                .font(.headline)
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(TodayView.speakingTint)
                 .padding(.horizontal, 16)
-                .frame(minHeight: 52)
+                .frame(minHeight: 56)
                 .background { PremiumSurface(radius: 16) }
             }
             .buttonStyle(SoftPressStyle())
@@ -185,48 +185,51 @@ struct LearningPathView: View {
 
     private func rowLabel(_ index: Int, chapter: ShelfChapter, stop: Stop) -> some View {
         let current = stop == .current
+        // A chapter not opened yet is its number and its lock: an empty bar
+        // and "0/500" thirteen times over told nothing.
+        let counted = stop != .locked || chapter.mastered > 0
         return HStack(spacing: 14) {
             ZStack {
                 Circle().fill(badgeFill(stop))
                 Image(systemName: badgeIcon(stop))
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.system(size: current ? 22 : 18, weight: .bold))
                     .foregroundStyle(stop == .locked ? Palette.secondaryLabel : .white)
                     .accessibilityLabel(current ? "" : status(stop))
             }
-            .frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 6) {
+            .frame(width: current ? 54 : 44, height: current ? 54 : 44)
+            VStack(alignment: .leading, spacing: current ? 9 : 7) {
                 HStack(spacing: 8) {
                     Text(L.t("第 \(index + 1) 章", "Chapter \(index + 1)"))
-                        .font(.display(.headline, weight: .bold))
+                        .font(.display(current ? .title2 : .title3, weight: .bold))
                         .foregroundStyle(Palette.ink)
                     // The badge says read, skipped or locked; only the one to go on with is named.
                     if current {
                         Text(status(stop))
-                            .font(.subheadline.weight(.bold))
+                            .font(.body.weight(.bold))
                             .foregroundStyle(Self.olive)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
                     Spacer(minLength: 4)
-                    Text("\(chapter.mastered)/\(chapter.total)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Palette.secondaryLabel)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .accessibilityLabel(L.t("已會 \(chapter.mastered) / \(chapter.total) 個字", "\(chapter.mastered) of \(chapter.total) known"))
+                    if counted {
+                        Text("\(chapter.mastered)/\(chapter.total)")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Palette.secondaryLabel)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .accessibilityLabel(L.t("已會 \(chapter.mastered) / \(chapter.total) 個字", "\(chapter.mastered) of \(chapter.total) known"))
+                    }
                 }
-                ProgressView(value: chapter.fraction)
-                    .tint(stop == .read ? Palette.known : Self.olive)
-                    .animation(reduceMotion ? nil : Motion.fill, value: chapter.fraction)
-                    .accessibilityHidden(true)
-            }
-            Spacer(minLength: 4)
-            if stop != .locked {
-                Image(systemName: "chevron.right")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(current ? Self.olive : Palette.secondaryLabel)
+                if counted {
+                    ProgressView(value: chapter.fraction)
+                        .tint(stop == .read ? Palette.known : Self.olive)
+                        .animation(reduceMotion ? nil : Motion.fill, value: chapter.fraction)
+                        .accessibilityHidden(true)
+                }
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, current ? 16 : 12)
+        .padding(.vertical, current ? 18 : 12)
         .background { ChapterRowBackground(index: index, current: current) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -280,7 +283,8 @@ private struct ChapterRowBackground: View {
     var index: Int
     var current: Bool
 
-    private static let papers: [PaperKind] = [.ruled, .graph, .peach, .sage, .mustard]
+    // Plain ivory rather than ruled: the rules ran through the names.
+    private static let papers: [PaperKind] = [.ivory, .graph, .peach, .sage, .mustard]
 
     var body: some View {
         let olive = TodayView.speakingTint

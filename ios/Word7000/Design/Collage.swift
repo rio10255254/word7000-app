@@ -56,7 +56,7 @@ enum PaperKind {
     var color: Color {
         switch self {
         case .graph: Collage.tone(0xF2F4EC, 0x31352E)
-        case .ruled, .ivory: Collage.tone(0xFBF8F2, 0x2E2B26)
+        case .ruled, .ivory: Collage.tone(0xFBF8F2, 0x37332C)
         case .peach: Collage.tone(0xF2CDB0, 0x634231)
         case .mustard: Collage.tone(0xDDB04E, 0x6E5524)
         case .sage: Collage.tone(0xDCE5D0, 0x3D4F38)
@@ -67,7 +67,7 @@ enum PaperKind {
 enum Collage {
     static let ink = tone(0x2B2620, 0xEDE6DA)
     static let gridLine = tone(0xC9D9D2, 0x3B4943)
-    static let ruleLine = tone(0xBCD0DE, 0x3A4552)
+    static let ruleLine = tone(0xBCD0DE, 0x46525F)
     static let margin = tone(0xE39787, 0x9A5A4E)
     static let tape = tone(0xECE0C4, 0x6B6150)
     static let clay = Palette.accent
@@ -85,6 +85,12 @@ enum Collage {
 /// a red margin, the rest are plain. A faint grain lies over all of them.
 struct PaperSurface: View {
     var kind: PaperKind
+    /// Ruled paper that carries words of its own size: its lines faint, so
+    /// they do not read as crossing them out.
+    var quiet = false
+    /// Ruled paper with one line of words centred on it: the lines are laid
+    /// out from the middle, so that the words stand between two of them.
+    var ruledAroundMiddle = false
 
     var body: some View {
         kind.color
@@ -100,9 +106,9 @@ struct PaperSurface: View {
                         context.stroke(grid, with: .color(Collage.gridLine), lineWidth: 0.6)
                     case .ruled:
                         var rules = Path()
-                        var y: CGFloat = 26
+                        var y: CGFloat = ruledAroundMiddle ? (size.height / 2 + 13).truncatingRemainder(dividingBy: 26) : 26
                         while y <= size.height { rules.move(to: CGPoint(x: 0, y: y)); rules.addLine(to: CGPoint(x: size.width, y: y)); y += 26 }
-                        context.stroke(rules, with: .color(Collage.ruleLine), lineWidth: 0.8)
+                        context.stroke(rules, with: .color(Collage.ruleLine.opacity(quiet ? 0.45 : 1)), lineWidth: 0.8)
                         var margin = Path()
                         margin.move(to: CGPoint(x: 28, y: 0))
                         margin.addLine(to: CGPoint(x: 28, y: size.height))
@@ -314,7 +320,7 @@ extension View {
     /// No shadow: overlapping edges give the depth.
     func paperCard(_ kind: PaperKind, tilt: Double = 0, torn: Edge.Set = [], tape: Bool = false, seed: Int = 1) -> some View {
         background {
-            PaperSurface(kind: kind)
+            PaperSurface(kind: kind, quiet: true)
                 .clipShape(TornEdgeShape(edges: torn, depth: torn.isEmpty ? 0 : 4, seed: seed))
         }
         .overlay(alignment: .top) {

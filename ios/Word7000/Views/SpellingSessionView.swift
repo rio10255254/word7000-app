@@ -68,7 +68,7 @@ struct SpellingSessionView: View {
                 ToolbarItem(placement: .principal) {
                     if started, index < words.count {
                         Text("\(index + 1) / \(words.count)")
-                            .font(.display(.subheadline, weight: .semibold))
+                            .font(.display(.headline, weight: .semibold))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(index)))
                             .animation(reduceMotion ? nil : Motion.swap, value: index)
@@ -363,12 +363,12 @@ struct SpellingSessionView: View {
             Spacer()
             ResultRing(fraction: Double(correctCount) / Double(max(1, words.count)), color: Palette.known, lineWidth: 14) {
                 Text("\(reduceMotion ? correctCount : shownScore)/\(words.count)")
-                    .font(.displaySize(30, weight: .bold))
+                    .font(.displaySize(40, weight: .bold))
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(shownScore)))
                     .accessibilityLabel("\(correctCount)/\(words.count)")
             }
-            .frame(width: 130, height: 130)
+            .frame(width: 164, height: 164)
             .overlay(alignment: .topTrailing) {
                 Mascot(mood: Mascot.Mood(score: Double(correctCount) / Double(max(1, words.count))), size: 64)
                     .offset(x: 44, y: -22)

@@ -24,7 +24,7 @@ struct ScanToolCard<Art: View>: View {
                     .accessibilityHidden(true)
                 VStack(spacing: 2) {
                     Text(title)
-                        .font(.display(.headline, weight: .bold))
+                        .font(.display(.title3, weight: .bold))
                         .foregroundStyle(Palette.ink)
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
@@ -463,7 +463,7 @@ struct ScanNotepad: View {
     private var header: some View {
         HStack(spacing: 10) {
             Label(S.notepadTitle, systemImage: "pencil.and.list.clipboard")
-                .font(.display(.subheadline, weight: .bold))
+                .font(.display(.title3, weight: .bold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -474,7 +474,7 @@ struct ScanNotepad: View {
                 }
             } label: {
                 Label(S.paste, systemImage: "doc.on.clipboard")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body.weight(.semibold))
                     .lineLimit(1)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)

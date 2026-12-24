@@ -18,6 +18,11 @@ enum Palette {
     static let secondaryLabel = Color(uiColor: WarmTone.inkSoft)
     static let tertiaryLabel = Color(uiColor: WarmTone.inkFaint)
     static let separator = Color(uiColor: WarmTone.khaki)
+    /// Behind what the learner says in a conversation: a wash of clay, deeper
+    /// in the dark, where a faint one could not be told from the page.
+    static let mine = Color(uiColor: UIColor { traits in
+        WarmTone.clay.resolvedColor(with: traits).withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.3 : 0.14)
+    })
 }
 
 /// The palette's tones as UIKit colours, for places SwiftUI does not reach
@@ -25,11 +30,11 @@ enum Palette {
 enum WarmTone {
     static let clay = tone(0xC96442, 0xD97757)
     static let paper = tone(0xF3EEE4, 0x22201C)
-    static let ivory = tone(0xFBF8F2, 0x2E2B26)
-    static let khaki = tone(0xE2D8C6, 0x443F37)
-    static let khakiFill = tone(0xE9E1D2, 0x3A362F)
+    static let ivory = tone(0xFBF8F2, 0x37332C)
+    static let khaki = tone(0xE2D8C6, 0x514A40)
+    static let khakiFill = tone(0xE9E1D2, 0x464037)
     static let ink = tone(0x2B2620, 0xEDE6DA)
-    static let inkSoft = tone(0x7A6F62, 0xA89F91)
+    static let inkSoft = tone(0x7A6F62, 0xB3AA9C)
     static let inkFaint = tone(0xB0A595, 0x6E665B)
     static let sage = tone(0x6E8F5E, 0x8FAE7E)
     static let ochre = tone(0xC98A2E, 0xDDA552)
@@ -393,6 +398,8 @@ extension View {
             .background { AmbientBackground(tint: tint) }
             // WordCat Next: switches in clay with a paw, not the iPhone's green.
             .toggleStyle(WarmToggleStyle())
+            // Section names large enough to find one's way by.
+            .headerProminence(.increased)
     }
 }
 

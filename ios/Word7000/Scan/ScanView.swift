@@ -199,7 +199,7 @@ struct ScanView: View {
                 HStack(alignment: .center, spacing: 10) {
                     Mascot(mood: .idle, size: 46)
                     Text(S.intro)
-                        .font(.subheadline)
+                        .font(.title3)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)

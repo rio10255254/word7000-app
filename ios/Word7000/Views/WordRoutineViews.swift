@@ -443,6 +443,7 @@ struct RoutineExamView: View {
     @State private var chosen: Int?
     @State private var meanings: [String: String] = [:]
     @State private var advancing = false
+    @State private var pageHeight: CGFloat = 0
 
     private var haptics: Bool { model.settings.hapticsEnabled ?? true }
 
@@ -454,6 +455,7 @@ struct RoutineExamView: View {
                 DelayedProgress()
             }
         }
+        .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.height.rounded() } action: { pageHeight = $0 }
         .onAppear {
             if meanings.isEmpty { meanings = ExamQuestionBody.meanings(model.coreWords, chinese: model.learnsChinese) }
             if wordId == nil { wordId = routine.examLeft.first ?? "" }
@@ -481,7 +483,7 @@ struct RoutineExamView: View {
                 RoutineCatLine(text: ExamQuestionBody.catLine(question, chosen: chosen, style: model.examStyleName),
                                mood: chosen == nil ? .thinking : chosen == question.answerIndex ? .cheer : .encourage)
                 ExamQuestionBody(word: word, question: question, chosen: chosen, meanings: meanings,
-                                 chinese: model.learnsChinese) { choose($0, question) }
+                                 chinese: model.learnsChinese, roomy: pageHeight > 700) { choose($0, question) }
                     .id(question.wordId)
                     .transition(.questionSwap(reduceMotion))
                 if let chosen, chosen != question.answerIndex {
@@ -583,6 +585,8 @@ struct ExamQuestionBody: View {
     /// A learner of Chinese: Chinese options, and the English sentence shown
     /// from the start, so the one word it says is the answer.
     var chinese = false
+    /// A tall page: taller options, as in the word quiz.
+    var roomy = false
     var choose: (Int) -> Void
     @ScaledMetric(relativeTo: .title2) private var handSize: CGFloat = 26
 
@@ -695,7 +699,7 @@ struct ExamQuestionBody: View {
                 }
             }
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: roomy && chosen == nil ? 80 : 64, alignment: .leading)
             .background(chosen != nil && (isAnswer || index == chosen) ? tint.opacity(0.14) : Palette.surface,
                         in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -854,17 +858,18 @@ struct RoutineSummaryView: View {
     }
 
     private func tile(_ title: String, _ value: Int, _ tint: Color) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             CountUpText(value: value, delay: 0.35)
-                .font(.displaySize(40, weight: .bold))
+                .font(.displaySize(54, weight: .bold))
                 .foregroundStyle(tint)
             Text(title)
-                .font(.headline)
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(.vertical, 8)
     }
 }
 

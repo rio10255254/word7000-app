@@ -49,7 +49,8 @@ struct ExampleSentence: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(primary)
-                    .font(.title3)
+                    // A sentence of a line or three is set large; a long one a size down.
+                    .font(primary.count > 90 ? .title3 : .title2)
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
                 if let speaks {
@@ -58,10 +59,10 @@ struct ExampleSentence: View {
                 }
             }
             if !pinyin.isEmpty {
-                Text(pinyin).font(.callout).foregroundStyle(.secondary)
+                Text(pinyin).font(.body).foregroundStyle(.secondary)
             }
             if !translation.isEmpty {
-                Text(translation).font(.body).foregroundStyle(.secondary)
+                Text(translation).font(.title3).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -149,12 +150,12 @@ struct WordMeaning: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !face.answerLabel.isEmpty {
                     Text(face.answerLabel)
-                        .font(.body.weight(.semibold))
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(Palette.accent)
                 }
             }
             if !face.answerDetail.isEmpty {
-                Text(face.answerDetail).font(.body).foregroundStyle(.secondary)
+                Text(face.answerDetail).font(.title3).foregroundStyle(.secondary)
             }
             if !face.supplemental.isEmpty {
                 Text(face.supplemental).font(.title3).foregroundStyle(.secondary)

@@ -301,7 +301,7 @@ struct ScenarioPickerView: View {
                 Mascot(mood: cleared == 0 ? .smug : .happy, size: 60)
                     .accessibilityHidden(true)
                 Text(L.t("已過 \(cleared) / \(total) 關", "\(cleared) of \(total) stages"))
-                    .font(.display(.title3, weight: .heavy))
+                    .font(.display(.title2, weight: .heavy))
                     .foregroundStyle(TodayView.cream)
                     .monospacedDigit()
             }
@@ -326,9 +326,9 @@ struct ScenarioPickerView: View {
                         Spacer(minLength: 4)
                         Image(systemName: scenario.icon)
                     }
-                    .font(.headline)
+                    .font(.title3.weight(.bold))
                     .foregroundStyle(TodayView.speakingTint)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 18)
                     .padding(.vertical, 13)
                     .background(TodayView.cream, in: Capsule())
                 }
@@ -337,7 +337,7 @@ struct ScenarioPickerView: View {
             }
         }
         .padding(18)
-        .background { HeroBackground(tone: .speaking) }
+        .background { HeroBackground(tone: .speaking, loops: false) }
         .accessibilityElement(children: .contain)
     }
 
@@ -355,7 +355,7 @@ struct ScenarioPickerView: View {
                     .frame(width: 42, height: 42)
                     .background { RaisedFill(shape: RoundedRectangle(cornerRadius: 12, style: .continuous), tint: tint, depth: 3) }
                 Text(L.t(scenario.title.zh, scenario.title.en))
-                    .font(.display(.headline, weight: .bold))
+                    .font(.display(.title2, weight: .bold))
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 4)
                 if done == refs.count, !refs.isEmpty {
@@ -387,10 +387,10 @@ struct ScenarioPickerView: View {
         let stars = progress.stars(SpeakingScenarios.key(ref))
         return HStack(spacing: 12) {
             Text("\(SpeakingScenarios.number(ref))")
-                .font(.display(.subheadline, weight: .bold))
+                .font(.display(.headline, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(stars > 0 || next ? Palette.surface : Palette.secondaryLabel)
-                .frame(width: 30, height: 30)
+                .frame(width: 34, height: 34)
                 .background(Circle().fill(stars > 0 ? Palette.known : next ? tint : Palette.fill))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -405,11 +405,11 @@ struct ScenarioPickerView: View {
                 Image(systemName: "play.circle.fill")
                     .font(.title2)
                     .foregroundStyle(tint)
-            } else {
+            } else if stars > 0 {
                 HStack(spacing: 2) {
                     ForEach(0..<3, id: \.self) { star in
                         Image(systemName: star < stars ? "star.fill" : "star")
-                            .font(.subheadline)
+                            .font(.body)
                             .foregroundStyle(star < stars ? Palette.review : Palette.khaki)
                     }
                 }
@@ -417,11 +417,13 @@ struct ScenarioPickerView: View {
                 .accessibilityLabel(L.t("\(stars) 顆星", "\(stars) of 3 stars"))
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        // Only the stage to play next is a card in the card.
+        .padding(.horizontal, next ? 12 : 4)
+        .padding(.vertical, next ? 12 : 7)
         .background {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(next ? tint.opacity(0.14) : Palette.fill.opacity(0.5))
+            if next {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tint.opacity(0.14))
+            }
         }
         .overlay {
             if next {

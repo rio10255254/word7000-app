@@ -25,6 +25,7 @@ struct ExamRoundView: View {
     /// A right answer moves on by itself after a moment (not the last one,
     /// whose score is worth a look first).
     @State private var advancing = false
+    @State private var pageHeight: CGFloat = 0
 
     private var haptics: Bool { model.settings.hapticsEnabled ?? true }
     private var finished: Bool { started && index >= ids.count }
@@ -46,6 +47,7 @@ struct ExamRoundView: View {
             }
             .padding(.horizontal, Metrics.gutter)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.height.rounded() } action: { pageHeight = $0 }
             .background { AmbientBackground() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -109,7 +111,8 @@ struct ExamRoundView: View {
                                    ? L.t("週考！這週學的字，看你記住幾個。", "Weekly quiz! This week's words: let's see what stuck.")
                                    : ExamQuestionBody.catLine(question, chosen: chosen, style: model.examStyleName),
                                mood: chosen == nil ? .thinking : chosen == question.answerIndex ? .cheer : .encourage)
-                ExamQuestionBody(word: word, question: question, chosen: chosen, meanings: meanings, chinese: model.learnsChinese) { choose($0, question) }
+                ExamQuestionBody(word: word, question: question, chosen: chosen, meanings: meanings, chinese: model.learnsChinese,
+                                 roomy: pageHeight > 700) { choose($0, question) }
                     .id(index)
                     .transition(.questionSwap(reduceMotion))
                 if let chosen, chosen != question.answerIndex {

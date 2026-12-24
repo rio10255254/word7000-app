@@ -350,12 +350,12 @@ struct QuizSessionView: View {
             Spacer()
             ResultRing(fraction: fraction, color: Palette.known, lineWidth: 14) {
                 Text("\(reduceMotion ? correctCount : shownScore)/\(questions.count)")
-                    .font(.displaySize(30, weight: .bold))
+                    .font(.displaySize(40, weight: .bold))
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(shownScore)))
                     .accessibilityLabel("\(correctCount)/\(questions.count)")
             }
-            .frame(width: 130, height: 130)
+            .frame(width: 164, height: 164)
             .overlay(alignment: .topTrailing) {
                 Mascot(mood: Mascot.Mood(score: fraction), size: 64)
                     .offset(x: 44, y: -22)

@@ -200,7 +200,7 @@ struct SpeakingListenView: View {
             // The same bubbles as the steps after it (ShadowStepView's chat):
             // the other person on the paper's fill, the learner in clay.
             .background {
-                shape.fill(line.mine ? Palette.accent.opacity(0.14) : Palette.fill)
+                shape.fill(line.mine ? Palette.mine : Palette.fill)
             }
             .overlay { shape.strokeBorder(speaking ? Palette.accent : .clear, lineWidth: 2) }
             .scaleEffect(speaking && !reduceMotion ? 1.02 : 1)

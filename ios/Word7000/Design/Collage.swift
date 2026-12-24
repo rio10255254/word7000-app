@@ -56,7 +56,7 @@ enum PaperKind {
     var color: Color {
         switch self {
         case .graph: Collage.tone(0xF2F4EC, 0x31352E)
-        case .ruled, .ivory: Collage.tone(0xFBF8F2, 0x2E2B26)
+        case .ruled, .ivory: Collage.tone(0xFBF8F2, 0x37332C)
         case .peach: Collage.tone(0xF2CDB0, 0x634231)
         case .mustard: Collage.tone(0xDDB04E, 0x6E5524)
         case .sage: Collage.tone(0xDCE5D0, 0x3D4F38)
@@ -67,7 +67,7 @@ enum PaperKind {
 enum Collage {
     static let ink = tone(0x2B2620, 0xEDE6DA)
     static let gridLine = tone(0xC9D9D2, 0x3B4943)
-    static let ruleLine = tone(0xBCD0DE, 0x3A4552)
+    static let ruleLine = tone(0xBCD0DE, 0x46525F)
     static let margin = tone(0xE39787, 0x9A5A4E)
     static let tape = tone(0xECE0C4, 0x6B6150)
     static let clay = Palette.accent

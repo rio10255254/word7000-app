@@ -371,7 +371,7 @@ struct ShadowStepView: View {
             replyText
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
-                .background(Palette.accent.opacity(0.12), in: BubbleShape(tail: .trailing))
+                .background(Palette.mine, in: BubbleShape(tail: .trailing))
         }
     }
 
@@ -732,7 +732,7 @@ struct ChatHistory: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
-                        .background(line.mine ? Palette.accent.opacity(0.14) : Palette.fill,
+                        .background(line.mine ? Palette.mine : Palette.fill,
                                     in: BubbleShape(tail: line.mine ? .trailing : .leading))
                     if !line.mine { Spacer(minLength: 56) }
                 }

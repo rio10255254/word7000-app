@@ -1262,7 +1262,7 @@ private struct WaitingBubble: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(Palette.accent.opacity(0.1), in: BubbleShape(tail: .trailing))
+            .background(Palette.mine, in: BubbleShape(tail: .trailing))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([cue, start.map { L.t("可以這樣開頭：\($0)", "You could start with: \($0)") },

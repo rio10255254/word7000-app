@@ -1,0 +1,159 @@
+Attributes: Application, 0x1043a20b0, pid: 85589, label: 'WordCat'
+Element subtree:
+ →Application, 0x1043a20b0, pid: 85589, label: 'WordCat'
+    Window (Main), 0x1043a5fc0, {{0.0, 0.0}, {375.0, 812.0}}
+      Other, 0x1043b35d0, {{0.0, 0.0}, {375.0, 812.0}}
+        Other, 0x1043b8d00, {{0.0, 0.0}, {375.0, 812.0}}
+          Other, 0x1043a87a0, {{0.0, 0.0}, {375.0, 812.0}}
+            Other, 0x1043a8250, {{0.0, 0.0}, {375.0, 812.0}}
+              Other, 0x1043b8e20, {{0.0, 0.0}, {375.0, 812.0}}
+                Other, 0x1043c8330, {{0.0, 0.0}, {375.0, 812.0}}
+                  Other, 0x1043c8450, {{0.0, 0.0}, {375.0, 812.0}}
+                    Other, 0x1043b84c0, {{0.0, 0.0}, {375.0, 812.0}}
+                      Other, 0x1043b85e0, {{0.0, 0.0}, {375.0, 812.0}}
+                        Other, 0x108b47040, {{0.0, 0.0}, {375.0, 812.0}}
+                          Other, 0x108b47160, {{0.0, 0.0}, {375.0, 812.0}}
+                            NavigationBar, 0x108b46c20, {{0.0, 50.0}, {375.0, 108.0}}, identifier: 'Me'
+                              Other, 0x108b46d40, {{151.7, 54.0}, {203.3, 36.0}}, identifier: 'me-report', label: 'Report a problem'
+                                Other, 0x108b50e80, {{151.7, 54.0}, {203.3, 36.0}}
+                                  Button, 0x108b50fa0, {{151.7, 54.0}, {203.3, 36.0}}, identifier: 'me-report', label: 'Report a problem'
+                                    Image, 0x108b47460, {{160.7, 57.3}, {27.7, 29.3}}, identifier: 'ladybug.fill', label: 'ladybug.fill'
+                                    StaticText, 0x108b47580, {{196.3, 60.5}, {152.7, 23.0}}, label: 'Report a problem'
+                              StaticText, 0x108b50220, {{16.0, 104.0}, {58.3, 48.0}}, label: 'Me'
+                            Other, 0x108b50340, {{0.0, 0.0}, {375.0, 812.0}}
+                              Other, 0x108b4fe00, {{0.0, 0.0}, {375.0, 812.0}}
+                                Other, 0x108b4ff20, {{0.0, 0.0}, {375.0, 812.0}}
+                                  Other, 0x108b512a0, {{0.0, 0.0}, {375.0, 812.0}}
+                                    Image, 0x108b513c0, {{0.0, 0.0}, {375.0, 812.0}}, label: 'PaperGrain'
+                                    CollectionView, 0x1043b27f0, {{0.0, 0.0}, {375.0, 812.0}}
+                                      Other, 0x1043b2910, {{-16.0, -1466.0}, {407.0, 1974.0}}
+                                      Other, 0x1043b22b0, {{0.0, 0.0}, {375.0, 812.0}}
+                                        Other, 0x1043b23d0, {{0.0, 0.0}, {375.0, 158.8}}
+                                        Other, 0x1043b24f0, {{0.0, 664.2}, {375.0, 147.8}}
+                                      Other, 0x1043b7b20, {{0.0, 0.0}, {375.0, 812.0}}
+                                        Other, 0x1043b7c40, {{0.0, 664.2}, {375.0, 147.8}}
+                                          Image, 0x1043b7d60, {{-120.0, 669.0}, {615.0, 286.0}}, identifier: 'AdditionalDimmingOverlay'
+                                          Other, 0x1043b7e80, {{0.0, 664.2}, {375.0, 147.8}}
+                                            Other, 0x1043b7fa0, {{0.0, 664.2}, {375.0, 147.8}}
+                                          Other, 0x1043b80c0, {{0.0, 664.2}, {375.0, 147.8}}
+                                            Other, 0x1043b81e0, {{0.0, 664.2}, {375.0, 147.8}}
+                                            Other, 0x1043b7030, {{0.0, 664.2}, {375.0, 147.8}}
+                                      Cell, 0x1043b7150, {{16.0, 158.0}, {343.0, 332.3}}
+                                        Other, 0x1043b7270, {{16.0, 158.0}, {343.0, 332.3}}
+                                          Other, 0x1043b7390, {{16.0, 158.0}, {343.0, 332.3}}
+                                            Other, 0x1043b74b0, {{16.0, 158.0}, {343.0, 332.3}}
+                                              Image, 0x1043b75d0, {{16.0, 158.0}, {343.0, 332.3}}, label: 'PaperGrain'
+                                        Other, 0x1043b76f0, {{16.0, 158.0}, {343.0, 332.3}}
+                                          Other, 0x1043b15f0, {{16.0, 158.0}, {343.0, 332.3}}
+                                            Other, 0x1043b1710, {{16.0, 158.0}, {343.0, 332.3}}
+                                              Button, 0x1043b1830, {{29.4, 178.4}, {69.1, 69.1}}, identifier: 'me-mascot', label: 'Silly Cat'
+                                                Other, 0x1043b1950, {{29.4, 178.4}, {69.1, 69.1}}
+                                              StaticText, 0x1043c7dd0, {{108.0, 198.0}, {147.3, 30.0}}, label: 'My learning'
+                                              StaticText, 0x1043c7ef0, {{268.3, 203.3}, {66.0, 19.3}}, label: 'Trial · 7d'
+                                              StaticText, 0x1043c8010, {{32.0, 259.0}, {311.0, 46.7}}, identifier: 'me-level', label: 'Lv.1, Word rookie, 3 to go'
+                                                StaticText, 0x1043bb670, {{41.0, 262.0}, {45.0, 27.7}}, label: 'Lv.1'
+                                                StaticText, 0x1043bb790, {{103.0, 262.5}, {137.3, 26.7}}, label: 'Word rookie'
+                                                StaticText, 0x1043bb8b0, {{278.7, 262.0}, {64.3, 27.7}}, label: '3 to go'
+                                                Other, 0x1043bb9d0, {{32.0, 299.7}, {311.0, 6.0}}
+                                              StaticText, 0x1043bbaf0, {{32.2, 320.0}, {103.0, 79.3}}, label: '2, Day streak'
+                                                StaticText, 0x1043bbc10, {{71.1, 320.0}, {25.3, 50.3}}, label: '2'
+                                                StaticText, 0x1043bbd30, {{32.2, 372.3}, {103.0, 27.0}}, label: 'Day streak'
+                                              StaticText, 0x1043bbe50, {{153.3, 319.7}, {68.3, 80.0}}, label: '47, Known'
+                                                StaticText, 0x1043bbf70, {{162.3, 319.7}, {50.3, 50.3}}, label: '47'
+                                                StaticText, 0x1043bc090, {{153.3, 372.0}, {68.3, 27.7}}, label: 'Known'
+                                              StaticText, 0x1043bc1b0, {{239.6, 322.0}, {103.3, 75.3}}, label: '8, Still learning'
+                                                StaticText, 0x1043bc2d0, {{278.6, 322.0}, {25.3, 50.3}}, label: '8'
+                                                StaticText, 0x1043bc3f0, {{239.6, 374.3}, {103.3, 23.0}}, label: 'Still learning'
+                                              Button, 0x1043bc510, {{32.0, 413.7}, {311.0, 53.7}}, identifier: 'me-plus', label: 'Upgrade to Premium'
+                                                Image, 0x1043bc630, {{32.0, 413.7}, {311.0, 53.7}}, label: 'PaperGrain'
+                                                Image, 0x1043bc750, {{58.7, 423.7}, {27.3, 33.7}}, identifier: 'sparkles', label: 'Sparkle'
+                                                StaticText, 0x1043bc870, {{32.0, 413.7}, {311.0, 53.7}}, label: 'Upgrade to Premium'
+                                      Other, 0x1043bc990, {{-16.0, 508.0}, {407.0, 303.0}}
+                                      Cell, 0x1043c8750, {{16.0, 508.0}, {343.0, 51.3}}
+                                        Other, 0x1043c8870, {{16.0, 508.0}, {343.0, 51.3}}
+                                        Other, 0x1043c8990, {{16.0, 508.0}, {343.0, 51.3}}
+                                          Other, 0x1043c8ab0, {{16.0, 508.0}, {343.0, 51.3}}
+                                            Other, 0x1043c8bd0, {{16.0, 508.0}, {343.0, 51.3}}
+                                              StaticText, 0x1043c8cf0, {{16.0, 508.0}, {343.0, 51.3}}, label: 'The last 8 weeks'
+                                      Cell, 0x1043c8e10, {{16.0, 559.3}, {343.0, 174.0}}
+                                        Other, 0x1043c8f30, {{16.0, 559.3}, {343.0, 174.0}}
+                                          Other, 0x1043c9050, {{16.0, 559.3}, {343.0, 174.0}}
+                                            Other, 0x1043c9170, {{16.0, 559.3}, {343.0, 174.0}}
+                                              Image, 0x1043c9290, {{16.0, 559.3}, {343.0, 174.0}}, label: 'PaperGrain'
+                                        Other, 0x1043c93b0, {{16.0, 559.3}, {343.0, 174.0}}
+                                          Other, 0x1043c94d0, {{16.0, 559.3}, {343.0, 174.0}}
+                                            Other, 0x1043c95f0, {{16.0, 559.3}, {343.0, 174.0}}
+                                              Other, 0x1043c9710, {{16.0, 559.3}, {343.0, 174.0}}, identifier: 'me-calendar', label: '0 days in the last 8 weeks'
+                                                StaticText, 0x1043c9830, {{32.0, 578.3}, {28.3, 18.0}}, label: 'Nov'
+                                                StaticText, 0x1043c9950, {{69.9, 580.3}, {0.0, 14.0}}
+                                                StaticText, 0x1043c9a70, {{107.8, 580.3}, {0.0, 14.0}}
+                                                StaticText, 0x1043c9b90, {{145.6, 580.3}, {0.0, 14.0}}
+                                                StaticText, 0x1043c9cb0, {{183.5, 580.3}, {0.0, 14.0}}
+                                                StaticText, 0x1043cc220, {{221.4, 578.3}, {28.0, 18.0}}, label: 'Dec'
+                                                StaticText, 0x1043cc340, {{259.2, 580.3}, {0.0, 14.0}}
+                                                StaticText, 0x1043cc460, {{297.1, 580.3}, {0.0, 14.0}}
+                                      Cell, 0x1043cc580, {{16.0, 733.3}, {343.0, 60.0}}
+                                        Other, 0x1043cc6a0, {{16.0, 733.3}, {343.0, 60.0}}
+                                          Other, 0x1043cc7c0, {{16.0, 733.3}, {343.0, 60.0}}
+                                            Other, 0x1043cbcc0, {{16.0, 733.3}, {343.0, 60.0}}
+                                              Image, 0x1043cbde0, {{16.0, 733.3}, {343.0, 60.0}}, label: 'PaperGrain'
+                                        Other, 0x1043cbf00, {{16.0, 733.3}, {343.0, 60.0}}
+                                          Other, 0x1043c9f40, {{16.0, 733.3}, {343.0, 60.0}}
+                                            Other, 0x1043ca060, {{16.0, 733.3}, {343.0, 60.0}}
+                                              Button, 0x1043ca180, {{16.0, 733.3}, {343.0, 60.0}}, identifier: 'me-history', label: 'Full history'
+                                                Image, 0x1043ca2a0, {{38.3, 756.3}, {17.3, 14.0}}, identifier: 'chart.bar.xaxis', label: 'chart.bar.xaxis'
+                                                StaticText, 0x1043ca3c0, {{74.0, 749.5}, {107.7, 27.7}}, label: 'Full history'
+                                                Image, 0x1043ca4e0, {{332.0, 755.0}, {10.0, 16.7}}, identifier: 'chevron.right', label: 'Forward'
+                                      Other, 0x1043ca600, {{32.0, 732.3}, {311.0, 1.0}}
+                                      Other, 0x1043cd140, {{-16.0, 810.7}, {407.0, 306.3}}
+                                      Cell, 0x1043cd260, {{16.0, 810.7}, {343.0, 51.3}}
+                                        Other, 0x1043cd380, {{16.0, 810.7}, {343.0, 51.3}}
+                                        Other, 0x1043cd4a0, {{16.0, 810.7}, {343.0, 51.3}}
+                                          Other, 0x1043cd5c0, {{16.0, 810.7}, {343.0, 51.3}}
+                                            Other, 0x1043cd6e0, {{16.0, 810.7}, {343.0, 51.3}}
+                                              StaticText, 0x1043cd800, {{16.0, 810.7}, {343.0, 51.3}}, identifier: 'me-level-estimate', label: 'Your level, by Silly Cat'
+                                      Other, 0x1043cd920, {{342.0, 104.0}, {30.0, 625.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                                        Other, 0x1043cda40, {{369.0, 719.0}, {3.0, 7.0}}
+                                      Other, 0x1043cdb60, {{342.0, 104.0}, {30.0, 625.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                                        Other, 0x1043cdc80, {{369.0, 719.0}, {3.0, 7.0}}
+                            Other, 0x1043cdda0, {{0.0, 0.0}, {375.0, 812.0}}
+                              Other, 0x1043cdec0, {{0.0, 0.0}, {375.0, 812.0}}
+                Other, 0x1043cdfe0, {{0.0, 729.0}, {375.0, 83.0}}
+                  Other, 0x1043ce100, {{0.0, 0.0}, {375.0, 812.0}}
+                    TabBar, 0x1043ce220, {{0.0, 729.0}, {375.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x1043ce340, {{21.0, 729.0}, {333.0, 62.0}}
+                        Other, 0x1043ce460, {{21.0, 729.0}, {94.0, 54.0}}
+                        Other, 0x1043ce580, {{21.0, 729.0}, {333.0, 62.0}}
+                          Button, 0x1043ce6a0, {{25.0, 733.0}, {94.0, 54.0}}, identifier: 'sun.max.fill', label: 'Today'
+                            Image, 0x1043ce7c0, {{58.0, 738.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x1043ce8e0, {{102.0, 733.0}, {94.0, 54.0}}, identifier: 'dumbbell.fill', label: 'Practice'
+                            Image, 0x1043cea00, {{132.0, 742.3}, {35.0, 21.0}}, identifier: 'dumbbell.fill', label: 'dumbbell.fill'
+                          Button, 0x1043ceb20, {{179.0, 733.0}, {94.0, 54.0}}, identifier: 'books.vertical.fill', label: 'Words'
+                            Image, 0x1043cec40, {{209.0, 738.0}, {33.3, 29.3}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                          Button, 0x1043ced60, {{256.0, 733.0}, {94.0, 54.0}}, identifier: 'person.crop.circle.fill', label: 'Me', Selected
+                            Image, 0x1043cee80, {{289.0, 739.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x1043cefa0, {{256.0, 733.0}, {94.0, 54.0}}
+                          Other, 0x1043cf0c0, {{256.0, 733.0}, {94.0, 54.0}}
+                            Other, 0x1044b2f00, {{256.0, 733.0}, {94.0, 54.0}}
+                            Other, 0x104189120, {{256.0, 733.0}, {94.0, 54.0}}
+                              Other, 0x109251400, {{256.0, 733.0}, {94.0, 54.0}}
+                                Other, 0x109251520, {{256.0, 733.0}, {94.0, 54.0}}
+                                  Other, 0x1041b3960, {{256.0, 733.0}, {94.0, 54.0}}
+                                Other, 0x1041b3a80, {{256.0, 733.0}, {94.0, 54.0}}
+                              Other, 0x104179200, {{256.0, 733.0}, {94.0, 54.0}}
+                  Other, 0x104179320, {{0.0, 729.0}, {375.0, 83.0}}
+                    Other, 0x1041846d0, {{0.0, 729.0}, {375.0, 83.0}}
+                      Other, 0x1041847f0, {{0.0, 729.0}, {375.0, 83.0}}
+                        Other, 0x104185bb0, {{0.0, 729.0}, {375.0, 83.0}}
+                          Other, 0x104185cd0, {{0.0, 729.0}, {375.0, 83.0}}
+                            Other, 0x104185df0, {{0.0, 729.0}, {375.0, 83.0}}
+                        Other, 0x104182620, {{0.0, 729.0}, {375.0, 83.0}}
+                          Other, 0x104182740, {{0.0, 729.0}, {375.0, 83.0}}
+              Other, 0x104182860, {{0.0, 50.0}, {375.0, 728.0}}
+Path to element:
+ →Application, 0x1043a20b0, pid: 85589, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x1043cf1e0, pid: 85589, label: 'WordCat'
+  }

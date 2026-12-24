@@ -1,0 +1,834 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project ios/Word7000.xcodeproj -scheme Word7000 -destination id=D91340E5-F01C-40FD-AD86-5973360D93E0 -derivedDataPath /Users/runner/work/_temp/DerivedData -parallel-testing-enabled NO "-only-testing:Word7000UITests/LayoutTests" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Word7000Core: /Users/runner/work/word7000-app/word7000-app/ios/Packages/Word7000Core @ local
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:D91340E5-F01C-40FD-AD86-5973360D93E0, OS:18.6, name:layout-ios18-iPhone-SE-3rd-generation }
+{ platform:iOS Simulator, arch:x86_64, id:D91340E5-F01C-40FD-AD86-5973360D93E0, OS:18.6, name:layout-ios18-iPhone-SE-3rd-generation }
+2026-12-24 06:54:51.909356+0000 Word7000UITests-Runner[50964:139507] [Default] Running tests...
+2026-12-24 06:54:51.978822+0000 Word7000UITests-Runner[50964:139676] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-24 06:54:52.023689+0000 Word7000UITests-Runner[50964:139676] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 06:54:57.735.
+Test Suite 'Word7000UITests.xctest' started at 2026-12-24 06:54:57.736.
+Test Suite 'LayoutTests' started at 2026-12-24 06:54:57.736.
+Test Case '-[Word7000UITests.LayoutTests testChapterRouteFillsThisPhone]' started.
+    t =     0.00s Start Test at 2026-12-24 06:54:57.737
+    t =     0.49s Set Up
+    t =     0.49s Open com.rio.word7000
+    t =     0.49s     Launch com.rio.word7000
+    t =     4.73s         Setting up automation session
+    t =     6.22s         Wait for com.rio.word7000 to idle
+    t =    10.28s Waiting 10.0s for "today-start" Button to exist
+    t =    11.33s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =    11.33s         Checking existence of `"today-start" Button`
+    t =    13.49s Waiting 5.0s for Button (First Match) to exist
+    t =    14.50s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    14.50s         Checking existence of `Button (First Match)`
+    t =    14.52s Tap Button (First Match)
+    t =    14.52s     Wait for com.rio.word7000 to idle
+    t =    14.53s     Find the Button (First Match)
+    t =    14.55s     Check for interrupting elements affecting "map.fill" Button
+    t =    14.62s     Synthesize event
+    t =    15.04s     Wait for com.rio.word7000 to idle
+    t =    15.21s Waiting 5.0s for Button (First Match) to exist
+    t =    16.28s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    16.28s         Checking existence of `Button (First Match)`
+    t =    16.48s Tap Button (First Match)
+    t =    16.48s     Wait for com.rio.word7000 to idle
+    t =    16.49s     Find the Button (First Match)
+    t =    16.60s     Check for interrupting elements affecting "path-chapter-1" Button
+    t =    16.64s     Synthesize event
+    t =    16.93s     Wait for com.rio.word7000 to idle
+    t =    17.13s Waiting 5.0s for "chapter-step-cards" Button to exist
+    t =    18.20s     Checking `Expect predicate `existsNoRetry == 1` for object "chapter-step-cards" Button`
+    t =    18.20s         Checking existence of `"chapter-step-cards" Button`
+    t =    20.44s Find the Target Application 'com.rio.word7000'
+    t =    20.56s Added attachment named 'layout-chapter'
+    t =    20.57s Requesting snapshot of accessibility hierarchy for app with pid 51498
+    t =    20.76s Requesting snapshot of accessibility hierarchy for app with pid 51498
+    t =    20.92s Find the Window (First Match)
+    t =    20.99s Checking existence of `TabBar (First Match)`
+    t =    21.02s Find the TabBar (First Match)
+    t =    21.05s Checking existence of `"chapter-step-cards" Button`
+    t =    21.09s Find the "chapter-step-cards" Button
+    t =    21.14s Find the "chapter-step-cards" Button
+    t =    21.20s Checking existence of `"chapter-step-spell" Button`
+    t =    21.23s Find the "chapter-step-spell" Button
+    t =    21.28s Find the "chapter-step-spell" Button
+    t =    21.36s Checking existence of `"chapter-step-quiz" Button`
+    t =    21.40s Find the "chapter-step-quiz" Button
+    t =    21.45s Find the "chapter-step-quiz" Button
+    t =    21.54s Checking existence of `"chapter-step-speaking" Button`
+    t =    21.58s Find the "chapter-step-speaking" Button
+    t =    21.63s Find the "chapter-step-speaking" Button
+    t =    21.70s Checking existence of `"today-guest" Button`
+    t =    21.73s Checking existence of `"today-weekly-quiz" Button`
+    t =    21.78s Checking existence of `"today-review" Button`
+LAYOUT layout-chapter: window (0.0, 0.0, 375.0, 667.0), tab bar top 618.0, last tile ends 610.0, gap 8.0
+    t =    21.84s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testChapterRouteFillsThisPhone]' passed (22.216 seconds).
+Test Case '-[Word7000UITests.LayoutTests testClassicTodayFillsThisPhone]' started.
+    t =     0.00s Start Test at 2026-12-24 06:55:19.955
+    t =     0.04s Set Up
+    t =     0.04s Open com.rio.word7000
+    t =     0.04s     Launch com.rio.word7000
+    t =     0.04s         Terminate com.rio.word7000:51498
+    t =     2.32s         Setting up automation session
+    t =     2.98s         Wait for com.rio.word7000 to idle
+    t =     5.26s Waiting 10.0s for "today-start" Button to exist
+    t =     6.29s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     6.29s         Checking existence of `"today-start" Button`
+    t =     8.40s Find the Target Application 'com.rio.word7000'
+    t =     8.52s Added attachment named 'layout-classic'
+    t =     8.52s Requesting snapshot of accessibility hierarchy for app with pid 52178
+    t =     8.80s Requesting snapshot of accessibility hierarchy for app with pid 52178
+    t =     8.86s Find the Window (First Match)
+    t =     8.87s Checking existence of `TabBar (First Match)`
+    t =     8.88s Find the TabBar (First Match)
+    t =     8.90s Checking existence of `"today-start" Button`
+    t =     8.95s Find the "today-start" Button
+    t =     8.99s Find the "today-start" Button
+    t =     9.08s Checking existence of `"today-quiz" Button`
+    t =     9.12s Find the "today-quiz" Button
+    t =     9.17s Find the "today-quiz" Button
+    t =     9.22s Checking existence of `"today-speaking" Button`
+    t =     9.26s Find the "today-speaking" Button
+    t =     9.30s Find the "today-speaking" Button
+    t =     9.37s Checking existence of `"today-spelling" Button`
+    t =     9.40s Find the "today-spelling" Button
+    t =     9.44s Find the "today-spelling" Button
+    t =     9.50s Checking existence of `"today-exam" Button`
+    t =     9.54s Find the "today-exam" Button
+    t =     9.58s Find the "today-exam" Button
+    t =     9.62s Checking existence of `"today-mascot" Button`
+    t =     9.67s Find the "today-mascot" Button
+    t =     9.73s Checking existence of `"today-guest" Button`
+    t =     9.77s Checking existence of `"today-weekly-quiz" Button`
+    t =     9.81s Checking existence of `"today-review" Button`
+    t =     9.87s Find the "today-review" Button
+LAYOUT layout-classic: window (0.0, 0.0, 375.0, 667.0), tab bar top 618.0, last tile ends 606.7285766601562, gap 11.27142333984375
+    t =     9.91s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testClassicTodayFillsThisPhone]' passed (10.168 seconds).
+Test Case '-[Word7000UITests.LayoutTests testClassicTodayInTheDark]' started.
+    t =     0.00s Start Test at 2026-12-24 06:55:30.123
+    t =     0.03s Set Up
+    t =     0.03s Open com.rio.word7000
+    t =     0.03s     Launch com.rio.word7000
+    t =     0.03s         Terminate com.rio.word7000:52178
+    t =     1.48s         Setting up automation session
+    t =     2.45s         Wait for com.rio.word7000 to idle
+    t =     4.79s Waiting 10.0s for "today-start" Button to exist
+    t =     5.83s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     5.83s         Checking existence of `"today-start" Button`
+    t =     7.94s Find the Target Application 'com.rio.word7000'
+    t =     8.06s Added attachment named 'layout-classic-dark'
+    t =     8.06s Requesting snapshot of accessibility hierarchy for app with pid 53029
+    t =     8.25s Requesting snapshot of accessibility hierarchy for app with pid 53029
+    t =     8.30s Find the Window (First Match)
+    t =     8.31s Checking existence of `TabBar (First Match)`
+    t =     8.33s Find the TabBar (First Match)
+    t =     8.34s Checking existence of `"today-start" Button`
+    t =     8.38s Find the "today-start" Button
+    t =     8.43s Find the "today-start" Button
+    t =     8.48s Checking existence of `"today-quiz" Button`
+    t =     8.51s Find the "today-quiz" Button
+    t =     8.55s Find the "today-quiz" Button
+    t =     8.60s Checking existence of `"today-speaking" Button`
+    t =     8.63s Find the "today-speaking" Button
+    t =     8.67s Find the "today-speaking" Button
+    t =     8.71s Checking existence of `"today-spelling" Button`
+    t =     8.76s Find the "today-spelling" Button
+    t =     8.80s Find the "today-spelling" Button
+    t =     8.84s Checking existence of `"today-exam" Button`
+    t =     8.87s Find the "today-exam" Button
+    t =     8.92s Find the "today-exam" Button
+    t =     8.96s Checking existence of `"today-mascot" Button`
+    t =     8.99s Find the "today-mascot" Button
+    t =     9.02s Checking existence of `"today-guest" Button`
+    t =     9.05s Checking existence of `"today-weekly-quiz" Button`
+    t =     9.09s Checking existence of `"today-review" Button`
+    t =     9.11s Find the "today-review" Button
+LAYOUT layout-classic-dark: window (0.0, 0.0, 375.0, 667.0), tab bar top 618.0, last tile ends 606.7285766601562, gap 11.27142333984375
+    t =     9.15s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testClassicTodayInTheDark]' passed (9.452 seconds).
+Test Case '-[Word7000UITests.LayoutTests testCompanionCanBePlayedWith]' started.
+    t =     0.00s Start Test at 2026-12-24 06:55:39.575
+    t =     0.03s Set Up
+    t =     0.03s Open com.rio.word7000
+    t =     0.03s     Launch com.rio.word7000
+    t =     0.03s         Terminate com.rio.word7000:53029
+    t =     1.28s         Setting up automation session
+    t =     2.46s         Wait for com.rio.word7000 to idle
+    t =     4.66s Waiting 10.0s for "today-start" Button to exist
+    t =     5.69s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     5.69s         Checking existence of `"today-start" Button`
+    t =     7.79s Checking existence of `"today-mascot" Button`
+    t =     7.83s Tap "today-mascot" Button
+    t =     7.83s     Wait for com.rio.word7000 to idle
+    t =     7.84s     Find the "today-mascot" Button
+    t =     7.89s     Check for interrupting elements affecting "today-mascot" Button
+    t =     7.92s     Synthesize event
+    t =     8.23s     Wait for com.rio.word7000 to idle
+    t =     8.23s Waiting 5.0s for Button (First Match) to exist
+    t =     9.29s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     9.29s         Checking existence of `Button (First Match)`
+    t =     9.41s Tap Button (First Match)
+    t =     9.41s     Wait for com.rio.word7000 to idle
+    t =     9.42s     Find the Button (First Match)
+    t =     9.51s     Check for interrupting elements affecting "完成" Button
+    t =     9.60s     Synthesize event
+    t =     9.93s     Wait for com.rio.word7000 to idle
+    t =    10.51s Waiting 5.0s for "完成" Button to not exist
+    t =    11.52s     Checking `Expect predicate `existsNoRetry == 0` for object "完成" Button`
+    t =    11.52s         Checking existence of `"完成" Button`
+    t =    11.65s Press "today-mascot" Button for 0.8 seconds
+    t =    11.65s     Wait for com.rio.word7000 to idle
+    t =    11.66s     Find the "today-mascot" Button
+    t =    11.70s     Check for interrupting elements affecting "today-mascot" Button
+    t =    11.73s     Synthesize event
+    t =    12.77s     Wait for com.rio.word7000 to idle
+    t =    12.78s Press "today-mascot" Button[0.50, 0.50] for 0.1 seconds, then drag to "today-mascot" Button[0.50, 0.50] -> (-60.0, 30.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    12.79s     Wait for com.rio.word7000 to idle
+    t =    12.81s     Find the "today-mascot" Button
+    t =    12.85s     Check for interrupting elements affecting "today-mascot" Button
+    t =    12.89s     Synthesize event
+    t =    12.89s         Find the "today-mascot" Button
+    t =    12.94s         Find the "today-mascot" Button
+    t =    13.01s         Find the "today-mascot" Button
+    t =    13.06s         Find the "today-mascot" Button
+    t =    13.11s         Find the "today-mascot" Button
+    t =    13.61s     Wait for com.rio.word7000 to idle
+    t =    14.62s Find the Target Application 'com.rio.word7000'
+    t =    14.80s Added attachment named 'layout-companion'
+    t =    14.81s Requesting snapshot of accessibility hierarchy for app with pid 53349
+    t =    15.13s Requesting snapshot of accessibility hierarchy for app with pid 53349
+    t =    15.19s Find the "today-start" Button
+    t =    15.28s Tap "today-start" Button
+    t =    15.28s     Wait for com.rio.word7000 to idle
+    t =    15.28s     Find the "today-start" Button
+    t =    15.35s     Check for interrupting elements affecting "today-start" Button
+    t =    15.39s     Synthesize event
+    t =    15.71s     Wait for com.rio.word7000 to idle
+    t =    16.00s Waiting 5.0s for "study-show-answer" Button to exist
+    t =    17.07s     Checking `Expect predicate `existsNoRetry == 1` for object "study-show-answer" Button`
+    t =    17.07s         Checking existence of `"study-show-answer" Button`
+    t =    17.16s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testCompanionCanBePlayedWith]' passed (17.417 seconds).
+Test Case '-[Word7000UITests.LayoutTests testHeaderButtonsAnswerTaps]' started.
+    t =     0.00s Start Test at 2026-12-24 06:55:56.993
+    t =     0.03s Set Up
+    t =     0.03s Open com.rio.word7000
+    t =     0.03s     Launch com.rio.word7000
+    t =     0.03s         Terminate com.rio.word7000:53349
+    t =     3.32s         Setting up automation session
+    t =     4.65s         Wait for com.rio.word7000 to idle
+    t =     7.09s Waiting 10.0s for "today-start" Button to exist
+    t =     8.09s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     8.09s         Checking existence of `"today-start" Button`
+    t =    10.21s Checking existence of `"today-mascot" Button`
+    t =    10.26s Tap "today-mascot" Button
+    t =    10.26s     Wait for com.rio.word7000 to idle
+    t =    10.27s     Find the "today-mascot" Button
+    t =    10.32s     Check for interrupting elements affecting "today-mascot" Button
+    t =    10.37s     Synthesize event
+    t =    10.71s     Wait for com.rio.word7000 to idle
+    t =    10.72s Waiting 5.0s for Button (First Match) to exist
+    t =    11.76s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    11.76s         Checking existence of `Button (First Match)`
+    t =    11.95s Tap Button (First Match)
+    t =    11.95s     Wait for com.rio.word7000 to idle
+    t =    11.96s     Find the Button (First Match)
+    t =    12.14s     Check for interrupting elements affecting "完成" Button
+    t =    12.22s     Synthesize event
+    t =    12.53s     Wait for com.rio.word7000 to idle
+    t =    12.93s Waiting 5.0s for "完成" Button to not exist
+    t =    13.99s     Checking `Expect predicate `existsNoRetry == 0` for object "完成" Button`
+    t =    13.99s         Checking existence of `"完成" Button`
+    t =    14.16s Find the "today-shelf" Button
+    t =    14.24s Tap "today-shelf" Button
+    t =    14.24s     Wait for com.rio.word7000 to idle
+    t =    14.24s     Find the "today-shelf" Button
+    t =    14.29s     Check for interrupting elements affecting "today-shelf" Button
+    t =    14.33s     Synthesize event
+    t =    14.65s     Wait for com.rio.word7000 to idle
+    t =    15.14s Waiting 5.0s for "today-study-filter" Button to exist
+    t =    16.18s     Checking `Expect predicate `existsNoRetry == 1` for object "today-study-filter" Button`
+    t =    16.18s         Checking existence of `"today-study-filter" Button`
+    t =    16.29s Tap "today-study-filter" Button
+    t =    16.29s     Wait for com.rio.word7000 to idle
+    t =    16.30s     Find the "today-study-filter" Button
+    t =    16.36s     Check for interrupting elements affecting "today-study-filter" Button
+    t =    16.41s     Synthesize event
+    t =    16.74s     Wait for com.rio.word7000 to idle
+    t =    17.11s Waiting 5.0s for "學習範圍" NavigationBar to exist
+    t =    18.16s     Checking `Expect predicate `existsNoRetry == 1` for object "學習範圍" NavigationBar`
+    t =    18.16s         Checking existence of `"學習範圍" NavigationBar`
+    t =    18.29s Find the Target Application 'com.rio.word7000'
+    t =    18.43s Added attachment named 'layout-scope-sheet'
+    t =    18.44s Requesting snapshot of accessibility hierarchy for app with pid 54284
+    t =    18.98s Requesting snapshot of accessibility hierarchy for app with pid 54284
+    t =    19.07s Tap "完成" Button
+    t =    19.07s     Wait for com.rio.word7000 to idle
+    t =    19.07s     Find the "完成" Button
+    t =    19.21s     Check for interrupting elements affecting "完成" Button
+    t =    19.34s     Synthesize event
+    t =    19.66s     Wait for com.rio.word7000 to idle
+    t =    20.09s Waiting 5.0s for "學習範圍" NavigationBar to not exist
+    t =    21.14s     Checking `Expect predicate `existsNoRetry == 0` for object "學習範圍" NavigationBar`
+    t =    21.14s         Checking existence of `"學習範圍" NavigationBar`
+    t =    21.18s Terminate com.rio.word7000:54284
+    t =    22.26s Open com.rio.word7000
+    t =    22.26s     Launch com.rio.word7000
+    t =    24.04s         Setting up automation session
+    t =    25.02s         Wait for com.rio.word7000 to idle
+    t =    26.98s Waiting 10.0s for "today-start" Button to exist
+    t =    28.01s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =    28.01s         Checking existence of `"today-start" Button`
+    t =    30.10s Checking existence of `"today-language-zh" Button`
+    t =    30.15s Waiting 5.0s for "today-spelling" Button to exist
+    t =    31.17s     Checking `Expect predicate `existsNoRetry == 1` for object "today-spelling" Button`
+    t =    31.17s         Checking existence of `"today-spelling" Button`
+    t =    31.24s Find the Target Application 'com.rio.word7000'
+    t =    31.37s Added attachment named 'layout-switched-to-chinese'
+    t =    31.38s Requesting snapshot of accessibility hierarchy for app with pid 54869
+    t =    31.56s Requesting snapshot of accessibility hierarchy for app with pid 54869
+    t =    31.61s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testHeaderButtonsAnswerTaps]' passed (31.873 seconds).
+Test Case '-[Word7000UITests.LayoutTests testMainScreensFitThisPhone]' started.
+    t =     0.00s Start Test at 2026-12-24 06:56:28.867
+    t =     0.04s Set Up
+    t =     0.04s Open com.rio.word7000
+    t =     0.04s     Launch com.rio.word7000
+    t =     0.04s         Terminate com.rio.word7000:54869
+    t =     1.54s         Setting up automation session
+    t =     2.83s         Wait for com.rio.word7000 to idle
+    t =     5.17s Waiting 10.0s for "today-start" Button to exist
+    t =     6.18s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     6.18s         Checking existence of `"today-start" Button`
+    t =     8.28s Find the Window (First Match)
+    t =     8.29s Tap "today-start" Button
+    t =     8.29s     Wait for com.rio.word7000 to idle
+    t =     8.29s     Find the "today-start" Button
+    t =     8.33s     Check for interrupting elements affecting "today-start" Button
+    t =     8.36s     Synthesize event
+    t =     8.67s     Wait for com.rio.word7000 to idle
+    t =     8.86s Waiting 5.0s for "study-show-answer" Button to exist
+    t =     9.90s     Checking `Expect predicate `existsNoRetry == 1` for object "study-show-answer" Button`
+    t =     9.90s         Checking existence of `"study-show-answer" Button`
+    t =    11.00s Find the Target Application 'com.rio.word7000'
+    t =    11.13s Added attachment named 'tour-1-card'
+    t =    11.13s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    11.47s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    11.53s Checking existence of `"study-show-answer" Button`
+    t =    11.59s Find the "study-show-answer" Button
+    t =    11.64s Find the "study-show-answer" Button
+    t =    11.71s Tap "study-show-answer" Button
+    t =    11.71s     Wait for com.rio.word7000 to idle
+    t =    11.71s     Find the "study-show-answer" Button
+    t =    11.78s     Check for interrupting elements affecting "study-show-answer" Button
+    t =    11.85s     Synthesize event
+    t =    12.17s     Wait for com.rio.word7000 to idle
+    t =    12.23s Waiting 5.0s for "study-grade-known" Button to exist
+    t =    13.25s     Checking `Expect predicate `existsNoRetry == 1` for object "study-grade-known" Button`
+    t =    13.25s         Checking existence of `"study-grade-known" Button`
+    t =    14.31s Find the Target Application 'com.rio.word7000'
+    t =    14.45s Added attachment named 'tour-2-answer'
+    t =    14.45s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    14.75s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    14.83s Checking existence of `"study-grade-known" Button`
+    t =    14.87s Find the "study-grade-known" Button
+    t =    14.94s Find the "study-grade-known" Button
+    t =    15.02s Checking existence of `"study-grade-review" Button`
+    t =    15.06s Find the "study-grade-review" Button
+    t =    15.12s Find the "study-grade-review" Button
+    t =    15.20s Tap "study-close" Button
+    t =    15.20s     Wait for com.rio.word7000 to idle
+    t =    15.20s     Find the "study-close" Button
+    t =    15.26s     Check for interrupting elements affecting "study-close" Button
+    t =    15.31s     Synthesize event
+    t =    15.63s     Wait for com.rio.word7000 to idle
+    t =    15.99s Waiting 5.0s for "today-quiz" Button to exist
+    t =    17.00s     Checking `Expect predicate `existsNoRetry == 1` for object "today-quiz" Button`
+    t =    17.00s         Checking existence of `"today-quiz" Button`
+    t =    17.03s Tap "today-quiz" Button
+    t =    17.03s     Wait for com.rio.word7000 to idle
+    t =    17.04s     Find the "today-quiz" Button
+    t =    17.09s     Check for interrupting elements affecting "today-quiz" Button
+    t =    17.11s     Synthesize event
+    t =    17.43s     Wait for com.rio.word7000 to idle
+    t =    17.89s Waiting 10.0s for "routine-option-3" Button to exist
+    t =    18.93s     Checking `Expect predicate `existsNoRetry == 1` for object "routine-option-3" Button`
+    t =    18.93s         Checking existence of `"routine-option-3" Button`
+    t =    20.00s Find the Target Application 'com.rio.word7000'
+    t =    20.08s Added attachment named 'tour-3-quiz'
+    t =    20.08s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    20.31s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    20.38s Checking existence of `"routine-option-3" Button`
+    t =    20.43s Find the "routine-option-3" Button
+    t =    20.51s Find the "routine-option-3" Button
+    t =    20.58s Tap "routine-option-0" Button
+    t =    20.58s     Wait for com.rio.word7000 to idle
+    t =    20.58s     Find the "routine-option-0" Button
+    t =    20.64s     Check for interrupting elements affecting "routine-option-0" Button
+    t =    20.68s     Synthesize event
+    t =    20.99s     Wait for com.rio.word7000 to idle
+    t =    21.06s Waiting 5.0s for "routine-next" Button to exist
+    t =    22.07s     Checking `Expect predicate `existsNoRetry == 1` for object "routine-next" Button`
+    t =    22.07s         Checking existence of `"routine-next" Button`
+    t =    23.40s Find the Target Application 'com.rio.word7000'
+    t =    23.53s Added attachment named 'tour-4-quiz-answered'
+    t =    23.54s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    24.02s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    24.13s Checking existence of `"routine-next" Button`
+    t =    24.20s Find the "routine-next" Button
+    t =    24.28s Find the "routine-next" Button
+    t =    24.35s Tap "exam-round-close" Button
+    t =    24.35s     Wait for com.rio.word7000 to idle
+    t =    24.36s     Find the "exam-round-close" Button
+    t =    24.48s     Check for interrupting elements affecting "exam-round-close" Button
+    t =    24.53s     Synthesize event
+    t =    24.86s     Wait for com.rio.word7000 to idle
+    t =    25.25s Waiting 3.0s for "exam-round-close" Button to not exist
+    t =    26.29s     Checking `Expect predicate `existsNoRetry == 0` for object "exam-round-close" Button`
+    t =    26.29s         Checking existence of `"exam-round-close" Button`
+    t =    26.32s Waiting 5.0s for "exam-round-close" Button to not exist
+    t =    27.37s     Checking `Expect predicate `existsNoRetry == 0` for object "exam-round-close" Button`
+    t =    27.37s         Checking existence of `"exam-round-close" Button`
+    t =    27.45s Waiting 5.0s for "today-speaking" Button to exist
+    t =    28.50s     Checking `Expect predicate `existsNoRetry == 1` for object "today-speaking" Button`
+    t =    28.50s         Checking existence of `"today-speaking" Button`
+    t =    28.54s Tap "today-speaking" Button
+    t =    28.54s     Wait for com.rio.word7000 to idle
+    t =    28.54s     Find the "today-speaking" Button
+    t =    28.58s     Check for interrupting elements affecting "today-speaking" Button
+    t =    28.61s     Synthesize event
+    t =    28.95s     Wait for com.rio.word7000 to idle
+    t =    29.59s Waiting 5.0s for "shadow-record" Button to exist
+    t =    30.62s     Checking `Expect predicate `existsNoRetry == 1` for object "shadow-record" Button`
+    t =    30.62s         Checking existence of `"shadow-record" Button`
+    t =    32.72s Find the Target Application 'com.rio.word7000'
+    t =    32.86s Added attachment named 'tour-5-speaking'
+    t =    32.86s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    33.33s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    33.44s Checking existence of `"shadow-record" Button`
+    t =    33.49s Find the "shadow-record" Button
+    t =    33.55s Find the "shadow-record" Button
+    t =    33.62s Checking existence of `"shadow-skip" Button`
+    t =    33.66s Find the "shadow-skip" Button
+    t =    33.72s Find the "shadow-skip" Button
+    t =    33.78s Tap "shadow-skip" Button
+    t =    33.78s     Wait for com.rio.word7000 to idle
+    t =    33.79s     Find the "shadow-skip" Button
+    t =    33.84s     Check for interrupting elements affecting "shadow-skip" Button
+    t =    33.88s     Synthesize event
+    t =    34.20s     Wait for com.rio.word7000 to idle
+    t =    34.20s Waiting 5.0s for "speaking-earlier-line" Any to exist
+    t =    35.30s     Checking `Expect predicate `existsNoRetry == 1` for object "speaking-earlier-line" Any`
+    t =    35.30s         Checking existence of `"speaking-earlier-line" Any`
+    t =    37.64s Find the Target Application 'com.rio.word7000'
+    t =    37.74s Added attachment named 'tour-6-speaking-turn2'
+    t =    37.74s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    38.05s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    38.15s Checking existence of `"shadow-record" Button`
+    t =    38.20s Find the "shadow-record" Button
+    t =    38.26s Find the "shadow-record" Button
+    t =    38.33s Checking existence of `"speaking-question" StaticText`
+    t =    38.39s Checking existence of `"shadow-skip" Button`
+    t =    38.44s Find the "shadow-skip" Button
+    t =    38.50s Tap "shadow-skip" Button
+    t =    38.50s     Wait for com.rio.word7000 to idle
+    t =    38.50s     Find the "shadow-skip" Button
+    t =    38.55s     Check for interrupting elements affecting "shadow-skip" Button
+    t =    38.59s     Synthesize event
+    t =    38.89s     Wait for com.rio.word7000 to idle
+    t =    38.89s Waiting 1.0s for "speaking-question" StaticText to exist
+    t =    39.90s     Checking `Expect predicate `existsNoRetry == 1` for object "speaking-question" StaticText`
+    t =    39.90s         Checking existence of `"speaking-question" StaticText`
+    t =    39.96s         Capturing element debug description
+    t =    39.96s     Checking existence of `"speaking-question" StaticText`
+    t =    40.03s Collecting debug information to assist test failure triage
+    t =    40.03s     Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    40.11s Checking existence of `"speaking-question" StaticText`
+    t =    40.20s Checking existence of `"shadow-skip" Button`
+    t =    40.26s Find the "shadow-skip" Button
+    t =    40.38s Tap "shadow-skip" Button
+    t =    40.38s     Wait for com.rio.word7000 to idle
+    t =    40.39s     Find the "shadow-skip" Button
+    t =    40.44s     Check for interrupting elements affecting "shadow-skip" Button
+    t =    40.48s     Synthesize event
+    t =    40.82s     Wait for com.rio.word7000 to idle
+    t =    40.82s Waiting 1.0s for "speaking-question" StaticText to exist
+    t =    41.83s     Checking `Expect predicate `existsNoRetry == 1` for object "speaking-question" StaticText`
+    t =    41.83s         Checking existence of `"speaking-question" StaticText`
+    t =    41.93s         Capturing element debug description
+    t =    41.93s     Checking existence of `"speaking-question" StaticText`
+    t =    42.05s Collecting debug information to assist test failure triage
+    t =    42.06s     Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    42.22s Checking existence of `"speaking-question" StaticText`
+    t =    42.64s Checking existence of `"shadow-skip" Button`
+    t =    42.78s Find the "shadow-skip" Button
+    t =    42.87s Tap "shadow-skip" Button
+    t =    42.87s     Wait for com.rio.word7000 to idle
+    t =    42.88s     Find the "shadow-skip" Button
+    t =    43.00s     Check for interrupting elements affecting "shadow-skip" Button
+    t =    43.17s     Synthesize event
+    t =    43.52s     Wait for com.rio.word7000 to idle
+    t =    43.52s Waiting 1.0s for "speaking-question" StaticText to exist
+    t =    44.53s     Checking `Expect predicate `existsNoRetry == 1` for object "speaking-question" StaticText`
+    t =    44.53s         Checking existence of `"speaking-question" StaticText`
+    t =    44.73s         Capturing element debug description
+    t =    44.73s     Checking existence of `"speaking-question" StaticText`
+    t =    44.85s Collecting debug information to assist test failure triage
+    t =    44.85s     Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    44.97s Checking existence of `"speaking-question" StaticText`
+    t =    45.06s Checking existence of `"shadow-skip" Button`
+    t =    45.11s Find the "shadow-skip" Button
+    t =    45.23s Tap "shadow-skip" Button
+    t =    45.23s     Wait for com.rio.word7000 to idle
+    t =    45.23s     Find the "shadow-skip" Button
+    t =    45.36s     Check for interrupting elements affecting "shadow-skip" Button
+    t =    45.43s     Synthesize event
+    t =    45.77s     Wait for com.rio.word7000 to idle
+    t =    45.85s Waiting 1.0s for "speaking-question" StaticText to exist
+    t =    46.86s     Checking `Expect predicate `existsNoRetry == 1` for object "speaking-question" StaticText`
+    t =    46.86s         Checking existence of `"speaking-question" StaticText`
+    t =    46.93s     Checking existence of `"speaking-question" StaticText`
+    t =    47.00s Checking existence of `"speaking-question" StaticText`
+    t =    47.05s Checking existence of `"speaking-question" StaticText`
+    t =    47.12s Checking existence of `"speaking-question" StaticText`
+    t =    47.22s Checking existence of `"speaking-question" StaticText`
+    t =    47.33s Checking existence of `"speaking-question" StaticText`
+    t =    47.40s Checking existence of `"speaking-question" StaticText`
+    t =    47.46s Checking existence of `"speaking-question" StaticText`
+    t =    49.52s Find the Target Application 'com.rio.word7000'
+    t =    49.62s Added attachment named 'tour-7-speaking-question'
+    t =    49.63s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    50.09s Requesting snapshot of accessibility hierarchy for app with pid 55018
+    t =    50.16s Checking existence of `"coach-record" Button`
+    t =    50.22s Find the "coach-record" Button
+    t =    50.29s Find the "coach-record" Button
+    t =    50.37s Checking existence of `"speaking-skip" Button`
+    t =    50.45s Find the "speaking-skip" Button
+    t =    50.52s Find the "speaking-skip" Button
+    t =    50.60s Checking existence of `"speaking-next" Button`
+    t =    50.65s Find the "speaking-next" Button
+    t =    50.75s Find the "speaking-next" Button
+    t =    50.83s Checking existence of `"coach-type-instead" Button`
+    t =    50.90s Find the "coach-type-instead" Button
+    t =    50.97s Find the "coach-type-instead" Button
+    t =    51.05s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testMainScreensFitThisPhone]' passed (51.286 seconds).
+Test Case '-[Word7000UITests.LayoutTests testMeButtonsKeepLabelsWhole]' started.
+    t =     0.00s Start Test at 2026-12-24 06:57:20.154
+    t =     0.04s Set Up
+    t =     0.04s Open com.rio.word7000
+    t =     0.04s     Launch com.rio.word7000
+    t =     0.04s         Terminate com.rio.word7000:55018
+    t =     1.57s         Setting up automation session
+    t =     2.88s         Wait for com.rio.word7000 to idle
+    t =     4.89s Waiting 10.0s for "today-start" Button to exist
+    t =     5.91s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     5.91s         Checking existence of `"today-start" Button`
+    t =     6.03s Tap Button (First Match)
+    t =     6.03s     Wait for com.rio.word7000 to idle
+    t =     6.03s     Find the Button (First Match)
+    t =     6.15s     Check for interrupting elements affecting "Me" Button
+    t =     6.20s     Synthesize event
+    t =     6.53s     Wait for com.rio.word7000 to idle
+    t =     6.74s Waiting 5.0s for "me-plus" Button to exist
+    t =     7.75s     Checking `Expect predicate `existsNoRetry == 1` for object "me-plus" Button`
+    t =     7.75s         Checking existence of `"me-plus" Button`
+    t =     8.83s Find the Target Application 'com.rio.word7000'
+    t =     8.95s Added attachment named 'layout-me-large-text'
+    t =     8.96s Requesting snapshot of accessibility hierarchy for app with pid 57684
+    t =     9.13s Requesting snapshot of accessibility hierarchy for app with pid 57684
+    t =     9.19s Find the Window (First Match)
+    t =     9.21s Find the "me-plus" Button
+    t =     9.27s Checking existence of `"me-sign-in" Button`
+    t =     9.31s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testMeButtonsKeepLabelsWhole]' passed (9.533 seconds).
+Test Case '-[Word7000UITests.LayoutTests testPracticeFitsWithoutScrolling]' started.
+    t =     0.00s Start Test at 2026-12-24 06:57:29.687
+    t =     0.03s Set Up
+    t =     0.03s Open com.rio.word7000
+    t =     0.03s     Launch com.rio.word7000
+    t =     0.03s         Terminate com.rio.word7000:57684
+    t =     1.48s         Setting up automation session
+    t =     2.57s         Wait for com.rio.word7000 to idle
+    t =     4.86s Waiting 10.0s for "today-start" Button to exist
+    t =     5.88s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     5.88s         Checking existence of `"today-start" Button`
+    t =     8.03s Waiting 5.0s for Button (First Match) to exist
+    t =     9.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     9.07s         Checking existence of `Button (First Match)`
+    t =     9.08s Tap Button (First Match)
+    t =     9.08s     Wait for com.rio.word7000 to idle
+    t =     9.10s     Find the Button (First Match)
+    t =     9.15s     Check for interrupting elements affecting "dumbbell.fill" Button
+    t =     9.19s     Synthesize event
+    t =     9.50s     Wait for com.rio.word7000 to idle
+    t =     9.57s Waiting 5.0s for "practice-word-speaking" Button to exist
+    t =    10.60s     Checking `Expect predicate `existsNoRetry == 1` for object "practice-word-speaking" Button`
+    t =    10.60s         Checking existence of `"practice-word-speaking" Button`
+    t =    11.66s Find the Target Application 'com.rio.word7000'
+    t =    11.77s Added attachment named 'layout-practice'
+    t =    11.77s Requesting snapshot of accessibility hierarchy for app with pid 58006
+    t =    11.90s Requesting snapshot of accessibility hierarchy for app with pid 58006
+    t =    11.95s Find the Window (First Match)
+    t =    11.96s Checking existence of `TabBar (First Match)`
+    t =    11.99s Find the TabBar (First Match)
+    t =    12.01s Checking existence of `"practice-missed" Button`
+    t =    12.05s Checking existence of `"practice-missed" Button`
+    t =    12.07s Find the "practice-missed" Button
+    t =    12.11s Find the "practice-missed" Button
+    t =    12.16s Find the "practice-missed" Button
+    t =    12.21s Checking existence of `"practice-spell" Button`
+    t =    12.25s Checking existence of `"practice-spell" Button`
+    t =    12.28s Find the "practice-spell" Button
+    t =    12.32s Find the "practice-spell" Button
+    t =    12.38s Find the "practice-spell" Button
+    t =    12.42s Checking existence of `"practice-exam-style" Button`
+    t =    12.45s Checking existence of `"practice-exam-style" Button`
+    t =    12.48s Find the "practice-exam-style" Button
+    t =    12.53s Find the "practice-exam-style" Button
+    t =    12.58s Find the "practice-exam-style" Button
+    t =    12.62s Checking existence of `"practice-meaning" Button`
+    t =    12.65s Checking existence of `"practice-meaning" Button`
+    t =    12.69s Find the "practice-meaning" Button
+    t =    12.73s Find the "practice-meaning" Button
+    t =    12.79s Find the "practice-meaning" Button
+    t =    12.83s Checking existence of `"practice-mock" Button`
+    t =    12.86s Checking existence of `"practice-mock" Button`
+    t =    12.89s Find the "practice-mock" Button
+    t =    12.93s Find the "practice-mock" Button
+    t =    13.00s Find the "practice-mock" Button
+    t =    13.04s Checking existence of `"practice-cards" Button`
+    t =    13.07s Checking existence of `"practice-scenarios" Button`
+    t =    13.11s Checking existence of `"practice-scenarios" Button`
+    t =    13.14s Find the "practice-scenarios" Button
+    t =    13.18s Find the "practice-scenarios" Button
+    t =    13.24s Find the "practice-scenarios" Button
+    t =    13.28s Checking existence of `"practice-word-speaking" Button`
+    t =    13.31s Checking existence of `"practice-word-speaking" Button`
+    t =    13.35s Find the "practice-word-speaking" Button
+    t =    13.39s Find the "practice-word-speaking" Button
+    t =    13.45s Find the "practice-word-speaking" Button
+    t =    13.49s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testPracticeFitsWithoutScrolling]' passed (13.712 seconds).
+Test Case '-[Word7000UITests.LayoutTests testTodayFitsInChineseMode]' started.
+    t =     0.00s Start Test at 2026-12-24 06:57:43.399
+    t =     0.03s Set Up
+    t =     0.03s Open com.rio.word7000
+    t =     0.03s     Launch com.rio.word7000
+    t =     0.03s         Terminate com.rio.word7000:58006
+    t =     1.46s         Setting up automation session
+    t =     2.58s         Wait for com.rio.word7000 to idle
+    t =     4.47s Waiting 10.0s for "today-start" Button to exist
+    t =     5.50s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     5.50s         Checking existence of `"today-start" Button`
+    t =     7.65s Find the Target Application 'com.rio.word7000'
+    t =     7.80s Added attachment named 'layout-chinese'
+    t =     7.81s Requesting snapshot of accessibility hierarchy for app with pid 58559
+    t =     7.97s Requesting snapshot of accessibility hierarchy for app with pid 58559
+    t =     8.01s Find the Window (First Match)
+    t =     8.03s Checking existence of `TabBar (First Match)`
+    t =     8.08s Find the TabBar (First Match)
+    t =     8.12s Checking existence of `"today-start" Button`
+    t =     8.15s Find the "today-start" Button
+    t =     8.21s Find the "today-start" Button
+    t =     8.27s Checking existence of `"today-streak" Button`
+    t =     8.31s Find the "today-streak" Button
+    t =     8.34s Find the "today-streak" Button
+    t =     8.40s Checking existence of `"today-shelf" Button`
+    t =     8.43s Find the "today-shelf" Button
+    t =     8.50s Find the "today-shelf" Button
+    t =     8.55s Checking existence of `"today-node-cards" Button`
+    t =     8.58s Find the "today-node-cards" Button
+    t =     8.61s Find the "today-node-cards" Button
+    t =     8.66s Checking existence of `"today-spelling" Button`
+    t =     8.69s Find the "today-spelling" Button
+    t =     8.73s Find the "today-spelling" Button
+    t =     8.78s Checking existence of `"today-quiz" Button`
+    t =     8.82s Find the "today-quiz" Button
+    t =     8.89s Find the "today-quiz" Button
+    t =     8.93s Checking existence of `"today-speaking" Button`
+    t =     8.96s Find the "today-speaking" Button
+    t =     9.00s Find the "today-speaking" Button
+    t =     9.05s Checking existence of `"today-mascot" Button`
+    t =     9.08s Find the "today-mascot" Button
+    t =     9.12s Checking existence of `"today-guest" Button`
+    t =     9.15s Checking existence of `"today-weekly-quiz" Button`
+    t =     9.17s Checking existence of `"today-review" Button`
+    t =     9.21s Find the "today-review" Button
+LAYOUT layout-chinese: window (0.0, 0.0, 375.0, 667.0), tab bar top 618.0, last tile ends 602.0, gap 16.0
+    t =     9.26s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testTodayFitsInChineseMode]' passed (9.477 seconds).
+Test Case '-[Word7000UITests.LayoutTests testTodayFitsInDarkMode]' started.
+    t =     0.00s Start Test at 2026-12-24 06:57:52.876
+    t =     0.02s Set Up
+    t =     0.02s Open com.rio.word7000
+    t =     0.03s     Launch com.rio.word7000
+    t =     0.03s         Terminate com.rio.word7000:58559
+    t =     1.24s         Setting up automation session
+    t =     2.34s         Wait for com.rio.word7000 to idle
+    t =     4.61s Waiting 10.0s for "today-start" Button to exist
+    t =     5.61s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     5.61s         Checking existence of `"today-start" Button`
+    t =     7.72s Find the Target Application 'com.rio.word7000'
+    t =     7.87s Added attachment named 'layout-dark'
+    t =     7.88s Requesting snapshot of accessibility hierarchy for app with pid 58589
+    t =     8.16s Requesting snapshot of accessibility hierarchy for app with pid 58589
+    t =     8.23s Find the Window (First Match)
+    t =     8.26s Checking existence of `TabBar (First Match)`
+    t =     8.28s Find the TabBar (First Match)
+    t =     8.30s Checking existence of `"today-start" Button`
+    t =     8.34s Find the "today-start" Button
+    t =     8.40s Find the "today-start" Button
+    t =     8.48s Checking existence of `"today-streak" Button`
+    t =     8.51s Find the "today-streak" Button
+    t =     8.57s Find the "today-streak" Button
+    t =     8.64s Checking existence of `"today-shelf" Button`
+    t =     8.69s Find the "today-shelf" Button
+    t =     8.75s Find the "today-shelf" Button
+    t =     8.82s Checking existence of `"today-node-cards" Button`
+    t =     8.88s Find the "today-node-cards" Button
+    t =     9.00s Find the "today-node-cards" Button
+    t =     9.07s Checking existence of `"today-spelling" Button`
+    t =     9.13s Find the "today-spelling" Button
+    t =     9.21s Find the "today-spelling" Button
+    t =     9.27s Checking existence of `"today-quiz" Button`
+    t =     9.39s Find the "today-quiz" Button
+    t =     9.45s Find the "today-quiz" Button
+    t =     9.49s Checking existence of `"today-speaking" Button`
+    t =     9.54s Find the "today-speaking" Button
+    t =     9.59s Find the "today-speaking" Button
+    t =     9.76s Checking existence of `"today-mascot" Button`
+    t =     9.79s Find the "today-mascot" Button
+    t =     9.83s Checking existence of `"today-guest" Button`
+    t =     9.88s Checking existence of `"today-weekly-quiz" Button`
+    t =     9.91s Checking existence of `"today-review" Button`
+    t =     9.94s Find the "today-review" Button
+LAYOUT layout-dark: window (0.0, 0.0, 375.0, 667.0), tab bar top 618.0, last tile ends 602.0, gap 16.0
+    t =    10.00s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testTodayFitsInDarkMode]' passed (10.220 seconds).
+Test Case '-[Word7000UITests.LayoutTests testTodayFitsInEnglishMode]' started.
+    t =     0.00s Start Test at 2026-12-24 06:58:03.097
+    t =     0.03s Set Up
+    t =     0.03s Open com.rio.word7000
+    t =     0.03s     Launch com.rio.word7000
+    t =     0.03s         Terminate com.rio.word7000:58589
+    t =     1.74s         Setting up automation session
+    t =     2.98s         Wait for com.rio.word7000 to idle
+    t =     5.25s Waiting 10.0s for "today-start" Button to exist
+    t =     6.30s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     6.30s         Checking existence of `"today-start" Button`
+    t =     8.49s Find the Target Application 'com.rio.word7000'
+    t =     8.71s Added attachment named 'layout-english'
+    t =     8.71s Requesting snapshot of accessibility hierarchy for app with pid 59180
+    t =     8.91s Requesting snapshot of accessibility hierarchy for app with pid 59180
+    t =     8.97s Find the Window (First Match)
+    t =     8.99s Checking existence of `TabBar (First Match)`
+    t =     9.01s Find the TabBar (First Match)
+    t =     9.04s Checking existence of `"today-start" Button`
+    t =     9.12s Find the "today-start" Button
+    t =     9.18s Find the "today-start" Button
+    t =     9.27s Checking existence of `"today-streak" Button`
+    t =     9.33s Find the "today-streak" Button
+    t =     9.42s Find the "today-streak" Button
+    t =     9.49s Checking existence of `"today-shelf" Button`
+    t =     9.55s Find the "today-shelf" Button
+    t =     9.62s Find the "today-shelf" Button
+    t =     9.67s Checking existence of `"today-node-cards" Button`
+    t =     9.71s Find the "today-node-cards" Button
+    t =     9.78s Find the "today-node-cards" Button
+    t =     9.84s Checking existence of `"today-spelling" Button`
+    t =     9.90s Find the "today-spelling" Button
+    t =     9.94s Find the "today-spelling" Button
+    t =    10.00s Checking existence of `"today-quiz" Button`
+    t =    10.04s Find the "today-quiz" Button
+    t =    10.09s Find the "today-quiz" Button
+    t =    10.14s Checking existence of `"today-speaking" Button`
+    t =    10.17s Find the "today-speaking" Button
+    t =    10.23s Find the "today-speaking" Button
+    t =    10.27s Checking existence of `"today-mascot" Button`
+    t =    10.31s Find the "today-mascot" Button
+    t =    10.35s Checking existence of `"today-guest" Button`
+    t =    10.38s Checking existence of `"today-weekly-quiz" Button`
+    t =    10.41s Checking existence of `"today-review" Button`
+    t =    10.45s Find the "today-review" Button
+LAYOUT layout-english: window (0.0, 0.0, 375.0, 667.0), tab bar top 618.0, last tile ends 602.0, gap 16.0
+    t =    10.49s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testTodayFitsInEnglishMode]' passed (10.704 seconds).
+Test Case '-[Word7000UITests.LayoutTests testTodayFitsInLeather]' started.
+    t =     0.00s Start Test at 2026-12-24 06:58:13.801
+    t =     0.02s Set Up
+    t =     0.02s Open com.rio.word7000
+    t =     0.02s     Launch com.rio.word7000
+    t =     0.02s         Terminate com.rio.word7000:59180
+    t =     1.49s         Setting up automation session
+    t =     2.70s         Wait for com.rio.word7000 to idle
+    t =     4.97s Waiting 10.0s for "today-start" Button to exist
+    t =     6.02s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =     6.02s         Checking existence of `"today-start" Button`
+    t =     8.26s Find the Target Application 'com.rio.word7000'
+    t =     8.44s Added attachment named 'layout-leather'
+    t =     8.45s Requesting snapshot of accessibility hierarchy for app with pid 60065
+    t =     8.72s Requesting snapshot of accessibility hierarchy for app with pid 60065
+    t =     8.77s Find the Window (First Match)
+    t =     8.78s Checking existence of `TabBar (First Match)`
+    t =     8.80s Find the TabBar (First Match)
+    t =     8.83s Checking existence of `"today-start" Button`
+    t =     8.90s Find the "today-start" Button
+    t =     8.96s Find the "today-start" Button
+    t =     9.02s Checking existence of `"today-streak" Button`
+    t =     9.07s Find the "today-streak" Button
+    t =     9.12s Find the "today-streak" Button
+    t =     9.19s Checking existence of `"today-shelf" Button`
+    t =     9.24s Find the "today-shelf" Button
+    t =     9.29s Find the "today-shelf" Button
+    t =     9.35s Checking existence of `"today-node-cards" Button`
+    t =     9.39s Find the "today-node-cards" Button
+    t =     9.46s Find the "today-node-cards" Button
+    t =     9.52s Checking existence of `"today-spelling" Button`
+    t =     9.55s Find the "today-spelling" Button
+    t =     9.60s Find the "today-spelling" Button
+    t =     9.64s Checking existence of `"today-quiz" Button`
+    t =     9.68s Find the "today-quiz" Button
+    t =     9.72s Find the "today-quiz" Button
+    t =     9.77s Checking existence of `"today-speaking" Button`
+    t =     9.80s Find the "today-speaking" Button
+    t =     9.84s Find the "today-speaking" Button
+    t =     9.89s Checking existence of `"today-mascot" Button`
+    t =     9.92s Find the "today-mascot" Button
+    t =     9.95s Checking existence of `"today-guest" Button`
+    t =     9.98s Checking existence of `"today-weekly-quiz" Button`
+    t =    10.01s Checking existence of `"today-review" Button`
+    t =    10.04s Find the "today-review" Button
+LAYOUT layout-leather: window (0.0, 0.0, 375.0, 667.0), tab bar top 618.0, last tile ends 602.0, gap 16.0
+    t =    10.09s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testTodayFitsInLeather]' passed (10.316 seconds).
+Test Suite 'LayoutTests' passed at 2026-12-24 06:58:24.118.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 206.374 (206.382) seconds
+Test Suite 'Word7000UITests.xctest' passed at 2026-12-24 06:58:24.119.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 206.374 (206.383) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 06:58:24.119.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 206.374 (206.384) seconds
+2026-12-24 06:58:25.305 xcodebuild[49120:134733] [MT] IDETestOperationsObserverDebug: 234.284 elapsed -- Testing started completed.
+2026-12-24 06:58:25.305 xcodebuild[49120:134733] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 06:58:25.305 xcodebuild[49120:134733] [MT] IDETestOperationsObserverDebug: 234.284 sec, +234.284 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/DerivedData/Logs/Test/Test-Word7000-2026.12.24_06-54-24-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

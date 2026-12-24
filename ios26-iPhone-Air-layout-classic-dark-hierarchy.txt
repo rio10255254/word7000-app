@@ -1,0 +1,106 @@
+Attributes: Application, 0x1042f0930, pid: 94424, label: 'WordCat'
+Element subtree:
+ →Application, 0x1042f0930, pid: 94424, label: 'WordCat'
+    Window (Main), 0x10446b060, {{0.0, 0.0}, {420.0, 912.0}}
+      Other, 0x10446b420, {{0.0, 0.0}, {420.0, 912.0}}
+        Other, 0x10435dc70, {{0.0, 0.0}, {420.0, 912.0}}
+          Other, 0x10435ea00, {{0.0, 0.0}, {420.0, 912.0}}
+            Other, 0x104387a50, {{0.0, 0.0}, {420.0, 912.0}}
+              Other, 0x1043875d0, {{0.0, 0.0}, {420.0, 912.0}}
+                Other, 0x10446b180, {{0.0, 0.0}, {420.0, 912.0}}
+                  Other, 0x10429de50, {{0.0, 0.0}, {420.0, 912.0}}
+                    Other, 0x10429daf0, {{0.0, 0.0}, {420.0, 912.0}}
+                      Other, 0x10446b2a0, {{0.0, 0.0}, {420.0, 912.0}}
+                        Other, 0x10446b540, {{0.0, 0.0}, {422.6, 912.0}}
+                          Image, 0x10446b660, {{0.0, 0.0}, {420.0, 912.0}}, label: 'PaperGrain'
+                          Image, 0x10446b780, {{313.4, 194.7}, {109.3, 260.7}}, label: 'PaperGrain'
+                          Image, 0x10446b8a0, {{16.0, 189.0}, {388.0, 256.0}}, label: 'PaperGrain'
+                          Other, 0x10446b9c0, {{16.0, 385.0}, {110.0, 60.0}}
+                          Other, 0x10429e1a0, {{33.0, 175.3}, {64.0, 27.4}}
+                          StaticText, 0x10429e880, {{11.0, 184.0}, {190.0, 190.0}}, label: '7、/ 20 個', value: 35%
+                            Other, 0x1043876f0, {{11.0, 184.0}, {190.0, 190.0}}
+                            StaticText, 0x10446bae0, {{90.0, 237.0}, {32.0, 64.7}}, label: '7'
+                            StaticText, 0x10446bc00, {{82.0, 301.7}, {48.0, 19.3}}, label: '/ 20 個'
+                          StaticText, 0x10446bd20, {{192.0, 217.0}, {133.3, 33.7}}, label: '今天的單字'
+                          Other, 0x104464ac0, {{192.0, 258.7}, {92.3, 49.0}}, label: '7 個待複習 · 6 個新字'
+                            StaticText, 0x104464be0, {{192.0, 258.7}, {92.3, 49.0}}, label: '7 個待複習
+6 個新字'
+                          Other, 0x104464d00, {{193.7, 316.3}, {59.7, 24.0}}, label: '連續 2 天'
+                            Image, 0x104460c30, {{193.7, 317.3}, {17.3, 22.0}}, identifier: 'flame.fill', label: '火焰'
+                            StaticText, 0x104460d50, {{218.7, 316.3}, {34.7, 24.0}}, label: '2 天'
+                          Button, 0x104460e70, {{38.0, 365.0}, {344.0, 58.0}}, identifier: 'today-start', label: '繼續學習'
+                            StaticText, 0x104460f90, {{155.7, 382.0}, {76.7, 24.0}}, label: '繼續學習'
+                            Image, 0x1044696c0, {{242.7, 386.0}, {19.3, 16.0}}, identifier: 'arrow.right', label: '向右'
+                          Button, 0x1044697e0, {{308.8, 122.8}, {86.4, 86.4}}, identifier: 'today-mascot', label: '傻貓'
+                            Other, 0x104469900, {{308.8, 122.8}, {86.4, 86.4}}
+                          Button, 0x104468ef0, {{15.7, 483.3}, {388.7, 81.4}}, identifier: 'today-review', label: '錯題本、8'
+                            Image, 0x104469010, {{15.7, 483.3}, {388.7, 81.4}}, label: 'PaperGrain'
+                            Image, 0x104469130, {{44.9, 514.6}, {18.2, 21.8}}, identifier: 'arrow.counterclockwise', label: 'arrow.counterclockwise'
+                            StaticText, 0x104468630, {{89.9, 511.3}, {63.2, 26.9}}, label: '錯題本'
+                            StaticText, 0x104468750, {{366.1, 498.9}, {24.1, 47.2}}, label: '8'
+                            Other, 0x104468870, {{180.0, 473.8}, {59.4, 24.5}}
+                          Button, 0x104468990, {{15.4, 574.0}, {189.2, 113.0}}, identifier: 'today-quiz', label: '看字選意思'
+                            Image, 0x104468ab0, {{15.4, 574.0}, {189.2, 113.0}}, label: 'PaperGrain'
+                            Image, 0x104468bd0, {{41.5, 598.9}, {21.5, 18.9}}, identifier: 'checklist', label: 'checklist'
+                            StaticText, 0x104387810, {{29.5, 649.2}, {96.2, 25.0}}, label: '看字選意思'
+                          Button, 0x104387930, {{215.3, 573.9}, {189.3, 113.3}}, identifier: 'today-speaking', label: '口說'
+                            Image, 0x104387b70, {{215.3, 573.9}, {189.3, 113.3}}, label: 'PaperGrain'
+                            Other, 0x104387c90, {{319.3, 573.9}, {84.7, 61.0}}
+                            Image, 0x104387db0, {{238.3, 598.2}, {28.6, 23.0}}, identifier: 'bubble.left.and.text.bubble.right.fill', label: 'bubble.left.and.text.bubble.right.fill'
+                            StaticText, 0x104387ed0, {{230.2, 650.5}, {38.6, 24.5}}, label: '口說'
+                          Button, 0x104387ff0, {{15.5, 697.2}, {189.0, 112.6}}, identifier: 'today-spelling', label: '拼字'
+                            Image, 0x104388110, {{15.5, 697.2}, {189.0, 112.6}}, label: 'PaperGrain'
+                            Image, 0x1042a1520, {{41.1, 721.7}, {22.2, 19.9}}, identifier: 'character.cursor.ibeam', label: '插入文字'
+                            StaticText, 0x10429efb0, {{29.6, 772.3}, {38.5, 24.3}}, label: '拼字'
+                          Button, 0x1042a1bd0, {{215.7, 697.5}, {188.6, 112.0}}, identifier: 'today-exam', label: '模擬考'
+                            Image, 0x1042a1870, {{215.7, 697.5}, {188.6, 112.0}}, label: 'PaperGrain'
+                            Other, 0x10429fd60, {{319.7, 697.5}, {84.3, 60.4}}
+                            Image, 0x1042a2ff0, {{242.5, 722.9}, {19.1, 19.1}}, identifier: 'timer', label: '計時器'
+                            StaticText, 0x10429f320, {{230.1, 773.1}, {57.8, 24.3}}, label: '模擬考'
+                          StaticText, 0x1042a3340, {{16.0, 83.7}, {68.0, 28.7}}, label: '早安！'
+                          Other, 0x1042a2c90, {{177.3, 80.0}, {76.0, 36.0}}, identifier: 'today-language', label: '學習語言'
+                            Button, 0x1042a2940, {{180.3, 83.0}, {34.0, 30.0}}, identifier: 'today-language-en', label: '學英文', Selected
+                            Button, 0x10429f9e0, {{216.3, 83.0}, {34.0, 30.0}}, identifier: 'today-language-zh', label: '學中文'
+                          Button, 0x10429ec20, {{261.3, 80.0}, {142.7, 36.0}}, identifier: 'today-study-filter', label: '學習範圍：7000 單字'
+                            Image, 0x1042a3d70, {{275.3, 89.7}, {19.0, 16.7}}, identifier: 'books.vertical.fill', label: '書架'
+                            StaticText, 0x104388230, {{302.0, 89.0}, {71.3, 18.0}}, label: '7000 單字'
+                            Image, 0x104388350, {{380.7, 95.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: '往下'
+                Other, 0x104388470, {{0.0, 829.0}, {420.0, 83.0}}
+                  Other, 0x104388590, {{0.0, 0.0}, {420.0, 912.0}}
+                    TabBar, 0x104468cf0, {{0.0, 829.0}, {420.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x1042a40d0, {{21.0, 829.0}, {378.0, 62.0}}
+                        Other, 0x1042a4440, {{21.0, 829.0}, {102.5, 54.0}}
+                        Other, 0x1042a47a0, {{21.0, 829.0}, {378.0, 62.0}}
+                          Button, 0x1042a4b10, {{25.0, 833.0}, {102.5, 54.0}}, identifier: 'sun.max.fill', label: '今天', Selected
+                            Image, 0x10429f690, {{62.0, 838.0}, {29.0, 29.3}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x1042a0760, {{114.2, 833.0}, {102.5, 54.0}}, identifier: 'map.fill', label: '語言學習'
+                            Image, 0x1042a0ac0, {{150.2, 839.7}, {29.7, 26.3}}, identifier: 'map.fill', label: 'show map'
+                          Button, 0x1042a11a0, {{203.3, 833.0}, {102.5, 54.0}}, identifier: 'books.vertical.fill', label: '單字'
+                            Image, 0x1042a25d0, {{238.3, 838.0}, {33.3, 29.3}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                          Button, 0x1042a0e50, {{292.5, 833.0}, {102.5, 54.0}}, identifier: 'person.crop.circle.fill', label: '我'
+                            Image, 0x1042a2260, {{330.5, 839.3}, {27.3, 27.3}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x10446c040, {{25.0, 833.0}, {102.5, 54.0}}
+                          Other, 0x10446c160, {{25.0, 833.0}, {102.3, 54.0}}
+                            Other, 0x10446c280, {{25.0, 833.0}, {102.3, 54.0}}
+                            Other, 0x10446c3a0, {{25.0, 833.0}, {102.3, 54.0}}
+                              Other, 0x10446c4c0, {{25.0, 833.0}, {102.3, 54.0}}
+                                Other, 0x10446c5e0, {{25.0, 833.0}, {102.3, 54.0}}
+                                  Other, 0x10446c700, {{25.0, 833.0}, {102.3, 54.0}}
+                                Other, 0x10446ca20, {{25.0, 833.0}, {102.3, 54.0}}
+                              Other, 0x10446cb40, {{25.0, 833.0}, {102.3, 54.0}}
+                  Other, 0x10446cc60, {{0.0, 829.0}, {420.0, 83.0}}
+                    Other, 0x10446cd80, {{0.0, 829.0}, {420.0, 83.0}}
+                      Other, 0x1042a00a0, {{0.0, 829.0}, {420.0, 83.0}}
+                        Other, 0x1042a0410, {{0.0, 829.0}, {420.0, 83.0}}
+                          Other, 0x1043886b0, {{0.0, 829.0}, {420.0, 83.0}}
+                            Other, 0x1043887d0, {{0.0, 829.0}, {420.0, 83.0}}
+                        Other, 0x1042a36a0, {{0.0, 829.0}, {420.0, 83.0}}
+                          Other, 0x1042a39f0, {{0.0, 829.0}, {420.0, 83.0}}
+              Other, 0x1042a4e70, {{0.0, 68.0}, {420.0, 810.0}}
+Path to element:
+ →Application, 0x1042f0930, pid: 94424, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x1043ffc80, pid: 94424, label: 'WordCat'
+  }

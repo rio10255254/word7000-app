@@ -651,6 +651,15 @@ final class AppModel {
         scheduleSave()
     }
 
+    /// The learner's own way to remember a word; empty clears it.
+    func writeMemo(_ text: String, for wordId: String) {
+        let next = customSets.writingMemo(text, for: wordId)
+        guard next != customSets else { return }
+        customSets = next
+        scheduleSave()
+        Usage.log("word_memo", next.memo(for: wordId).isEmpty ? "clear" : "write")
+    }
+
     // MARK: Study
 
     /// The current session, or a fresh one when there is none or the bank or

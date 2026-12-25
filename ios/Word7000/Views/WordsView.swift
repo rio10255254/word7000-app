@@ -618,6 +618,10 @@ struct WordDetailView: View {
                 }
                 .listRowBackground(StyledRowBackground(paper: .sage))
             }
+            Section {
+                MemoLine(word: word).entrance(3, distance: 10)
+            }
+            .listRowBackground(StyledRowBackground())
             Group {
                 if let note = WordNotes.note(for: word.word) {
                     Section(model.studyMode == .english ? L.t("易混字與搭配", "Usage and commonly confused words")

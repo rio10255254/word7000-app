@@ -727,13 +727,14 @@ struct WordAnswer: View {
                                 translation: face.exampleSecondary, speaks: face.speakLanguage)
                 .entrance(1, distance: 8)
             }
+            MemoLine(word: word)
+                .entrance(2, distance: 8)
             if CloudAssistant.shared.offered {
                 Button { aiOpen = true } label: {
                     Label(L.t("AI 解說與提問", "AI explanation and questions"), systemImage: "sparkles")
                         .font(.headline)
                 }
-                .padding(.top, 4)
-                .entrance(2, distance: 8)
+                .entrance(3, distance: 8)
                 .accessibilityIdentifier("study-ai")
             }
         }

@@ -76,6 +76,8 @@ struct StuckWordTip: View {
     var dismiss: () -> Void
     @State private var explanation: CloudAI.Explanation?
     @State private var loading = false
+    /// The learner is asked for their own way, decided once as the tip shows.
+    @State private var asks = false
 
     private var cacheKey: String { "\(model.studyMode.rawValue):\(word.id):\(word.meaningZh)" }
 
@@ -102,14 +104,17 @@ struct StuckWordTip: View {
                     } else if loading {
                         Label { Text(Cat.thinking(.explain)).foregroundStyle(.secondary) } icon: { ProgressView().controlSize(.small) }
                     } else {
-                        Text("\(face.prompt)  =  \(face.answer)").fontWeight(.semibold)
-                        if !face.examplePrimary.isEmpty {
+                        Text(face.answer).fontWeight(.semibold)
+                        if !asks, model.memo(for: word.id).isEmpty, !face.examplePrimary.isEmpty {
                             Text(face.examplePrimary).foregroundStyle(.secondary)
                         }
                     }
                 }
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
+                if asks || !model.memo(for: word.id).isEmpty {
+                    StuckMemoLine(word: word)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: dismiss) {
@@ -126,6 +131,10 @@ struct StuckWordTip: View {
         .modifier(TipSurface())
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("study-stuck-tip")
+        .onChange(of: word.id, initial: true) { _, id in
+            asks = model.memoAskDue(id)
+            if asks { model.noteMemoAsked(id) }
+        }
         .task(id: word.id) { await load() }
     }
 
@@ -147,6 +156,41 @@ struct StuckWordTip: View {
             CloudAnswerCache.explanations[cacheKey] = value
             explanation = value
         }
+    }
+}
+
+/// In that tip: what the learner wrote to remember the word by, or an empty
+/// line asking for it.
+private struct StuckMemoLine: View {
+    @Environment(AppModel.self) private var model
+    let word: WordEntry
+    @State private var writing = false
+
+    var body: some View {
+        let memo = model.memo(for: word.id)
+        Button { writing = true } label: {
+            HStack(spacing: 10) {
+                Text(memo.isEmpty ? L.t("你會怎麼記？", "How would you remember it?") : memo)
+                    .font(memo.isEmpty ? .headline : .hand(23))
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "pencil").font(.headline)
+            }
+            .foregroundStyle(Palette.pen)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .overlay(alignment: .bottom) {
+                if memo.isEmpty {
+                    InkLine(seed: 7, wobble: 1)
+                        .stroke(Palette.pen.opacity(0.7), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                        .frame(height: 5)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SoftPressStyle())
+        .accessibilityIdentifier("stuck-memo")
+        .sheet(isPresented: $writing) { MemoEditor(word: word).fittedSheet() }
     }
 }
 

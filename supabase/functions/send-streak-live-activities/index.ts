@@ -9,6 +9,9 @@ type LiveActivityDevice = {
   noon_activity_started_for_local_date: string | null;
   progress_date: string | null;
   push_to_start_token: string;
+  /** A word waiting for review, for a day nothing was studied yet. */
+  reminder_word?: string | null;
+  reminder_word_misses?: number | null;
   streak: number;
   streak_expires_at: string | null;
   studied_today: number;
@@ -127,6 +130,7 @@ async function sendStartRequest(
     ? Math.max(0, device.studied_today)
     : 0;
   const remaining = Math.max(0, Math.max(1, device.daily_target) - studiedToday);
+  const word = kind === 'noon' && studiedToday === 0 ? device.reminder_word?.trim() || null : null;
   const props = kind === 'streak'
     ? {
         activityKind: 'streak',
@@ -144,7 +148,9 @@ async function sendStartRequest(
         activityKind: 'noon',
         countdownLabel: chinese ? '今日進度' : 'Today',
         expiresAt,
-        keepStreakLabel: remaining > 0
+        keepStreakLabel: word
+          ? askAbout(word, device.reminder_word_misses ?? 0, chinese)
+          : remaining > 0
           ? chinese
             ? `再學 ${remaining} 個單字，完成今天目標`
             : `Study ${remaining} more ${remaining === 1 ? 'word' : 'words'} to reach today's goal`
@@ -170,7 +176,8 @@ async function sendStartRequest(
         body: props.keepStreakLabel,
         title: props.title,
       },
-      attributes: {},
+      // Opening it starts today's cards with that word.
+      attributes: word ? { url: `word7000://study?word=${encodeURIComponent(word)}` } : {},
       'attributes-type': 'LiveActivityAttributes',
       'content-state': {
         name: 'StreakLiveActivity',
@@ -204,6 +211,13 @@ async function sendStartRequest(
     },
     method: 'POST',
   }).catch((error) => new Response(`NetworkError: ${String(error).slice(0, 200)}`, { status: 503 }));
+}
+
+/** "reluctant 還記得嗎？ 你忘過 3 次。" Two short lines on the lock screen. */
+function askAbout(word: string, misses: number, chinese: boolean): string {
+  const question = chinese ? `${word} 還記得嗎？` : `Remember “${word}”?`;
+  if (misses < 2) return question;
+  return `${question}\n${chinese ? `你忘過 ${misses} 次。` : `You've missed it ${misses} times.`}`;
 }
 
 async function inBatches<T, R>(items: T[], size: number, work: (item: T) => Promise<R>): Promise<R[]> {

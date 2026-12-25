@@ -29,4 +29,17 @@ describe('Lock Screen learning reminder backend', () => {
     expect(edgeFunction).toContain('progressCurrent: studiedToday');
     expect(edgeFunction).toContain('progressTarget: Math.max(1, device.daily_target)');
   });
+
+  test('asks about a waiting word only before anything is studied, and opens on it', () => {
+    expect(edgeFunction).toContain("kind === 'noon' && studiedToday === 0 ? device.reminder_word?.trim() || null : null");
+    expect(edgeFunction).toContain('word7000://study?word=${encodeURIComponent(word)}');
+    expect(edgeFunction).toContain('if (misses < 2) return question;');
+    const columns = fs.readFileSync(
+      path.join(process.cwd(), 'supabase', 'migrations', '20261225120000_reminder_word.sql'),
+      'utf8',
+    );
+    // Optional, so earlier app versions go on registering without them.
+    expect(columns).toContain('add column if not exists reminder_word text,');
+    expect(columns).toContain('add column if not exists reminder_word_misses integer;');
+  });
 });

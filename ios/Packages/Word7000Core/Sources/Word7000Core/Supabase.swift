@@ -554,6 +554,11 @@ extension SupabaseClient {
         } catch { return false }
     }
 
+    /// Whether the server already knows the word a reminder asks about.
+    public func supportsReminderWord(session: AuthSession) async -> Bool {
+        (try? await request("GET", "rest/v1/live_activity_devices", query: ["select": "reminder_word", "limit": "0"], session: session)) != nil
+    }
+
     /// Registers (or updates) this device for server-started lock screen
     /// cards; one row per user and device.
     public func saveLiveActivityDevice(_ row: [String: JSONValue], session: AuthSession) async throws {

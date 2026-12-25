@@ -113,7 +113,9 @@ struct RootView: View {
         }
         .onOpenURL { url in
             guard url.scheme == "word7000", url.host == "study", !welcomeOpen else { return }
-            if activity == nil { activity = .study }
+            guard activity == nil else { return }
+            model.openTodaysWords(first: ReminderWord.asked(in: url))
+            activity = .study
         }
         .sensoryFeedback(.selection, trigger: tab) { _, _ in model.settings.hapticsEnabled ?? true }
         // The tabs are rebuilt when the study mode changes, so the switch's tick is felt here.

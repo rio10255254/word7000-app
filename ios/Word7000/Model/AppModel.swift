@@ -704,7 +704,7 @@ final class AppModel {
         studySession = saved
     }
 
-    func startStudySession(onlyIds: [String]? = nil, limit: Int? = nil, warmUp: Bool = false) {
+    func startStudySession(onlyIds: [String]? = nil, limit: Int? = nil, warmUp: Bool = false, first: String? = nil) {
         refreshToday()
         // A chosen list over an unfinished day set: keep the day set aside.
         if onlyIds != nil, studySessionIsDaySet, let session = studySession, studySessionDay == today,
@@ -720,9 +720,14 @@ final class AppModel {
         } else {
             candidates = studyCandidates
         }
-        let queue = LearningEngine.buildStudyQueue(words: candidates, state: progress, today: today,
+        var queue = LearningEngine.buildStudyQueue(words: candidates, state: progress, today: today,
                                                   limit: limit ?? (onlyIds == nil ? nextSessionLimit : max(1, candidates.count)),
                                                   startLevel: onlyIds == nil ? placementStart : nil)
+        if let first, queue.first?.id != first, let word = word(id: first) {
+            // In place of the last card when it was not among today's.
+            if let at = queue.firstIndex(where: { $0.id == first }) { queue.remove(at: at) } else if queue.count > 1 { queue.removeLast() }
+            queue.insert(word, at: 0)
+        }
         studySession = StudySession(cardIds: queue.map(\.id), sourceKey: studySourceKey, warmUp: warmUp ? true : nil)
         beginCatManner()
         studySessionDay = today
@@ -761,15 +766,33 @@ final class AppModel {
 
     /// Today's button: a few easy cards on the first day back (or the rest
     /// of them), today's set on any other day.
-    func openTodaysWords() {
+    /// `first`: the word a tapped reminder asked about, shown before the rest
+    /// unless the day's cards are already under way.
+    func openTodaysWords(first asked: String? = nil) {
         refreshToday()
         guard !warmUpPending else { return }
+        let first = asked.flatMap { text in
+            bank.words.first { face($0).prompt == text && progress(for: $0.id).status != .new }?.id
+        }
+        if let first { Usage.log("reminder_word", progress(for: first).reviewCount > 0 ? "missed" : "due") }
         if let welcomeBack {
-            startStudySession(onlyIds: welcomeBack.warmUpIds, warmUp: true)
+            startStudySession(onlyIds: welcomeBack.warmUpIds + [first].compactMap(\.self), warmUp: true, first: first)
             Usage.log("welcome_back", welcomeBack.isLongBreak ? "long" : "short")
         } else {
             ensureStudySession(daySet: true)
+            if let first, let session = studySession, session.index == 0, session.currentCardId != first {
+                startStudySession(first: first)
+            }
         }
+    }
+
+    /// What the daily reminder asks about on the lock screen (the word as its
+    /// card shows it). Never a word the learner added.
+    var reminderWord: (text: String, misses: Int)? {
+        let own = Set(customSets.customWords.map(\.id))
+        let words = own.isEmpty ? bank.words : bank.words.filter { !own.contains($0.id) }
+        return ReminderWord.pick(words: words, state: progress, today: today) { face($0).prompt }
+            .flatMap { picked in word(id: picked.wordId).map { (face($0).prompt, picked.misses) } }
     }
 
     /// The first day back is spent without teasing.

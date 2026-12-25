@@ -610,7 +610,14 @@ struct WordDetailView: View {
             }
             Group {
                 Section {
-                    WordMeaning(face: face)
+                    // The pencil waits at the end of the meaning's own line;
+                    // what is written with it goes underneath.
+                    let layout = model.memo(for: word.id).isEmpty ? AnyLayout(HStackLayout(spacing: 12))
+                        : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                    layout {
+                        WordMeaning(face: face).frame(maxWidth: .infinity, alignment: .leading)
+                        MemoLine(word: word)
+                    }
                     .padding(.vertical, 4)
                     .entrance(1, distance: 10)
                 }
@@ -626,10 +633,6 @@ struct WordDetailView: View {
                 }
                 .listRowBackground(StyledRowBackground(paper: .sage))
             }
-            Section {
-                MemoLine(word: word).entrance(3, distance: 10)
-            }
-            .listRowBackground(StyledRowBackground())
             Group {
                 if let note = WordNotes.note(for: word.word) {
                     Section(model.studyMode == .english ? L.t("易混字與搭配", "Usage and commonly confused words")

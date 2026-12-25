@@ -24,18 +24,6 @@ extension AppModel {
                                  answerLanguage: studyMode == .english ? "zh-TW" : "en-US",
                                  example: face.examplePrimary, exampleTranslation: face.exampleSecondary)
     }
-
-    /// Not sure of a word heard: into the missed words, without counting as study.
-    func flagUnsure(_ wordId: String) {
-        refreshToday()
-        progress = LearningEngine.flagUnsure(progress, wordId: wordId, today: today)
-        scheduleSave()
-    }
-
-    func unflag(_ wordId: String, to saved: WordProgress) {
-        progress = LearningEngine.unflag(progress, wordId: wordId, to: saved)
-        scheduleSave()
-    }
 }
 
 /// The way in: headphones beside the main key once today's goal is met.

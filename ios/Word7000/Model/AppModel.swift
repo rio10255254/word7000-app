@@ -671,6 +671,18 @@ final class AppModel {
         Usage.log("word_memo", next.memo(for: wordId).isEmpty ? "clear" : "write")
     }
 
+    /// Not sure of a word heard: into the missed words, without counting as study.
+    func flagUnsure(_ wordId: String) {
+        refreshToday()
+        progress = LearningEngine.flagUnsure(progress, wordId: wordId, today: today)
+        scheduleSave()
+    }
+
+    func unflag(_ wordId: String, to saved: WordProgress) {
+        progress = LearningEngine.unflag(progress, wordId: wordId, to: saved)
+        scheduleSave()
+    }
+
     // MARK: Study
 
     /// The current session, or a fresh one when there is none or the bank or
@@ -802,8 +814,9 @@ final class AppModel {
     var reminderWord: (text: String, misses: Int)? {
         let own = Set(customSets.customWords.map(\.id))
         let words = own.isEmpty ? bank.words : bank.words.filter { !own.contains($0.id) }
-        return ReminderWord.pick(words: words, state: progress, today: today) { face($0).prompt }
-            .flatMap { picked in word(id: picked.wordId).map { (face($0).prompt, picked.misses) } }
+        guard let picked = ReminderWord.pick(words: words, state: progress, today: today, text: { face($0).prompt }),
+              let word = word(id: picked.wordId) else { return nil }
+        return (text: face(word).prompt, misses: picked.misses)
     }
 
     /// The first day back is spent without teasing.

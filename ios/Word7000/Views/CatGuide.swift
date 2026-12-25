@@ -100,7 +100,7 @@ enum CatTip: String, CaseIterable, Sendable {
 
     var text: String {
         switch self {
-        case .study: L.t("點卡片看答案。認得往右滑，不熟往左滑。騙我的話，三天後我會再考你。",
+        case .study: L.t("點卡片看答案。認得往右滑，不熟往左滑。騙我的話，過幾天我會再考你。",
                          "Tap for the answer. Swipe right if you knew it, left if not.")
         case .words: L.t("中文、英文、例句都能搜；長按字庫可以管理。",
                          "Search Chinese, English or examples. Hold a bank to manage it.")

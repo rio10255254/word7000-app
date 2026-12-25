@@ -54,10 +54,62 @@ final class LearningScheduleTests: XCTestCase {
         }
         XCTAssertEqual(state.words["a"]?.dueDate, "2026-10-12", "the wait restarts from the last recall")
 
-        // Once due, a recall moves it on.
+        // Once due, a recall confirms it.
         state = LearningEngine.markKnown(state, wordId: "a", today: "2026-10-12", changedAt: "2026-10-12T08:00:00.000Z")
-        XCTAssertEqual(state.words["a"]?.stage, 4)
-        XCTAssertEqual(state.words["a"]?.dueDate, "2026-10-26")
+        XCTAssertEqual(state.words["a"]?.stage, 6)
+        XCTAssertEqual(state.words["a"]?.dueDate, "2026-12-11")
+    }
+
+    // MARK: Words known on first sight
+
+    func testAWordEverMissedClimbsBoxByBox() {
+        var state = LearningEngine.markReview(.empty, wordId: "a", today: "2026-10-01")
+        for (day, stage) in [("2026-10-01", 1), ("2026-10-02", 2), ("2026-10-05", 3), ("2026-10-12", 4), ("2026-10-26", 5)] {
+            state = LearningEngine.markKnown(state, wordId: "a", today: day)
+            XCTAssertEqual(state.words["a"]?.stage, stage, day)
+        }
+        // Known on sight, forgotten a week later: from the bottom, box by box.
+        var slipped = LearningEngine.markKnown(.empty, wordId: "b", today: "2026-10-01")
+        slipped = LearningEngine.markReview(slipped, wordId: "b", today: "2026-10-08")
+        for (day, stage) in [("2026-10-08", 1), ("2026-10-09", 2), ("2026-10-12", 3), ("2026-10-19", 4)] {
+            slipped = LearningEngine.markKnown(slipped, wordId: "b", today: day)
+            XCTAssertEqual(slipped.words["b"]?.stage, stage, day)
+        }
+    }
+
+    func testOnlyARecallConfirmsAWordNotAQuizAnswer() {
+        let state = LearningEngine.markKnown(.empty, wordId: "a", today: "2026-10-01")
+        XCTAssertEqual(LearningEngine.markQuizCorrect(state, wordId: "a", today: "2026-10-08").words["a"]?.stage, 4)
+        // Saved before scheduling existed: marked known, never missed.
+        let old = ProgressState(words: ["a": WordProgress(status: .mastered, lastStudied: "2026-09-01")])
+        XCTAssertEqual(LearningEngine.markKnown(old, wordId: "a", today: "2026-10-08").words["a"]?.stage, 6)
+    }
+
+    func testAConfirmedWordForgottenStartsOver() {
+        var state = LearningEngine.markKnown(.empty, wordId: "a", today: "2026-10-01")
+        state = LearningEngine.markKnown(state, wordId: "a", today: "2026-10-08")
+        state = LearningEngine.markReview(state, wordId: "a", today: "2026-12-07")
+        XCTAssertEqual(state.words["a"]?.stage, 0)
+        XCTAssertEqual(state.words["a"]?.lapses, 1)
+        state = LearningEngine.markKnown(state, wordId: "a", today: "2026-12-07")
+        XCTAssertEqual(state.words["a"]?.dueDate, "2026-12-08")
+    }
+
+    func testReviewSamplesNameTheBoxAndNeverTheWord() {
+        func sample(_ progress: WordProgress, _ today: String = "2026-10-08") -> String? {
+            LearningEngine.reviewSample(progress, today: today)
+        }
+        let known = WordProgress(status: .mastered, dueDate: "2026-10-08", lastStudied: "2026-10-01", stage: 3)
+        XCTAssertEqual(sample(known), "k3")
+        XCTAssertEqual(sample(known, "2026-10-12"), "k3")
+        XCTAssertEqual(sample(known, "2026-10-13"), "k3.late")
+        XCTAssertNil(sample(known, "2026-10-07"), "not due")
+        XCTAssertNil(LearningEngine.reviewSample(nil, today: "2026-10-08"))
+        let learned = WordProgress(status: .mastered, reviewCount: 1, dueDate: "2026-10-08", lastStudied: "2026-10-07", stage: 1)
+        XCTAssertEqual(sample(learned), "b1")
+        XCTAssertEqual(sample(learned, "2026-10-09"), "b1")
+        XCTAssertEqual(sample(learned, "2026-10-10"), "b1.late")
+        XCTAssertNil(sample(WordProgress(status: .review, dueDate: "2026-10-08", stage: 0)))
     }
 
     func testAnOverdueWordStillMovesOnAndAQuizAnswerAheadDoesNot() {

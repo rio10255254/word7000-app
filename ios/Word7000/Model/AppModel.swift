@@ -742,6 +742,7 @@ final class AppModel {
         refreshToday()
         guard let session = studySession, let cardId = session.currentCardId else { return }
         guard expectedWordId == nil || expectedWordId == cardId else { return }
+        let sample = LearningEngine.reviewSample(progress.words[cardId], today: today)
         let changed = grade == .known
             ? LearningEngine.markKnown(progress, wordId: cardId, today: today)
             : LearningEngine.markReview(progress, wordId: cardId, today: today)
@@ -757,6 +758,7 @@ final class AppModel {
         studySession = session.grading(cardId, as: grade)
         scheduleSave()
         Usage.log("study_card", studyMode.rawValue)
+        if let sample { Usage.log("review_recall", "\(sample).\(grade == .known ? "known" : "missed")") }
     }
 
     func undoStudyGrade() {

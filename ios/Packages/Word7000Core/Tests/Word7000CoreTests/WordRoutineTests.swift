@@ -101,7 +101,16 @@ final class WordRoutineTests: XCTestCase {
         state = LearningEngine.markKnown(state, wordId: "n1", today: today)
         XCTAssertEqual(state.words["n1"]?.stage, 3)
 
-        XCTAssertEqual(LearningEngine.applyCheck(state, wordId: "n1", today: today, wasNew: true, outcome: .knew), state)
+        let confirmed = LearningEngine.applyCheck(state, wordId: "n1", today: today, wasNew: true, outcome: .knew, changedAt: "t")
+        XCTAssertEqual(confirmed.words["n1"]?.stage, 6)
+        XCTAssertEqual(confirmed.words["n1"]?.dueDate, "2027-01-04")
+        XCTAssertEqual(confirmed.words["n1"]?.statusUpdatedAt, "t")
+        XCTAssertEqual(LearningEngine.applyCheck(state, wordId: "n1", today: today, wasNew: false, outcome: .knew), state)
+        // Marked "not yet" first, then known in the same set: it was learned
+        // today, so it still comes back tomorrow.
+        var learned = LearningEngine.markReview(ProgressState(), wordId: "n2", today: today)
+        learned = LearningEngine.markKnown(learned, wordId: "n2", today: today)
+        XCTAssertEqual(LearningEngine.applyCheck(learned, wordId: "n2", today: today, wasNew: true, outcome: .knew), learned)
 
         let helped = LearningEngine.applyCheck(state, wordId: "n1", today: today, wasNew: true, outcome: .gotIt, changedAt: "t")
         XCTAssertEqual(helped.words["n1"]?.stage, 1)

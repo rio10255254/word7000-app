@@ -13,4 +13,11 @@ final class TextToneTests: XCTestCase {
             }
         }
     }
+
+    func testTheTipsTonesReadOnTheirPaper() {
+        for tone in TextTone.onPeach {
+            XCTAssertGreaterThanOrEqual(TextTone.contrast(tone.light, TextTone.peach.light), 4.5)
+            XCTAssertGreaterThanOrEqual(TextTone.contrast(tone.dark, TextTone.peach.dark), 4.5)
+        }
+    }
 }

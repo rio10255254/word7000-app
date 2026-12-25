@@ -613,7 +613,7 @@ struct ClassicTodayView: View {
 
     /// Unimpressed until you practise, and openly smug about it from noon on.
     private var mascotMood: Mascot.Mood {
-        if model.gentleToday { return model.goalDone ? .cheer : model.progress.studiedToday > 0 ? .happy : .idle }
+        if model.gentleToday { return model.goalDone ? .cheer : .happy }
         if model.goalDone { return .cheer }
         if model.progress.studiedToday > 0 { return .happy }
         let hour = Calendar.current.component(.hour, from: Date())

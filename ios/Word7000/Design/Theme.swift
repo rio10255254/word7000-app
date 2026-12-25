@@ -25,6 +25,14 @@ enum Palette {
     static let knownText = Color(uiColor: WarmTone.text(.sage))
     static let reviewText = Color(uiColor: WarmTone.text(.ochre))
     static let missText = Color(uiColor: WarmTone.text(.brick))
+    /// Words on peach paper, which is deeper than the rest.
+    enum Peach {
+        static let accent = Color(uiColor: WarmTone.text(.peachClay))
+        static let known = Color(uiColor: WarmTone.text(.peachSage))
+        static let review = Color(uiColor: WarmTone.text(.peachOchre))
+        static let pen = Color(uiColor: WarmTone.text(.peachSlate))
+        static let soft = Color(uiColor: WarmTone.text(.peachSoft))
+    }
     /// Behind what the learner says in a conversation: a wash of clay, deeper
     /// in the dark, where a faint one could not be told from the page.
     static let mine = Color(uiColor: UIColor { traits in

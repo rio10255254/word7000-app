@@ -89,24 +89,24 @@ struct StuckWordTip: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(face.prompt)
                     .font(.display(.headline, weight: .bold))
-                    .foregroundStyle(Palette.accentText)
+                    .foregroundStyle(Palette.Peach.accent)
                 Text(L.t("這個字很難，不是你的問題。換個方法：", "This word is hard. It isn't you. Try it this way:"))
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Peach.soft)
                 Group {
                     if let explanation {
                         if !explanation.memoryTip.isEmpty {
-                            Label { Text(explanation.memoryTip) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(Palette.knownText) }
+                            Label { Text(explanation.memoryTip) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(Palette.Peach.known) }
                         }
                         if !explanation.pitfall.isEmpty {
-                            Label { Text(explanation.pitfall).foregroundStyle(.secondary) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.reviewText) }
+                            Label { Text(explanation.pitfall).foregroundStyle(Palette.Peach.soft) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.Peach.review) }
                         }
                     } else if loading {
-                        Label { Text(Cat.thinking(.explain)).foregroundStyle(.secondary) } icon: { ProgressView().controlSize(.small) }
+                        Label { Text(Cat.thinking(.explain)).foregroundStyle(Palette.Peach.soft) } icon: { ProgressView().controlSize(.small) }
                     } else {
                         Text(face.answer).fontWeight(.semibold)
                         if !asks, model.memo(for: word.id).isEmpty, !face.examplePrimary.isEmpty {
-                            Text(face.examplePrimary).foregroundStyle(.secondary)
+                            Text(face.examplePrimary).foregroundStyle(Palette.Peach.soft)
                         }
                     }
                 }
@@ -120,7 +120,7 @@ struct StuckWordTip: View {
             Button(action: dismiss) {
                 Image(systemName: "xmark")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Peach.soft)
                     .frame(width: 30, height: 30)
                     .background(Palette.fill, in: Circle())
             }
@@ -176,13 +176,13 @@ private struct StuckMemoLine: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "pencil").font(.headline)
             }
-            .foregroundStyle(Palette.pen)
+            .foregroundStyle(Palette.Peach.pen)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
             .overlay(alignment: .bottom) {
                 if memo.isEmpty {
                     InkLine(seed: 7, wobble: 1)
-                        .stroke(Palette.pen.opacity(0.7), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                        .stroke(Palette.Peach.pen.opacity(0.7), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
                         .frame(height: 5)
                 }
             }

@@ -531,11 +531,11 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.display(.title3, weight: .bold)).foregroundStyle(Palette.ink)
                     if let detail {
-                        Text(detail).font(.body).foregroundStyle(Palette.secondaryLabel).lineLimit(2)
+                        Text(detail).font(.body).foregroundStyle(paper == .peach ? Palette.Peach.soft : Palette.secondaryLabel).lineLimit(2)
                     }
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right").font(.headline).foregroundStyle(tint.forText)
+                Image(systemName: "chevron.right").font(.headline).foregroundStyle(paper == .peach ? Palette.Peach.soft : tint.forText)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
@@ -785,7 +785,7 @@ struct TodayView: View {
 
     /// Unimpressed until you practise, and openly smug about it from noon on.
     private var mascotMood: Mascot.Mood {
-        if model.gentleToday { return model.goalDone ? .cheer : model.progress.studiedToday > 0 ? .happy : .idle }
+        if model.gentleToday { return model.goalDone ? .cheer : .happy }
         if model.goalDone { return .cheer }
         if model.progress.studiedToday > 0 { return .happy }
         let hour = Calendar.current.component(.hour, from: Date())

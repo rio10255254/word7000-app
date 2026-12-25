@@ -81,7 +81,7 @@ final class MemoAndListenTests: XCTestCase {
 
     func testANoteOnTheWordsPageInTheLight() {
         let app = launch(["-uiTestingClassic", "-uiTestingLight"])
-        app.tabBars.buttons.element(boundBy: 1).tap()
+        app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["單字", "Words"])).firstMatch.tap()
         let word = app.staticTexts["adapt"].firstMatch
         XCTAssertTrue(word.waitForExistence(timeout: 5))
         word.tap()
@@ -154,7 +154,7 @@ final class MemoAndListenTests: XCTestCase {
 
         app = launch(["-uiTestingClassic", "-uiTestingChineseMode", "-uiTestingLight"])
         XCTAssertFalse(app.buttons["today-listen"].exists, "only once the goal is met")
-        app.tabBars.buttons.element(boundBy: 1).tap()
+        app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["單字", "Words"])).firstMatch.tap()
         XCTAssertTrue(app.buttons["words-listen"].waitForExistence(timeout: 5), app.debugDescription)
         snapshot(app, "listen-words-page")
         app.buttons["words-listen"].tap()

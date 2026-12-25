@@ -18,6 +18,16 @@ public struct TextTone: Equatable, Sendable {
     public static let ink = TextTone(light: 0x2B2620, dark: 0xEDE6DA)
     public static let all = [clay, sage, ochre, brick, slate, soft, ink]
 
+    /// The peach scrap the cat's tips are written on is deeper than the other
+    /// papers, so it takes stronger tones of the same hues.
+    public static let peach = TextTone(light: 0xF2CDB0, dark: 0x634231)
+    public static let peachClay = TextTone(light: 0x8F3F24, dark: 0xF0AB95)
+    public static let peachSage = TextTone(light: 0x47603B, dark: 0xA9C899)
+    public static let peachOchre = TextTone(light: 0x744D14, dark: 0xEBBB72)
+    public static let peachSlate = TextTone(light: 0x4B5A79, dark: 0xB2BFDC)
+    public static let peachSoft = TextTone(light: 0x5F5449, dark: 0xCFC6B8)
+    public static let onPeach = [peachClay, peachSage, peachOchre, peachSlate, peachSoft, ink]
+
     /// What text lies on: the page, a card, and squared paper.
     public static let papers = [TextTone(light: 0xF3EEE4, dark: 0x22201C), TextTone(light: 0xFBF8F2, dark: 0x37332C),
                                 TextTone(light: 0xF2F4EC, dark: 0x31352E)]

@@ -642,7 +642,7 @@ private struct ProfileCard: View {
         case .trial(let daysLeft):
             Text(L.t("試用剩 \(daysLeft) 天", "Trial · \(daysLeft)d"))
                 .font(.caption.weight(.bold))
-                .foregroundStyle(Palette.review)
+                .foregroundStyle(Palette.reviewText)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
                 .background(Palette.review.opacity(0.15), in: Capsule())
@@ -650,7 +650,7 @@ private struct ProfileCard: View {
             if plus.subscriptionAwaitsSignIn {
                 Text(L.t("PREMIUM · 待登入", "PREMIUM · sign in"))
                     .font(.caption.weight(.heavy))
-                    .foregroundStyle(Palette.review)
+                    .foregroundStyle(Palette.reviewText)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .background(Palette.review.opacity(0.15), in: Capsule())
@@ -774,7 +774,7 @@ private struct ShieldIcon: View {
 
     var body: some View {
         Image(systemName: "shield.lefthalf.filled")
-            .foregroundStyle(ready ? Palette.known : Palette.secondaryLabel)
+            .foregroundStyle(ready ? Palette.knownText : Palette.secondaryLabel)
             .symbolEffect(.bounce, value: bounced)
             .task {
                 guard ready, !reduceMotion, !bounced else { return }

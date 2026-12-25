@@ -66,7 +66,7 @@ struct ExamView: View {
                         }
                         .labelStyle(.titleAndIcon)
                         .font(.display(.subheadline, weight: .semibold))
-                        .foregroundStyle(hurry ? Palette.miss : Color.primary)
+                        .foregroundStyle(hurry ? Palette.missText : Color.primary)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background((hurry ? Palette.miss : Color.clear).opacity(0.12), in: Capsule())
@@ -173,14 +173,14 @@ struct ExamView: View {
                                 // A to D, as in the exam-style questions elsewhere.
                                 Text(["A", "B", "C", "D"][min(offset, 3)])
                                     .font(.headline)
-                                    .foregroundStyle(chosen ? Palette.surface : Palette.accent)
+                                    .foregroundStyle(chosen ? Palette.surface : Palette.accentText)
                                     .frame(width: 34, height: 34)
                                     .background(chosen ? Palette.accent : Palette.accent.opacity(0.12), in: Circle())
                                 Text(option.text).font(.body.weight(.medium)).multilineTextAlignment(.leading)
                                 Spacer(minLength: 8)
                                 if chosen {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(Palette.accent)
+                                        .foregroundStyle(Palette.accentText)
                                         .transition(.scale.combined(with: .opacity))
                                 }
                             }

@@ -190,7 +190,7 @@ struct HistoryActivityChart: View {
                     }
                     Text(axisLabel(day.date))
                         .font(.caption2.weight(today ? .bold : .regular))
-                        .foregroundStyle(today ? Palette.accent : Palette.secondaryLabel)
+                        .foregroundStyle(today ? Palette.accentText : Palette.secondaryLabel)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)

@@ -82,7 +82,7 @@ struct FilterControls: View {
             } label: {
                 Label(L.t("清除篩選", "Clear filters"), systemImage: "xmark.circle.fill")
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
             }
             .accessibilityIdentifier("filter-clear")
         }
@@ -194,7 +194,7 @@ struct QuizConfiguration: View {
                         LabeledContent(L.t("範圍", "Words")) {
                             Text(scopeSummary(filter))
                                 .lineLimit(1)
-                                .foregroundStyle(filter.isActive ? Palette.accent : Palette.secondaryLabel)
+                                .foregroundStyle(filter.isActive ? Palette.accentText : Palette.secondaryLabel)
                         }
                     }
                     .accessibilityIdentifier("quiz-scope")

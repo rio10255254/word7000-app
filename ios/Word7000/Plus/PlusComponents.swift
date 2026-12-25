@@ -282,7 +282,7 @@ struct PlusUpsellCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Text(offer)
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Palette.review)
+                            .foregroundStyle(Palette.reviewText)
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
@@ -378,7 +378,7 @@ struct PlusComparison: View {
     private func mark(_ on: Bool) -> some View {
         Image(systemName: on ? "checkmark.circle.fill" : "minus")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(on ? Palette.known : Color.secondary.opacity(0.5))
+            .foregroundStyle(on ? Palette.knownText : Color.secondary.opacity(0.5))
             .accessibilityLabel(on ? L.t("有", "Yes") : L.t("沒有", "No"))
     }
 }

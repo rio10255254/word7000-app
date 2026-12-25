@@ -1,4 +1,5 @@
 import SwiftUI
+import Word7000Core
 import UIKit
 
 /// Warm paper and leather, in the spirit of a well-made notebook. Terracotta is
@@ -18,11 +19,39 @@ enum Palette {
     static let secondaryLabel = Color(uiColor: WarmTone.inkSoft)
     static let tertiaryLabel = Color(uiColor: WarmTone.inkFaint)
     static let separator = Color(uiColor: WarmTone.khaki)
+    // The same hues for words and small signs (TextTone in Word7000Core):
+    // the fills above are too pale to read at body size.
+    static let accentText = Color(uiColor: WarmTone.text(.clay))
+    static let knownText = Color(uiColor: WarmTone.text(.sage))
+    static let reviewText = Color(uiColor: WarmTone.text(.ochre))
+    static let missText = Color(uiColor: WarmTone.text(.brick))
+    /// Words on peach paper, which is deeper than the rest.
+    enum Peach {
+        static let accent = Color(uiColor: WarmTone.text(.peachClay))
+        static let known = Color(uiColor: WarmTone.text(.peachSage))
+        static let review = Color(uiColor: WarmTone.text(.peachOchre))
+        static let pen = Color(uiColor: WarmTone.text(.peachSlate))
+        static let soft = Color(uiColor: WarmTone.text(.peachSoft))
+    }
     /// Behind what the learner says in a conversation: a wash of clay, deeper
     /// in the dark, where a faint one could not be told from the page.
     static let mine = Color(uiColor: UIColor { traits in
         WarmTone.clay.resolvedColor(with: traits).withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.3 : 0.14)
     })
+}
+
+extension Color {
+    /// For a view handed one tint for both its fill and its words: the tone
+    /// to write in. Any other colour stays as it is.
+    var forText: Color {
+        switch self {
+        case Palette.accent: Palette.accentText
+        case Palette.known: Palette.knownText
+        case Palette.review: Palette.reviewText
+        case Palette.miss: Palette.missText
+        default: self
+        }
+    }
 }
 
 /// The palette's tones as UIKit colours, for places SwiftUI does not reach
@@ -34,12 +63,14 @@ enum WarmTone {
     static let khaki = tone(0xE2D8C6, 0x514A40)
     static let khakiFill = tone(0xE9E1D2, 0x464037)
     static let ink = tone(0x2B2620, 0xEDE6DA)
-    static let inkSoft = tone(0x7A6F62, 0xB3AA9C)
+    static let inkSoft = text(.soft)
     static let inkFaint = tone(0xB0A595, 0x6E665B)
     static let sage = tone(0x6E8F5E, 0x8FAE7E)
     static let ochre = tone(0xC98A2E, 0xDDA552)
     static let brick = tone(0xB4483A, 0xD46A5A)
     static let slate = tone(0x5B6B8C, 0x93A3C6)
+
+    static func text(_ tone: TextTone) -> UIColor { self.tone(tone.light, tone.dark) }
 
     private static func tone(_ light: UInt32, _ dark: UInt32) -> UIColor {
         UIColor { traits in rgb(traits.userInterfaceStyle == .dark ? dark : light) }
@@ -56,8 +87,8 @@ enum WarmTone {
         let navigation = UINavigationBar.appearance()
         navigation.largeTitleTextAttributes = [.font: serif(.largeTitle), .foregroundColor: ink]
         navigation.titleTextAttributes = [.font: serif(.headline), .foregroundColor: ink]
-        navigation.tintColor = clay
-        UITabBar.appearance().tintColor = clay
+        navigation.tintColor = text(.clay)
+        UITabBar.appearance().tintColor = text(.clay)
         // Segmented pickers on the warm paper rather than system grey.
         let segments = UISegmentedControl.appearance()
         segments.selectedSegmentTintColor = ivory
@@ -512,7 +543,7 @@ private struct CollageButtonBody: View {
             .font(.headline)
             // Ivory by day; dark at night, where the tints are lighter and
             // white on green or ochre was hard to read (2.2–2.5:1).
-            .foregroundStyle(prominent ? Palette.surface : tint)
+            .foregroundStyle(prominent ? Palette.surface : tint.forText)
             .padding(.horizontal, 16)
             .padding(.vertical, 13)
             .frame(minHeight: 50)

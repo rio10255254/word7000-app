@@ -117,13 +117,43 @@ extension AppModel {
 /// just answered, how often it has slipped, the exam countdown and what to
 /// call the learner; one in three comes from today's AI pack when there is one.
 enum CatQuips {
-    static func right(_ index: Int, combo: Int, word: String? = nil, source: CatLineSource = .none) -> String {
-        if index % 3 == 1, let line = source.pack?.right.pickedIfAny(index / 3) { return line }
+    /// Without teasing: a hard stretch, a hard word, or the first day back.
+    /// Nil while the cat is its usual self. Never from the AI pack, whose
+    /// lines tease too.
+    private static func calm(_ moment: CatManner.Moment, _ index: Int, right: Bool, word: String?) -> String? {
+        switch moment {
+        case .teasing: return nil
+        case .hardWord: return L.t("這個字很難，不是你的問題。換個方法。", "This word is hard. It isn't you. Let's try another way.")
+        case .finallyRight:
+            return word.map { [L.t("看吧，記起來了。", "See? You've got it now."),
+                               L.t("\($0) 記起來了，很難的那個。", "\($0). The hard one. You got it.")].picked(index) }
+                ?? L.t("看吧，記起來了。", "See? You've got it now.")
+        case .gentle:
+            return right
+                ? [L.t("對了，就是這樣。", "Yes. Just like that."),
+                   L.t("嗯，想起來了。", "There it is."),
+                   L.t("很好，慢慢來。", "Good. Take your time.")].picked(index)
+                : [L.t("慢慢來。看完例句再按，沒人在計時。", "Take your time. Read the example first. No one's timing you."),
+                   L.t("沒關係，等一下還會再遇到它。", "That's okay. You'll meet it again soon."),
+                   L.t("先看它怎麼用，不急著背。", "Look at how it's used first. No rush.")].picked(index)
+        }
+    }
+
+    /// Tapped on Today on the first day back.
+    static var firstDayBack: [String] {
+        [L.t("你回來就好。", "I'm glad you're back."),
+         L.t("忘掉的字，翻過就會慢慢回來。", "The words you forgot come back as you go."),
+         L.t("今天少一點也沒關係。", "A little is fine today.")]
+    }
+
+    static func right(_ index: Int, combo: Int, word: String? = nil, moment: CatManner.Moment = .teasing, source: CatLineSource = .none) -> String {
+        if let line = calm(moment, index, right: true, word: word) { return line }
+        if index % 3 == 1, combo != CatManner.run, let line = source.pack?.right.pickedIfAny(index / 3) { return line }
         let call = source.context?.callout ?? ""
+        if combo == CatManner.run { return L.t("連對 \(combo) 題？誰教你的？", "\(combo) in a row? Who taught you?") }
         var lines: [String]
-        if combo >= 3 {
-            lines = [L.t("連對 \(combo) 題？誰教你的？", "\(combo) in a row? Who taught you?"),
-                     L.t("好啦，今天狀態不錯。", "Okay, you're on a roll."),
+        if combo > CatManner.run {
+            lines = [L.t("好啦，今天狀態不錯。", "Okay, you're on a roll."),
                      L.t("繼續啊，我看你能撐多久。", "Keep going. Let's see how long this lasts.")]
             if let days = source.context?.daysToExam {
                 lines.append(L.t("連對 \(combo)。考試剩 \(days) 天，保持這樣我就不碎念。", "\(combo) straight. \(days) days to the exam. Keep this up and I'll stop nagging."))
@@ -144,12 +174,8 @@ enum CatQuips {
     }
 
     /// After a wrong answer; `misses` is how many times this word has now slipped.
-    static func wrong(_ index: Int, word: String? = nil, misses: Int = 0, source: CatLineSource = .none) -> String {
-        if let word, misses >= 3, index % 2 == 0 {
-            return [L.t("\(word) 第 \(misses) 次錯了。沒關係，我習慣了。", "\(word), wrong for the \(misses)th time. It's fine. I'm used to it."),
-                    L.t("\(word) 錯 \(misses) 次，它都要不認你了。", "\(misses) misses on \(word). It's about to disown you."),
-                    L.t("我為了你把 \(word) 排了 \(misses) 次，你就這樣對我？", "I've lined up \(word) \(misses) times for you. And this is the thanks I get?")].picked(index / 2)
-        }
+    static func wrong(_ index: Int, word: String? = nil, misses: Int = 0, moment: CatManner.Moment = .teasing, source: CatLineSource = .none) -> String {
+        if let line = calm(moment, index, right: false, word: word) { return line }
         if let word, misses == 2, index % 2 == 0 {
             return L.t("\(word) 上次也錯。你是故意要我擔心吧。", "You missed \(word) last time too. Are you trying to worry me?")
         }
@@ -166,11 +192,11 @@ enum CatQuips {
         return lines.picked(index)
     }
 
-    static func studied(_ index: Int, known: Bool, word: String? = nil, misses: Int = 0, source: CatLineSource = .none) -> String {
-        if !known, let word, misses >= 3, index % 2 == 0 {
-            return [L.t("\(word) 第 \(misses) 次忘記。它在哭，我也在哭。", "\(word), forgotten \(misses) times. It's crying. So am I."),
-                    L.t("又是 \(word)？我們是不是該好好談談。", "\(word) again? We need to talk.")].picked(index / 2)
-        }
+    /// After a card; `run` is how many were known in a row.
+    static func studied(_ index: Int, known: Bool, word: String? = nil, run: Int = 0, moment: CatManner.Moment = .teasing,
+                        source: CatLineSource = .none) -> String {
+        if let line = calm(moment, index, right: known, word: word) { return line }
+        if known, run == CatManner.run { return L.t("連續記得 \(run) 張？誰教你的？", "\(run) in a row? Who taught you?") }
         if index % 3 == 1, let line = (known ? source.pack?.right : source.pack?.wrong)?.pickedIfAny(index / 3) { return line }
         return known
             ? [L.t("記得？真的假的。", "Remembered? Really?"),
@@ -182,7 +208,11 @@ enum CatQuips {
     }
 
     /// On the results, from 0 (none right) to 1 (all right).
-    static func verdict(_ score: Double, source: CatLineSource = .none) -> String {
+    static func verdict(_ score: Double, gentle: Bool = false, source: CatLineSource = .none) -> String {
+        if gentle {
+            if score >= 0.8 { return L.t("很穩。今天辛苦了。", "Steady. Well done today.") }
+            return L.t("今天比較難。錯的字會再來找你，不急。", "Today was a hard one. The missed words will come round again. No rush.")
+        }
         let call = source.context?.callout ?? ""
         if score >= 0.999 { return L.t("\(call)全對？……我不信，明天再考一次。", L.named(call, "all right? …I don't believe it. Again tomorrow.")) }
         if score >= 0.8 { return L.t("還不錯，但不要以為我會誇你。", "Not bad. Don't expect praise.") }
@@ -195,7 +225,11 @@ enum CatQuips {
         return L.t("……我們假裝這次沒發生。我會一直陪你練，誰叫我心軟。", "…Let's pretend this never happened. I'll keep practicing with you. I'm too soft.")
     }
 
-    static func studyDone(reachedGoal: Bool, source: CatLineSource = .none) -> String {
+    static func studyDone(reachedGoal: Bool, gentle: Bool = false, source: CatLineSource = .none) -> String {
+        if gentle {
+            return reachedGoal ? L.t("今天很夠了，好好休息。", "That's plenty for today. Rest well.")
+                : L.t("今天這樣就很好。", "That's good for today.")
+        }
         if let line = source.pack?.done.first, !reachedGoal { return line }
         return reachedGoal
             // The title above already says the goal is reached.

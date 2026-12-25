@@ -156,6 +156,7 @@ struct Word7000App: App {
         var enabled: Bool
         var reminderMinute: Int?
         var customTime: Bool
+        var asksWord: Bool
         var studyMode: StudyMode
     }
 
@@ -165,7 +166,7 @@ struct Word7000App: App {
                        dailyTarget: model.progress.dailyTarget, streak: model.progress.streak,
                        streakFreezeDate: model.progress.streakFreezeDate, enabled: model.reminderEnabled,
                        reminderMinute: model.settings.reminderMinute, customTime: account.supportsCustomReminderTime,
-                       studyMode: model.studyMode)
+                       asksWord: account.supportsReminderWord, studyMode: model.studyMode)
     }
 
     /// Keeps the local streak card and the server's view of this iPhone in
@@ -214,9 +215,15 @@ struct Word7000App: App {
         // During account activation the session changes before its progress is
         // loaded. Never label the previous learner's progress as the new user's.
         guard let owner, model.settings.localOwnerId == owner else { return }
-        if let row = liveActivities.registration(deviceId: model.settings.deviceSourceId, plan: model.streakPlan, enabled: model.reminderEnabled,
+        if var row = liveActivities.registration(deviceId: model.settings.deviceSourceId, plan: model.streakPlan, enabled: model.reminderEnabled,
                                                  progress: model.progress, chineseInterface: model.studyMode == .english, today: model.today,
                                                  reminderMinute: account.supportsCustomReminderTime ? (model.settings.reminderMinute ?? 720) : nil) {
+            // Always sent, so a word no longer waiting is taken back.
+            if account.supportsReminderWord {
+                let asked = model.reminderWord
+                row["reminder_word"] = asked.map { .string($0.text) } ?? .null
+                row["reminder_word_misses"] = asked.map { .number(Double($0.misses)) } ?? .null
+            }
             registrations.submit(owner: owner, values: row, delay: delay) { row in
                 guard account.session?.user.id == owner, model.settings.localOwnerId == owner, !Task.isCancelled else { return false }
                 return await account.saveLiveActivityDevice(row)

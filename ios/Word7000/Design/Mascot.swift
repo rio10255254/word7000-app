@@ -950,14 +950,14 @@ struct MascotBubble: View {
             if actionable {
                 Image(systemName: "sparkles")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
                     .symbolEffect(.pulse, options: .repeat(2))
             }
             Text(text)
             if actionable {
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
             }
         }
             .font(large ? .display(.headline, weight: .bold) : .display(.subheadline, weight: .semibold))

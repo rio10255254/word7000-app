@@ -38,7 +38,7 @@ struct RoutineStepStrip: View {
                     .animation(reduceMotion ? nil : Motion.swap, value: current)
                 Text("·").foregroundStyle(Palette.tertiaryLabel)
                 // The count rolls on with each card or answer.
-                Text(label).foregroundStyle(Palette.accent)
+                Text(label).foregroundStyle(Palette.accentText)
                     .contentTransition(.numericText())
                     .animation(reduceMotion ? nil : Motion.swap, value: label)
             }
@@ -223,6 +223,8 @@ struct RoutineSpellView: View {
     @State private var solves = 0
     /// Right first time in a row, for the cat to notice.
     @State private var streak = 0
+    /// How the cat takes the answer just given.
+    @State private var moment = CatManner.Moment.teasing
     /// A right answer moves on by itself after a moment; a touch holds it.
     @State private var advancing = false
     @FocusState private var focused: Bool
@@ -288,7 +290,7 @@ struct RoutineSpellView: View {
                 if let message = ClozeCard.message(for: word, attempt: attempt, chinese: model.learnsChinese) {
                     Text(message.text)
                         .font(.headline)
-                        .foregroundStyle(message.tint)
+                        .foregroundStyle(message.tint.forText)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
@@ -321,18 +323,26 @@ struct RoutineSpellView: View {
             if attempt.outcome == .knew, streak >= 3 {
                 return L.t("連對 \(streak) 個！手感來了。", "\(streak) in a row! You're on a roll.")
             }
+            if moment != .teasing {
+                return attempt.outcome == .missed
+                    ? CatQuips.wrong(solves, word: word.word, moment: moment)
+                    : CatQuips.right(solves, combo: 0, word: word.word, moment: moment)
+            }
             switch attempt.outcome {
             case .knew: return L.t("真的會，算你厲害。", "You really know it. Fine.")
             case .gotIt: return L.t("有點危險喔，之後再考你。", "A little shaky. I'll check it again.")
             default: return L.t("抓到了！等一下再翻一次。", "Caught you! We'll flip it again.")
             }
         }
+        let gentle = model.catManner.isGentle
         if model.learnsChinese {
             // One gloss, the one marked in the sentence: not the whole entry.
             let gloss = ClozeCard.askedGloss(word)
+            if gentle { return L.t("「\(gloss)」中文怎麼寫？慢慢想。", "How do you write \u{201C}\(gloss)\u{201D}? Take your time.") }
             return L.t("「\(gloss)」你說你認識？寫中文給我看。", "You said you know \u{201C}\(gloss)\u{201D}? Write it in Chinese.")
         }
         let wanted = Cloze.cue(for: word)?.cue ?? ChineseDisplay.conciseMeaning(word.meaningZh)
+        if gentle { return L.t("「\(wanted)」怎麼寫？慢慢想。", "How do you spell \u{201C}\(wanted)\u{201D}? Take your time.") }
         return L.t("「\(wanted)」你說你認識？寫給我看。", "You said you know \u{201C}\(wanted)\u{201D}? Spell it.")
     }
 
@@ -406,6 +416,7 @@ struct RoutineSpellView: View {
         guard var current = attempt, !current.solved, let wordId, !input.trimmed.isEmpty else { return }
         let verdict = current.submit(input, lookup: { lookup[$0] })
         if verdict.isCorrect, let outcome = current.outcome {
+            moment = model.catTakes(right: outcome != .missed, wordId: wordId)
             model.recordRoutineCheck(wordId: wordId, outcome: outcome, exam: false)
             let days = Cloze.daysUntil(LearningEngine.reviewDueDate(model.progress(for: wordId)), today: model.today) ?? 0
             comeBack = ClozeCard.comeBackLabel(days: days, inThisRound: false)
@@ -441,6 +452,7 @@ struct RoutineExamView: View {
     @State private var wordId: String?
     @State private var question: ExamQuestion?
     @State private var chosen: Int?
+    @State private var moment = CatManner.Moment.teasing
     @State private var meanings: [String: String] = [:]
     @State private var advancing = false
     @State private var pageHeight: CGFloat = 0
@@ -480,7 +492,7 @@ struct RoutineExamView: View {
     private func content(_ word: WordEntry, _ question: ExamQuestion) -> some View {
         ScrollView {
             VStack(spacing: 16) {
-                RoutineCatLine(text: ExamQuestionBody.catLine(question, chosen: chosen, style: model.examStyleName),
+                RoutineCatLine(text: ExamQuestionBody.catLine(question, chosen: chosen, moment: moment, style: model.examStyleName),
                                mood: chosen == nil ? .thinking : chosen == question.answerIndex ? .cheer : .encourage)
                 ExamQuestionBody(word: word, question: question, chosen: chosen, meanings: meanings,
                                  chinese: model.learnsChinese, roomy: pageHeight > 700) { choose($0, question) }
@@ -516,6 +528,7 @@ struct RoutineExamView: View {
 
     private func choose(_ index: Int, _ question: ExamQuestion) {
         guard chosen == nil, let wordId else { return }
+        moment = model.catTakes(right: index == question.answerIndex, wordId: wordId)
         withAnimation(reduceMotion ? nil : Motion.reveal) { chosen = index }
         model.recordRoutineCheck(wordId: wordId, outcome: index == question.answerIndex ? .knew : .missed, exam: true)
         // Right: on to the next by itself. Wrong: wait, so the explanation is read.
@@ -600,12 +613,15 @@ struct ExamQuestionBody: View {
     }
 
     /// What the cat says above the question.
-    static func catLine(_ question: ExamQuestion, chosen: Int?, style: String) -> String {
+    static func catLine(_ question: ExamQuestion, chosen: Int?, moment: CatManner.Moment = .teasing, style: String) -> String {
         guard let chosen else {
             if question.wordForm {
                 return L.t("\(style)：這句要哪種詞性？選對的形式。", "\(style): which form does the sentence need?")
             }
             return L.t("\(style)：選出最適合的字。", "\(style): pick the word that fits.")
+        }
+        if moment != .teasing {
+            return chosen == question.answerIndex ? CatQuips.right(chosen, combo: 0, moment: moment) : CatQuips.wrong(chosen, moment: moment)
         }
         return chosen == question.answerIndex
             ? L.t("對！這種題目考試最愛。", "Right! Exams love this one.")
@@ -660,7 +676,7 @@ struct ExamQuestionBody: View {
             case .text(let part): text += AttributedString(part)
             case .blank:
                 var blank = AttributedString(chosen == nil ? "\u{00A0}______\u{00A0}" : "\u{00A0}\(question.answer)\u{00A0}")
-                blank.foregroundColor = chosen == nil ? Palette.secondaryLabel : Palette.known
+                blank.foregroundColor = chosen == nil ? Palette.secondaryLabel : Palette.knownText
                 blank.backgroundColor = chosen == nil ? Palette.accent.opacity(0.12) : Palette.known.opacity(0.2)
                 // Written in once it is known.
                 if chosen != nil { blank.font = .hand(handSize) }
@@ -687,7 +703,7 @@ struct ExamQuestionBody: View {
             HStack(spacing: 14) {
                 Text(letter)
                     .font(.headline)
-                    .foregroundStyle(chosen == nil ? Palette.accent : Palette.surface)
+                    .foregroundStyle(chosen == nil ? Palette.accentText : Palette.surface)
                     .frame(width: 36, height: 36)
                     .background(chosen == nil ? Palette.accent.opacity(0.12) : tint, in: Circle())
                 Text(option)
@@ -791,8 +807,8 @@ struct RoutineSummaryView: View {
                     tile(L.t("複習", "Reviewed"), summary.reviewed, Palette.chinese)
                 }
                 .entrance(2)
-                RoutineCatLine(text: CatQuips.studyDone(reachedGoal: reachedGoal || model.goalDone, source: model.catLines),
-                        mood: summary.caught == 0 ? .cheer : .smug)
+                RoutineCatLine(text: CatQuips.studyDone(reachedGoal: reachedGoal || model.goalDone, gentle: model.catManner.isGentle, source: model.catLines),
+                        mood: summary.caught == 0 ? .cheer : model.catManner.isGentle ? .happy : .smug)
                     .entrance(4)
                 if AppRuntime.labOnboarding, model.reminderAskDue {
                     ReminderAskCard()
@@ -861,7 +877,7 @@ struct RoutineSummaryView: View {
         VStack(spacing: 4) {
             CountUpText(value: value, delay: 0.35)
                 .font(.displaySize(54, weight: .bold))
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.forText)
             Text(title)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Palette.ink)

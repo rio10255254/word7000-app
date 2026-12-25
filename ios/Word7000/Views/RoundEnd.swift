@@ -56,7 +56,7 @@ struct RoundEndActions: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPressStyle())
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
                 .accessibilityIdentifier(againId)
             }
         }

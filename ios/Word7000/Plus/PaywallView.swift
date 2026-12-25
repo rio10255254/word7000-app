@@ -75,7 +75,7 @@ struct PaywallView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(P.whyTitle, systemImage: "heart.text.square")
                         .font(.subheadline.weight(.bold))
-                        .foregroundStyle(Palette.review)
+                        .foregroundStyle(Palette.reviewText)
                     Text(P.whyBody)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -171,7 +171,7 @@ struct PaywallView: View {
             if let days = CatMemory.shared.daysToExam, days <= 180 {
                 Label(P.examCountdown(days), systemImage: "timer")
                     .font(.footnote.weight(.bold))
-                    .foregroundStyle(Palette.miss)
+                    .foregroundStyle(Palette.missText)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Palette.miss.opacity(0.12), in: Capsule())
@@ -181,7 +181,7 @@ struct PaywallView: View {
             if let line = P.progressLine(mastered: model.stats.mastered, streak: model.progress.streak) {
                 Label(line, systemImage: "flame.fill")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Palette.review)
+                    .foregroundStyle(Palette.reviewText)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(Palette.review.opacity(0.12), in: Capsule())
@@ -245,7 +245,7 @@ struct PaywallView: View {
             if let notice {
                 Text(notice)
                     .font(.footnote)
-                    .foregroundStyle(Palette.review)
+                    .foregroundStyle(Palette.reviewText)
                     .multilineTextAlignment(.center)
                     .transition(.opacity)
             }
@@ -459,7 +459,7 @@ struct PlusBenefitRow: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: benefit.icon)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(highlighted ? .white : Palette.accent)
+                .foregroundStyle(highlighted ? .white : Palette.accentText)
                 .frame(width: 32, height: 32)
                 .background(highlighted ? AnyShapeStyle(PlusStyle.gradient) : AnyShapeStyle(Palette.accent.opacity(0.12)), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
@@ -487,7 +487,7 @@ struct PlanCard: View {
             HStack(spacing: 14) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(selected ? Palette.accent : Palette.tertiaryLabel)
+                    .foregroundStyle(selected ? Palette.accentText : Palette.secondaryLabel)
                     .contentTransition(.symbolEffect(.replace))
                     .symbolEffect(.bounce, value: reduceMotion ? false : selected)
                 VStack(alignment: .leading, spacing: 3) {

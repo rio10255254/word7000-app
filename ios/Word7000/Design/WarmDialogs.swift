@@ -288,13 +288,13 @@ private struct WarmActionSheet: View {
             HStack(spacing: 12) {
                 Image(systemName: item.icon)
                     .font(.body.weight(.bold))
-                    .foregroundStyle(tint)
+                    .foregroundStyle(tint.forText)
                     .frame(width: 38, height: 38)
                     .background(tint.opacity(0.14), in: Circle())
                 VStack(alignment: .leading, spacing: 1) {
                     Text(item.title)
                         .font(.headline)
-                        .foregroundStyle(item.destructive ? Palette.miss : Palette.ink)
+                        .foregroundStyle(item.destructive ? Palette.missText : Palette.ink)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     if let detail = item.detail {

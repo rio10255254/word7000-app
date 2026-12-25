@@ -114,7 +114,7 @@ struct ClozeSessionView: View {
                 if let message = ClozeCard.message(for: word, attempt: attempt) {
                     Text(message.text)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(message.tint)
+                        .foregroundStyle(message.tint.forText)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 14)
@@ -174,6 +174,7 @@ struct ClozeSessionView: View {
 
     private func start() {
         Speaker.shared.stop()
+        model.beginCatManner()
         let built = model.clozeRound(seed: SeededRandom.runtimeSeed())
         round = built.round
         words = Dictionary(built.words.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -214,6 +215,7 @@ struct ClozeSessionView: View {
         guard var current = attempt, !current.solved, let word = currentWord, !input.trimmed.isEmpty else { return }
         let verdict = current.submit(input, lookup: { lookup[$0] })
         if verdict.isCorrect, let outcome = current.outcome {
+            _ = model.catTakes(right: outcome != .missed, wordId: word.id)
             model.recordClozeAnswer(wordId: word.id, outcome: outcome)
             var preview = round
             preview.record(outcome)
@@ -221,7 +223,7 @@ struct ClozeSessionView: View {
             finishesRound = preview.isComplete
             solves += 1
             if model.settings.speech?.autoSpeak == true {
-                Speaker.shared.speak(word.example, language: "en-US", preferences: model.settings.speech ?? SpeechPreferences())
+                Speaker.shared.speak(word.example, language: "en-US", preferences: model.settings.speech ?? SpeechPreferences(), automatic: true)
             }
         } else {
             misses += 1
@@ -266,7 +268,7 @@ struct ClozeSessionView: View {
                 stat(L.t("複習", "Reviewed"), summary.reviewed, Palette.chinese)
             }
             .entrance(1)
-            Text(CatQuips.verdict(score, source: catLines))
+            Text(CatQuips.verdict(score, gentle: model.catManner.isGentle, source: catLines))
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
                 .entrance(4)
@@ -284,7 +286,7 @@ struct ClozeSessionView: View {
         VStack(spacing: 4) {
             CountUpText(value: value, delay: 0.35)
                 .font(.displaySize(30, weight: .bold))
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.forText)
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)

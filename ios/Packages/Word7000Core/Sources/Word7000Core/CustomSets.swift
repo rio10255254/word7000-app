@@ -170,6 +170,7 @@ extension CustomSetState {
                 }
             }
         }
-        return CustomSetState(customWords: customWords, deletedSetIds: deleted, sets: sets)
+        return CustomSetState(customWords: customWords, deletedSetIds: deleted, sets: sets,
+                              notes: WordMemo.merge(states.map { $0?.notes }))
     }
 }

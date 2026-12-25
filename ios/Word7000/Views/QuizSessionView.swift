@@ -22,6 +22,8 @@ struct QuizSessionView: View {
     @State private var missedIds: [String] = []
     /// Right answers in a row; from three on the quiz cheers the run on.
     @State private var combo = 0
+    /// How the cat takes the answer just given.
+    @State private var moment = CatManner.Moment.teasing
     /// The score on the results screen, counted up once it is shown.
     @State private var shownScore = 0
     @State private var finished = false
@@ -103,6 +105,7 @@ struct QuizSessionView: View {
 
     private func start() {
         seed = SeededRandom.runtimeSeed()
+        model.beginCatManner()
         questions = model.quizQuestions(count: model.settings.quizQuestionCount, seed: seed)
         index = 0
         correctCount = 0
@@ -131,8 +134,8 @@ struct QuizSessionView: View {
                              hop: correctCount + missedIds.count,
                              remark: chosen.map {
                                  $0.correct
-                                     ? CatQuips.right(index, combo: combo, word: face.prompt, source: catLines)
-                                     : CatQuips.wrong(index, word: face.prompt, misses: model.progress(for: word.id).reviewCount, source: catLines)
+                                     ? CatQuips.right(index, combo: combo, word: face.prompt, moment: moment, source: catLines)
+                                     : CatQuips.wrong(index, word: face.prompt, misses: model.progress(for: word.id).reviewCount, moment: moment, source: catLines)
                              })
                 // The run's badge sits at the bar's far end, beside it rather
                 // than over the start of a long word below.
@@ -190,7 +193,7 @@ struct QuizSessionView: View {
 
             if let chosen {
                 if !chosen.correct, let correct = options.first(where: \.correct) {
-                    QuizContrast(word: word, chosen: chosen.text, correct: correct.text)
+                    QuizContrast(word: word, chosen: chosen.text, correct: correct.text, gentle: moment != .teasing)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("quiz-contrast")
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
@@ -316,6 +319,7 @@ struct QuizSessionView: View {
 
     private func answer(_ option: QuizOption) {
         guard chosen == nil, questions.indices.contains(index) else { return }
+        moment = model.catTakes(right: option.correct, wordId: questions[index].id)
         withAnimation(reduceMotion ? nil : Motion.reveal) {
             chosen = option
             combo = option.correct ? combo + 1 : 0
@@ -370,8 +374,8 @@ struct QuizSessionView: View {
                 .entrance(2)
             // Only when the missed words' AI list is not taking the room.
             if !(CloudAssistant.shared.offered && !missedIds.isEmpty) {
-                SessionVerdict(fallback: CatQuips.verdict(fraction, source: catLines),
-                               mood: Mascot.Mood(score: fraction) == .encourage ? .smug : .happy, kind: "quiz",
+                SessionVerdict(fallback: CatQuips.verdict(fraction, gentle: model.catManner.isGentle, source: catLines),
+                               mood: Mascot.Mood(score: fraction) == .encourage && !model.catManner.isGentle ? .smug : .happy, kind: "quiz",
                                total: correctCount + missedIds.count, correct: correctCount, missedIds: missedIds)
                     .entrance(3)
             }
@@ -407,7 +411,7 @@ struct QuizSessionView: View {
         VStack(spacing: 8) {
             Label(L.t("點錯的字看 AI 解說", "Tap a missed word for its AI explanation"), systemImage: "sparkles")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     ForEach(missedIds.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, id: \.self) { id in

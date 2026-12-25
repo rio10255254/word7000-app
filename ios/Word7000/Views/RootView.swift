@@ -23,6 +23,8 @@ enum Activity: Identifiable, Hashable {
     case quickExam
     /// WordCat Next: Sunday's quiz on the week's words.
     case weeklyExam
+    /// A round of words to listen to, with the screen locked if need be.
+    case listen
 
     var id: Self { self }
 }
@@ -113,7 +115,9 @@ struct RootView: View {
         }
         .onOpenURL { url in
             guard url.scheme == "word7000", url.host == "study", !welcomeOpen else { return }
-            if activity == nil { activity = .study }
+            guard activity == nil else { return }
+            model.openTodaysWords(first: ReminderWord.asked(in: url))
+            activity = .study
         }
         .sensoryFeedback(.selection, trigger: tab) { _, _ in model.settings.hapticsEnabled ?? true }
         // The tabs are rebuilt when the study mode changes, so the switch's tick is felt here.
@@ -125,7 +129,7 @@ struct RootView: View {
                         Text(A.saveFailed)
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(Palette.review)
+                            .foregroundStyle(Palette.reviewText)
                             .symbolEffect(.bounce, value: model.storageFailed)
                     }
                     .font(.footnote)
@@ -221,6 +225,8 @@ struct RootView: View {
                 })
             case .scan:
                 ScanView(onStudy: { switchTo(.study) })
+            case .listen:
+                ListenView()
             case .cloze:
                 ClozeSessionView()
             case .quickExam, .weeklyExam:
@@ -301,7 +307,7 @@ struct RootView: View {
             }
 
             NavigationStack {
-                WordsView(scan: openScan, study: { activity = .study })
+                WordsView(scan: openScan, study: { activity = .study }, listen: { activity = .listen })
             }
             .tabItem { Label(L.tabWords, systemImage: "books.vertical.fill") }
             .tag(AppTab.words)

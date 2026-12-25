@@ -61,7 +61,7 @@ struct SpeakingReview: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: line.mark == .said ? "checkmark.circle.fill" : line.mark == .again ? "arrow.counterclockwise.circle.fill" : "circle.dashed")
                 .font(.title3)
-                .foregroundStyle(line.mark == .said ? Palette.known : line.mark == .again ? Palette.review : Palette.tertiaryLabel)
+                .foregroundStyle(line.mark == .said ? Palette.knownText : line.mark == .again ? Palette.reviewText : Palette.secondaryLabel)
                 .contentTransition(.symbolEffect(.replace))
                 .padding(.top, 1)
                 .accessibilityLabel(line.mark == .said ? L.t("說好了", "Said") : line.mark == .again ? L.t("可以再練", "To polish") : L.t("還沒說", "Not said yet"))
@@ -70,13 +70,13 @@ struct SpeakingReview: View {
                 if !line.missed.isEmpty {
                     Text(L.t("留意：\(line.missed.prefix(4).joined(separator: "、"))", "Mind: \(line.missed.prefix(4).joined(separator: ", "))"))
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(Palette.review)
+                        .foregroundStyle(Palette.reviewText)
                 }
                 if !line.reply.isEmpty {
                     // One's own words, in one's own colour.
                     Text("\u{201C}\(line.reply)\u{201D}")
                         .font(.body)
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                         .accessibilityLabel(L.t("你說：\(line.reply)", "You said: \(line.reply)"))
                 }
                 // The sample answer, once it has been played.

@@ -191,7 +191,7 @@ struct ValueChip: View {
             Image(systemName: "chevron.down").font(.caption2.weight(.heavy)).opacity(0.6)
         }
         .font(.subheadline.weight(.bold))
-        .foregroundStyle(Palette.accent)
+        .foregroundStyle(Palette.accentText)
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .background(Palette.accent.opacity(0.13), in: Capsule())

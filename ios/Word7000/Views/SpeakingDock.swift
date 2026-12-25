@@ -56,7 +56,7 @@ struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
             extra
             hint
                 .font(.body.weight(.semibold))
-                .foregroundStyle(live ? Palette.miss : Palette.secondaryLabel)
+                .foregroundStyle(live ? Palette.missText : Palette.secondaryLabel)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .contentTransition(.opacity)
@@ -68,7 +68,7 @@ struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
             }
             if let message = listener.message {
                 VStack(spacing: 4) {
-                    Text(message).font(.subheadline).foregroundStyle(Palette.miss)
+                    Text(message).font(.subheadline).foregroundStyle(Palette.missText)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                     // Only a permission is put right in Settings.
@@ -215,7 +215,7 @@ struct DockCornerKey: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.headline)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 38, height: 38)
                 .background(Palette.surface, in: Circle())
@@ -265,7 +265,7 @@ struct SlowSpeakButton: View {
         } label: {
             Image(systemName: playing ? "tortoise.fill" : "tortoise")
                 .font(.title3)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
                 .symbolEffect(.pulse, options: .repeating, isActive: playing && !reduceMotion)
                 .frame(width: 44, height: 44)
                 .background(Palette.accent.opacity(playing ? 0.14 : 0), in: Circle())

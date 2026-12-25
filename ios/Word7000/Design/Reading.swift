@@ -151,7 +151,7 @@ struct WordMeaning: View {
                 if !face.answerLabel.isEmpty {
                     Text(face.answerLabel)
                         .font(.title3.weight(.semibold))
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                 }
             }
             if !face.answerDetail.isEmpty {

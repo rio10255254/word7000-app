@@ -39,7 +39,7 @@ struct DayStamp: View {
                     paw(Palette.accent.opacity(0.28), scale: 0.5)
                 case .covered:
                     Circle().fill(Palette.review.opacity(0.2))
-                    Image(systemName: "fish.fill").font(.system(size: size * 0.44, weight: .bold)).foregroundStyle(Palette.review)
+                    Image(systemName: "fish.fill").font(.system(size: size * 0.44, weight: .bold)).foregroundStyle(Palette.reviewText)
                 case .missed:
                     Circle().fill(Palette.fill).padding(size * 0.36)
                 case .ahead:
@@ -49,7 +49,7 @@ struct DayStamp: View {
             .frame(width: size, height: size)
             Text(weekday)
                 .font(.system(size: size * 0.38, weight: mark == .today ? .heavy : .semibold))
-                .foregroundStyle(mark == .today ? Palette.accent : mark == .studied ? Palette.ink : Palette.secondaryLabel)
+                .foregroundStyle(mark == .today ? Palette.accentText : mark == .studied ? Palette.ink : Palette.secondaryLabel)
         }
     }
 

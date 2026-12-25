@@ -102,6 +102,10 @@ struct AppSettings: Codable, Equatable, Sendable {
     /// In the classic layout: no writing (spelling) step after the cards and
     /// no writing tile; nil means writing stays.
     var classicWritingOff: Bool?
+    /// The words the cat asked "how would you remember it?" about, and the
+    /// day it did: once a day each at most.
+    var memoAskedDay: String?
+    var memoAskedIds: [String]?
 
     var speakingHistoryOwnerKey: String {
         Self.speakingHistoryKey(ownerId: localOwnerId, anonymous: localOwnerIsAnonymous)

@@ -19,7 +19,7 @@ extension AppModel {
     }
 
     func listenItem(_ word: WordEntry) -> ListenPlayer.Item {
-        let face = face(word)
+        let face = self.face(word)
         return ListenPlayer.Item(id: word.id, prompt: face.prompt, promptLanguage: face.speakLanguage, answer: face.answer,
                                  answerLanguage: studyMode == .english ? "zh-TW" : "en-US",
                                  example: face.examplePrimary, exampleTranslation: face.exampleSecondary)

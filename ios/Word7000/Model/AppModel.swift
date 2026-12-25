@@ -746,7 +746,7 @@ final class AppModel {
         var queue = LearningEngine.buildStudyQueue(words: candidates, state: progress, today: today,
                                                   limit: limit ?? (onlyIds == nil ? nextSessionLimit : max(1, candidates.count)),
                                                   startLevel: onlyIds == nil ? placementStart : nil)
-        if let first, queue.first?.id != first, let word = word(id: first) {
+        if let first, queue.first?.id != first, let word = self.word(id: first) {
             // In place of the last card when it was not among today's.
             if let at = queue.firstIndex(where: { $0.id == first }) { queue.remove(at: at) } else if queue.count > 1 { queue.removeLast() }
             queue.insert(word, at: 0)
@@ -815,7 +815,7 @@ final class AppModel {
         let own = Set(customSets.customWords.map(\.id))
         let words = own.isEmpty ? bank.words : bank.words.filter { !own.contains($0.id) }
         guard let picked = ReminderWord.pick(words: words, state: progress, today: today, text: { face($0).prompt }),
-              let word = word(id: picked.wordId) else { return nil }
+              let word = self.word(id: picked.wordId) else { return nil }
         return (text: face(word).prompt, misses: picked.misses)
     }
 

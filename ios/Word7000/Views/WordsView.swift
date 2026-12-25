@@ -8,6 +8,7 @@ struct WordsView: View {
     @Environment(\.appStyle) private var appStyle
     var scan: () -> Void
     var study: () -> Void
+    var listen: () -> Void
 
     @State private var query = ""
     private enum BankNameAction { case create, rename(String) }
@@ -159,6 +160,13 @@ struct WordsView: View {
             }
         }
         .toolbar {
+            if model.canListen {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: listen) { Image(systemName: "headphones") }
+                        .accessibilityLabel(L.t("聽一遍", "Listen"))
+                        .accessibilityIdentifier("words-listen")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 filterMenu
             }

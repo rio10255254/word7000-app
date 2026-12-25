@@ -345,7 +345,7 @@ struct ClassicTodayView: View {
             if m.large {
                 // With very large text the way in comes first, before it scrolls out of reach.
                 summary
-                startButton(m)
+                keys(m)
                 ring
             } else {
                 HStack(alignment: .center, spacing: m.compact ? 14 : 18) {
@@ -353,7 +353,7 @@ struct ClassicTodayView: View {
                     summary
                     Spacer(minLength: 0)
                 }
-                startButton(m)
+                keys(m)
             }
         }
         .padding(m.heroPadding)
@@ -396,6 +396,21 @@ struct ClassicTodayView: View {
 
     /// Nothing left in the range studied, and no checks waiting either.
     private var nothingToStudy: Bool { model.studyPlan.total == 0 && !model.routinePending }
+
+    /// More words, or listen to the ones learned once today's goal is met.
+    @ViewBuilder
+    private func keys(_ m: ClassicMetrics) -> some View {
+        if model.goalDone, model.canListen {
+            HStack(spacing: 10) {
+                startButton(m)
+                ListenKey(compact: m.compact) { start(.listen) }
+                    .layoutPriority(m.large ? 0 : 1)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            startButton(m)
+        }
+    }
 
     private func startButton(_ m: ClassicMetrics) -> some View {
         Button {

@@ -64,6 +64,7 @@ final class AppModel {
     /// schedule), not a chosen list such as the missed words.
     private var studySessionIsDaySet = false
     @ObservationIgnored private var welcomeCache: (key: String, welcome: ComingBack.Welcome?)?
+    @ObservationIgnored var canListenCache: (key: String, can: Bool)?
     /// How the cat takes the answers of the round under way.
     private(set) var catManner = CatManner()
     /// Today's set, put aside unfinished while a round of missed words (or
@@ -174,6 +175,16 @@ final class AppModel {
         }
         if let at = arguments.firstIndex(of: "-uiTestingAway"), at + 1 < arguments.count, let days = Int(arguments[at + 1]) {
             progress = SampleData.away(progress, days: days, today: DayMath.today())
+        }
+        // Today's goal met, for what appears only then.
+        if arguments.contains("-uiTestingGoalDone") { progress.dailyTarget = max(1, progress.studiedToday) }
+        // The missed words have been missed twice: the next time is the third.
+        if arguments.contains("-uiTestingStuck") {
+            for (id, saved) in progress.words where saved.status == .review {
+                var missed = saved
+                missed.reviewCount = 2
+                progress.words[id] = missed
+            }
         }
         if arguments.contains("-uiTestingHistoryData") {
             var analytics = LearningAnalyticsState()

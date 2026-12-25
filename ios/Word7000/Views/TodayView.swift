@@ -320,7 +320,16 @@ struct TodayView: View {
             }
             .foregroundStyle(Self.cream)
             stamps
-            mainButton(roomy: roomy)
+            if model.goalDone, model.canListen {
+                HStack(spacing: 10) {
+                    mainButton(roomy: roomy)
+                    ListenKey(compact: !roomy) { start(.listen) }
+                        .layoutPriority(dynamicTypeSize.isAccessibilitySize ? 0 : 1)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                mainButton(roomy: roomy)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.top, roomy ? 30 : 20)

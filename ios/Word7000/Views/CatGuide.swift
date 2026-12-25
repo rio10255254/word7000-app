@@ -53,7 +53,7 @@ enum GuideStep: String, CaseIterable, Sendable {
         case .spelling: self = .spelling
         case .scan: self = .scan
         case .exam: self = .exam
-        case .study, .cloze, .quickExam, .weeklyExam: return nil
+        case .study, .cloze, .quickExam, .weeklyExam, .listen: return nil
         }
     }
 

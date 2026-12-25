@@ -23,6 +23,8 @@ enum Activity: Identifiable, Hashable {
     case quickExam
     /// WordCat Next: Sunday's quiz on the week's words.
     case weeklyExam
+    /// A round of words to listen to, with the screen locked if need be.
+    case listen
 
     var id: Self { self }
 }
@@ -223,6 +225,8 @@ struct RootView: View {
                 })
             case .scan:
                 ScanView(onStudy: { switchTo(.study) })
+            case .listen:
+                ListenView()
             case .cloze:
                 ClozeSessionView()
             case .quickExam, .weeklyExam:
@@ -303,7 +307,7 @@ struct RootView: View {
             }
 
             NavigationStack {
-                WordsView(scan: openScan, study: { activity = .study })
+                WordsView(scan: openScan, study: { activity = .study }, listen: { activity = .listen })
             }
             .tabItem { Label(L.tabWords, systemImage: "books.vertical.fill") }
             .tag(AppTab.words)

@@ -66,27 +66,29 @@ struct ListenView: View {
         NavigationStack {
             GeometryReader { proxy in
                 let short = proxy.size.height < 640
-                ScrollView {
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 8)
-                        cassette(width: min(330, proxy.size.width - 64) * (short ? 0.72 : 1))
-                            .entrance(0)
-                        Spacer(minLength: 20)
-                        words
-                            .frame(maxWidth: .infinity, minHeight: short ? 170 : 230, alignment: .top)
-                        Spacer(minLength: 16)
-                        controls
-                            .entrance(2)
-                        unsureKey
-                            .padding(.top, short ? 10 : 22)
-                            .entrance(3)
-                        Spacer(minLength: 8)
+                // The keys stay put at the foot, however long the words above are.
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: short ? 20 : 34) {
+                            cassette(width: min(330, proxy.size.width - 64) * (short || dynamicTypeSize.isAccessibilitySize ? 0.72 : 1))
+                                .entrance(0)
+                            words
+                                .frame(maxWidth: .infinity, alignment: .top)
+                        }
+                        .padding(.top, short ? 4 : 24)
+                        .padding(.bottom, 16)
+                        .padding(.horizontal, Metrics.gutter + 4)
                     }
-                    .padding(.horizontal, Metrics.gutter + 4)
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+                    .scrollIndicators(.hidden)
+                    .scrollBounceBehavior(.basedOnSize)
+                    controls
+                        .entrance(2)
+                    unsureKey
+                        .padding(.top, short ? 6 : 18)
+                        .padding(.bottom, short ? 4 : 16)
+                        .entrance(3)
                 }
-                .scrollIndicators(.hidden)
-                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxWidth: .infinity)
             }
             .background { AmbientBackground(tint: Palette.accent) }
             .toolbar {

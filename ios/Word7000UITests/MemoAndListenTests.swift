@@ -63,7 +63,8 @@ final class MemoAndListenTests: XCTestCase {
     /// The third miss: the cat asks for the learner's own way, in the same note.
     func testTheCatAsksForYourOwnWayOnTheThirdMiss() {
         let app = launch(["-uiTestingClassic", "-uiTestingDark", "-uiTestingStuck"])
-        app.buttons["today-start"].tap()
+        // The missed words: today's own set, shuffled, may open on a new one.
+        app.buttons["today-review"].tap()
         turnCard(app)
         app.buttons["study-grade-review"].tap()
         let ask = app.buttons["stuck-memo"]
@@ -171,6 +172,7 @@ final class MemoAndListenTests: XCTestCase {
         listen.scrollIntoView(in: app, swipes: 4)
         listen.tap()
         XCTAssertTrue(app.staticTexts["listen-word"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["listen-play"].isHittable, "the keys stay on the screen")
         sleep(4)
         snapshot(app, "listen-large")
     }

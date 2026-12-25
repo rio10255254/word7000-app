@@ -1,4 +1,5 @@
 import SwiftUI
+import Word7000Core
 import UIKit
 
 /// Warm paper and leather, in the spirit of a well-made notebook. Terracotta is

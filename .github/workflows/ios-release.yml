@@ -250,6 +250,7 @@ jobs:
           node scripts/test-backend-reconciliation.mjs "$RUNNER_TEMP/sql-check/node_modules/@electric-sql/pglite/dist/index.js"
           node scripts/test-launch-fixes-migration.mjs "$RUNNER_TEMP/sql-check/node_modules/@electric-sql/pglite/dist/index.js"
           node scripts/test-free-coach-check-migration.mjs "$RUNNER_TEMP/sql-check/node_modules/@electric-sql/pglite/dist/index.js"
+          node scripts/test-reminder-word-migration.mjs "$RUNNER_TEMP/sql-check/node_modules/@electric-sql/pglite/dist/index.js"
 
       - name: Check native archive verification
         if: inputs.operation == 'native-testflight'

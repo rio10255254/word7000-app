@@ -17,6 +17,7 @@ The app and database integration are already implemented. Complete these steps o
 The same scheduled function handles two reminders in each user's local time zone:
 
 - A daily learning Live Activity between 12:00 and 13:00, shown once per local day.
+  On a day nothing was studied yet it asks about one word waiting for review (`reminder_word`, `reminder_word_misses`), and opening it starts with that word.
 - A streak countdown during the final hour before the streak expires.
 
 The function atomically claims due devices, starts each Live Activity through APNs, and records failures for retry and diagnosis. Keep the schedule running every minute so noon delivery is prompt and failed sends can be retried.

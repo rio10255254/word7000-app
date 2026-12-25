@@ -62,6 +62,15 @@ enum PaperKind {
         case .sage: Collage.tone(0xDCE5D0, 0x3D4F38)
         }
     }
+
+    /// Second-rank words on this paper. The tinted papers are too deep for
+    /// the usual soft ink.
+    var softInk: Color {
+        switch self {
+        case .graph, .ruled, .ivory: Palette.secondaryLabel
+        case .peach, .mustard, .sage: Collage.ink.opacity(0.87)
+        }
+    }
 }
 
 enum Collage {

@@ -419,7 +419,7 @@ private struct ChapterStepCard: View {
                 if let detail {
                     Text(detail)
                         .font(compact ? .subheadline : .body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(appStyle == .collage ? paper.softInk : Color.secondary)
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
                 }

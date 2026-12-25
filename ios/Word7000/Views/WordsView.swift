@@ -447,7 +447,7 @@ struct BankShelf: View {
                     .foregroundStyle(filled ? .white : collage ? Collage.ink : .primary)
                 HStack {
                     Text(L.bankWordCount(count)).font(.body)
-                        .foregroundStyle(filled ? .white.opacity(0.9) : .secondary)
+                        .foregroundStyle(filled ? .white.opacity(0.9) : collage ? PaperKind.mustard.softInk : Color.secondary)
                     Spacer(minLength: 4)
                     if filled { Image(systemName: "checkmark.circle.fill").foregroundStyle(.white).popIn(delay: 0.05) }
                 }

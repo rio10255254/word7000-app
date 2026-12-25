@@ -23,7 +23,7 @@ struct SessionVerdict: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verdict.verdict).font(.display(.body, weight: .semibold))
                         if !verdict.tip.isEmpty {
-                            Label { Text(verdict.tip) } icon: { Image(systemName: "lightbulb").foregroundStyle(Palette.known) }
+                            Label { Text(verdict.tip) } icon: { Image(systemName: "lightbulb").foregroundStyle(Palette.knownText) }
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -66,14 +66,13 @@ struct SessionVerdict: View {
     }
 }
 
-/// When a word slips for the third time or more, the cat steps in with how to
+/// When a word slips for the third time or more, the cat steps in, kindly, with how to
 /// remember it: the memory hook and the usual trap from its explanation (the
 /// saved one, or a fresh one when the online AI is allowed), else the meaning
 /// and example again from the word list.
 struct StuckWordTip: View {
     @Environment(AppModel.self) private var model
     let word: WordEntry
-    let misses: Int
     var dismiss: () -> Void
     @State private var explanation: CloudAI.Explanation?
     @State private var loading = false
@@ -86,19 +85,19 @@ struct StuckWordTip: View {
             Mascot(mood: .encourage, size: 40)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 6) {
-                Text(L.t("\(face.prompt)，第 \(misses) 次了", "\(face.prompt), \(misses) times now"))
+                Text(face.prompt)
                     .font(.display(.headline, weight: .bold))
-                    .foregroundStyle(Palette.accent)
-                Text(L.t("我不是生氣，我是失望。來，這樣記：", "I'm not angry, just disappointed. Here's how to remember it:"))
-                    .font(.subheadline)
+                    .foregroundStyle(Palette.accentText)
+                Text(L.t("這個字很難，不是你的問題。換個方法：", "This word is hard. It isn't you. Try it this way:"))
+                    .font(.body)
                     .foregroundStyle(.secondary)
                 Group {
                     if let explanation {
                         if !explanation.memoryTip.isEmpty {
-                            Label { Text(explanation.memoryTip) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(Palette.known) }
+                            Label { Text(explanation.memoryTip) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(Palette.knownText) }
                         }
                         if !explanation.pitfall.isEmpty {
-                            Label { Text(explanation.pitfall).foregroundStyle(.secondary) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.review) }
+                            Label { Text(explanation.pitfall).foregroundStyle(.secondary) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.reviewText) }
                         }
                     } else if loading {
                         Label { Text(Cat.thinking(.explain)).foregroundStyle(.secondary) } icon: { ProgressView().controlSize(.small) }
@@ -174,11 +173,13 @@ struct QuizContrast: View {
     let word: WordEntry
     let chosen: String
     let correct: String
+    /// No teasing just now (CatManner).
+    var gentle = false
     @State private var other: WordEntry?
 
     var body: some View {
         let face = model.face(word)
-        CatSays(mood: .smug, size: 28) {
+        CatSays(mood: gentle ? .encourage : .smug, size: 28) {
             VStack(alignment: .leading, spacing: 4) {
                 if let other {
                     let otherFace = model.face(other)
@@ -187,8 +188,9 @@ struct QuizContrast: View {
                 } else {
                     Text(L.t("不是「\(chosen)」。", "Not \u{201C}\(chosen)\u{201D}."))
                 }
-                Text(L.t("\(face.prompt) 是「\(correct)」。記好，我不想再說第二次。",
-                         "\(face.prompt) means \u{201C}\(correct)\u{201D}. Remember it. I'm not saying it twice."))
+                Text(gentle ? L.t("\(face.prompt) 是「\(correct)」。", "\(face.prompt) means \u{201C}\(correct)\u{201D}.")
+                     : L.t("\(face.prompt) 是「\(correct)」。記好，我不想再說第二次。",
+                           "\(face.prompt) means \u{201C}\(correct)\u{201D}. Remember it. I'm not saying it twice."))
                     .fontWeight(.semibold)
             }
         }

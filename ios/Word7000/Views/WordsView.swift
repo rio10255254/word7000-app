@@ -310,7 +310,7 @@ struct BankShelf: View {
                             Button { openActions(for: set) } label: {
                                 Image(systemName: "ellipsis.circle")
                                     .font(.body.weight(.semibold))
-                                    .foregroundStyle(model.settings.activeBankId == set.id && appStyle != .collage ? .white : Palette.accent)
+                                    .foregroundStyle(model.settings.activeBankId == set.id && appStyle != .collage ? .white : Palette.accentText)
                                     .frame(width: 44, height: 44)
                                     .contentShape(Rectangle())
                             }
@@ -328,7 +328,7 @@ struct BankShelf: View {
                         HStack(alignment: .top) {
                             Image(systemName: "plus.viewfinder")
                                 .font(.title2.weight(.semibold))
-                                .foregroundStyle(Palette.accent)
+                                .foregroundStyle(Palette.accentText)
                             Spacer(minLength: 0)
                             scanAllowance
                         }
@@ -337,7 +337,7 @@ struct BankShelf: View {
                             .font(.display(.title3, weight: .bold))
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                     }
                     .padding(14)
                     .frame(width: shelfWidth, height: shelfHeight, alignment: .leading)
@@ -401,7 +401,7 @@ struct BankShelf: View {
                 Text("\(plus.policy.trialScansLeft)")
                     .font(.caption.weight(.bold))
                     .monospacedDigit()
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
                     .frame(minWidth: 22, minHeight: 22)
                     .background(Palette.accent.opacity(0.16), in: Circle())
                     .accessibilityLabel(P.scansLeft(plus.policy.trialScansLeft))
@@ -427,7 +427,7 @@ struct BankShelf: View {
                 HStack {
                     Image(systemName: icon)
                         .font(.title3.weight(.semibold))
-                        .foregroundStyle(filled ? .white : color)
+                        .foregroundStyle(filled ? .white : color.forText)
                         .symbolEffect(.bounce, value: reduceMotion ? false : active)
                     Spacer()
                 }
@@ -509,7 +509,7 @@ struct WordRow: View {
             Image(systemName: progress.status == .mastered ? "checkmark.circle.fill" : progress.status == .review ? "arrow.counterclockwise" : "circle")
                 .font(.subheadline.weight(.semibold))
                 .contentTransition(.symbolEffect(.replace))
-                .foregroundStyle(progress.status == .new ? Palette.tertiaryLabel : color)
+                .foregroundStyle(progress.status == .new ? Palette.secondaryLabel : color.forText)
                 .frame(width: 20)
                 .accessibilityLabel(L.statusLabel(progress.status))
             VStack(alignment: .leading, spacing: 2) {
@@ -522,7 +522,7 @@ struct WordRow: View {
             }
             Spacer(minLength: 4)
             if progress.favorite {
-                Image(systemName: "star.fill").font(.subheadline).foregroundStyle(Palette.review)
+                Image(systemName: "star.fill").font(.subheadline).foregroundStyle(Palette.reviewText)
                     .transition(.scale(scale: 0.3).combined(with: .opacity))
             }
         }
@@ -545,7 +545,7 @@ struct SearchHighlightedText: View {
         var attributed = AttributedString(text)
         for term in query.split(whereSeparator: { $0.isWhitespace }) {
             if let range = attributed.range(of: String(term), options: [.caseInsensitive, .diacriticInsensitive]) {
-                attributed[range].foregroundColor = Palette.accent
+                attributed[range].foregroundColor = Palette.accentText
             }
         }
         return Text(attributed)
@@ -732,7 +732,7 @@ struct WordProgressCard: View {
                 Mascot(mood: progress.status == .new ? .thinking : progress.status == .review ? .encourage : .happy, size: 40)
                 Text(StatusRibbon.name(progress.status))
                     .font(.title2.weight(.bold))
-                    .foregroundStyle(StatusRibbon.tint(progress.status))
+                    .foregroundStyle(StatusRibbon.tint(progress.status).forText)
                 Spacer()
                 if !level.isEmpty {
                     Text(level).font(.title3).foregroundStyle(.secondary)

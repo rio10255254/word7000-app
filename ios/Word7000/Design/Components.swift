@@ -70,7 +70,7 @@ struct StatTile: View {
             Text(shown.map { String($0) } ?? "–")
                 .font(.displaySize(42, weight: .bold))
                 .monospacedDigit()
-                .foregroundStyle(color)
+                .foregroundStyle(color.forText)
                 .contentTransition(.numericText(value: Double(shown ?? 0)))
                 // Later changes roll too, not only the first roll-up.
                 .animation(reduceMotion ? nil : Motion.fill, value: value)
@@ -132,7 +132,7 @@ struct Tag: View {
     var body: some View {
         Text(text)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(color)
+            .foregroundStyle(color.forText)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(color.opacity(0.14), in: Capsule())
@@ -272,7 +272,7 @@ struct SparkleBurst: View {
                 let angle = Double(index) / 8 * 2 * Double.pi
                 Image(systemName: index % 2 == 0 ? "sparkle" : "circle.fill")
                     .font(.system(size: index % 2 == 0 ? 12 : 5, weight: .bold))
-                    .foregroundStyle(color)
+                    .foregroundStyle(color.forText)
                     .offset(x: spread ? CGFloat(cos(angle)) * radius : 0, y: spread ? CGFloat(sin(angle)) * radius : 0)
                     .scaleEffect(spread ? 0.4 : 1)
                     .opacity(spread ? 0 : 1)

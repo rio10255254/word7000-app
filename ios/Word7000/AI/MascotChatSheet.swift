@@ -365,7 +365,7 @@ struct MascotChatSheet: View {
                                     .background(Palette.accent.opacity(0.12), in: Capsule())
                             }
                             .buttonStyle(SoftPressStyle())
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                             .disabled(replying)
                             .accessibilityIdentifier("mascot-chat-chip-\(index)")
                         }
@@ -470,7 +470,7 @@ private struct ChatLine: View {
     var body: some View {
         Text(text)
             .font(emphasis ? .display(.headline, weight: .bold) : .body)
-            .foregroundStyle(emphasis ? Palette.accent : Color.primary)
+            .foregroundStyle(emphasis ? Palette.accentText : Color.primary)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -497,7 +497,7 @@ private struct ChatCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: symbol)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.forText)
             content()
         }
         .padding(14)

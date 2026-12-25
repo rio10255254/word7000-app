@@ -231,7 +231,7 @@ struct ClassicTodayView: View {
             HStack(spacing: 6) {
                 Image(systemName: model.settings.studyFilter.isActive ? "line.3.horizontal.decrease.circle.fill" : "books.vertical.fill")
                     .contentTransition(.symbolEffect(.replace))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
                 Text(model.bankName)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -290,42 +290,46 @@ struct ClassicTodayView: View {
     private func hero(_ m: ClassicMetrics) -> some View {
         let progress = model.progress
         let plan = model.studyPlan
+        let back = model.welcomeBack
         let summary = VStack(alignment: .leading, spacing: m.compact ? 6 : 8) {
-            Text(model.goalDone ? L.goalDoneTitle : L.goalTitle)
+            Text(back != nil ? ComingBack.Welcome.title : model.goalDone ? L.goalDoneTitle : L.goalTitle)
                 .font(.display(m.compact ? .title3 : .title, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(Self.cream)
                 .contentTransition(.opacity)
-            planLine(model.routineHeroLine ?? L.todayPlan(due: plan.review, fresh: plan.fresh))
-                .font(m.compact ? .subheadline : .title3)
-                .foregroundStyle(Self.cream.opacity(0.92))
+            Group {
+                if let back {
+                    Text(back.kept).accessibilityIdentifier("today-welcome-back")
+                } else {
+                    planLine(model.routineHeroLine ?? L.todayPlan(due: plan.review, fresh: plan.fresh))
+                }
+            }
+            .font(m.compact ? .subheadline : .title3)
+            .foregroundStyle(Self.cream.opacity(0.92))
             // The flame and its days, written on the card: a frame around
             // them read as one more button.
             HStack(spacing: 6) {
-                Image(systemName: "flame.fill")
-                    .foregroundStyle(LinearGradient(colors: [Color(red: 1, green: 0.85, blue: 0.35), Color(red: 1, green: 0.55, blue: 0.25)],
-                                                    startPoint: .top, endPoint: .bottom))
-                    .symbolEffect(.bounce, value: flameBounce)
-                Text(L.t("\(progress.streak) 天", "\(progress.streak)d"))
+                StreakFlame(lit: back == nil, bounce: flameBounce, outline: Self.cream)
+                Text(back != nil ? ComingBack.Welcome.relight : L.t("\(progress.streak) 天", "\(progress.streak)d"))
                     .foregroundStyle(Self.cream)
                     .contentTransition(.numericText(value: Double(progress.streak)))
             }
             .font(.display(m.compact ? .subheadline : .title3, weight: .bold))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(L.t("連續 \(progress.streak) 天", "\(progress.streak)-day streak"))
+            .accessibilityLabel(back != nil ? ComingBack.Welcome.relightLabel : L.t("連續 \(progress.streak) 天", "\(progress.streak)-day streak"))
         }
         // At its own height, or its words shrink to a share of the page.
         .fixedSize(horizontal: false, vertical: true)
         // The numbers roll rather than jump when a word is learned.
         .animation(reduceMotion ? nil : Motion.fill, value: progress.studiedToday)
-        let ring = ProgressRing(fraction: model.dailyFraction, color: Self.cream, lineWidth: m.compact ? 9 : m.tall ? 12 : 11, track: Self.cream.opacity(0.22)) {
+        let ring = ProgressRing(fraction: back != nil ? 0 : model.dailyFraction, color: Self.cream, lineWidth: m.compact ? 9 : m.tall ? 12 : 11, track: Self.cream.opacity(0.22)) {
             VStack(spacing: 0) {
-                Text("\(progress.studiedToday)")
+                Text("\(back?.warmUpIds.count ?? progress.studiedToday)")
                     .font(.displaySize(m.compact ? 26 : m.tall ? 54 : 48, weight: .bold))
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(progress.studiedToday)))
-                Text(L.ofTarget(progress.dailyTarget))
+                Text(back != nil ? L.t("張", "cards") : L.ofTarget(progress.dailyTarget))
                     .font(.display(m.compact ? .footnote : .callout, weight: .semibold))
                     .opacity(0.9)
             }
@@ -366,7 +370,8 @@ struct ClassicTodayView: View {
         .overlay(alignment: .topTrailing) {
             if !m.large {
                 StrollingCompanion(mood: mascotMood, size: m.mascot, lines: mascotLines,
-                                   greeting: bubbleGuide?.text ?? insightHeadline ?? mascotGreeting, tip: bubbleGuide ?? mascotTip,
+                                   greeting: model.gentleToday ? mascotGreeting : bubbleGuide?.text ?? insightHeadline ?? mascotGreeting,
+                                   tip: model.gentleToday ? nil : bubbleGuide ?? mascotTip,
                                    hop: greetingHops + tileTaps.values.reduce(0, +),
                                    range: m.standsOnCard ? max(0, heroWidth - m.mascot - 28) : 0,
                                    pause: tileTaps.values.reduce(0, +), onTap: { mascotChatOpen = true })
@@ -395,11 +400,11 @@ struct ClassicTodayView: View {
     private func startButton(_ m: ClassicMetrics) -> some View {
         Button {
             // Today's set, also when a round of chosen words was opened since.
-            model.ensureStudySession(daySet: true)
+            model.openTodaysWords()
             start(.study)
         } label: {
             HStack(spacing: 8) {
-                Text(model.primaryActionTitle)
+                Text(model.welcomeBack?.action ?? model.primaryActionTitle)
                 Image(systemName: "arrow.right")
                     .symbolEffect(.bounce, value: greetingHops)
             }
@@ -432,7 +437,7 @@ struct ClassicTodayView: View {
             GuideChecklist(stops: stops, current: current,
                            go: {
                                if firstRound {
-                                   model.ensureStudySession(daySet: true)
+                                   model.openTodaysWords()
                                    start(.study)
                                } else if let step = model.guideStep {
                                    openGuide(step)
@@ -456,7 +461,7 @@ struct ClassicTodayView: View {
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
                 } icon: {
-                    Image(systemName: "exclamationmark.icloud.fill").foregroundStyle(Palette.miss)
+                    Image(systemName: "exclamationmark.icloud.fill").foregroundStyle(Palette.missText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card(padding: 12)
@@ -471,7 +476,7 @@ struct ClassicTodayView: View {
                          "A Cat Can kept your \(model.progress.streak)-day streak. One word today keeps it going."))
                     .font(.subheadline)
             } icon: {
-                Image(systemName: "shield.lefthalf.filled").foregroundStyle(Palette.review)
+                Image(systemName: "shield.lefthalf.filled").foregroundStyle(Palette.reviewText)
             }
             .card(padding: 12)
             .transition(.move(edge: .top).combined(with: .opacity))
@@ -593,6 +598,7 @@ struct ClassicTodayView: View {
 
     /// Unimpressed until you practise, and openly smug about it from noon on.
     private var mascotMood: Mascot.Mood {
+        if model.gentleToday { return model.goalDone ? .cheer : model.progress.studiedToday > 0 ? .happy : .idle }
         if model.goalDone { return .cheer }
         if model.progress.studiedToday > 0 { return .happy }
         let hour = Calendar.current.component(.hour, from: Date())
@@ -602,6 +608,7 @@ struct ClassicTodayView: View {
 
     /// What it says on arrival: where today stands, and what it thinks of that.
     private var mascotGreeting: String {
+        if let gentle = model.gentleGreeting { return gentle }
         let progress = model.progress
         let left = max(0, progress.dailyTarget - progress.studiedToday)
         let hour = Calendar.current.component(.hour, from: Date())
@@ -667,7 +674,7 @@ struct ClassicTodayView: View {
     /// What it says when tapped: grudging praise once the goal is met,
     /// otherwise a gentle stream of guilt.
     private var mascotLines: [String] {
-        model.goalDone
+        model.gentleToday ? CatQuips.firstDayBack : model.goalDone
             ? [L.t("好啦，你很棒。滿意了吧？", "Fine, you're great. Happy now?"),
                L.t("要不要順便選選看意思？還是怕了？", "Pick a few meanings? Or are you scared?"),
                L.t("明天同一時間，我會來找你。", "Same time tomorrow. I'll find you."),
@@ -947,7 +954,7 @@ struct ClassicTile: View {
                     Text(badge)
                         .font(.displaySize(style.icon * 0.82, weight: .bold))
                         .monospacedDigit()
-                        .foregroundStyle(item.tint)
+                        .foregroundStyle(item.tint.forText)
                         .contentTransition(.numericText())
                 }
                 .lineLimit(1)

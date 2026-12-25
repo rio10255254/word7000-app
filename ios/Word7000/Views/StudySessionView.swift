@@ -35,7 +35,7 @@ struct StudySessionView: View {
     /// Where the cat's lines come from this session (gathered once).
     @State private var catLines = CatLineSource.none
     /// A word that has now slipped three times or more, with how to remember it.
-    @State private var stuck: (word: WordEntry, misses: Int)?
+    @State private var stuck: WordEntry?
     /// When the card just swiped comes back (明天見, 3 天後見), shown for a
     /// moment so the spacing of reviews can be seen; `comeBackTick` restarts it.
     @State private var comeBack: (text: String, known: Bool)?
@@ -44,6 +44,11 @@ struct StudySessionView: View {
     /// through, until the learner has tapped a card once (or it has been shown
     /// on five cards).
     @State private var lift: CGFloat = 0
+
+    /// Cards whose speaker was tapped this round, and whether the offer to
+    /// read every card aloud, made after three of them, is showing.
+    @State private var spoken: Set<String> = []
+    @State private var offersReading = false
 
     private enum CardPhase { case idle, dragging, leaving, arriving }
     private var committing: Bool { phase == .leaving || phase == .arriving }
@@ -68,6 +73,8 @@ struct StudySessionView: View {
                         } else if let routine = model.activeRoutine {
                             RoutineSummaryView(routine: routine, reachedGoal: reachedGoalHere, done: { dismiss() },
                                                again: { model.startStudySession() })
+                        } else if session.warmUp == true {
+                            WarmUpSummary(session: session, done: { dismiss() }, goOn: { model.startStudySession() })
                         } else {
                             SessionSummary(session: session, reachedGoal: reachedGoalHere, done: { dismiss() },
                                            again: { model.startStudySession() }, startQuiz: startQuiz)
@@ -106,7 +113,7 @@ struct StudySessionView: View {
                                 if let comeBack {
                                     Label(comeBack.text, systemImage: comeBack.known ? "calendar" : "arrow.counterclockwise")
                                         .font(.subheadline.weight(.bold))
-                                        .foregroundStyle(comeBack.known ? Palette.known : Palette.review)
+                                        .foregroundStyle(comeBack.known ? Palette.knownText : Palette.reviewText)
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 7)
                                         .background(Palette.surface, in: Capsule())
@@ -117,6 +124,15 @@ struct StudySessionView: View {
                                         .accessibilityIdentifier("study-comes-back")
                                 }
                             }
+                            .overlay(alignment: .topTrailing) {
+                                if offersReading {
+                                    ReadAloudOffer { yes in answerReadingOffer(yes) }
+                                        // Slides out from under the speaker.
+                                        .padding(.top, 74)
+                                        .padding(.trailing, 14)
+                                        .transition(reduceMotion ? .opacity : .scale(scale: 0.3, anchor: .topTrailing).combined(with: .opacity))
+                                }
+                            }
                             .task(id: comeBackTick) {
                                 guard comeBackTick > 0 else { return }
                                 try? await Task.sleep(for: .seconds(1.4))
@@ -125,7 +141,7 @@ struct StudySessionView: View {
                             }
                         }
                         if let stuck {
-                            StuckWordTip(word: stuck.word, misses: stuck.misses) {
+                            StuckWordTip(word: stuck) {
                                 withAnimation(reduceMotion ? nil : Motion.reveal) { self.stuck = nil }
                             }
                             .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -170,7 +186,7 @@ struct StudySessionView: View {
                             if account.configured, !account.isPermanent {
                                 Text(L.t("訪客 · 不會保存", "Guest · not kept"))
                                     .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(Palette.review)
+                                    .foregroundStyle(Palette.reviewText)
                                     .accessibilityIdentifier("study-guest")
                             }
                         }
@@ -217,7 +233,7 @@ struct StudySessionView: View {
             catLines = model.catLines
             // Screenshot tests: the tip that turns up on a word's third slip.
             if AppRuntime.catShowcase, stuck == nil, let id = model.studySession?.currentCardId, let word = model.word(id: id) {
-                stuck = (word, 3)
+                stuck = word
             }
         }
         .onDisappear { visible = false; lifetime = UUID(); Speaker.shared.stop(); model.saveNow() }
@@ -232,7 +248,7 @@ struct StudySessionView: View {
         .onChange(of: model.studySession?.index) { _, index in
             if !committing { revealed = false; dragOffset = 0; armed = false }
             // A fresh set starts at the first card.
-            if index == 0 { reachedGoalHere = false }
+            if index == 0 { reachedGoalHere = false; spoken = [] }
         }
         .onChange(of: model.goalDone) { was, now in
             guard !was, now, visible else { return }
@@ -291,7 +307,7 @@ struct StudySessionView: View {
                 Button { model.toggleFavorite(word.id) } label: {
                     Image(systemName: progress.favorite ? "star.fill" : "star")
                         .font(.title3)
-                        .foregroundStyle(progress.favorite ? Palette.review : Palette.tertiaryLabel)
+                        .foregroundStyle(progress.favorite ? Palette.reviewText : Palette.secondaryLabel)
                         .contentTransition(.symbolEffect(.replace))
                         .symbolEffect(.bounce, value: reduceMotion ? false : progress.favorite)
                         .frame(width: 44, height: 44)
@@ -299,7 +315,7 @@ struct StudySessionView: View {
                 .buttonStyle(SoftPressStyle())
                 .sensoryFeedback(.impact(weight: .light), trigger: progress.favorite) { _, _ in model.settings.hapticsEnabled ?? true }
                 .accessibilityLabel(progress.favorite ? L.unfavoriteWord : L.favoriteWord)
-                SpeakButton(text: face.speakText, language: face.speakLanguage)
+                SpeakButton(text: face.speakText, language: face.speakLanguage) { noteSpoken(word.id) }
             }
 
             GeometryReader { area in
@@ -450,7 +466,7 @@ struct StudySessionView: View {
                     .frame(width: 104, height: 96)
                 Text(known ? L.knowIt : L.dontKnow)
                     .font(.display(.title2, weight: .heavy))
-                    .foregroundStyle(tint)
+                    .foregroundStyle(tint.forText)
                     .opacity(Double(drawn))
             }
             .scaleEffect(reduceMotion || !armed ? 1 : 1.1)
@@ -522,15 +538,18 @@ struct StudySessionView: View {
         // A quick flick that never armed gets its tap here; an armed swipe
         // had one as it armed, and the keys give their own.
         if phase == .dragging, !armed { feedback += 1 }
+        let moment = model.catTakes(right: grade == .known, wordId: wordId)
         buddyMood = grade == .known ? .happy : .encourage
         let entry = model.word(id: wordId)
-        let misses = model.progress(for: wordId).reviewCount + (grade == .review ? 1 : 0)
-        buddyRemark = CatQuips.studied(buddyHop, known: grade == .known, word: entry.map { model.face($0).prompt },
-                                       misses: misses, source: catLines)
+        // A hard word gets its own note below instead of a quip up here.
+        buddyRemark = moment == .hardWord ? nil
+            : CatQuips.studied(buddyHop, known: grade == .known, word: entry.map { model.face($0).prompt },
+                               run: model.catManner.rightRun, moment: moment, source: catLines)
         withAnimation(reduceMotion ? nil : Motion.reveal) {
-            stuck = grade == .review && misses >= 3 ? entry.map { ($0, misses) } : nil
+            stuck = moment == .hardWord ? entry : nil
         }
         buddyHop += 1
+        if offersReading { withAnimation(reduceMotion ? nil : Motion.reveal) { offersReading = false } }
         phase = .leaving
         Speaker.shared.stop()
         withAnimation(reduceMotion ? .easeOut(duration: 0.12) : .easeIn(duration: 0.25), completionCriteria: .removed) {
@@ -574,13 +593,37 @@ struct StudySessionView: View {
         return ClozeCard.comeBackLabel(days: max(0, dueDay - today), inThisRound: false)
     }
 
+    /// A third card whose speaker was tapped: offers, once ever, to read
+    /// every card. With VoiceOver the words are read already.
+    private func noteSpoken(_ wordId: String) {
+        spoken.insert(wordId)
+        let preferences = model.settings.speech ?? SpeechPreferences()
+        guard spoken.count >= 3, preferences.autoSpeak != true, preferences.autoSpeakAsked != true, !voiceOver else { return }
+        var next = preferences
+        next.autoSpeakAsked = true
+        model.settings.speech = next
+        model.scheduleSave()
+        withAnimation(reduceMotion ? nil : Motion.pop) { offersReading = true }
+    }
+
+    private func answerReadingOffer(_ yes: Bool) {
+        if yes {
+            var next = model.settings.speech ?? SpeechPreferences()
+            next.autoSpeak = true
+            model.settings.speech = next
+            model.scheduleSave()
+        }
+        Usage.log("read_aloud_offer", yes ? "yes" : "no")
+        withAnimation(reduceMotion ? nil : Motion.reveal) { offersReading = false }
+    }
+
     /// Reads the front of each new card aloud when the learner turned that on.
     private func speakIfAutomatic(_ word: WordEntry) {
         let preferences = model.settings.speech ?? SpeechPreferences()
         guard preferences.autoSpeak == true, visible else { return }
         let face = model.face(word)
         guard Speaker.shared.activeText != face.speakText else { return }
-        Speaker.shared.speak(face.speakText, language: face.speakLanguage, preferences: preferences)
+        Speaker.shared.speak(face.speakText, language: face.speakLanguage, preferences: preferences, automatic: true)
     }
 
     /// The first answer ever turned over shows what comes next instead of
@@ -625,6 +668,38 @@ struct StudySessionView: View {
             cardScale = 1
             armed = false
         }
+    }
+}
+
+/// A slip of paper under the speaker: read every card from now on?
+private struct ReadAloudOffer: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    var answer: (Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(L.t("以後翻到就唸？", "Read every card aloud?"))
+                .font(.display(.title3, weight: .bold))
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                Button { answer(true) } label: { Text(L.t("好", "Yes")).frame(maxWidth: .infinity) }
+                    .prominentAction()
+                    .accessibilityIdentifier("read-aloud-yes")
+                Button { answer(false) } label: { Text(L.t("不用", "No")).frame(maxWidth: .infinity) }
+                    .secondaryAction()
+                    .accessibilityIdentifier("read-aloud-no")
+            }
+        }
+        .padding(18)
+        .frame(width: dynamicTypeSize.isAccessibilitySize ? 310 : 244)
+        .background { PaperSurface(kind: .ivory) }
+        .rotationEffect(.degrees(1.2))
+        .shadow(color: .black.opacity(0.28), radius: 14, y: 8)
+        // Cream paper at night too, so it lies clearly on the dark card.
+        .environment(\.colorScheme, .light)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("read-aloud-offer")
     }
 }
 
@@ -701,8 +776,8 @@ struct SessionSummary: View {
             Text(reachedGoal ? L.goalReachedTitle : L.sessionCompleteTitle)
                 .font(.display(.title, weight: .bold))
                 .entrance(1)
-            SessionVerdict(fallback: CatQuips.studyDone(reachedGoal: reachedGoal || model.goalDone, source: model.catLines),
-                           mood: reachedGoal || model.goalDone ? .happy : .smug, kind: "study",
+            SessionVerdict(fallback: CatQuips.studyDone(reachedGoal: reachedGoal || model.goalDone, gentle: model.catManner.isGentle, source: model.catLines),
+                           mood: reachedGoal || model.goalDone || model.catManner.isGentle ? .happy : .smug, kind: "study",
                            total: session.knownIds.count + session.reviewIds.count, correct: session.knownIds.count,
                            missedIds: session.reviewIds)
                 .entrance(3)
@@ -767,7 +842,7 @@ private struct SummaryChip: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .monospacedDigit()
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.forText)
                 .contentTransition(.numericText(value: Double(shown)))
             Text(label)
                 .font(.title3)
@@ -921,7 +996,7 @@ struct GuestKeepCard: View {
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
-                Image(systemName: "exclamationmark.icloud.fill").foregroundStyle(Palette.review)
+                Image(systemName: "exclamationmark.icloud.fill").foregroundStyle(Palette.reviewText)
             }
             Button(action: signIn) {
                 Label(L.t("用 Apple 登入保存", "Sign in with Apple to keep it"), systemImage: "apple.logo")

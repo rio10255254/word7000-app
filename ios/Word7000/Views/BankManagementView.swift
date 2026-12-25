@@ -50,7 +50,7 @@ struct BankManagementView: View {
                             Image(systemName: "checkmark.circle.fill").popIn(delay: 0.1)
                         }
                         .font(.footnote)
-                        .foregroundStyle(Palette.known)
+                        .foregroundStyle(Palette.knownText)
                         .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                     }
                     ForEach(words) { word in
@@ -62,7 +62,7 @@ struct BankManagementView: View {
                             } label: {
                                 HStack(spacing: 12) {
                                     Image(systemName: selected.contains(word.id) ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(selected.contains(word.id) ? Palette.accent : Palette.secondaryLabel)
+                                        .foregroundStyle(selected.contains(word.id) ? Palette.accentText : Palette.secondaryLabel)
                                         .contentTransition(.symbolEffect(.replace))
                                         .symbolEffect(.bounce, value: reduceMotion ? false : selected.contains(word.id))
                                         .frame(width: 28)

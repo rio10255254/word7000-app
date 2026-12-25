@@ -65,13 +65,13 @@ struct StageCurtain: View {
                         ForEach(0..<3, id: \.self) { star in
                             Image(systemName: star < best ? "star.fill" : "star")
                                 .font(.system(size: star == 1 ? 30 : 24, weight: .semibold))
-                                .foregroundStyle(star < best ? Palette.review : Palette.khaki)
+                                .foregroundStyle(star < best ? Palette.reviewText : Palette.khaki)
                                 .offset(y: star == 1 ? -4 : 0)
                         }
                     }
                     Text(dare)
                         .font(.subheadline.weight(.bold))
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                 }
                 .opacity(phase >= 2 ? 1 : 0)
                 .offset(y: phase >= 2 || reduceMotion ? 0 : 14)
@@ -165,7 +165,7 @@ struct StageStars: View {
             ForEach(0..<3, id: \.self) { index in
                 Image(systemName: index < lit ? "star.fill" : "star")
                     .font(.system(size: index == 1 ? 44 : 36, weight: .semibold))
-                    .foregroundStyle(index < lit ? Palette.review : Palette.khaki)
+                    .foregroundStyle(index < lit ? Palette.reviewText : Palette.khaki)
                     .offset(y: index == 1 ? -6 : 0)
                     .scaleEffect(index < lit || reduceMotion ? 1 : 0.84)
                     .contentTransition(.symbolEffect(.replace))
@@ -243,7 +243,7 @@ struct StagePathView: View {
             // Its stars; the size and colour already say which comes next.
             Text(stars > 0 ? String(repeating: "★", count: stars) : " ")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(Palette.review)
+                .foregroundStyle(Palette.reviewText)
                 .lineLimit(1)
                 .fixedSize()
         }
@@ -361,7 +361,7 @@ struct ScenarioPickerView: View {
                 if done == refs.count, !refs.isEmpty {
                     Image(systemName: "checkmark.seal.fill")
                         .font(.title2)
-                        .foregroundStyle(Palette.known)
+                        .foregroundStyle(Palette.knownText)
                         .accessibilityLabel(L.t("全部過關", "All cleared"))
                 }
             }
@@ -404,13 +404,13 @@ struct ScenarioPickerView: View {
             if next {
                 Image(systemName: "play.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(tint)
+                    .foregroundStyle(tint.forText)
             } else if stars > 0 {
                 HStack(spacing: 2) {
                     ForEach(0..<3, id: \.self) { star in
                         Image(systemName: star < stars ? "star.fill" : "star")
                             .font(.body)
-                            .foregroundStyle(star < stars ? Palette.review : Palette.khaki)
+                            .foregroundStyle(star < stars ? Palette.reviewText : Palette.khaki)
                     }
                 }
                 .accessibilityElement(children: .ignore)

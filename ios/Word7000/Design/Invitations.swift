@@ -144,7 +144,7 @@ struct PencilMark: View {
                 .offset(y: 11)
             Image(systemName: "pencil")
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
                 .offset(x: -8 + 14 * at, y: -1)
         }
         .frame(width: 44, height: 44)

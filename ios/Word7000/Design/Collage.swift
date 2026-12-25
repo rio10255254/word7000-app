@@ -443,7 +443,7 @@ struct StyleChoices: View {
                             Spacer(minLength: 4)
                             Image(systemName: selection == style ? "checkmark.circle.fill" : "circle")
                                 .font(.title3)
-                                .foregroundStyle(selection == style ? Palette.accent : Palette.tertiaryLabel)
+                                .foregroundStyle(selection == style ? Palette.accentText : Palette.secondaryLabel)
                                 .contentTransition(.symbolEffect(.replace))
                         }
                         Text(style.detail)

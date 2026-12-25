@@ -31,8 +31,11 @@ public struct StudySession: Codable, Equatable, Sendable {
     /// What the session was built from; a different key means rebuild.
     public let sourceKey: String
     public private(set) var requeued: [String: Int]
+    /// The few easy cards on the first day back (`ComingBack`). Optional, so
+    /// sessions saved before it still load.
+    public let warmUp: Bool?
 
-    public init(cardIds: [String], sourceKey: String) {
+    public init(cardIds: [String], sourceKey: String, warmUp: Bool? = nil) {
         var seen = Set<String>()
         let unique = cardIds.filter { seen.insert($0).inserted }
         self.cardIds = unique
@@ -42,6 +45,7 @@ public struct StudySession: Codable, Equatable, Sendable {
         self.reviewIds = []
         self.sourceKey = sourceKey
         self.requeued = [:]
+        self.warmUp = warmUp
     }
 
     public var currentCardId: String? { cardIds.indices.contains(index) ? cardIds[index] : nil }

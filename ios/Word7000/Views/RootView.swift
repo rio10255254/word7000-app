@@ -125,7 +125,7 @@ struct RootView: View {
                         Text(A.saveFailed)
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(Palette.review)
+                            .foregroundStyle(Palette.reviewText)
                             .symbolEffect(.bounce, value: model.storageFailed)
                     }
                     .font(.footnote)

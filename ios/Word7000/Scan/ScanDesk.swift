@@ -502,7 +502,7 @@ struct ScanNotepad: View {
                 HStack {
                     Label(S.catSuggests, systemImage: "sparkles")
                         .font(.subheadline.weight(.bold))
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                     Spacer()
                     if helper.suggestions.count > 1 {
                         Button(S.fillAll) {
@@ -532,10 +532,10 @@ struct ScanNotepad: View {
                             .minimumScaleFactor(0.8)
                             Spacer(minLength: 4)
                             if suggestion.fromAI {
-                                Image(systemName: "sparkles").font(.footnote).foregroundStyle(Palette.accent)
+                                Image(systemName: "sparkles").font(.footnote).foregroundStyle(Palette.accentText)
                                     .accessibilityLabel("AI")
                             }
-                            Image(systemName: "plus.circle.fill").foregroundStyle(Palette.accent)
+                            Image(systemName: "plus.circle.fill").foregroundStyle(Palette.accentText)
                         }
                         .font(.body)
                         .contentShape(Rectangle())

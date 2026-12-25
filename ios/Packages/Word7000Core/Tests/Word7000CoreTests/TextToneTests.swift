@@ -1,0 +1,16 @@
+import XCTest
+@testable import Word7000Core
+
+final class TextToneTests: XCTestCase {
+    func testEveryTextColourReadsOnEveryPaper() {
+        XCTAssertEqual(TextTone.contrast(0x000000, 0xFFFFFF), 21, accuracy: 0.01)
+        for tone in TextTone.all {
+            for paper in TextTone.papers {
+                for (name, text, under) in [("day", tone.light, paper.light), ("night", tone.dark, paper.dark)] {
+                    let ratio = TextTone.contrast(text, under)
+                    XCTAssertGreaterThanOrEqual(ratio, 4.5, String(format: "%@: %06X on %06X is %.2f", name, text, under, ratio))
+                }
+            }
+        }
+    }
+}

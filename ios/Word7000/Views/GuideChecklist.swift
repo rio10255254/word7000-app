@@ -43,7 +43,7 @@ struct GuideChecklist: View {
                         if let current {
                             Label(L.t("下一步：\(current.title)", "Next: \(current.title)"), systemImage: current.icon)
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Palette.accent)
+                                .foregroundStyle(Palette.accentText)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                         }
@@ -52,7 +52,7 @@ struct GuideChecklist: View {
                     if current != nil {
                         Image(systemName: "chevron.right")
                             .font(.footnote.weight(.bold))
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                     }
                 }
                 .contentShape(Rectangle())

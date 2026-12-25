@@ -360,7 +360,7 @@ private struct CatCoachMark: View {
         VStack(alignment: .leading, spacing: 12) {
             Label(L.t("傻貓小提醒", "A tip from Silly Cat"), systemImage: "lightbulb.max.fill")
                 .font(.caption.weight(.heavy))
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
             Text(text)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Palette.ink)

@@ -36,7 +36,7 @@ struct SpeechSettingsView: View {
                     Section {
                         // The icon sits by the title, not halfway down the paragraph.
                         HStack(alignment: .top, spacing: 14) {
-                            Image(systemName: "waveform.badge.plus").foregroundStyle(Palette.accent)
+                            Image(systemName: "waveform.badge.plus").foregroundStyle(Palette.accentText)
                                 .font(.title3).padding(.top, 2)
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 4) {

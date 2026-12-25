@@ -82,18 +82,20 @@ final class MemoAndListenTests: XCTestCase {
     func testANoteOnTheWordsPageInTheLight() {
         let app = launch(["-uiTestingClassic", "-uiTestingLight"])
         app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["單字", "Words"])).firstMatch.tap()
-        let word = app.staticTexts["adapt"].firstMatch
+        let word = app.staticTexts["abandoned"].firstMatch
         XCTAssertTrue(word.waitForExistence(timeout: 5))
         word.tap()
         let memo = app.buttons["word-memo"]
-        memo.scrollIntoView(in: app, swipes: 4)
+        XCTAssertTrue(memo.waitForExistence(timeout: 5), app.debugDescription)
+        sleep(1)
+        snapshot(app, "memo-6-word-page-empty")
         memo.tap()
-        write(app, "a dapper cat adapts")
+        write(app, "a band on the run")
         app.buttons["memo-save"].tap()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier == 'word-memo' AND label CONTAINS 'dapper'")).firstMatch
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier == 'word-memo' AND label CONTAINS 'band'")).firstMatch
             .waitForExistence(timeout: 5), app.debugDescription)
         sleep(1)
-        snapshot(app, "memo-6-word-page")
+        snapshot(app, "memo-7-word-page")
     }
 
     func testListeningOnceTheGoalIsMet() {

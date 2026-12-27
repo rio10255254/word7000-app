@@ -26,11 +26,15 @@ public struct CustomSetState: Codable, Equatable, Sendable {
     public var customWords: [WordEntry]
     public var deletedSetIds: [String: String]?
     public var sets: [CustomVocabSet]
+    /// What the learner wrote on their cards to remember a word by, keyed by
+    /// word id. Optional: earlier versions neither know nor keep it.
+    public var notes: [String: WordMemo]?
 
-    public init(customWords: [WordEntry] = [], deletedSetIds: [String: String]? = nil, sets: [CustomVocabSet] = []) {
+    public init(customWords: [WordEntry] = [], deletedSetIds: [String: String]? = nil, sets: [CustomVocabSet] = [], notes: [String: WordMemo]? = nil) {
         self.customWords = customWords
         self.deletedSetIds = deletedSetIds
         self.sets = sets
+        self.notes = notes
     }
 
     public static let empty = CustomSetState()

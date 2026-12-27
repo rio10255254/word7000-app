@@ -32,6 +32,11 @@ final class LiveActivityManager {
             } else {
                 props.progressCurrent = Double(progress.studiedToday)
                 props.progressTarget = Double(progress.dailyTarget)
+                // Nothing studied yet: a card asking about a word goes on asking.
+                if progress.studiedToday == 0, activity.attributes.url.flatMap(URL.init(string:)).flatMap(ReminderWord.asked) != nil {
+                    await activity.update(ActivityContent(state: LiveActivityAttributes.ContentState(props: props.json), staleDate: props.endDate))
+                    continue
+                }
                 let remaining = max(0, progress.dailyTarget - progress.studiedToday)
                 // Short enough for one line beside the cat on the lock screen.
                 props.keepStreakLabel = chineseInterface ? "今天還差 \(remaining) 個單字"

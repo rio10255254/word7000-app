@@ -310,7 +310,7 @@ struct AIExplanationSection: View {
         .accessibilityIdentifier("ai-explain-summary")
         if !explanation.collocations.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text(L.t("常見搭配", "Common combinations")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                Text(L.t("常見搭配", "Common combinations")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accentText)
                 Text(explanation.collocations.joined(separator: " · "))
                 if model.studyMode == .chinese {
                     let pinyin = explanation.collocations.map(ChineseDisplay.sentencePinyin).filter { !$0.isEmpty }.joined(separator: " · ")
@@ -339,11 +339,11 @@ struct AIExplanationSection: View {
             .entrance(2 + offset, distance: 8)
         }
         if !explanation.pitfall.isEmpty {
-            Label { Text(explanation.pitfall) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(Palette.review) }
+            Label { Text(explanation.pitfall) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(Palette.reviewText) }
                 .entrance(5, distance: 8)
         }
         if !explanation.memoryTip.isEmpty {
-            Label { Text(explanation.memoryTip) } icon: { Image(systemName: "lightbulb").foregroundStyle(Palette.known) }
+            Label { Text(explanation.memoryTip) } icon: { Image(systemName: "lightbulb").foregroundStyle(Palette.knownText) }
                 .entrance(6, distance: 8)
         }
     }
@@ -401,14 +401,14 @@ struct QuizWhyView: View {
                     CatSays(mood: .smug, size: 32) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(L.t("傻貓說你錯在這：", "Here's where you went wrong:"))
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accentText)
                             Text(reply.explanation)
                                 .accessibilityIdentifier("quiz-why-text")
                         }
                     }
                     .entrance(0, distance: 8)
                     if !reply.memoryTip.isEmpty {
-                        Label { Text(reply.memoryTip) } icon: { Image(systemName: "lightbulb").foregroundStyle(Palette.known) }
+                        Label { Text(reply.memoryTip) } icon: { Image(systemName: "lightbulb").foregroundStyle(Palette.knownText) }
                             .font(.subheadline)
                             .entrance(2, distance: 8)
                     }
@@ -520,9 +520,9 @@ struct AIInsightsSection: View {
         .entrance(0, distance: 8)
         if !insights.strengths.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text(L.t("做得好的地方", "Going well")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.known)
+                Text(L.t("做得好的地方", "Going well")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.knownText)
                 ForEach(insights.strengths, id: \.self) { line in
-                    Label { Text(line) } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.known) }
+                    Label { Text(line) } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.knownText) }
                         .font(.subheadline)
                 }
             }
@@ -531,7 +531,7 @@ struct AIInsightsSection: View {
         }
         if !insights.focusWords.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L.t("要加強的字", "Words to focus on")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.review)
+                Text(L.t("要加強的字", "Words to focus on")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.reviewText)
                 ForEach(insights.focusWords, id: \.word) { focus in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(focus.word).font(.body.weight(.semibold))
@@ -556,7 +556,7 @@ struct AIInsightsSection: View {
         }
         if !insights.plan.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text(L.t("接下來幾天", "Next few days")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                Text(L.t("接下來幾天", "Next few days")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accentText)
                 ForEach(Array(insights.plan.enumerated()), id: \.offset) { index, step in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(index + 1)")
@@ -616,7 +616,7 @@ struct PlusAIUpsell: View {
         if assistant.showsUpgrade || paywall != nil {
             Button { paywall = .locked(.smartAI) } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: "sparkles").foregroundStyle(Palette.accent)
+                    Image(systemName: "sparkles").foregroundStyle(Palette.accentText)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(assistant.lastFailure == .quota
                              ? L.t("Premium 每天可問 \(PlusAI.plusDaily) 次", "Premium gets \(PlusAI.plusDaily) AI answers a day")

@@ -16,6 +16,14 @@ extension AppModel {
     /// The classic layout without writing: no spelling step after the cards.
     var skipsWriting: Bool { classicLayout && settings.classicWritingOff == true }
 
+    /// What the cat says on Today on the first day back; nil on any other day.
+    var gentleGreeting: String? {
+        if let welcomeBack { return welcomeBack.greeting }
+        guard gentleToday else { return nil }
+        return goalDone ? L.t("今天很夠了，好好休息。", "That's plenty for today. Rest well.")
+            : L.t("今天有翻就很好了。", "You showed up today. That's what counts.")
+    }
+
     func setClassicLayout(_ on: Bool) {
         settings.classicLayout = on
         settings.layoutChosen = true
@@ -56,7 +64,8 @@ extension AppModel {
     }
 
     /// The step to do now; nil once all are done.
-    var currentTodayNode: TodayNode? { todayNodes.first { !isDone($0) } }
+    /// The first day back opens with the warm-up, whichever pillar leads.
+    var currentTodayNode: TodayNode? { welcomeBack != nil ? .cards : todayNodes.first { !isDone($0) } }
 
     /// The built-in words of one chapter (0-based), in list order.
     func chapterWordIds(_ chapter: Int) -> [String] {

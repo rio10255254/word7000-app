@@ -124,6 +124,18 @@ public enum LearningEngine {
     /// Picking the right meaning out of four is recognition, not recall, so a
     /// first-time correct quiz answer earns a much shorter wait.
     static let recognisedInQuizStage = 1
+    /// A word known on first sight and then shown to be known (spelled right
+    /// straight away that day, or recalled a week later) waits 60 days at
+    /// once. Climbing 14 and 30 first spent about a third of all reviews on
+    /// words the learner never had to learn.
+    static let confirmedStage = 6
+
+    /// Known on first sight and never missed since: a miss counts in
+    /// `reviewCount`, so no field of its own is needed.
+    static func isAwaitingConfirmation(_ progress: WordProgress) -> Bool {
+        progress.status == .mastered && reviewStage(progress) == knownOnFirstSightStage
+            && progress.reviewCount == 0 && (progress.lapses ?? 0) == 0
+    }
 
     public static func reviewStage(_ progress: WordProgress?) -> Int {
         guard let progress, progress.status != .new else { return 0 }
@@ -152,14 +164,15 @@ public enum LearningEngine {
     // MARK: Grading
 
     public static func markKnown(_ state: ProgressState, wordId: String, today: String, changedAt: String = DayMath.timestamp()) -> ProgressState {
-        grade(state, wordId: wordId, today: today, changedAt: changedAt, firstSightStage: knownOnFirstSightStage)
+        grade(state, wordId: wordId, today: today, changedAt: changedAt, firstSightStage: knownOnFirstSightStage, confirms: true)
     }
 
     public static func markQuizCorrect(_ state: ProgressState, wordId: String, today: String, changedAt: String = DayMath.timestamp()) -> ProgressState {
         grade(state, wordId: wordId, today: today, changedAt: changedAt, firstSightStage: recognisedInQuizStage)
     }
 
-    static func grade(_ state: ProgressState, wordId: String, today: String, changedAt: String, firstSightStage: Int) -> ProgressState {
+    static func grade(_ state: ProgressState, wordId: String, today: String, changedAt: String, firstSightStage: Int,
+                      confirms: Bool = false) -> ProgressState {
         updateWord(state, wordId: wordId, studiedDate: today) { progress in
             // Seeing a word twice in one day is not spaced practice: keep the
             // stage it earned earlier today instead of climbing several boxes.
@@ -173,6 +186,8 @@ public enum LearningEngine {
                 // from today. Small banks pull such words in every session, and
                 // climbing a box each time sent them 120 days out within a week.
                 stage = reviewStage(progress)
+            } else if confirms, isAwaitingConfirmation(progress) {
+                stage = confirmedStage
             } else {
                 stage = min(maxReviewStage, max(1, reviewStage(progress) + 1))
             }
@@ -200,6 +215,28 @@ public enum LearningEngine {
             next.statusUpdatedAt = changedAt
             return next
         }
+    }
+
+    /// What a review about to be answered says about forgetting, for the
+    /// usage counts: the word's box, "k" when it was known on first sight and
+    /// "b" when it was learned here, and "late" when the wait ran well past
+    /// its box. Nil for new words and words not due. Never names the word.
+    public static func reviewSample(_ progress: WordProgress?, today: String) -> String? {
+        guard let progress, progress.status == .mastered, progress.lastStudied != today,
+              isDue(progress, today: today) else { return nil }
+        let stage = reviewStage(progress)
+        let kind = isAwaitingConfirmation(progress) || (stage == confirmedStage && progress.reviewCount == 0) ? "k" : "b"
+        let waited = daysWaited(progress, today: today) ?? 0
+        return "\(kind)\(stage)" + (waited * 2 > reviewIntervalDays[stage] * 3 + 1 ? ".late" : "")
+    }
+
+    /// Days since the word was last studied; without that date (progress
+    /// saved by early versions, or the level test), counted back from its due date.
+    static func daysWaited(_ progress: WordProgress, today: String) -> Int? {
+        guard let now = DayMath.dayNumber(today) else { return nil }
+        if let last = progress.lastStudied.flatMap(DayMath.dayNumber) { return max(0, now - last) }
+        guard let due = reviewDueDate(progress).flatMap(DayMath.dayNumber) else { return nil }
+        return max(0, now - due + reviewIntervalDays[reviewStage(progress)])
     }
 
     /// WordCat Next: a word said in a sentence of the learner's own while

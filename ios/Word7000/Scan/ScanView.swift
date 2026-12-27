@@ -208,7 +208,7 @@ struct ScanView: View {
                 if case .trial = plus.access {
                     Label(P.scansLeft(plus.policy.trialScansLeft), systemImage: "sparkles")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(plus.policy.trialScansLeft <= 1 ? Palette.review : Palette.accent)
+                        .foregroundStyle(plus.policy.trialScansLeft <= 1 ? Palette.reviewText : Palette.accentText)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background((plus.policy.trialScansLeft <= 1 ? Palette.review : Palette.accent).opacity(0.12), in: Capsule())
@@ -221,7 +221,7 @@ struct ScanView: View {
                         Image(systemName: "exclamationmark.triangle.fill").popIn(delay: 0.1)
                     }
                     .font(.subheadline)
-                    .foregroundStyle(Palette.review)
+                    .foregroundStyle(Palette.reviewText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("scan-message")
                 }
@@ -443,7 +443,7 @@ struct ScanView: View {
                         } label: {
                             Image(systemName: row.include ? "checkmark.circle.fill" : "circle")
                                 .font(.title3)
-                                .foregroundStyle(row.include ? Palette.accent : Palette.tertiaryLabel)
+                                .foregroundStyle(row.include ? Palette.accentText : Palette.secondaryLabel)
                                 .contentTransition(.symbolEffect(.replace))
                                 .symbolEffect(.bounce, value: reduceMotion ? false : row.include)
                         }
@@ -454,7 +454,7 @@ struct ScanView: View {
                             if let decision = decisions[row.id] { importStatus(decision, id: row.id) }
                             if row.needsReview {
                                 Label(L.t("相近拼字，請對照原圖後勾選", "Similar readings: compare with the source before selecting"), systemImage: "exclamationmark.circle")
-                                    .font(.subheadline).foregroundStyle(Palette.review)
+                                    .font(.subheadline).foregroundStyle(Palette.reviewText)
                             }
                             entryFields($row)
                             if row.id.contains("-ai-") {
@@ -471,7 +471,7 @@ struct ScanView: View {
                                 } label: {
                                     Label(S.corrected(original), systemImage: "wand.and.stars")
                                         .font(.subheadline)
-                                        .foregroundStyle(Palette.review)
+                                        .foregroundStyle(Palette.reviewText)
                                 }
                                 .buttonStyle(SoftPressStyle())
                             }
@@ -624,7 +624,7 @@ struct ScanView: View {
         if row.wrappedValue.showsPart {
             TextField(S.pos, text: row.partOfSpeech)
                 .font(.subheadline)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
                 .frame(minWidth: 64, maxWidth: 100)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -642,7 +642,7 @@ struct ScanView: View {
                 .font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("scan-duplicate-\(id)")
         case .additionalMeaning:
             Label(L.t("同字不同義或詞性，保留為另一筆", "Different meaning or word class; kept separately"), systemImage: "text.badge.plus")
-                .font(.subheadline).foregroundStyle(Palette.accent).accessibilityIdentifier("scan-new-meaning-\(id)")
+                .font(.subheadline).foregroundStyle(Palette.accentText).accessibilityIdentifier("scan-new-meaning-\(id)")
         case .newWord, .incomplete:
             EmptyView()
         }
@@ -668,7 +668,7 @@ struct ScanView: View {
         VStack(spacing: 16) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 54))
-                .foregroundStyle(Palette.known)
+                .foregroundStyle(Palette.knownText)
                 .shadow(color: Palette.known.opacity(0.35), radius: 12, y: 4)
                 .popIn(delay: 0.1)
             Text(S.savedTitle).font(.display(.title2, weight: .bold))
@@ -724,7 +724,7 @@ private struct ScanWorkingView: View {
                     .frame(width: 96, height: 96)
                 Image(systemName: symbol)
                     .font(.system(size: 40, weight: .semibold))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
                     .symbolEffect(.pulse, options: .repeating, isActive: !sweeps && !reduceMotion)
                 if sweeps && !reduceMotion {
                     Capsule()

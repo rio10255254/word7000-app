@@ -19,6 +19,8 @@ public struct SpeechPreferences: Codable, Equatable, Sendable {
     /// Reads each new study card aloud. Optional so settings saved before it
     /// existed still decode; nil means off.
     public var autoSpeak: Bool?
+    /// Reading cards aloud has been offered in a study round (once ever).
+    public var autoSpeakAsked: Bool?
     /// Reads each speaking question aloud as it appears; nil means on.
     public var autoReadQuestions: Bool?
     /// Reads words, questions and examples in the app's own voices, where
@@ -26,13 +28,14 @@ public struct SpeechPreferences: Codable, Equatable, Sendable {
     public var appVoices: Bool?
 
     public init(englishVoiceID: String? = nil, chineseVoiceID: String? = nil, speed: SpeechSpeed = .natural, autoSpeak: Bool? = nil,
-                autoReadQuestions: Bool? = nil, appVoices: Bool? = nil) {
+                autoReadQuestions: Bool? = nil, appVoices: Bool? = nil, autoSpeakAsked: Bool? = nil) {
         self.englishVoiceID = englishVoiceID
         self.chineseVoiceID = chineseVoiceID
         self.speed = speed
         self.autoSpeak = autoSpeak
         self.autoReadQuestions = autoReadQuestions
         self.appVoices = appVoices
+        self.autoSpeakAsked = autoSpeakAsked
     }
 
     public func voiceID(for language: String) -> String? {

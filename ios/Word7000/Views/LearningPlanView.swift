@@ -137,7 +137,7 @@ struct LearningPlanView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.headline)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline).foregroundStyle(Palette.ink)
@@ -224,7 +224,7 @@ struct LearningPlanView: View {
                         Spacer(minLength: 8)
                         Image(systemName: on ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
-                            .foregroundStyle(on ? Palette.accent : Palette.tertiaryLabel)
+                            .foregroundStyle(on ? Palette.accentText : Palette.secondaryLabel)
                             .contentTransition(.symbolEffect(.replace))
                     }
                     .contentShape(Rectangle())
@@ -267,7 +267,7 @@ struct LearningPlanView: View {
                                      : L.t("建議每天先背單字", "Suggested: words first each day")
         }
         return HStack(spacing: 10) {
-            Image(systemName: "lightbulb.fill").foregroundStyle(Palette.review)
+            Image(systemName: "lightbulb.fill").foregroundStyle(Palette.reviewText)
             Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
@@ -288,7 +288,7 @@ struct LearningPlanView: View {
             }
             .buttonStyle(.borderless)
             .font(.subheadline.weight(.bold))
-            .foregroundStyle(Palette.accent)
+            .foregroundStyle(Palette.accentText)
             .accessibilityIdentifier("plan-suggestion-apply")
         }
         .accessibilityElement(children: .contain)

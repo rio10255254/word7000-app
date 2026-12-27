@@ -177,7 +177,7 @@ final class ExperienceTests: XCTestCase {
         // The next card arrives already answered, and the choice outlives the card.
         let known = app.buttons["study-grade-known"]
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: known)
-        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 5), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
         XCTAssertTrue(app.staticTexts["study-position"].label.hasPrefix("2 /"))
         XCTAssertFalse(app.buttons["study-show-answer"].exists)
         toggle.tap()

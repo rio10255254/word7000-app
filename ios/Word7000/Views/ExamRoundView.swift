@@ -16,6 +16,7 @@ struct ExamRoundView: View {
     @State private var index = 0
     @State private var question: ExamQuestion?
     @State private var chosen: Int?
+    @State private var moment = CatManner.Moment.teasing
     @State private var right = 0
     @State private var asked = 0
     @State private var missed: [String] = []
@@ -94,6 +95,7 @@ struct ExamRoundView: View {
 
     private func start() {
         guard !started else { return }
+        model.beginCatManner()
         meanings = ExamQuestionBody.meanings(model.coreWords, chinese: model.learnsChinese)
         ids = model.examRoundIds(kind, seed: SeededRandom.runtimeSeed())
         started = true
@@ -109,7 +111,7 @@ struct ExamRoundView: View {
                     .padding(.top, 8)
                 RoutineCatLine(text: index == 0 && chosen == nil && kind == .weekly
                                    ? L.t("週考！這週學的字，看你記住幾個。", "Weekly quiz! This week's words: let's see what stuck.")
-                                   : ExamQuestionBody.catLine(question, chosen: chosen, style: model.examStyleName),
+                                   : ExamQuestionBody.catLine(question, chosen: chosen, moment: moment, style: model.examStyleName),
                                mood: chosen == nil ? .thinking : chosen == question.answerIndex ? .cheer : .encourage)
                 ExamQuestionBody(word: word, question: question, chosen: chosen, meanings: meanings, chinese: model.learnsChinese,
                                  roomy: pageHeight > 700) { choose($0, question) }
@@ -141,6 +143,7 @@ struct ExamRoundView: View {
 
     private func choose(_ chosenIndex: Int, _ question: ExamQuestion) {
         guard chosen == nil else { return }
+        moment = model.catTakes(right: chosenIndex == question.answerIndex, wordId: question.wordId)
         withAnimation(reduceMotion ? nil : Motion.reveal) { chosen = chosenIndex }
         let correct = chosenIndex == question.answerIndex
         asked += 1
@@ -231,7 +234,7 @@ struct ExamRoundView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 CountUpText(value: right, delay: 0.3)
                     .font(.displaySize(64, weight: .bold))
-                    .foregroundStyle(perfect ? Palette.known : Palette.accent)
+                    .foregroundStyle(perfect ? Palette.knownText : Palette.accentText)
                 Text("/ \(asked)")
                     .font(.display(.title, weight: .semibold))
                     .foregroundStyle(Palette.secondaryLabel)
@@ -244,7 +247,7 @@ struct ExamRoundView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L.t("被抓包的字", "Caught out"))
                         .font(.headline)
-                        .foregroundStyle(Palette.miss)
+                        .foregroundStyle(Palette.missText)
                     ForEach(missed.prefix(6), id: \.self) { id in
                         if let word = model.word(id: id) {
                             HStack(alignment: .firstTextBaseline) {

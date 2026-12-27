@@ -213,7 +213,7 @@ struct CloudConsentDetails: View {
             Text(L.cloudConsentAfter).foregroundStyle(Palette.secondaryLabel)
             Link(destination: URL(string: "https://word7000-app.rio10255254.workers.dev/privacy.html")!) {
                 Label(L.privacyPolicy, systemImage: "arrow.up.right.square")
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
             }
             .font(.subheadline.weight(.semibold))
         }

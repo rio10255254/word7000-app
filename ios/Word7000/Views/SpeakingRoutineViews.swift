@@ -79,7 +79,7 @@ struct SpeakingStepStrip: View {
                         .monospacedDigit()
                         .contentTransition(.opacity)
                         .font(.subheadline.weight(.heavy))
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -183,7 +183,7 @@ struct SpeakingListenView: View {
                 if line.id == introduction, !line.role.isEmpty {
                     Text(line.role)
                         .font(.body.weight(.bold))
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                 }
                 Text(line.text)
                     .font(.title3.weight(.semibold))
@@ -443,7 +443,7 @@ struct UseTodaysWordView: View {
                 case .text(let part): text += AttributedString(part)
                 case .blank:
                     var mark = AttributedString(sentence.answer)
-                    mark.foregroundColor = Palette.known
+                    mark.foregroundColor = Palette.knownText
                     mark.font = .title3.weight(.bold)
                     text += mark
                 }
@@ -512,7 +512,7 @@ struct UseTodaysWordView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: verdict.counts ? "checkmark.seal.fill" : "arrow.counterclockwise.circle.fill")
                 .font(.title2)
-                .foregroundStyle(verdict.counts ? Palette.known : Palette.review)
+                .foregroundStyle(verdict.counts ? Palette.knownText : Palette.reviewText)
                 .popIn(delay: 0.1)
             VStack(alignment: .leading, spacing: 4) {
                 Text(listener.text.isEmpty ? L.t("沒聽清楚，靠近一點再說一次？", "Didn't catch that. Closer, and once more?") : "「\(listener.text)」")
@@ -521,7 +521,7 @@ struct UseTodaysWordView: View {
                     .accessibilityIdentifier("speaking-word-heard")
                 if verdict == .usedOtherForm, let word {
                     Text(L.t("用了 \(word.word) 的變化形，也算！", "A form of \(word.word): that counts!"))
-                        .foregroundStyle(Palette.known)
+                        .foregroundStyle(Palette.knownText)
                 }
                 if verdict.counts, let word, model.wordUseCounts(word.id) {
                     // Saying it is the strongest recall: it counts as a review
@@ -529,7 +529,7 @@ struct UseTodaysWordView: View {
                     Label(L.t("算你複習一次", "Counts as a review"),
                           systemImage: "arrow.up.circle.fill")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(Palette.known)
+                        .foregroundStyle(Palette.knownText)
                         .accessibilityIdentifier("speaking-word-credit")
                 }
             }

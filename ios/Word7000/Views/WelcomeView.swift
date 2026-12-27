@@ -269,7 +269,7 @@ struct WelcomeView: View {
                     .frame(height: 6)
                     Text(phaseTitle(item))
                         .font(.footnote.weight(.bold))
-                        .foregroundStyle(item == current ? Palette.accent : Palette.tertiaryLabel)
+                        .foregroundStyle(item == current ? Palette.accentText : Palette.secondaryLabel)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -811,7 +811,7 @@ struct WelcomeView: View {
                         text: spellLine(word, attempt))
                 Text(text("拼字 \(spellIndex + 1)/\(spellWords.count)", "Spelling \(spellIndex + 1)/\(spellWords.count)"))
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
                     .background(Palette.accent.opacity(0.12), in: Capsule())
@@ -951,7 +951,7 @@ struct WelcomeView: View {
                     HStack(spacing: 12) {
                         ZStack {
                             if index < thinkingLines {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.known)
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.knownText)
                                     .transition(.scale.combined(with: .opacity))
                             } else {
                                 ProgressView().controlSize(.small)
@@ -1002,7 +1002,7 @@ struct WelcomeView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(estimate.formatted())
                             .font(.displaySize(64, weight: .heavy))
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(estimate)))
                         Text(text("個字", "words"))
@@ -1092,7 +1092,7 @@ struct WelcomeView: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: icon)
                 .font(.headline)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
                 .frame(width: 28)
             Text(title).font(.headline).foregroundStyle(Palette.ink)
         }
@@ -1194,7 +1194,7 @@ private struct LanguageChoice: View {
                     ForEach(samples, id: \.self) { sample in
                         Text(sample)
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                             .lineLimit(1)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 3)
@@ -1247,7 +1247,7 @@ private struct StickyNote: View {
                 Text(unit).font(.subheadline).foregroundStyle(.secondary)
                 Text(label)
                     .font(.headline)
-                    .foregroundStyle(selected ? Palette.accent : Palette.ink.opacity(0.75))
+                    .foregroundStyle(selected ? Palette.accentText : Palette.ink.opacity(0.75))
                     .padding(.top, 2)
             }
             .lineLimit(1)
@@ -1259,7 +1259,7 @@ private struct StickyNote: View {
                 if selected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title2)
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                         .background(Circle().fill(.white).padding(3))
                         .offset(x: 8, y: -8)
                         .transition(.scale.combined(with: .opacity))
@@ -1304,7 +1304,7 @@ private struct WordTag: View {
         Button(action: action) {
             Text(text)
                 .font(.display(.headline, weight: .semibold))
-                .foregroundStyle(known ? Palette.known : Palette.ink)
+                .foregroundStyle(known ? Palette.knownText : Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, 8)
@@ -1436,7 +1436,7 @@ private struct ChoiceCard: View {
                 if selected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title2)
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
@@ -1524,7 +1524,7 @@ private struct ResultShelf: View {
                             .frame(height: 74 * (index % 3 == 1 ? 0.9 : index % 3 == 2 ? 0.95 : 1))
                         Text("\(index + 1)")
                             .font(.footnote.weight(index == current ? .heavy : .semibold))
-                            .foregroundStyle(index == current ? Palette.accent : Palette.secondaryLabel)
+                            .foregroundStyle(index == current ? Palette.accentText : Palette.secondaryLabel)
                     }
                     .frame(maxWidth: .infinity)
                 }

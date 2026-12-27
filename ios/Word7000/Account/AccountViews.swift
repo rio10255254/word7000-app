@@ -56,7 +56,7 @@ struct SignInSheet: View {
                 VStack(spacing: 20) {
                     Image(systemName: reason.icon)
                         .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                         .symbolEffect(.bounce, value: waved)
                         .frame(width: 76, height: 76)
                         .background(Palette.accent.opacity(0.14), in: Circle())
@@ -101,7 +101,7 @@ struct SignInSheet: View {
                                 Image(systemName: "exclamationmark.circle.fill")
                             }
                             .font(.footnote)
-                            .foregroundStyle(Palette.miss)
+                            .foregroundStyle(Palette.missText)
                             .shake(trigger: failures, enabled: !reduceMotion)
                             .transition(.opacity.combined(with: .scale(scale: 0.95)))
                         } else if account.message == A.cancelled {
@@ -206,7 +206,7 @@ struct AccountSection: View {
                 HStack(spacing: 12) {
                     Image(systemName: "person.crop.circle.fill")
                         .font(.system(size: 36))
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                         .popIn()
                     VStack(alignment: .leading, spacing: 2) {
                         Text(account.displayName ?? L.t("已登入", "Signed in")).font(.headline).lineLimit(2)
@@ -221,7 +221,7 @@ struct AccountSection: View {
                     HStack(spacing: 12) {
                         Image(systemName: "person.crop.circle.badge.plus")
                             .font(.system(size: 30))
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L.t("用 Apple 登入", "Sign in with Apple")).font(.headline).foregroundStyle(.primary)
                             Text(L.t("訪客的進度不會保存，登入就能保存並同步", "A guest's progress isn't kept; sign in to keep and sync it")).font(.subheadline).foregroundStyle(.secondary)
@@ -275,12 +275,12 @@ struct AccountSection: View {
             case .syncing, .loading:
                 ProgressView().controlSize(.mini)
             case .error:
-                Image(systemName: "exclamationmark.icloud").foregroundStyle(Palette.review)
+                Image(systemName: "exclamationmark.icloud").foregroundStyle(Palette.reviewText)
                     .popIn()
             default:
                 // A finished sync lands with a small bounce of the cloud.
                 Image(systemName: account.cloudSyncEnabled ? "checkmark.icloud" : "iphone")
-                    .foregroundStyle(account.cloudSyncEnabled ? Palette.known : .secondary)
+                    .foregroundStyle(account.cloudSyncEnabled ? Palette.knownText : .secondary)
                     .contentTransition(.symbolEffect(.replace))
                     .popIn()
             }

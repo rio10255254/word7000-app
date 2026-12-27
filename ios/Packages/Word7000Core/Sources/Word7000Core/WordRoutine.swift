@@ -175,8 +175,9 @@ public struct WordRoutine: Codable, Equatable, Sendable {
 }
 
 extension LearningEngine {
-    /// The schedule after a spot check of a word just marked known. Right
-    /// straight away leaves it as the flip card set it. A new word that took
+    /// The schedule after a spot check of a word just marked known. A new word
+    /// spelled right straight away is one the learner had: it waits 60 days.
+    /// Any other right answer leaves it as the flip card set it. A new word that took
     /// a little help comes back tomorrow rather than in a week. A miss sends
     /// the word back to review, like "not yet" would have.
     public static func applyCheck(_ state: ProgressState, wordId: String, today: String,
@@ -184,7 +185,15 @@ extension LearningEngine {
                                   changedAt: String = DayMath.timestamp()) -> ProgressState {
         switch outcome {
         case .knew:
-            return state
+            let progress = state.progress(for: wordId)
+            guard wasNew, isAwaitingConfirmation(progress) else { return state }
+            var next = state
+            var confirmed = progress
+            confirmed.stage = confirmedStage
+            confirmed.dueDate = DayMath.addDays(today, reviewIntervalDays[confirmedStage]) ?? today
+            confirmed.statusUpdatedAt = changedAt
+            next.words[wordId] = confirmed
+            return next
         case .gotIt:
             guard wasNew else { return state }
             var next = state

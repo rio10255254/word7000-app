@@ -53,7 +53,7 @@ enum GuideStep: String, CaseIterable, Sendable {
         case .spelling: self = .spelling
         case .scan: self = .scan
         case .exam: self = .exam
-        case .study, .cloze, .quickExam, .weeklyExam: return nil
+        case .study, .cloze, .quickExam, .weeklyExam, .listen: return nil
         }
     }
 
@@ -100,7 +100,7 @@ enum CatTip: String, CaseIterable, Sendable {
 
     var text: String {
         switch self {
-        case .study: L.t("點卡片看答案。認得往右滑，不熟往左滑。騙我的話，三天後我會再考你。",
+        case .study: L.t("點卡片看答案。認得往右滑，不熟往左滑。騙我的話，過幾天我會再考你。",
                          "Tap for the answer. Swipe right if you knew it, left if not.")
         case .words: L.t("中文、英文、例句都能搜；長按字庫可以管理。",
                          "Search Chinese, English or examples. Hold a bank to manage it.")
@@ -360,7 +360,7 @@ private struct CatCoachMark: View {
         VStack(alignment: .leading, spacing: 12) {
             Label(L.t("傻貓小提醒", "A tip from Silly Cat"), systemImage: "lightbulb.max.fill")
                 .font(.caption.weight(.heavy))
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
             Text(text)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Palette.ink)

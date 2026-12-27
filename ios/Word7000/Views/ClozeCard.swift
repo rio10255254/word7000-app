@@ -62,7 +62,7 @@ struct ClozeCard: View {
                 if secondLook {
                     Label(L.t("再考一次", "Once more"), systemImage: "arrow.counterclockwise")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Palette.review)
+                        .foregroundStyle(Palette.reviewText)
                 }
                 (chinese ? englishPrompt : chineseSentence)
                     .font(.title2.weight(.medium))
@@ -71,7 +71,7 @@ struct ClozeCard: View {
                     // No marked part: say which word is wanted.
                     Text(wanted)
                         .font(.headline)
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 5)
                         .background(Palette.accent.opacity(0.12), in: Capsule())
@@ -208,7 +208,7 @@ struct ClozeCard: View {
         func run(_ text: String, _ tint: Color, hand: Bool = false, lined: Bool = false) -> AttributedString {
             guard !text.isEmpty else { return AttributedString() }
             var part = AttributedString(text.map { "\($0)\u{2060}" }.joined())
-            part.foregroundColor = tint
+            part.foregroundColor = tint.forText
             part.backgroundColor = fill
             if hand { part.font = .hand(handSize) }
             if lined { part.underlineStyle = Text.LineStyle.single }
@@ -223,7 +223,7 @@ struct ClozeCard: View {
         if attempt.answerShown {
             let rest = String(sentence.answer.dropFirst(typed.count))
             return edge + run(typed, Palette.ink, hand: true, lined: true) + bar
-                + run(rest, Palette.tertiaryLabel, hand: true, lined: true) + edge
+                + run(rest, Palette.secondaryLabel, hand: true, lined: true) + edge
         }
         if typed.isEmpty {
             let slots = Spelling.pattern(sentence.answer, revealed: attempt.lettersShown).replacingOccurrences(of: " ", with: nbsp)
@@ -231,7 +231,7 @@ struct ClozeCard: View {
         }
         let left = max(0, sentence.answer.count - typed.count)
         let slots = String(repeating: "\(nbsp)_", count: left)
-        return edge + run(typed, Palette.ink, hand: true, lined: true) + bar + run(slots, Palette.tertiaryLabel) + edge
+        return edge + run(typed, Palette.ink, hand: true, lined: true) + bar + run(slots, Palette.secondaryLabel) + edge
     }
 
     private var border: Color {
@@ -304,7 +304,7 @@ struct AskCatChip: View {
                         .background(PlusStyle.gradient, in: Capsule())
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "sparkles").font(.subheadline.weight(.bold)).foregroundStyle(Palette.review)
+                Image(systemName: "sparkles").font(.subheadline.weight(.bold)).foregroundStyle(Palette.reviewText)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)

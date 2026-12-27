@@ -23,7 +23,7 @@ struct SessionVerdict: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verdict.verdict).font(.display(.body, weight: .semibold))
                         if !verdict.tip.isEmpty {
-                            Label { Text(verdict.tip) } icon: { Image(systemName: "lightbulb").foregroundStyle(Palette.known) }
+                            Label { Text(verdict.tip) } icon: { Image(systemName: "lightbulb").foregroundStyle(Palette.knownText) }
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -66,17 +66,18 @@ struct SessionVerdict: View {
     }
 }
 
-/// When a word slips for the third time or more, the cat steps in with how to
+/// When a word slips for the third time or more, the cat steps in, kindly, with how to
 /// remember it: the memory hook and the usual trap from its explanation (the
 /// saved one, or a fresh one when the online AI is allowed), else the meaning
 /// and example again from the word list.
 struct StuckWordTip: View {
     @Environment(AppModel.self) private var model
     let word: WordEntry
-    let misses: Int
     var dismiss: () -> Void
     @State private var explanation: CloudAI.Explanation?
     @State private var loading = false
+    /// The learner is asked for their own way, decided once as the tip shows.
+    @State private var asks = false
 
     private var cacheKey: String { "\(model.studyMode.rawValue):\(word.id):\(word.meaningZh)" }
 
@@ -86,37 +87,40 @@ struct StuckWordTip: View {
             Mascot(mood: .encourage, size: 40)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 6) {
-                Text(L.t("\(face.prompt)，第 \(misses) 次了", "\(face.prompt), \(misses) times now"))
+                Text(face.prompt)
                     .font(.display(.headline, weight: .bold))
-                    .foregroundStyle(Palette.accent)
-                Text(L.t("我不是生氣，我是失望。來，這樣記：", "I'm not angry, just disappointed. Here's how to remember it:"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Peach.accent)
+                Text(L.t("這個字很難，不是你的問題。換個方法：", "This word is hard. It isn't you. Try it this way:"))
+                    .font(.body)
+                    .foregroundStyle(Palette.Peach.soft)
                 Group {
                     if let explanation {
                         if !explanation.memoryTip.isEmpty {
-                            Label { Text(explanation.memoryTip) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(Palette.known) }
+                            Label { Text(explanation.memoryTip) } icon: { Image(systemName: "lightbulb.fill").foregroundStyle(Palette.Peach.known) }
                         }
                         if !explanation.pitfall.isEmpty {
-                            Label { Text(explanation.pitfall).foregroundStyle(.secondary) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.review) }
+                            Label { Text(explanation.pitfall).foregroundStyle(Palette.Peach.soft) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.Peach.review) }
                         }
                     } else if loading {
-                        Label { Text(Cat.thinking(.explain)).foregroundStyle(.secondary) } icon: { ProgressView().controlSize(.small) }
+                        Label { Text(Cat.thinking(.explain)).foregroundStyle(Palette.Peach.soft) } icon: { ProgressView().controlSize(.small) }
                     } else {
-                        Text("\(face.prompt)  =  \(face.answer)").fontWeight(.semibold)
-                        if !face.examplePrimary.isEmpty {
-                            Text(face.examplePrimary).foregroundStyle(.secondary)
+                        Text(face.answer).fontWeight(.semibold)
+                        if !asks, model.memo(for: word.id).isEmpty, !face.examplePrimary.isEmpty {
+                            Text(face.examplePrimary).foregroundStyle(Palette.Peach.soft)
                         }
                     }
                 }
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
+                if asks || !model.memo(for: word.id).isEmpty {
+                    StuckMemoLine(word: word)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: dismiss) {
                 Image(systemName: "xmark")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Peach.soft)
                     .frame(width: 30, height: 30)
                     .background(Palette.fill, in: Circle())
             }
@@ -127,6 +131,10 @@ struct StuckWordTip: View {
         .modifier(TipSurface())
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("study-stuck-tip")
+        .onChange(of: word.id, initial: true) { _, id in
+            asks = model.memoAskDue(id)
+            if asks { model.noteMemoAsked(id) }
+        }
         .task(id: word.id) { await load() }
     }
 
@@ -148,6 +156,41 @@ struct StuckWordTip: View {
             CloudAnswerCache.explanations[cacheKey] = value
             explanation = value
         }
+    }
+}
+
+/// In that tip: what the learner wrote to remember the word by, or an empty
+/// line asking for it.
+private struct StuckMemoLine: View {
+    @Environment(AppModel.self) private var model
+    let word: WordEntry
+    @State private var writing = false
+
+    var body: some View {
+        let memo = model.memo(for: word.id)
+        Button { writing = true } label: {
+            HStack(spacing: 10) {
+                Text(memo.isEmpty ? L.t("你會怎麼記？", "How would you remember it?") : memo)
+                    .font(memo.isEmpty ? .headline : .hand(23))
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "pencil").font(.headline)
+            }
+            .foregroundStyle(Palette.Peach.pen)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .overlay(alignment: .bottom) {
+                if memo.isEmpty {
+                    InkLine(seed: 7, wobble: 1)
+                        .stroke(Palette.Peach.pen.opacity(0.7), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                        .frame(height: 5)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SoftPressStyle())
+        .accessibilityIdentifier("stuck-memo")
+        .sheet(isPresented: $writing) { MemoEditor(word: word).fittedSheet() }
     }
 }
 
@@ -174,11 +217,13 @@ struct QuizContrast: View {
     let word: WordEntry
     let chosen: String
     let correct: String
+    /// No teasing just now (CatManner).
+    var gentle = false
     @State private var other: WordEntry?
 
     var body: some View {
         let face = model.face(word)
-        CatSays(mood: .smug, size: 28) {
+        CatSays(mood: gentle ? .encourage : .smug, size: 28) {
             VStack(alignment: .leading, spacing: 4) {
                 if let other {
                     let otherFace = model.face(other)
@@ -187,8 +232,9 @@ struct QuizContrast: View {
                 } else {
                     Text(L.t("不是「\(chosen)」。", "Not \u{201C}\(chosen)\u{201D}."))
                 }
-                Text(L.t("\(face.prompt) 是「\(correct)」。記好，我不想再說第二次。",
-                         "\(face.prompt) means \u{201C}\(correct)\u{201D}. Remember it. I'm not saying it twice."))
+                Text(gentle ? L.t("\(face.prompt) 是「\(correct)」。", "\(face.prompt) means \u{201C}\(correct)\u{201D}.")
+                     : L.t("\(face.prompt) 是「\(correct)」。記好，我不想再說第二次。",
+                           "\(face.prompt) means \u{201C}\(correct)\u{201D}. Remember it. I'm not saying it twice."))
                     .fontWeight(.semibold)
             }
         }

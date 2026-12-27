@@ -19,6 +19,8 @@ struct SpellingSessionView: View {
     @State private var hints = 0
     @State private var result: Spelling.Result?
     @State private var correctCount = 0
+    /// How the cat takes the answer just given.
+    @State private var moment = CatManner.Moment.teasing
     @State private var missedIds: [String] = []
     @State private var started = false
     /// Counts misses so the answer field shakes on each one.
@@ -111,8 +113,8 @@ struct SpellingSessionView: View {
                                  hop: correctCount + misses,
                                  remark: result.map {
                                      $0 == .correct
-                                         ? CatQuips.right(index, combo: 0, word: word.word, source: catLines)
-                                         : CatQuips.wrong(index, word: word.word, misses: model.progress(for: word.id).reviewCount, source: catLines)
+                                         ? CatQuips.right(index, combo: model.catManner.rightRun, word: word.word, moment: moment, source: catLines)
+                                         : CatQuips.wrong(index, word: word.word, misses: model.progress(for: word.id).reviewCount, moment: moment, source: catLines)
                                  })
 
                 VStack(spacing: 18) {
@@ -140,7 +142,7 @@ struct SpellingSessionView: View {
             if !word.partOfSpeech.isEmpty {
                 Text(word.partOfSpeech)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
             }
             Text(chinese ? word.word : ChineseDisplay.conciseMeaning(word.meaningZh))
                 .font(.display(.largeTitle, weight: .bold))
@@ -178,7 +180,7 @@ struct SpellingSessionView: View {
             set: { if result == nil { input = $0 } }
         ))
         .font(chinese ? Font.title.weight(.semibold) : Font.hand(32, relativeTo: .title))
-        .foregroundStyle(result.map(color) ?? Palette.ink)
+        .foregroundStyle(result.map { color($0).forText } ?? Palette.ink)
         .multilineTextAlignment(.center)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
@@ -216,7 +218,7 @@ struct SpellingSessionView: View {
                         .popIn(delay: 0.1)
                 }
                     .font(.headline)
-                    .foregroundStyle(color(result))
+                    .foregroundStyle(color(result).forText)
                     .accessibilityIdentifier("spelling-result")
                 Spacer()
                 SpeakButton(text: chinese ? target(word).text : word.word, language: chinese ? "zh-TW" : "en-US")
@@ -318,6 +320,7 @@ struct SpellingSessionView: View {
 
     private func start() {
         Speaker.shared.stop()
+        model.beginCatManner()
         words = model.spellingQuestions(seed: SeededRandom.runtimeSeed())
         index = 0
         input = ""
@@ -338,6 +341,7 @@ struct SpellingSessionView: View {
         guard result == nil, words.indices.contains(index), !input.trimmed.isEmpty else { return }
         let word = words[index]
         let outcome = chinese ? ChineseSpelling.check(input, meaning: word.meaningZh) : Spelling.check(input, word: word.word)
+        moment = model.catTakes(right: outcome == .correct, wordId: word.id)
         withAnimation(reduceMotion ? nil : Motion.reveal) { result = outcome }
         model.recordSpellingAnswer(wordId: word.id, result: outcome, hints: hints)
         if outcome == .correct { correctCount += 1 } else { missedIds.append(word.id); misses += 1 }
@@ -381,8 +385,8 @@ struct SpellingSessionView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .entrance(2)
-            SessionVerdict(fallback: CatQuips.verdict(Double(correctCount) / Double(max(1, words.count)), source: catLines),
-                           kind: "spelling", total: words.count, correct: correctCount, missedIds: missedIds)
+            SessionVerdict(fallback: CatQuips.verdict(Double(correctCount) / Double(max(1, words.count)), gentle: model.catManner.isGentle, source: catLines),
+                           mood: model.catManner.isGentle ? .happy : .smug, kind: "spelling", total: words.count, correct: correctCount, missedIds: missedIds)
                 .entrance(3)
             Spacer()
             RoundEndActions(missed: missedIds.count, reviewMissed: { studyMissed(missedIds) }, reviewId: "spelling-review-missed",

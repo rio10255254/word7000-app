@@ -334,7 +334,7 @@ struct ShadowStepView: View {
                     if !pinyin.isEmpty { Text(pinyin).font(.callout).foregroundStyle(.secondary) }
                 }
                 if showsTranslation, !partner.gloss.isEmpty {
-                    Text(partner.gloss).font(.body).foregroundStyle(Palette.accent)
+                    Text(partner.gloss).font(.body).foregroundStyle(Palette.accentText)
                         .transition(.opacity)
                 }
             }
@@ -390,7 +390,7 @@ struct ShadowStepView: View {
             .accessibilityLabel(sentence)
             .accessibilityIdentifier("shadow-sentence")
             if showsTranslation, !translation.isEmpty {
-                Text(translation).font(.body).foregroundStyle(Palette.accent)
+                Text(translation).font(.body).foregroundStyle(Palette.accentText)
                     .accessibilityIdentifier("shadow-translation-text")
                     .transition(.opacity)
             }
@@ -414,7 +414,7 @@ struct ShadowStepView: View {
                     .font(.title3)
                     .symbolEffect(.bounce.up, value: reduceMotion ? 0 : translationNudge)
                     .background { if translationKeyCalls { TranslationKeyRipple(still: reduceMotion) } }
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
             }
             .buttonStyle(.borderless)
             .task(id: "\(sentence)-\(translationKeyCalls)") {
@@ -501,7 +501,7 @@ struct ShadowStepView: View {
                 if !check.perfect {
                     Text(resultLine(check))
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(check.allRecognized ? Palette.known : Palette.review)
+                        .foregroundStyle(check.allRecognized ? Palette.knownText : Palette.reviewText)
                         .multilineTextAlignment(.trailing)
                 }
                 if check.score > 0 {
@@ -509,7 +509,7 @@ struct ShadowStepView: View {
                     Text(score)
                         .font(.display(.title, weight: .heavy))
                         .monospacedDigit()
-                        .foregroundStyle(check.allRecognized ? Palette.known : Palette.review)
+                        .foregroundStyle(check.allRecognized ? Palette.knownText : Palette.reviewText)
                         .fixedSize()
                         // Full marks, underlined twice.
                         .overlay(alignment: .bottom) { if check.perfect { FullMarksLine().offset(y: 6) } }
@@ -528,7 +528,7 @@ struct ShadowStepView: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("shadow-result")
             if let note = toneNote(check, tones: tones) {
-                Text(note).font(.body).foregroundStyle(Palette.review)
+                Text(note).font(.body).foregroundStyle(Palette.reviewText)
             }
             if legendShown, check.heardCount < check.scoredCount {
                 HStack(spacing: 10) {
@@ -840,12 +840,12 @@ struct ShadowUnitView: View {
             VStack(spacing: 1) {
                 Text(pinyin)
                     .font((size == .small ? Font.footnote : .subheadline).weight(unit.mark == nil ? .regular : .semibold))
-                    .foregroundStyle(unit.mark == nil ? Palette.secondaryLabel : color)
+                    .foregroundStyle(unit.mark == nil ? Palette.secondaryLabel : color.forText)
                     .lineLimit(1)
                     .fixedSize()
                 Text(unit.text)
                     .font(characterFont)
-                    .foregroundStyle(unit.scored ? color : Palette.secondaryLabel)
+                    .foregroundStyle(unit.scored ? color.forText : Palette.secondaryLabel)
                 if unit.scored {
                     ToneCurve(syllable: tone, expected: guide, color: color, judged: unit.mark != nil, heardTone: heardTone)
                         .frame(width: columnWidth - 6, height: 12)
@@ -863,7 +863,7 @@ struct ShadowUnitView: View {
         } else {
             Text(unit.text)
                 .font(wordFont)
-                .foregroundStyle(color)
+                .foregroundStyle(color.forText)
                 .underline(unit.mark == .missed, color: Palette.miss)
                 .animation(.easeOut(duration: 0.2), value: unit.mark)
         }

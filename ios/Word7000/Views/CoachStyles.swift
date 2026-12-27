@@ -32,7 +32,7 @@ struct CoachHeader: View {
             if let icon { Image(systemName: icon) }
         }
         .font(.subheadline.weight(.bold))
-        .foregroundStyle(Palette.accent)
+        .foregroundStyle(Palette.accentText)
     }
 }
 
@@ -59,7 +59,7 @@ private struct CoachDisc: View {
         if appStyle == .collage {
             configuration.label
                 .font(.headline)
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.forText)
                 .frame(width: size, height: size)
                 .background { Circle().fill(PaperKind.ivory.color).overlay { Circle().strokeBorder(Collage.ink.opacity(0.85), lineWidth: 1.5) } }
                 .background { Circle().fill(Collage.ink.opacity(0.8)).offset(x: pressed ? 0 : 2.5, y: pressed ? 0 : 2.5) }
@@ -70,7 +70,7 @@ private struct CoachDisc: View {
         } else {
             configuration.label
                 .font(.headline)
-                .foregroundStyle(tint)
+                .foregroundStyle(tint.forText)
                 .frame(width: size, height: size)
                 .background(tint.opacity(0.12), in: Circle())
                 .opacity(isEnabled ? (pressed ? 0.5 : 1) : 0.45)

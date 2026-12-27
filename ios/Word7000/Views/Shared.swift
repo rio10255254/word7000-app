@@ -44,6 +44,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
     /// A line in one of the app's own voices, playing instead of the reader.
     @ObservationIgnored private var activePlayer: AVAudioPlayer?
     @ObservationIgnored private var speechID: UUID?
+    @ObservationIgnored private var followsSilentSwitch = false
     @ObservationIgnored private let audioQueue = WordAudioSession.queue
     @ObservationIgnored
     private let synthesizer = AVSpeechSynthesizer()
@@ -105,7 +106,10 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
     /// Slowly: a pace to follow each sound at, still natural to hear.
     private static let slowPace: Float = 0.68
 
-    func speak(_ text: String, language: String = "en-US", preferences: SpeechPreferences = SpeechPreferences(), slow: Bool = false) {
+    /// `automatic`: read without being asked, so the iPhone's silent switch
+    /// keeps it quiet; a tapped speaker is heard either way.
+    func speak(_ text: String, language: String = "en-US", preferences: SpeechPreferences = SpeechPreferences(), slow: Bool = false,
+               automatic: Bool = false) {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, microphones.isEmpty else { return }
         // The same key again stops it; the other key starts over at its pace.
         if activeText == text, activeLanguage == language, activeSlow == slow { stop(); return }
@@ -115,6 +119,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
         activeText = text
         activeLanguage = language
         activeSlow = slow
+        followsSilentSwitch = automatic
         // A line with a voice of its own plays that, unless the learner
         // chose the iPhone's voices for everything.
         let rate = slow ? Self.slowPace : Float(preferences.speed.multiplier)
@@ -135,8 +140,20 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
         }
     }
 
+    /// Quietly: silent when the iPhone is, and mixed with whatever plays.
+    private nonisolated static func openSession(quietly: Bool) throws {
+        let session = AVAudioSession.sharedInstance()
+        if quietly {
+            try session.setCategory(.ambient, mode: .default)
+        } else {
+            try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        }
+        try session.setActive(true)
+    }
+
     /// The iPhone reads the line.
     private func read(_ text: String, language: String, preferences: SpeechPreferences, slow: Bool, id: UUID) {
+        let quietly = followsSilentSwitch
         Task { [weak self] in
           guard let self, self.speechID == id else { return }
           if voices.isEmpty { await refreshVoices() }
@@ -144,8 +161,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
           let voiceID = selectedVoice(language: language, preferences: preferences)?.id
           audioQueue.async { [weak self] in
             do {
-                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-                try AVAudioSession.sharedInstance().setActive(true)
+                try Self.openSession(quietly: quietly)
             } catch {
                 Task { @MainActor in if self?.speechID == id { self?.stop() } }
                 return
@@ -171,10 +187,10 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegat
     /// Plays a voiced line at `rate` (Settings' reading speed, or slowly);
     /// a clip that cannot be played is left to `fallback`.
     private func play(_ clip: Data, id: UUID, rate: Float, fallback: @escaping @MainActor () -> Void) {
+        let quietly = followsSilentSwitch
         audioQueue.async { [weak self] in
             do {
-                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-                try AVAudioSession.sharedInstance().setActive(true)
+                try Self.openSession(quietly: quietly)
             } catch {
                 Task { @MainActor in if self?.speechID == id { self?.stop() } }
                 return
@@ -235,14 +251,19 @@ struct SpeakButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var text: String
     var language: String = "en-US"
+    /// Told of each tap that starts the reading.
+    var onSpeak: (() -> Void)? = nil
 
     var body: some View {
         let playing = Speaker.shared.activeText == text && Speaker.shared.activeLanguage == language && !Speaker.shared.activeSlow
-        Button { Speaker.shared.speak(text, language: language, preferences: model.settings.speech ?? SpeechPreferences()) } label: {
+        Button {
+            Speaker.shared.speak(text, language: language, preferences: model.settings.speech ?? SpeechPreferences())
+            if !playing { onSpeak?() }
+        } label: {
             // The waves ripple while the word is read; tapping again stops it.
             Image(systemName: playing ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
                 .font(.title3)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.variableColor.iterative.dimInactiveLayers, options: .repeating, isActive: playing && !reduceMotion)
                 .frame(width: 44, height: 44)

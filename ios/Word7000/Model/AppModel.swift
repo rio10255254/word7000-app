@@ -63,6 +63,10 @@ final class AppModel {
     /// WordCat Next: whether the current set is the day's own (built from the
     /// schedule), not a chosen list such as the missed words.
     private var studySessionIsDaySet = false
+    @ObservationIgnored private var welcomeCache: (key: String, welcome: ComingBack.Welcome?)?
+    @ObservationIgnored var canListenCache: (key: String, can: Bool)?
+    /// How the cat takes the answers of the round under way.
+    private(set) var catManner = CatManner()
     /// Today's set, put aside unfinished while a round of missed words (or
     /// another chosen list) runs, and taken back when Today starts the
     /// cards again: a detour does not throw away the day's place or checks.
@@ -169,6 +173,19 @@ final class AppModel {
                 progress = SampleData.olderWordsDue(progress, words: words, today: DayMath.today())
             }
         }
+        if let at = arguments.firstIndex(of: "-uiTestingAway"), at + 1 < arguments.count, let days = Int(arguments[at + 1]) {
+            progress = SampleData.away(progress, days: days, today: DayMath.today())
+        }
+        // Today's goal met, for what appears only then.
+        if arguments.contains("-uiTestingGoalDone") { progress.dailyTarget = max(1, progress.studiedToday) }
+        // The missed words have been missed twice: the next time is the third.
+        if arguments.contains("-uiTestingStuck") {
+            for (id, saved) in progress.words where saved.status == .review {
+                var missed = saved
+                missed.reviewCount = 2
+                progress.words[id] = missed
+            }
+        }
         if arguments.contains("-uiTestingHistoryData") {
             var analytics = LearningAnalyticsState()
             for back in 0..<90 {
@@ -222,6 +239,7 @@ final class AppModel {
             // Saved since WordCat Next; before it, a set with a routine was the day's.
             model.studySessionIsDaySet = snapshot?.sessionIsDaySet ?? (snapshot?.wordRoutine != nil)
         }
+        model.beginCatManner()
         #if DEBUG
         if arguments.contains("-uiTestingOfficialBank") { model.applyRemoteContent(SampleData.officialContent) }
         #endif
@@ -602,6 +620,7 @@ final class AppModel {
     }
 
     var primaryActionTitle: String {
+        if warmUpPending { return L.continueAction }
         if routinePending, let routine = activeRoutine {
             return routine.step == .exam ? L.t("繼續考考看", "Continue the quiz") : L.t("繼續拼字", "Continue spelling")
         }
@@ -640,6 +659,27 @@ final class AppModel {
 
     func toggleFavorite(_ wordId: String) {
         progress = LearningEngine.toggleFavorite(progress, wordId: wordId)
+        scheduleSave()
+    }
+
+    /// The learner's own way to remember a word; empty clears it.
+    func writeMemo(_ text: String, for wordId: String) {
+        let next = customSets.writingMemo(text, for: wordId)
+        guard next != customSets else { return }
+        customSets = next
+        scheduleSave()
+        Usage.log("word_memo", next.memo(for: wordId).isEmpty ? "clear" : "write")
+    }
+
+    /// Not sure of a word heard: into the missed words, without counting as study.
+    func flagUnsure(_ wordId: String) {
+        refreshToday()
+        progress = LearningEngine.flagUnsure(progress, wordId: wordId, today: today)
+        scheduleSave()
+    }
+
+    func unflag(_ wordId: String, to saved: WordProgress) {
+        progress = LearningEngine.unflag(progress, wordId: wordId, to: saved)
         scheduleSave()
     }
 
@@ -687,7 +727,7 @@ final class AppModel {
         studySession = saved
     }
 
-    func startStudySession(onlyIds: [String]? = nil, limit: Int? = nil) {
+    func startStudySession(onlyIds: [String]? = nil, limit: Int? = nil, warmUp: Bool = false, first: String? = nil) {
         refreshToday()
         // A chosen list over an unfinished day set: keep the day set aside.
         if onlyIds != nil, studySessionIsDaySet, let session = studySession, studySessionDay == today,
@@ -703,10 +743,16 @@ final class AppModel {
         } else {
             candidates = studyCandidates
         }
-        let queue = LearningEngine.buildStudyQueue(words: candidates, state: progress, today: today,
+        var queue = LearningEngine.buildStudyQueue(words: candidates, state: progress, today: today,
                                                   limit: limit ?? (onlyIds == nil ? nextSessionLimit : max(1, candidates.count)),
                                                   startLevel: onlyIds == nil ? placementStart : nil)
-        studySession = StudySession(cardIds: queue.map(\.id), sourceKey: studySourceKey)
+        if let first, queue.first?.id != first, let word = self.word(id: first) {
+            // In place of the last card when it was not among today's.
+            if let at = queue.firstIndex(where: { $0.id == first }) { queue.remove(at: at) } else if queue.count > 1 { queue.removeLast() }
+            queue.insert(word, at: 0)
+        }
+        studySession = StudySession(cardIds: queue.map(\.id), sourceKey: studySourceKey, warmUp: warmUp ? true : nil)
+        beginCatManner()
         studySessionDay = today
         studySessionIsDaySet = onlyIds == nil
         // Both languages: a learner of Chinese is checked in Chinese.
@@ -721,6 +767,68 @@ final class AppModel {
         studyUndoStack = []
         scheduleSave()
         Usage.log("study_session", usageScope)
+    }
+
+    // MARK: The first day back
+
+    /// Today is the first day after a break, and nothing is studied yet.
+    var welcomeBack: ComingBack.Welcome? {
+        // Today asks several times each time it is drawn; the word list is long.
+        let key = "\(today)|\(progress.lastStudyDate ?? "")|\(progress.words.count)|\(studySourceKey)"
+        if let known = welcomeCache, known.key == key { return known.welcome }
+        let welcome = ComingBack.welcome(words: bank.words, state: progress, today: today)
+        welcomeCache = (key, welcome)
+        return welcome
+    }
+
+    /// The warm-up was left partway: Today's button goes on with it.
+    var warmUpPending: Bool {
+        guard let session = studySession, session.warmUp == true, studySessionDay == today, session.sourceKey == studySourceKey else { return false }
+        return session.index > 0 && !session.isComplete
+    }
+
+    /// Today's button: a few easy cards on the first day back (or the rest
+    /// of them), today's set on any other day.
+    /// `first`: the word a tapped reminder asked about, shown before the rest
+    /// unless the day's cards are already under way.
+    func openTodaysWords(first asked: String? = nil) {
+        refreshToday()
+        guard !warmUpPending else { return }
+        let first = asked.flatMap { text in
+            bank.words.first { face($0).prompt == text && progress(for: $0.id).status != .new }?.id
+        }
+        if let first { Usage.log("reminder_word", progress(for: first).reviewCount > 0 ? "missed" : "due") }
+        if let welcomeBack {
+            startStudySession(onlyIds: welcomeBack.warmUpIds + [first].compactMap(\.self), warmUp: true, first: first)
+            Usage.log("welcome_back", welcomeBack.isLongBreak ? "long" : "short")
+        } else {
+            ensureStudySession(daySet: true)
+            if let first, let session = studySession, session.index == 0, session.currentCardId != first {
+                startStudySession(first: first)
+            }
+        }
+    }
+
+    /// What the daily reminder asks about on the lock screen (the word as its
+    /// card shows it). Never a word the learner added.
+    var reminderWord: (text: String, misses: Int)? {
+        let own = Set(customSets.customWords.map(\.id))
+        let words = own.isEmpty ? bank.words : bank.words.filter { !own.contains($0.id) }
+        guard let picked = ReminderWord.pick(words: words, state: progress, today: today, text: { face($0).prompt }),
+              let word = self.word(id: picked.wordId) else { return nil }
+        return (text: face(word).prompt, misses: picked.misses)
+    }
+
+    /// The first day back is spent without teasing.
+    var gentleToday: Bool { welcomeBack != nil || ComingBack.isFirstDay(state: progress, today: today) }
+
+    /// A new round: the cat starts out as itself, or gentle on the first day back.
+    func beginCatManner() { catManner = CatManner(alwaysGentle: gentleToday) }
+
+    /// How the cat takes this answer; asked before the answer is recorded.
+    func catTakes(right: Bool, wordId: String) -> CatManner.Moment {
+        let saved = progress(for: wordId)
+        return catManner.note(right: right, wordMisses: saved.reviewCount + (right ? 0 : 1), wasSlipping: saved.status == .review)
     }
 
     /// Which word bank and levels are in use, for the usage report:
@@ -742,6 +850,7 @@ final class AppModel {
         refreshToday()
         guard let session = studySession, let cardId = session.currentCardId else { return }
         guard expectedWordId == nil || expectedWordId == cardId else { return }
+        let sample = LearningEngine.reviewSample(progress.words[cardId], today: today)
         let changed = grade == .known
             ? LearningEngine.markKnown(progress, wordId: cardId, today: today)
             : LearningEngine.markReview(progress, wordId: cardId, today: today)
@@ -757,6 +866,7 @@ final class AppModel {
         studySession = session.grading(cardId, as: grade)
         scheduleSave()
         Usage.log("study_card", studyMode.rawValue)
+        if let sample { Usage.log("review_recall", "\(sample).\(grade == .known ? "known" : "missed")") }
     }
 
     func undoStudyGrade() {
@@ -1282,6 +1392,23 @@ enum SampleData {
         }
         state = LearningEngine.toggleFavorite(state, wordId: words[2].id)
         return state
+    }
+
+    /// The sample learner, last here so many days ago.
+    static func away(_ state: ProgressState, days: Int, today: String) -> ProgressState {
+        var next = state
+        let last = DayMath.addDays(today, -days) ?? today
+        next.streak = 0
+        next.studiedToday = 0
+        next.dailyProgressDate = today
+        next.lastStudyDate = last
+        for (id, progress) in next.words where progress.status != .new {
+            var older = progress
+            older.lastStudied = last
+            older.dueDate = DayMath.addDays(last, LearningEngine.reviewIntervalDays[LearningEngine.reviewStage(progress)])
+            next.words[id] = older
+        }
+        return next
     }
 
     /// Six of the sample's known words, learned a while ago and due now.

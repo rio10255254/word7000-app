@@ -14,7 +14,7 @@ struct WordNoteView: View {
                 }
                 Text(note.example).font(.subheadline).foregroundStyle(.secondary)
             } else {
-                Text("\(note.word) / \(note.contrast)").font(.headline).foregroundStyle(Palette.accent)
+                Text("\(note.word) / \(note.contrast)").font(.headline).foregroundStyle(Palette.accentText)
                 Text(L.t(note.explanationZh, note.explanationEn))
                 Text(note.collocation).font(.subheadline.weight(.semibold))
                 HStack(alignment: .top) {

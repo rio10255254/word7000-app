@@ -114,7 +114,7 @@ struct SpeakingAnswerPanel: View {
                         .accessibilityIdentifier("coach-error")
                 }
                 .font(.subheadline)
-                .foregroundStyle(Palette.miss)
+                .foregroundStyle(Palette.missText)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let feedback = session.feedback {
@@ -384,14 +384,14 @@ struct SpeakingAnswerPanel: View {
             if let reflection, hasText {
                 if answerEchoesQuestion {
                     Label(L.t("像是把題目念了一遍", "Sounds like the question"), systemImage: "exclamationmark.circle")
-                        .font(.body.weight(.semibold)).foregroundStyle(Palette.review)
+                        .font(.body.weight(.semibold)).foregroundStyle(Palette.reviewText)
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .accessibilityIdentifier("coach-echo")
                 } else {
                     // The word itself, ticked off once it is in the answer.
                     Label(request.keyword, systemImage: reflection.containsTarget ? "checkmark.circle.fill" : "circle.dashed")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(reflection.containsTarget ? Palette.known : Color.secondary)
+                        .foregroundStyle(reflection.containsTarget ? Palette.knownText : Color.secondary)
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .sensoryFeedback(.selection, trigger: reflection.containsTarget) { _, used in
                             used && (model.settings.hapticsEnabled ?? true)
@@ -514,7 +514,7 @@ struct SpeakingAnswerPanel: View {
         if !fixes.isEmpty, hasText {
             // What recognition misheard and was put right, undone in one tap.
             HStack(spacing: 8) {
-                Image(systemName: "wand.and.stars").foregroundStyle(Palette.accent)
+                Image(systemName: "wand.and.stars").foregroundStyle(Palette.accentText)
                 Text(fixes.map { "\($0.heard) → \($0.corrected)" }.joined(separator: "、"))
                     .font(.body.weight(.semibold))
                 Text(L.t("已自動修正", "fixed")).font(.subheadline).foregroundStyle(.secondary)
@@ -532,7 +532,7 @@ struct SpeakingAnswerPanel: View {
         }
         if answer.count > SpeakingCoach.maximumAnswerCharacters {
             Text(L.t("請將回答精簡至 600 字以內再批改。", "Shorten your answer to 600 characters to get it checked."))
-                .font(.subheadline).foregroundStyle(Palette.miss)
+                .font(.subheadline).foregroundStyle(Palette.missText)
         }
     }
 
@@ -551,7 +551,7 @@ struct SpeakingAnswerPanel: View {
                             ProgressView()
                         } else {
                             Image(systemName: "sparkles")
-                                .foregroundStyle(Palette.accent)
+                                .foregroundStyle(Palette.accentText)
                                 .symbolEffect(.variableColor.iterative.reversing, options: .repeating)
                                 .accessibilityHidden(true)
                         }
@@ -669,7 +669,7 @@ struct SpeakingAnswerPanel: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "pencil.tip")
                         .font(.body.weight(.bold))
-                        .foregroundStyle(Palette.miss)
+                        .foregroundStyle(Palette.missText)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(correctionLine(correction))
@@ -682,7 +682,7 @@ struct SpeakingAnswerPanel: View {
             }
             // The tip, as a line of the cat's message.
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: "lightbulb.fill").foregroundStyle(Palette.review).accessibilityHidden(true)
+                Image(systemName: "lightbulb.fill").foregroundStyle(Palette.reviewText).accessibilityHidden(true)
                 Text(feedback.tip).font(.body).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("coach-tip")
@@ -787,7 +787,7 @@ struct SpeakingAnswerPanel: View {
         pieces.reduce(into: AttributedString()) { result, piece in
             var part = AttributedString(piece.text)
             if piece.changed {
-                part.swiftUI.foregroundColor = Palette.accent
+                part.swiftUI.foregroundColor = Palette.accentText
                 part.swiftUI.font = .body.weight(.semibold)
             }
             result += part
@@ -800,7 +800,7 @@ struct SpeakingAnswerPanel: View {
         original.swiftUI.strikethroughStyle = .single
         original.swiftUI.foregroundColor = .secondary
         var replacement = AttributedString(correction.replacement)
-        replacement.swiftUI.foregroundColor = Palette.accent
+        replacement.swiftUI.foregroundColor = Palette.accentText
         replacement.swiftUI.font = .body.weight(.semibold)
         return original + AttributedString("  →  ") + replacement
     }
@@ -865,7 +865,7 @@ private struct ChatSendKey: View {
             .lineLimit(1)
             // Its words are never squeezed into "…" by keys beside it.
             .fixedSize(horizontal: true, vertical: false)
-            .foregroundStyle(prominent ? Color.white : Palette.accent)
+            .foregroundStyle(prominent ? Color.white : Palette.accentText)
             .padding(.horizontal, 16)
             .frame(minHeight: 44)
             .background(prominent ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(Palette.accent.opacity(0.14)), in: Capsule())

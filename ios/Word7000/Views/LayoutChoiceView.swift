@@ -98,7 +98,7 @@ struct LayoutChoiceView: View {
                 Spacer(minLength: 0)
                 Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(chosen ? Palette.accent : Palette.tertiaryLabel)
+                    .foregroundStyle(chosen ? Palette.accentText : Palette.secondaryLabel)
                     .contentTransition(.symbolEffect(.replace))
             }
             .padding(18)

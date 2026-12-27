@@ -175,7 +175,7 @@ private struct PlanRow: View {
                 Text(L.t("目前方案", "Current")).font(.caption.weight(.semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Palette.accent.opacity(0.15), in: Capsule())
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
                     .popIn(delay: 0.2)
             }
         }

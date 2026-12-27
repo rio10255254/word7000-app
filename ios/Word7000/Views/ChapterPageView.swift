@@ -329,11 +329,11 @@ struct ChapterPageView: View {
                 studySettingsOpen = true
                 return
             }
-            model.ensureStudySession(daySet: true)
+            model.openTodaysWords()
             start(.study)
         case .spell, .quiz:
             if node == current {
-                model.ensureStudySession(daySet: true)
+                model.openTodaysWords()
                 start(.study)
             } else if node == .spell {
                 start(model.studyMode == .english && model.clozeAvailable ? .cloze : .spelling)
@@ -419,7 +419,7 @@ private struct ChapterStepCard: View {
                 if let detail {
                     Text(detail)
                         .font(compact ? .subheadline : .body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(appStyle == .collage ? paper.softInk : Color.secondary)
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
                 }

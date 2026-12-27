@@ -183,7 +183,7 @@ struct SpeakingSessionView: View {
                         VStack(spacing: 0) {
                             Text(stageTitle)
                                 .font(routineStep == nil ? .subheadline.weight(.bold) : .headline)
-                                .foregroundStyle(Palette.accent)
+                                .foregroundStyle(Palette.accentText)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                                 .accessibilityIdentifier("speaking-stage")
@@ -613,7 +613,7 @@ struct SpeakingSessionView: View {
             let word = words[index]
             let face = model.face(word)
             VStack(alignment: .leading, spacing: 2) {
-                Text(card.keyword).font(.display(.title, weight: .bold)).foregroundStyle(Palette.accent)
+                Text(card.keyword).font(.display(.title, weight: .bold)).foregroundStyle(Palette.accentText)
                 if !card.keywordPronunciation.isEmpty {
                     Text(card.keywordPronunciation).foregroundStyle(.secondary)
                 }
@@ -622,7 +622,7 @@ struct SpeakingSessionView: View {
                     // The word's own part of speech (the face's label names the
                     // answer's language when learning Chinese).
                     if !word.partOfSpeech.isEmpty {
-                        Text(word.partOfSpeech).font(.body.weight(.semibold)).foregroundStyle(Palette.accent.opacity(0.85))
+                        Text(word.partOfSpeech).font(.body.weight(.semibold)).foregroundStyle(Palette.accentText.opacity(0.85))
                     }
                     Text(face.answer).font(.body).foregroundStyle(.secondary)
                 }
@@ -819,7 +819,7 @@ struct SpeakingSessionView: View {
                               : attempted ? L.t("跟參考回答比一比", "Compare with a sample") : L.showSample,
                               systemImage: revealed ? "eye.slash" : "eye")
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                             .padding(.horizontal, 16)
                             .frame(minHeight: 40)
                             .background(Palette.accent.opacity(0.1), in: Capsule())
@@ -886,7 +886,7 @@ struct SpeakingSessionView: View {
             if attempted {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.title3)
-                    .foregroundStyle(Palette.known)
+                    .foregroundStyle(Palette.knownText)
                     .transition(reduceMotion ? .opacity : .scale(scale: 0.3).combined(with: .opacity))
                     .accessibilityLabel(L.t("已練習", "Practiced"))
             }
@@ -1142,7 +1142,7 @@ struct SpeakingSessionView: View {
                         Label(streak < 1 ? L.t("今天的口說完成", "Today's speaking done") : L.t("連續 \(streak) 天", "\(streak)-day streak"),
                               systemImage: "flame.fill")
                             .font(.title3.weight(.bold))
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                             .symbolEffect(.bounce, value: starsLanded)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
@@ -1325,7 +1325,7 @@ private struct ReactionBubble: View {
                 Text(reaction.reaction).font(.title3.weight(.semibold))
                     .accessibilityIdentifier("speaking-reaction")
                 if translated, !reaction.translation.isEmpty {
-                    Text(reaction.translation).font(.body).foregroundStyle(Palette.accent)
+                    Text(reaction.translation).font(.body).foregroundStyle(Palette.accentText)
                         .transition(.opacity)
                 }
             }
@@ -1392,7 +1392,7 @@ private struct TranslatableQuestion: View {
                 ZStack(alignment: .topLeading) {
                     if translated, let translation {
                         Text(translation).font(.title3.weight(.semibold)).lineSpacing(3)
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityIdentifier("speaking-question-gloss")
                             .accessibilityAction(named: L.t("看原文", "Show the original")) { toggle() }
@@ -1439,7 +1439,7 @@ private struct TranslatableQuestion: View {
         Button { toggle() } label: {
             Image(systemName: translated ? "character.bubble.fill" : "character.bubble")
                 .font(.title3)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
                 .frame(width: 36, height: 36)
                 .background {
                     if hintVisible {

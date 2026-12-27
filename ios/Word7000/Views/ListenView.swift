@@ -304,9 +304,11 @@ struct Cassette: View {
             context.fill(circle(center, hub), with: .color(Self.paper))
             for spoke in 0..<6 {
                 let turn = angle + Double(spoke) * .pi / 3
+                // Converted here: Xcode 26 cannot choose a `cos` when CGFloat and Double are mixed.
+                let dx = CGFloat(cos(turn)) * hub, dy = CGFloat(sin(turn)) * hub
                 var tooth = Path()
-                tooth.move(to: CGPoint(x: center.x + cos(turn) * hub * 0.55, y: center.y + sin(turn) * hub * 0.55))
-                tooth.addLine(to: CGPoint(x: center.x + cos(turn) * hub * 0.86, y: center.y + sin(turn) * hub * 0.86))
+                tooth.move(to: CGPoint(x: center.x + dx * 0.55, y: center.y + dy * 0.55))
+                tooth.addLine(to: CGPoint(x: center.x + dx * 0.86, y: center.y + dy * 0.86))
                 context.stroke(tooth, with: .color(Self.dark), style: StrokeStyle(lineWidth: hub * 0.24, lineCap: .round))
             }
             context.fill(circle(center, hub * 0.3), with: .color(Self.dark))

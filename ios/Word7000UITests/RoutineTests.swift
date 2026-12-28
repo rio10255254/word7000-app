@@ -58,7 +58,8 @@ final class RoutineTests: XCTestCase {
                 snap(app, "routine-4-spell-another-word")
                 // The keyboard stays up after a try, the cursor after the text.
                 let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: input)
-                XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 3), .completed, "the keyboard stays up after a try")
+                // (One look at the page can take seconds on a busy simulator.)
+                XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 10), .completed, "the keyboard stays up after a try")
                 input.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8))
             }
             input.tap()

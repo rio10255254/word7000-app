@@ -167,7 +167,7 @@ struct TodayWidgetView: View {
                 } else if !entry.chinese, let pinyin = word.meaningPinyin, !pinyin.isEmpty {
                     Text(pinyin).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
                 }
-                Text([word.partOfSpeech, entry.chinese ? word.meaning : word.word].filter { !$0.isEmpty }.joined(separator: "  "))
+                Text([PartOfSpeech.label(word.partOfSpeech), entry.chinese ? word.meaning : word.word].filter { !$0.isEmpty }.joined(separator: "  "))
                     .font(.system(size: 15, weight: .medium))
                     .lineLimit(2)
                 Spacer(minLength: 0)

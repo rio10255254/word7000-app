@@ -139,8 +139,8 @@ struct SpellingSessionView: View {
     /// The word to write, with a place for each syllable or letter.
     private func asked(_ word: WordEntry) -> some View {
         VStack(spacing: 8) {
-            if !word.partOfSpeech.isEmpty {
-                Text(word.partOfSpeech)
+            if !PartOfSpeech.label(word.partOfSpeech).isEmpty {
+                Text(PartOfSpeech.label(word.partOfSpeech))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Palette.accentText)
             }

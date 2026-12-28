@@ -137,6 +137,20 @@ final class PracticeQualityTests: XCTestCase {
         XCTAssertEqual(LearningEngine.markExamAnswer(learned, wordId: "old", correct: false, today: today).words["old"]?.status, .review)
     }
 
+    func testPartOfSpeechReadsAsInTextbooks() {
+        XCTAssertEqual(PartOfSpeech.label("a"), "adj.")
+        XCTAssertEqual(PartOfSpeech.label("a / n"), "adj. / n.")
+        XCTAssertEqual(PartOfSpeech.label("n / vt / vi"), "n. / v.")
+        XCTAssertEqual(PartOfSpeech.label("vt / vi / n"), "v. / n.")
+        XCTAssertEqual(PartOfSpeech.label("vt"), "vt.")
+        XCTAssertEqual(PartOfSpeech.label("adj."), "adj.")
+        XCTAssertEqual(PartOfSpeech.label("word"), "")
+        // The learner's own way, and the Taiwan Mandarin list's.
+        XCTAssertEqual(PartOfSpeech.label("名詞"), "名詞")
+        XCTAssertEqual(PartOfSpeech.label("m.w."), "m.w.")
+        XCTAssertEqual(PartOfSpeech.label(""), "")
+    }
+
     private func word(_ id: String, _ english: String, _ chinese: String) -> WordEntry {
         WordEntry(id: id, word: english, partOfSpeech: "a", pronunciation: "", meaningZh: chinese,
                   example: "", exampleZh: "", group: "Core 1")

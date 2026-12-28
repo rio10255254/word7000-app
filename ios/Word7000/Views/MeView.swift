@@ -698,7 +698,11 @@ private struct ProfileCard: View {
         } label: {
             // "Manage subscription" was cut short beside Sign in: here it is
             // "Subscription" (the Chinese 管理訂閱 fits).
-            Label(paying ? L.t("管理訂閱", "Subscription") : P.upgradePlus, systemImage: "sparkles")
+            // Not a Label: a list tints its icon, clay on ochre.
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles").accessibilityHidden(true)
+                Text(paying ? L.t("管理訂閱", "Subscription") : P.upgradePlus)
+            }
                 .font(.headline)
                 .lineLimit(1).minimumScaleFactor(0.5)
                         // Whole words at the largest text sizes.

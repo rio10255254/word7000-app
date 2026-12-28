@@ -621,13 +621,13 @@ struct PlusAIUpsell: View {
                         Text(assistant.lastFailure == .quota
                              ? L.t("Premium 每天可問 \(PlusAI.plusDaily) 次", "Premium gets \(PlusAI.plusDaily) AI answers a day")
                              : L.t("想要更聰明的回答？", "Want sharper answers?"))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.headline)
                         Text(L.t("免費版是快速回答。Premium 會讓 AI 先深入思考，再回答口說、單字解說和學習分析，每天 \(PlusAI.plusDaily) 次。",
                                  "Free gives quick answers. With Premium the AI thinks deeper before coaching, explaining words and analyzing your progress, \(PlusAI.plusDaily) times a day."))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
                         if let remaining = assistant.remainingText {
-                            Text(remaining).font(.caption).foregroundStyle(.secondary)
+                            Text(remaining).font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
                     Spacer(minLength: 4)

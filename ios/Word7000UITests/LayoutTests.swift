@@ -274,7 +274,7 @@ final class LayoutTests: XCTestCase {
     /// while the longest part, the example, shows.
     func testListeningFitsThisPhone() {
         for (extra, name) in [(["-uiTestingClassic"], "layout-listen-classic"), ([], "layout-listen")] {
-            let app = launch(["-uiTestingGoalDone"] + extra)
+            let app = launch(["-uiTestingGoalDone", "-uiTestingListenHold"] + extra)
             let window = app.windows.firstMatch.frame
             snap(app, name)
             for id in ["today-start", "today-listen"] { onScreen(app.buttons[id], in: window, "\(name): \(id)") }
@@ -284,7 +284,6 @@ final class LayoutTests: XCTestCase {
             // Held at the first example, however slowly this simulator reads.
             let translation = app.staticTexts["listen-translation"]
             XCTAssertTrue(translation.waitForExistence(timeout: 30), "the example never showed")
-            app.buttons["listen-play"].tap()
             sleep(1)
             snap(app, "layout-listening")
             for id in ["listen-play", "listen-next", "listen-unsure", "listen-close"] { onScreen(app.buttons[id], in: window, id) }

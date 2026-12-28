@@ -277,16 +277,23 @@ public struct ExamPool: Sendable {
     }
 
     let items: [String: [Item]]
+    /// Words that are always written with a capital, by their lowercase
+    /// spelling ("monday" → "Monday").
+    let written: [String: String]
     /// Built from a Chinese bank for learners of Chinese: the options are the
     /// Chinese words and their senses the English glosses.
     public let chinese: Bool
 
     public init(_ words: [WordEntry], chinese: Bool = false) {
         var items: [String: [Item]] = [:]
+        var written: [String: String] = [:]
         var seen = Set<String>()
         for word in words {
+            // Capitals alone would give an abbreviation away among words.
+            if !chinese, ExamQuestions.isAbbreviation(word.word) { continue }
             let text = chinese ? ExamQuestions.chineseForm(word) : Spelling.normalized(word.word)
             guard text.count >= (chinese ? 1 : 2), text.allSatisfy(\.isLetter), seen.insert(text).inserted else { continue }
+            if !chinese, word.word.first?.isUppercase == true { written[text] = word.word }
             let pos = QuizBuilder.primaryPartOfSpeech(word.partOfSpeech)
             items[pos, default: []].append(Item(text: text, letters: Array(text),
                                                 senses: chinese ? ExamQuestions.glosses(word)
@@ -295,12 +302,18 @@ public struct ExamPool: Sendable {
                                                 hash: SeededRandom.hash(text)))
         }
         self.items = items
+        self.written = written
         self.chinese = chinese
     }
 }
 
 public enum ExamQuestions {
     public static let optionCount = 4
+
+    /// TV, DNA, PR: written in capitals throughout.
+    static func isAbbreviation(_ word: String) -> Bool {
+        word.count >= 2 && word.contains(where: \.isLetter) && word == word.uppercased()
+    }
 
     /// A question for `word`, with wrong options drawn from `pool`, or nil
     /// when the word is a phrase, has no sentence with it, or too few words
@@ -311,7 +324,7 @@ public enum ExamQuestions {
 
     public static func make(for word: WordEntry, pool: ExamPool, seed: String, style: ExamStyle = .gsat) -> ExamQuestion? {
         if pool.chinese { return makeChinese(for: word, pool: pool, seed: seed) }
-        guard let sentence = Cloze.sentence(for: word) else { return nil }
+        guard !isAbbreviation(word.word), let sentence = Cloze.sentence(for: word) else { return nil }
         let answer = Spelling.normalized(word.word)
         guard answer.count >= 2, answer.allSatisfy(\.isLetter) else { return nil }
         let pos = QuizBuilder.primaryPartOfSpeech(word.partOfSpeech)
@@ -348,9 +361,10 @@ public enum ExamQuestions {
         }
         guard wrong.count == optionCount - 1 else { return nil }
 
-        // Options take the sentence's capitalisation (a blank that starts it).
+        // Options take the sentence's capitalisation (a blank that starts it);
+        // words with a capital of their own always keep it.
         let capitalised = sentence.answer.first?.isUppercase ?? false
-        let shape: (String) -> String = { capitalised ? $0.prefix(1).uppercased() + $0.dropFirst() : $0 }
+        let shape: (String) -> String = { capitalised ? $0.prefix(1).uppercased() + $0.dropFirst() : pool.written[$0] ?? $0 }
         let options = SeededRandom.shuffle([sentence.answer] + wrong.map(shape), seed: "\(seed):order")
         guard let answerIndex = options.firstIndex(of: sentence.answer) else { return nil }
         var question = ExamQuestion(wordId: word.id, sentence: sentence, options: options, answerIndex: answerIndex)

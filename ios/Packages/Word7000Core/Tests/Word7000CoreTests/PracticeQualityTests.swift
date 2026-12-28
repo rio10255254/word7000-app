@@ -137,6 +137,24 @@ final class PracticeQualityTests: XCTestCase {
         XCTAssertEqual(LearningEngine.markExamAnswer(learned, wordId: "old", correct: false, today: today).words["old"]?.status, .review)
     }
 
+    /// Monday and TV are written as English writes them, and typing them in
+    /// lowercase still counts. An exam never asks for an abbreviation, whose
+    /// capitals would give it away.
+    func testWordsKeepTheirCapitals() throws {
+        let words = BundledWords.words
+        let monday = try XCTUnwrap(words.first { $0.word == "Monday" })
+        let tv = try XCTUnwrap(words.first { $0.word == "TV" })
+        XCTAssertEqual(Spelling.check("monday", word: monday.word), .correct)
+        XCTAssertNotNil(Cloze.sentence(for: tv))
+        let pool = ExamPool(words)
+        XCTAssertNil(ExamQuestions.make(for: tv, pool: pool, seed: "a"))
+        for word in words.prefix(900) {
+            for option in ExamQuestions.make(for: word, pool: pool, seed: "caps", style: .cap)?.options ?? [] {
+                XCTAssertFalse(["monday", "tv", "TV", "april", "christmas"].contains(option), option)
+            }
+        }
+    }
+
     func testPartOfSpeechReadsAsInTextbooks() {
         XCTAssertEqual(PartOfSpeech.label("a"), "adj.")
         XCTAssertEqual(PartOfSpeech.label("a / n"), "adj. / n.")

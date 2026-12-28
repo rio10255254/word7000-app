@@ -16,12 +16,12 @@ extension ComingBack.Welcome {
 
     var action: String { L.t("暖身 \(warmUpIds.count) 張", "Warm up with \(warmUpIds.count)") }
 
-    /// Short: on a small phone the cat's bubble hangs over the card's title,
+    /// One line: on a small phone the cat's bubble hangs over the card's title,
     /// and the button already says how many cards.
     var greeting: String {
         isLongBreak
-            ? L.t("好久不見。忘了很正常。", "It's been a while. Forgetting is normal.")
-            : L.t("還認得我嗎？先翻你熟的。", "Remember me? Easy ones first.")
+            ? L.t("好久不見。忘了很正常。", "It's been a while.")
+            : L.t("還認得我嗎？先翻你熟的。", "Easy ones first.")
     }
 }
 

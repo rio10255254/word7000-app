@@ -310,7 +310,7 @@ struct ClassicTodayView: View {
             // The flame and its days, written on the card: a frame around
             // them read as one more button.
             HStack(spacing: 6) {
-                StreakFlame(lit: back == nil, bounce: flameBounce, outline: Self.cream)
+                StreakFlame(lit: back == nil && progress.streak > 0, bounce: flameBounce, outline: Self.cream)
                 Text(back != nil ? ComingBack.Welcome.relight : L.t("\(progress.streak) 天", "\(progress.streak)d"))
                     .foregroundStyle(Self.cream)
                     .contentTransition(.numericText(value: Double(progress.streak)))

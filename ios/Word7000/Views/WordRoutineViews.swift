@@ -866,7 +866,8 @@ struct RoutineSummaryView: View {
     }
 
     private func caughtTitle(_ caught: Int) -> String {
-        L.t("被抓包 \(caught) 個，再翻一次", "\(caught) caught: flip them again")
+        model.catManner.isGentle ? L.t("再翻一次這 \(caught) 個", "Flip these \(caught) again")
+            : L.t("被抓包 \(caught) 個，再翻一次", "\(caught) caught: flip them again")
     }
 
     private func flipCaught() {

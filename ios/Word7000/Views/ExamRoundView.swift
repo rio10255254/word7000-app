@@ -245,7 +245,7 @@ struct ExamRoundView: View {
             .entrance(2)
             if !missed.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(L.t("被抓包的字", "Caught out"))
+                    Text(model.catManner.isGentle ? L.t("再看一次的字", "Worth another look") : L.t("被抓包的字", "Caught out"))
                         .font(.headline)
                         .foregroundStyle(Palette.missText)
                     ForEach(missed.prefix(6), id: \.self) { id in

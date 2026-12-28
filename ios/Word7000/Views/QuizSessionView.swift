@@ -376,7 +376,8 @@ struct QuizSessionView: View {
             if !(CloudAssistant.shared.offered && !missedIds.isEmpty) {
                 SessionVerdict(fallback: CatQuips.verdict(fraction, gentle: model.catManner.isGentle, source: catLines),
                                mood: Mascot.Mood(score: fraction) == .encourage && !model.catManner.isGentle ? .smug : .happy, kind: "quiz",
-                               total: correctCount + missedIds.count, correct: correctCount, missedIds: missedIds)
+                               total: correctCount + missedIds.count, correct: correctCount, missedIds: missedIds,
+                               gentle: model.catManner.isGentle)
                     .entrance(3)
             }
             // The offer stays while its paywall (and the welcome after buying) is open.

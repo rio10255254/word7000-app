@@ -386,7 +386,8 @@ struct SpellingSessionView: View {
                 .multilineTextAlignment(.center)
                 .entrance(2)
             SessionVerdict(fallback: CatQuips.verdict(Double(correctCount) / Double(max(1, words.count)), gentle: model.catManner.isGentle, source: catLines),
-                           mood: model.catManner.isGentle ? .happy : .smug, kind: "spelling", total: words.count, correct: correctCount, missedIds: missedIds)
+                           mood: model.catManner.isGentle ? .happy : .smug, kind: "spelling", total: words.count, correct: correctCount, missedIds: missedIds,
+                           gentle: model.catManner.isGentle)
                 .entrance(3)
             Spacer()
             RoundEndActions(missed: missedIds.count, reviewMissed: { studyMissed(missedIds) }, reviewId: "spelling-review-missed",

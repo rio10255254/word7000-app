@@ -225,8 +225,9 @@ struct TodayView: View {
                 chip(id: "today-streak",
                      label: back ? ComingBack.Welcome.relightLabel : L.t("連續 \(model.progress.streak) 天", "\(model.progress.streak)-day streak"),
                      action: { open(.week) }) {
-                    // Not lit yet on the first day back: the outline alone, no "0".
-                    StreakFlame(lit: !back, bounce: flameBounce, outline: Palette.secondaryLabel)
+                    // Not lit before the first word of a streak; on the first
+                    // day back the outline alone, no "0".
+                    StreakFlame(lit: !back && model.progress.streak > 0, bounce: flameBounce, outline: Palette.secondaryLabel)
                     if !back {
                         Text("\(model.progress.streak)")
                             .contentTransition(.numericText(value: Double(model.progress.streak)))

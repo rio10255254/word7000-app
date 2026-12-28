@@ -14,6 +14,8 @@ struct SessionVerdict: View {
     var total: Int
     var correct: Int
     var missedIds: [String]
+    /// No teasing just now (CatManner): its own line stays, the AI's teases.
+    var gentle = false
     @State private var verdict: CloudAI.Verdict?
 
     var body: some View {
@@ -42,7 +44,7 @@ struct SessionVerdict: View {
     }
 
     private func load() async {
-        guard verdict == nil, total >= 5, !AppRuntime.uiTesting,
+        guard !gentle, verdict == nil, total >= 5, !AppRuntime.uiTesting,
               CloudAssistant.shared.ready, IntelligenceSettings.shared.cloudAllowed else { return }
         // Leave room for what the learner asks for themselves.
         if let usage = CloudAssistant.shared.usage, usage.remaining < 4 { return }

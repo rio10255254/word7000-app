@@ -67,6 +67,8 @@ final class AppModel {
     @ObservationIgnored var canListenCache: (key: String, can: Bool)?
     /// How the cat takes the answers of the round under way.
     private(set) var catManner = CatManner()
+    /// The same before the latest answer, for taking a card back.
+    @ObservationIgnored private var mannerBefore = CatManner()
     /// Today's set, put aside unfinished while a round of missed words (or
     /// another chosen list) runs, and taken back when Today starts the
     /// cards again: a detour does not throw away the day's place or checks.
@@ -79,7 +81,7 @@ final class AppModel {
     private(set) var storageFailed = false
     private(set) var libraryRevision = 0
     private(set) var deletedSetUndo: CustomVocabSet?
-    private var studyUndoStack: [(progress: ProgressState, session: StudySession)] = []
+    private var studyUndoStack: [(progress: ProgressState, session: StudySession, manner: CatManner)] = []
     var canUndoStudy: Bool { !studyUndoStack.isEmpty }
 
     /// The other study mode's words, as stored (see `ModeProgress`):
@@ -828,6 +830,7 @@ final class AppModel {
     /// How the cat takes this answer; asked before the answer is recorded.
     func catTakes(right: Bool, wordId: String) -> CatManner.Moment {
         let saved = progress(for: wordId)
+        mannerBefore = catManner
         return catManner.note(right: right, wordMisses: saved.reviewCount + (right ? 0 : 1), wasSlipping: saved.status == .review)
     }
 
@@ -858,7 +861,7 @@ final class AppModel {
             if grade == .known { counters.studyKnown += 1 } else { counters.studyReview += 1 }
             if studyMode == .english { counters.englishActions += 1 } else { counters.chineseActions += 1 }
         }
-        studyUndoStack.append((progress, session))
+        studyUndoStack.append((progress, session, mannerBefore))
         if studyUndoStack.count > 20 { studyUndoStack.removeFirst() }
         gradingStudyCard = true
         progress = graded
@@ -876,6 +879,7 @@ final class AppModel {
         progress = last.progress
         gradingStudyCard = false
         studySession = last.session
+        catManner = last.manner
         scheduleSave()
     }
 

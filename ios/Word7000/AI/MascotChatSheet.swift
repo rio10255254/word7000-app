@@ -113,7 +113,7 @@ struct MascotChatSheet: View {
                                 practiceButton(insights)
                                 Text(L.t("由 Claude 線上 AI 根據最近 14 天的紀錄產生，可能有誤。明天會再更新。",
                                          "Written by Anthropic's Claude from the last 14 days, and may contain mistakes. Refreshes tomorrow."))
-                                    .font(.caption)
+                                    .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .padding(.top, 6)
                                 PlusAIUpsell()
@@ -378,7 +378,12 @@ struct MascotChatSheet: View {
                     .lineLimit(1...4)
                     .focused($inputFocused)
                     .submitLabel(.send)
-                    .onSubmit { send(draft) }
+                    // In a field that grows, Return types a new line: it sends instead.
+                    .onChange(of: draft) { old, value in
+                        guard value == old + "\n" else { return }
+                        draft = old
+                        send(old)
+                    }
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .accessibilityIdentifier("mascot-chat-input")

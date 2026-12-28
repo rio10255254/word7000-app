@@ -187,7 +187,7 @@ private struct SpeechVoicePicker: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(voice.name).foregroundStyle(.primary)
                                     Text("\(Locale(identifier: L.zh ? "zh_Hant_TW" : "en_US").localizedString(forIdentifier: voice.language) ?? voice.language) · \(quality(voice.quality))")
-                                        .font(.caption).foregroundStyle(.secondary)
+                                        .font(.subheadline).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 if preferences.voiceID(for: language) == voice.id { Image(systemName: "checkmark").popIn() }

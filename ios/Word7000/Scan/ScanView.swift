@@ -563,7 +563,7 @@ struct ScanView: View {
                 save()
             } label: {
                 Text(S.save(count))
-                    .font(.headline)
+                    .font(.title3.weight(.bold))
                     .contentTransition(.numericText(value: Double(count)))
                     .frame(maxWidth: .infinity)
             }
@@ -686,7 +686,7 @@ struct ScanView: View {
             Button {
                 onStudy()
             } label: {
-                Label(S.startStudy, systemImage: "book.fill").font(.headline).frame(maxWidth: .infinity)
+                Label(S.startStudy, systemImage: "book.fill").font(.title3.weight(.bold)).frame(maxWidth: .infinity)
             }
             .prominentAction()
             .accessibilityIdentifier("scan-start-study")
@@ -695,7 +695,7 @@ struct ScanView: View {
                 pasted = ""
                 phase = .choose
             } label: {
-                Label(S.scanAnother, systemImage: "doc.text.viewfinder").font(.headline).frame(maxWidth: .infinity)
+                Label(S.scanAnother, systemImage: "doc.text.viewfinder").font(.title3.weight(.bold)).frame(maxWidth: .infinity)
             }
             .secondaryAction()
         }

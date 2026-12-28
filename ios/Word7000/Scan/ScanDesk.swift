@@ -577,7 +577,7 @@ struct ScanNotepad: View {
             read(helper.completed(text))
         } label: {
             Label(S.readPasted, systemImage: "list.bullet.rectangle.portrait")
-                .font(.headline)
+                .font(.title3.weight(.bold))
                 .frame(maxWidth: .infinity)
         }
         .prominentAction()

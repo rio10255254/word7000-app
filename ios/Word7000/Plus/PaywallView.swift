@@ -24,7 +24,6 @@ struct PaywallView: View {
     @State private var appeared = false
     /// Bumped when a purchase or restore fails, so the button gives a small shake.
     @State private var failures = 0
-    /// The cat's goodbye: asked once a day, when the paywall is closed unbought.
 
     private var selected: PlusPlan? { plus.plans.first { $0.id == selectedID } ?? plus.plans.first }
 
@@ -77,7 +76,7 @@ struct PaywallView: View {
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(Palette.reviewText)
                     Text(P.whyBody)
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -90,7 +89,7 @@ struct PaywallView: View {
                     .padding(14)
                     .card()
                 Text(P.freeForever)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 8)
@@ -163,7 +162,7 @@ struct PaywallView: View {
             Text(L.t("單字貓 Premium", "WordCat Premium"))
                 .font(.display(.title, weight: .heavy))
             Text(P.headline(reason))
-                .font(.subheadline)
+                .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -251,7 +250,7 @@ struct PaywallView: View {
             }
             if plus.needsSignIn {
                 Text(P.signInForTrialNote)
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -268,7 +267,7 @@ struct PaywallView: View {
             .shake(trigger: failures, enabled: !reduceMotion)
             .accessibilityIdentifier("paywall-subscribe")
             Text(P.renewalTerms(selected))
-                .font(.caption2)
+                .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             HStack(spacing: 14) {
@@ -276,7 +275,7 @@ struct PaywallView: View {
                 Link(L.privacyPolicy, destination: URL(string: "https://word7000-app.rio10255254.workers.dev/privacy.html")!)
                 Link(P.terms, destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
             }
-            .font(.caption.weight(.medium))
+            .font(.footnote.weight(.medium))
             .disabled(busy)
         }
         .padding(.horizontal, 20)
@@ -566,8 +565,8 @@ struct TrialTimeline: View {
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
-                Text(detail).font(.footnote).foregroundStyle(Palette.secondaryLabel)
+                Text(title).font(.headline).foregroundStyle(Palette.ink)
+                Text(detail).font(.subheadline).foregroundStyle(Palette.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.bottom, last ? 0 : 10)

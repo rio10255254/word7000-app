@@ -178,7 +178,8 @@ struct SpeakingAnswerPanel: View {
             // iPhone's model can add it without touching a word.
             let text = corrected.text
             Task {
-                guard let punctuated = await DeviceAssist.punctuate(text, chinese: chinese), answer == text else { return }
+                guard let punctuated = await DeviceAssist.punctuate(text, chinese: chinese),
+                      answer == text, !answerFocused, submittedAnswer != text else { return }
                 answer = punctuated
             }
         }
@@ -788,7 +789,7 @@ struct SpeakingAnswerPanel: View {
             var part = AttributedString(piece.text)
             if piece.changed {
                 part.swiftUI.foregroundColor = Palette.accentText
-                part.swiftUI.font = .body.weight(.semibold)
+                part.swiftUI.font = .title3.weight(.heavy)
             }
             result += part
         }

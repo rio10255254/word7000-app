@@ -343,7 +343,7 @@ struct PlusComparison: View {
     }
 
     /// Wide enough for "Premium" on one line, growing with the text size.
-    @ScaledMetric(relativeTo: .caption) private var column: CGFloat = 64
+    @ScaledMetric(relativeTo: .footnote) private var column: CGFloat = 64
 
     var body: some View {
         VStack(spacing: 0) {
@@ -352,7 +352,7 @@ struct PlusComparison: View {
                 Text(L.t("免費", "Free")).frame(width: column)
                 Text("Premium").frame(width: column)
             }
-            .font(.caption.weight(.bold))
+            .font(.footnote.weight(.bold))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(.secondary)
@@ -360,7 +360,7 @@ struct PlusComparison: View {
             ForEach(lines) { line in
                 HStack(spacing: 8) {
                     Text(line.name)
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)

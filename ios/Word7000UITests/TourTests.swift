@@ -33,6 +33,10 @@ final class TourTests: XCTestCase {
         input.typeText("Hello cat, how are you today")
         sleep(2)
         XCTAssertEqual(app.state, .runningForeground, "typing to the cat keeps the app open")
+        // The keyboard's Send key sends; it does not start a new line.
+        input.typeText("\n")
+        sleep(1)
+        XCTAssertFalse((input.value as? String ?? "").contains("\n"), "Return sends")
     }
 
     private func tour(_ look: [String]) {

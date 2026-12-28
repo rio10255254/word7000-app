@@ -295,7 +295,7 @@ struct ClassicTodayView: View {
             Text(back != nil ? ComingBack.Welcome.title : model.goalDone ? L.goalDoneTitle : L.goalTitle)
                 .font(.display(m.compact ? .title3 : .title, weight: .bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.55)
                 .foregroundStyle(Self.cream)
                 .contentTransition(.opacity)
             Group {

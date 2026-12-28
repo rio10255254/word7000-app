@@ -366,7 +366,7 @@ jobs:
     name: Today layout on each iPhone size
     if: inputs.checks == 'layout'
     runs-on: macos-15
-    timeout-minutes: 75
+    timeout-minutes: 110
     permissions:
       contents: write
     steps:

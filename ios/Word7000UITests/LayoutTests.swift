@@ -285,6 +285,7 @@ final class LayoutTests: XCTestCase {
             snap(app, "layout-listening")
             for id in ["listen-play", "listen-next", "listen-unsure", "listen-close"] { onScreen(app.buttons[id], in: window, id) }
             onScreen(app.staticTexts["listen-word"], in: window, "listen-word")
+            above(app.staticTexts["listen-translation"], app.buttons["listen-play"], "listen-translation")
         }
     }
 

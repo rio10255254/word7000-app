@@ -62,3 +62,21 @@ struct RoundEndActions: View {
         }
     }
 }
+
+/// The page at the end of a round: as tall as the screen, its keys at the
+/// foot; on a small phone, or with large text, it scrolls instead of being cut.
+struct RoundEndPage<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                content.frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            // The cat and its stamp may stand out past the page's margins.
+            .scrollClipDisabled()
+        }
+    }
+}

@@ -3330,7 +3330,7 @@ export const sampleWords: WordEntry[] = [
     "meaningZh": "度過",
     "supplementalMeaningZh": "花費；消耗",
     "example": "We spend weekends tending vegetables behind the house.",
-    "exampleZh": "我們週末在屋後照料蔬菜。",
+    "exampleZh": "我們在屋後照料蔬菜，度過週末。",
     "group": "Core 1"
   },
   {
@@ -5607,7 +5607,7 @@ export const sampleWords: WordEntry[] = [
     "meaningZh": "過去的",
     "supplementalMeaningZh": "過去；經過；晚於",
     "example": "That song from the past still makes Grandpa hum softly.",
-    "exampleZh": "那首舊歌仍會讓爺爺輕聲哼唱。",
+    "exampleZh": "那首過去的老歌仍會讓爺爺輕聲哼唱。",
     "group": "Core 2"
   },
   {
@@ -56294,8 +56294,8 @@ export const sampleWords: WordEntry[] = [
     "pronunciation": "/'kidnæp/",
     "meaningZh": "綁架",
     "supplementalMeaningZh": "",
-    "example": "Kidnappers tried to kidnap the merchant's son near the pier.",
-    "exampleZh": "綁匪企圖在碼頭旁綁架商人的兒子。",
+    "example": "Two masked men tried to kidnap the merchant's son near the pier.",
+    "exampleZh": "兩個蒙面人企圖在碼頭旁綁架商人的兒子。",
     "group": "Core 11"
   },
   {
@@ -58230,8 +58230,8 @@ export const sampleWords: WordEntry[] = [
     "pronunciation": "/'smʌgl/",
     "meaningZh": "走私",
     "supplementalMeaningZh": "",
-    "example": "Smugglers tried to smuggle gold inside frozen fish.",
-    "exampleZh": "走私者企圖把黃金藏在冷凍魚裡走私。",
+    "example": "The sailors tried to smuggle gold inside frozen fish.",
+    "exampleZh": "那些船員企圖把黃金藏在冷凍魚裡走私。",
     "group": "Core 11"
   },
   {
@@ -70034,7 +70034,7 @@ export const sampleWords: WordEntry[] = [
     "meaningZh": "雜務",
     "supplementalMeaningZh": "",
     "example": "Washing the temple steps became Kai's Sunday chore.",
-    "exampleZh": "每逢週日，凱都要清洗廟前的台階。",
+    "exampleZh": "清洗廟前的台階成了凱每週日的雜務。",
     "group": "Core 13"
   },
   {

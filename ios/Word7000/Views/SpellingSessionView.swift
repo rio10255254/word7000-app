@@ -363,36 +363,38 @@ struct SpellingSessionView: View {
     // MARK: Results
 
     private var results: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            ResultRing(fraction: Double(correctCount) / Double(max(1, words.count)), color: Palette.known, lineWidth: 14) {
-                Text("\(reduceMotion ? correctCount : shownScore)/\(words.count)")
-                    .font(.displaySize(40, weight: .bold))
-                    .monospacedDigit()
-                    .contentTransition(.numericText(value: Double(shownScore)))
-                    .accessibilityLabel("\(correctCount)/\(words.count)")
+        RoundEndPage {
+            VStack(spacing: 18) {
+                Spacer()
+                ResultRing(fraction: Double(correctCount) / Double(max(1, words.count)), color: Palette.known, lineWidth: 14) {
+                    Text("\(reduceMotion ? correctCount : shownScore)/\(words.count)")
+                        .font(.displaySize(40, weight: .bold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(shownScore)))
+                        .accessibilityLabel("\(correctCount)/\(words.count)")
+                }
+                .frame(width: 164, height: 164)
+                .overlay(alignment: .topTrailing) {
+                    Mascot(mood: Mascot.Mood(score: Double(correctCount) / Double(max(1, words.count))), size: 64)
+                        .offset(x: 44, y: -22)
+                        .popIn(delay: 0.5)
+                }
+                .entrance(0)
+                Text(L.t("拼字完成！", "Writing done!")).font(.display(.title, weight: .bold))
+                    .entrance(1)
+                Text(missedIds.isEmpty ? L.quizPerfect : L.quizMissedHint(missedIds.count))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .entrance(2)
+                SessionVerdict(fallback: CatQuips.verdict(Double(correctCount) / Double(max(1, words.count)), gentle: model.catManner.isGentle, source: catLines),
+                               mood: model.catManner.isGentle ? .happy : .smug, kind: "spelling", total: words.count, correct: correctCount, missedIds: missedIds,
+                               gentle: model.catManner.isGentle)
+                    .entrance(3)
+                Spacer()
+                RoundEndActions(missed: missedIds.count, reviewMissed: { studyMissed(missedIds) }, reviewId: "spelling-review-missed",
+                                done: { dismiss() }, doneId: "spelling-done",
+                                again: { start() }, againId: "spelling-again")
             }
-            .frame(width: 164, height: 164)
-            .overlay(alignment: .topTrailing) {
-                Mascot(mood: Mascot.Mood(score: Double(correctCount) / Double(max(1, words.count))), size: 64)
-                    .offset(x: 44, y: -22)
-                    .popIn(delay: 0.5)
-            }
-            .entrance(0)
-            Text(L.t("拼字完成！", "Writing done!")).font(.display(.title, weight: .bold))
-                .entrance(1)
-            Text(missedIds.isEmpty ? L.quizPerfect : L.quizMissedHint(missedIds.count))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .entrance(2)
-            SessionVerdict(fallback: CatQuips.verdict(Double(correctCount) / Double(max(1, words.count)), gentle: model.catManner.isGentle, source: catLines),
-                           mood: model.catManner.isGentle ? .happy : .smug, kind: "spelling", total: words.count, correct: correctCount, missedIds: missedIds,
-                           gentle: model.catManner.isGentle)
-                .entrance(3)
-            Spacer()
-            RoundEndActions(missed: missedIds.count, reviewMissed: { studyMissed(missedIds) }, reviewId: "spelling-review-missed",
-                            done: { dismiss() }, doneId: "spelling-done",
-                            again: { start() }, againId: "spelling-again")
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("spelling-results")

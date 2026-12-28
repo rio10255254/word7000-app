@@ -690,8 +690,12 @@ struct TodayView: View {
 
     private var weekSheet: some View {
         VStack(spacing: 18) {
-            Text(L.t("🔥 連續 \(model.progress.streak) 天", "🔥 \(model.progress.streak)-day streak"))
+            // No flame before the first word of a streak, as on Today.
+            Text(model.progress.streak > 0
+                 ? L.t("🔥 連續 \(model.progress.streak) 天", "🔥 \(model.progress.streak)-day streak")
+                 : L.t("今天學 1 個字，火就點起來", "One word today lights the flame"))
                 .font(.display(.title2, weight: .heavy))
+                .multilineTextAlignment(.center)
                 .padding(.top, 24)
             HStack(spacing: 8) {
                 ForEach(Array(model.weekStamps.enumerated()), id: \.offset) { index, stamp in

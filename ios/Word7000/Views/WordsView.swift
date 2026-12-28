@@ -310,7 +310,7 @@ struct BankShelf: View {
                 }
                 ForEach(model.customSets.sets) { set in
                     let scanned = set.wordIds.contains(where: WordBanks.isScannedWordId)
-                    card(id: set.id, name: set.name, count: WordBanks.words(of: set, in: model.allWords).count,
+                    card(id: set.id, name: set.name, count: model.words(of: set).count,
                          icon: scanned ? "doc.text.viewfinder" : "folder.fill", color: Color(hex: set.color) ?? Palette.accent)
                         .overlay(alignment: .topTrailing) {
                             // Everything to do with a bank, in one place: manage its words,

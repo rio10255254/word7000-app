@@ -217,6 +217,15 @@ public enum LearningEngine {
         }
     }
 
+    /// An answer in the mock exam, which asks from the whole bank. A word
+    /// never studied and got wrong was a guess: it is still new, not one
+    /// forgotten, or one exam would fill the next days with reviews.
+    public static func markExamAnswer(_ state: ProgressState, wordId: String, correct: Bool, today: String) -> ProgressState {
+        if correct { return markQuizCorrect(state, wordId: wordId, today: today) }
+        guard (state.words[wordId]?.status ?? .new) != .new else { return recordPracticeDay(state, today: today) }
+        return markReview(state, wordId: wordId, today: today)
+    }
+
     /// What a review about to be answered says about forgetting, for the
     /// usage counts: the word's box, "k" when it was known on first sight and
     /// "b" when it was learned here, and "late" when the wait ran well past

@@ -416,12 +416,15 @@ struct ClassicTodayView: View {
 
     private func startButton(_ m: ClassicMetrics) -> some View {
         Button {
+            // Nothing left in the range studied (a filter, a small bank): the
+            // key opens the range rather than greying out unexplained.
+            if nothingToStudy { studySettingsOpen = true; return }
             // Today's set, also when a round of chosen words was opened since.
             model.openTodaysWords()
             start(.study)
         } label: {
             HStack(spacing: 8) {
-                Text(model.welcomeBack?.action ?? model.primaryActionTitle)
+                Text(nothingToStudy ? L.t("換個學習範圍", "Change what to study") : model.welcomeBack?.action ?? model.primaryActionTitle)
                 Image(systemName: "arrow.right")
                     .symbolEffect(.bounce, value: greetingHops)
             }
@@ -436,8 +439,6 @@ struct ClassicTodayView: View {
             .shadow(color: PremiumSurface.umber.opacity(0.3), radius: 10, y: 5)
         }
         .buttonStyle(SoftPressStyle())
-        .disabled(nothingToStudy)
-        .opacity(nothingToStudy ? 0.55 : 1)
         // A new learner who hasn't finished a round yet: this is where to start.
         .overlay(alignment: .topTrailing) {
             if model.settings.guideActive == true, model.progress.lastStudyDate == nil, !AppRuntime.catShowcase {

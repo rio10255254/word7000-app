@@ -44,8 +44,8 @@ public enum QuizBuilder {
 
     /// Four options. Distractors are drawn from a random sample and ranked by
     /// how plausible they are next to the answer: same part of speech first,
-    /// then the same level. Duplicate texts are dropped so two words that
-    /// share a meaning can never both look correct.
+    /// then the same level. Words that share a meaning with the answer, even
+    /// one it is not quizzed by, are left out, so only one option is right.
     public static func options(vocabulary: PreparedVocabulary, wordId: String, seed: String = SeededRandom.runtimeSeed(), mode: QuizAnswerMode = .meaning, concise: Bool = false) -> [QuizOption] {
         let words = vocabulary.words
         let correctIndex = vocabulary.index(of: wordId) ?? 0
@@ -67,14 +67,25 @@ public enum QuizBuilder {
 
         var used: Set<String> = [correctText]
         var wrong: [QuizOption] = []
-        for candidate in candidates where wrong.count < optionCount - 1 {
-            if concise {
-                let targetSenses = Set(ChineseDisplay.meaningParts(correctWord.meaningZh))
-                if !targetSenses.isDisjoint(with: ChineseDisplay.meaningParts(candidate.word.meaningZh)) { continue }
-            }
-            let text = answerText(candidate.word, mode: mode, concise: concise)
-            guard !text.isEmpty, used.insert(text).inserted else { continue }
+        var nearlyRight: [WordEntry] = []
+        func offer(_ word: WordEntry) {
+            let text = answerText(word, mode: mode, concise: concise)
+            guard !text.isEmpty, used.insert(text).inserted else { return }
             wrong.append(QuizOption(text: text, correct: false))
+        }
+        let senses = concise ? ExamQuestions.trimmedSenses(ExamQuestions.senses(correctWord)) : []
+        for candidate in candidates where wrong.count < optionCount - 1 {
+            if concise, ExamQuestions.overlaps(senses, ExamQuestions.trimmedSenses(ExamQuestions.senses(candidate.word))) {
+                nearlyRight.append(candidate.word)
+            } else {
+                offer(candidate.word)
+            }
+        }
+        // A bank too small to be that strict: near meanings may stand in, the
+        // same one never.
+        let taught = Set(ChineseDisplay.meaningParts(correctWord.meaningZh))
+        for word in nearlyRight where wrong.count < optionCount - 1 {
+            if taught.isDisjoint(with: ChineseDisplay.meaningParts(word.meaningZh)) { offer(word) }
         }
         return SeededRandom.shuffle([QuizOption(text: correctText, correct: true)] + wrong, seed: "\(seed):options:\(wordId)")
     }

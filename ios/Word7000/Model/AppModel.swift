@@ -97,6 +97,8 @@ final class AppModel {
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var preparedCache: (key: String, vocabulary: PreparedVocabulary)?
     @ObservationIgnored private var mergedWordsCache: [WordEntry]?
+    /// `mergedWordsCache` by id; rebuilt with it.
+    @ObservationIgnored private var wordsByIdCache: [String: WordEntry]?
     @ObservationIgnored private var vocabularyCache: [WordEntry]?
 
     init(coreWords: [WordEntry], chineseWords: [WordEntry] = [], progress: ProgressState, customSets: CustomSetState, settings: AppSettings, persistence: Persistence, today: String = DayMath.today()) {
@@ -291,12 +293,17 @@ final class AppModel {
         progress = ModeProgress.view(normalized, chinese: studyMode == .chinese)
         customSets = newSets
         replacing = false
-        if settings.activeBankId != WordBanks.coreBankId, !newSets.sets.contains(where: { $0.id == settings.activeBankId }) {
+        // An official bank is not one of the learner's sets; one taken down is
+        // left by `applyRemoteContent`.
+        if settings.activeBankId != WordBanks.coreBankId, !settings.activeBankId.hasPrefix(OfficialBank.selectionPrefix),
+           !newSets.sets.contains(where: { $0.id == settings.activeBankId }) {
             selectBank(WordBanks.coreBankId)
         }
         studySession = nil
         studyUndoStack = []
         deletedSetUndo = nil
+        // Another account's words: today's set put aside was the last one's.
+        if !preserveSession { parkedDaySet = nil }
         if let previousSession { restoreStudySession(previousSession) }
         scheduleSave()
     }
@@ -381,7 +388,15 @@ final class AppModel {
         let words = WordBanks.mergeCustomWords(base: coreWords, custom: customSets.customWords, includeBankCopies: true)
             + officialBanks.flatMap(\.words)
         mergedWordsCache = words
+        wordsByIdCache = nil
         return words
+    }
+    private var allWordsById: [String: WordEntry] {
+        let words = allWords
+        if let cached = wordsByIdCache { return cached }
+        let byId = Dictionary(words.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        wordsByIdCache = byId
+        return byId
     }
     var vocabularyWords: [WordEntry] {
         if let cached = vocabularyCache { return cached }
@@ -409,7 +424,7 @@ final class AppModel {
     var bankIsScan: Bool { activeSet.map { set in set.wordIds.contains(where: WordBanks.isScannedWordId) } ?? false }
 
     var bankWords: [WordEntry] {
-        if let set = activeSet { return WordBanks.words(of: set, in: allWords) }
+        if let set = activeSet { return words(of: set) }
         if let official = activeOfficialBank { return official.words }
         return vocabularyWords
     }
@@ -457,7 +472,7 @@ final class AppModel {
     /// twice does not fill it with copies.
     func saveScannedWords(_ rows: [ReviewedScanWord], intoSet setId: String) -> (setId: String, added: Int, name: String)? {
         guard let set = customSets.sets.first(where: { $0.id == setId }) else { return nil }
-        let plan = ScanImportPlan(rows: rows, existing: WordBanks.words(of: set, in: allWords))
+        let plan = ScanImportPlan(rows: rows, existing: words(of: set))
         let words = WordBanks.buildScannedWords(plan.additions, coreWords: vocabularyWords, requireMatchingExample: true)
         // New words go first in a set, so add them in reverse to keep the
         // order they were printed in.
@@ -539,14 +554,19 @@ final class AppModel {
         return summary
     }
 
-    /// Words that keep slipping back: most lapses, then most reviews.
+    /// How often a word was missed. `lapses` alone stays at nought while a
+    /// word is missed again and again before it was ever learned.
+    private static func misses(_ progress: WordProgress) -> Int { max(progress.reviewCount, progress.lapses ?? 0) }
+
+    /// Words that keep slipping back: the most missed, then the most forgotten.
     func weakWords(limit: Int = 20) -> [WordEntry] {
         let ranked = progress.words
             .filter { $0.value.status == .review || ($0.value.lapses ?? 0) > 0 }
             .sorted { a, b in
+                let ma = Self.misses(a.value), mb = Self.misses(b.value)
+                if ma != mb { return ma > mb }
                 let la = a.value.lapses ?? 0, lb = b.value.lapses ?? 0
                 if la != lb { return la > lb }
-                if a.value.reviewCount != b.value.reviewCount { return a.value.reviewCount > b.value.reviewCount }
                 return a.key < b.key
             }
             .prefix(limit)
@@ -846,7 +866,12 @@ final class AppModel {
 
     func word(id: String) -> WordEntry? {
         if let index = bank.index(of: id) { return bank.words[index] }
-        return allWords.first { $0.id == id }
+        return allWordsById[id]
+    }
+
+    /// The words of one of the learner's sets, in its order.
+    func words(of set: CustomVocabSet?) -> [WordEntry] {
+        set?.wordIds.compactMap { allWordsById[$0] } ?? []
     }
 
     func gradeCurrentCard(_ grade: StudyGrade, expectedWordId: String? = nil) {
@@ -944,7 +969,7 @@ final class AppModel {
                 guard let progress = progress.words[word.id], progress.status == .review || (progress.lapses ?? 0) > 0 else { return nil }
                 return (word, progress)
             }
-            .sorted { ($0.1.lapses ?? 0, $0.1.reviewCount) > ($1.1.lapses ?? 0, $1.1.reviewCount) }
+            .sorted { (Self.misses($0.1), $0.1.lapses ?? 0) > (Self.misses($1.1), $1.1.lapses ?? 0) }
             .prefix(12)
         var input: [String: JSONValue] = [
             "mode": .string(studyMode.rawValue),
@@ -968,7 +993,7 @@ final class AppModel {
                 return .object([
                     "word": .string(String(face.prompt.prefix(80))),
                     "meaning": .string(String(self.aiGloss(word).prefix(120))),
-                    "misses": .number(Double(min(999, max(progress.lapses ?? 0, progress.status == .review ? 1 : 0)))),
+                    "misses": .number(Double(min(999, max(Self.misses(progress), progress.status == .review ? 1 : 0)))),
                 ])
             }),
         ]
@@ -989,20 +1014,21 @@ final class AppModel {
         bank.words.filter { progress.words[$0.id]?.status == .review }.map(\.id)
     }
 
-    /// WordCat Next: one round of the missed words, the most often forgotten
+    /// WordCat Next: one round of the missed words, the most often missed
     /// first, at most fifteen, so a month's misses are not one long sitting.
     var missedRoundIds: [String] {
         let ranked = reviewWordIds.enumerated().sorted { a, b in
-            let la = progress.words[a.element]?.lapses ?? 0, lb = progress.words[b.element]?.lapses ?? 0
-            return la != lb ? la > lb : a.offset < b.offset
+            let ma = progress.words[a.element].map(Self.misses) ?? 0, mb = progress.words[b.element].map(Self.misses) ?? 0
+            return ma != mb ? ma > mb : a.offset < b.offset
         }
         return ranked.prefix(15).map(\.element)
     }
 
-    func recordQuizAnswer(wordId: String, correct: Bool) {
+    /// `mockExam`: asked from the whole bank, words never studied included.
+    func recordQuizAnswer(wordId: String, correct: Bool, mockExam: Bool = false) {
         refreshToday()
-        let changed = correct
-            ? LearningEngine.markQuizCorrect(progress, wordId: wordId, today: today)
+        let changed = mockExam ? LearningEngine.markExamAnswer(progress, wordId: wordId, correct: correct, today: today)
+            : correct ? LearningEngine.markQuizCorrect(progress, wordId: wordId, today: today)
             : LearningEngine.markReview(progress, wordId: wordId, today: today)
         progress = recordActivity(in: changed) { counters in
             if correct { counters.quizCorrect += 1 } else { counters.quizWrong += 1 }

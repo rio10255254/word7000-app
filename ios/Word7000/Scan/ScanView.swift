@@ -79,7 +79,7 @@ struct ScanView: View {
     private var importPlan: ScanImportPlan {
         let existing: [WordEntry]
         if case let .existing(id) = target, let set = model.customSets.sets.first(where: { $0.id == id }) {
-            existing = WordBanks.words(of: set, in: model.allWords)
+            existing = model.words(of: set)
         } else { existing = [] }
         return ScanImportPlan(rows: selectedRows.map {
             ReviewedScanWord(meaningZh: $0.meaning, partOfSpeech: $0.partOfSpeech, word: $0.word)

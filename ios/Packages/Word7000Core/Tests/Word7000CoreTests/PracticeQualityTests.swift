@@ -107,6 +107,36 @@ final class PracticeQualityTests: XCTestCase {
         XCTAssertFalse(reverse.contains { $0.text == "clever" })
     }
 
+    /// "Very suitable" is no wrong answer to "suitable", nor is a word whose
+    /// further meaning is the one asked for.
+    func testQuizLeavesOutNearlyTheSameMeaning() {
+        var oust = word("3", "oust", "驅逐")
+        oust.supplementalMeaningZh = "適合的"
+        let words = [word("1", "suitable", "適合的"), word("2", "ideal", "很適合的"), oust,
+                     word("4", "warm", "溫暖的"), word("5", "gentle", "溫柔的"), word("6", "quiet", "安靜的")]
+        for seed in 0..<20 {
+            for mode in [QuizAnswerMode.meaning, .word] {
+                let options = QuizBuilder.options(vocabulary: PreparedVocabulary(words), wordId: "1", seed: "\(seed)", mode: mode, concise: true)
+                XCTAssertEqual(options.count, 4)
+                XCTAssertFalse(options.contains { ["很適合的", "驅逐", "ideal", "oust"].contains($0.text) })
+            }
+        }
+        // Too few other words: a near one stands in rather than a missing option.
+        let few = QuizBuilder.options(vocabulary: PreparedVocabulary(Array(words.prefix(4))), wordId: "1", seed: "s", concise: true)
+        XCTAssertEqual(Set(few.map(\.text)), ["適合的", "很適合的", "驅逐", "溫暖的"])
+    }
+
+    func testMockExamGuessesDoNotFillTheReviews() {
+        let today = "2026-12-28"
+        let guessed = LearningEngine.markExamAnswer(.empty, wordId: "new", correct: false, today: today)
+        XCTAssertNil(guessed.words["new"].flatMap { $0.status == .new ? nil : $0 })
+        XCTAssertEqual(guessed.lastStudyDate, today)
+        // Known after all: it counts. Learned and forgotten: it comes back.
+        XCTAssertEqual(LearningEngine.markExamAnswer(.empty, wordId: "new", correct: true, today: today).words["new"]?.status, .mastered)
+        let learned = LearningEngine.markKnown(.empty, wordId: "old", today: "2026-12-01")
+        XCTAssertEqual(LearningEngine.markExamAnswer(learned, wordId: "old", correct: false, today: today).words["old"]?.status, .review)
+    }
+
     private func word(_ id: String, _ english: String, _ chinese: String) -> WordEntry {
         WordEntry(id: id, word: english, partOfSpeech: "a", pronunciation: "", meaningZh: chinese,
                   example: "", exampleZh: "", group: "Core 1")

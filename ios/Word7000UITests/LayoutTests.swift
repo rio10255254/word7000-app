@@ -250,6 +250,66 @@ final class LayoutTests: XCTestCase {
         }
     }
 
+    /// The first day back: the welcome on both home pages, and the end of the warm-up.
+    func testTheWelcomeBackFitsThisPhone() {
+        checkToday(launch(["-uiTestingAway", "20"]), name: "layout-back", tiles: Self.home)
+        let app = launch(["-uiTestingClassic", "-uiTestingAway", "20"])
+        checkToday(app, name: "layout-back-classic", tiles: ["today-quiz", "today-speaking", "today-spelling", "today-exam"], maxGap: 40)
+        app.buttons["today-start"].tap()
+        for _ in 0..<5 {
+            let show = app.buttons["study-show-answer"]
+            XCTAssertTrue(show.waitForExistence(timeout: 5) && show.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            show.tap()
+            let known = app.buttons["study-grade-known"]
+            XCTAssertTrue(known.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            known.tap()
+        }
+        XCTAssertTrue(app.buttons["warm-up-done"].waitForExistence(timeout: 5))
+        sleep(2)
+        snap(app, "layout-warm-up-done")
+        for id in ["warm-up-done", "warm-up-more"] { onScreen(app.buttons[id], in: app.windows.firstMatch.frame, id) }
+    }
+
+    /// Listening: its way in once the goal is met, and every key of the page
+    /// while the longest part, the example, shows.
+    func testListeningFitsThisPhone() {
+        for (extra, name) in [(["-uiTestingClassic"], "layout-listen-classic"), ([], "layout-listen")] {
+            let app = launch(["-uiTestingGoalDone"] + extra)
+            let window = app.windows.firstMatch.frame
+            snap(app, name)
+            for id in ["today-start", "today-listen"] { onScreen(app.buttons[id], in: window, "\(name): \(id)") }
+            guard name == "layout-listen" else { continue }
+            app.buttons["today-listen"].tap()
+            XCTAssertTrue(app.buttons["listen-play"].waitForExistence(timeout: 5))
+            sleep(6)
+            snap(app, "layout-listening")
+            for id in ["listen-play", "listen-next", "listen-unsure", "listen-close"] { onScreen(app.buttons[id], in: window, id) }
+            onScreen(app.staticTexts["listen-word"], in: window, "listen-word")
+        }
+    }
+
+    /// Writing a note: its keys stay above the keyboard.
+    func testWritingANoteFitsThisPhone() {
+        let app = launch(["-uiTestingClassic"])
+        app.buttons["today-start"].tap()
+        let show = app.buttons["study-show-answer"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5) && show.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        show.tap()
+        let memo = app.buttons["word-memo"]
+        XCTAssertTrue(memo.waitForExistence(timeout: 5))
+        sleep(1)
+        snap(app, "layout-memo-card")
+        if !memo.isHittable { app.swipeUp() }
+        memo.tap()
+        let save = app.buttons["memo-save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        sleep(2)
+        snap(app, "layout-memo")
+        onScreen(save, in: app.windows.firstMatch.frame, "memo-save")
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.exists { above(save, keyboard, "memo-save") }
+    }
+
     /// The chat a tap on the cat opens, closed again.
     private func closeCatChat(_ app: XCUIApplication) {
         // The chat opens on the cat working out its note, so its input may not

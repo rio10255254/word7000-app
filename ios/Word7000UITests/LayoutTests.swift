@@ -281,11 +281,15 @@ final class LayoutTests: XCTestCase {
             guard name == "layout-listen" else { continue }
             app.buttons["today-listen"].tap()
             XCTAssertTrue(app.buttons["listen-play"].waitForExistence(timeout: 5))
-            sleep(6)
+            // Held at the first example, however slowly this simulator reads.
+            let translation = app.staticTexts["listen-translation"]
+            XCTAssertTrue(translation.waitForExistence(timeout: 30), "the example never showed")
+            app.buttons["listen-play"].tap()
+            sleep(1)
             snap(app, "layout-listening")
             for id in ["listen-play", "listen-next", "listen-unsure", "listen-close"] { onScreen(app.buttons[id], in: window, id) }
             onScreen(app.staticTexts["listen-word"], in: window, "listen-word")
-            above(app.staticTexts["listen-translation"], app.buttons["listen-play"], "listen-translation")
+            above(translation, app.buttons["listen-play"], "listen-translation")
         }
     }
 

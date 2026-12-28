@@ -390,8 +390,12 @@ jobs:
           exit $status
 
       - name: Run the layout checks on each phone
+        env:
+          TESTS: ${{ inputs.tests || 'LayoutTests' }}
         run: |
           set +e
+          only=()
+          for test in ${TESTS//,/ }; do only+=("-only-testing:Word7000UITests/$test"); done
           OUT="$RUNNER_TEMP/screenshots"
           mkdir -p "$OUT"
           xcrun simctl list runtimes > "$OUT/runtimes.txt"
@@ -429,7 +433,7 @@ jobs:
             rm -rf "$HOME/word7000-screenshots"
             xcodebuild test-without-building -project ios/Word7000.xcodeproj -scheme Word7000 \
               -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-              -parallel-testing-enabled NO -only-testing:Word7000UITests/LayoutTests \
+              -parallel-testing-enabled NO "${only[@]}" \
               CODE_SIGNING_ALLOWED=NO > "$OUT/$SLUG.log" 2>&1
             status=$?
             grep -E "LAYOUT|error:|Test Case .*(passed|failed)|\*\* TEST" "$OUT/$SLUG.log" | tail -80

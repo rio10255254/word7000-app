@@ -337,6 +337,8 @@ struct ClassicTodayView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.4)
             .padding(.horizontal, 12)
+            // Large text must not push the number out of its ring.
+            .dynamicTypeSize(...DynamicTypeSize.large)
             .animation(reduceMotion ? nil : Motion.fill, value: progress.studiedToday)
         }
         .frame(width: m.ring, height: m.ring)
@@ -424,6 +426,9 @@ struct ClassicTodayView: View {
                     .symbolEffect(.bounce, value: greetingHops)
             }
             .font(m.compact ? .headline : .title3.weight(.bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 16)
             .foregroundStyle(model.goalDone ? Self.doneDeep : Self.deep)
             .frame(maxWidth: .infinity)
             .padding(.vertical, m.compact ? 13 : m.tall ? 17 : 15)
@@ -824,7 +829,7 @@ struct ClassicTile: View {
                         .font(.display(cardTitle, weight: .bold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .minimumScaleFactor(0.6)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, smallCard ? 12 : 14)

@@ -577,6 +577,9 @@ struct TodayView: View {
                 Image(systemName: "arrow.right").symbolEffect(.bounce, value: greetingHops)
             }
             .font(.title2.weight(.heavy))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 16)
             .foregroundStyle(node == .speaking ? Self.speakingDeep : node == nil ? Self.doneDeep : Self.deep)
             .frame(maxWidth: .infinity)
             .padding(.vertical, roomy ? 17 : 14)

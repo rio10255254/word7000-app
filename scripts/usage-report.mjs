@@ -18,7 +18,7 @@ const labels = {
   speaking_word_use: '口說後用單字造句', speaking_word_credit: '口說用到單字',
   speaking_step: '口說走到哪一步', speaking_exit: '口說中途離開',
   day_complete: '今日完成', day_complete_share: '分享今日完成', home_lead: '首頁先做哪一項',
-  classic_layout: '切換經典版面', reminder_time: '設定提醒時間', placement_test: '程度測驗結果',
+  classic_layout: '切換經典版面', look: '使用中的外觀', reminder_time: '設定提醒時間', placement_test: '程度測驗結果',
   ask_cat_chip: '點「問傻貓」', report_problem: '回報問題',
 };
 // One row each: their details are scores or times, a different one almost every time.
@@ -64,7 +64,7 @@ const detailText = (event, detail) => {
     trial: '含免費試用', restored: '恢復成功', noneFound: '沒有可恢復的', apple: 'Apple', guest: '訪客',
     apple_revoked: 'Apple 已撤銷', apple_listed: 'Apple 未撤銷',
     knew: '直接答對', gotIt: '提示後答對', missed: '答錯', spell: '拼字', exam: '考題', words: '單字', used: '有用到',
-    on: '開', off: '關', open: '打開', paywall: '看到付費頁',
+    on: '開', off: '關', classic: '經典版面', easy: '輕鬆版面', collage: '拼貼', leather: '皮革', system: '跟系統', light: '淺色', dark: '深色', open: '打開', paywall: '看到付費頁',
   }[part] ?? part).join('・');
 };
 
@@ -125,7 +125,7 @@ const section = (title, names, note) => {
 };
 section('📚 功能使用', ['app_open', 'placement', 'placement_test', 'study_session', 'study_card', 'routine_check', 'routine_done', 'routine_check_replaced',
   'quiz_answer', 'spelling_answer', 'cloze_round', 'cloze_answer', 'exam_round', 'speaking', 'speaking_step', 'speaking_exit', 'speaking_word_use', 'speaking_word_credit', 'coach_check',
-  'scan_saved', 'scan_words', 'day_complete', 'day_complete_share', 'mode_switch', 'home_lead', 'classic_layout', 'reminder_time', 'ask_cat_chip', 'report_problem']);
+  'scan_saved', 'scan_words', 'day_complete', 'day_complete_share', 'mode_switch', 'home_lead', 'classic_layout', 'look', 'reminder_time', 'ask_cat_chip', 'report_problem']);
 section('🤖 AI', ['ai', 'ai_failed'], '「額度用完」的人數，就是當天把 AI 額度用光的人。');
 const buckets = report.ai_per_day;
 if (Object.keys(buckets).length) {

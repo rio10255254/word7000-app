@@ -561,9 +561,9 @@ struct AIInsightsSection: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(index + 1)")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Palette.keyInk)
                             .frame(width: 20, height: 20)
-                            .background(Palette.accent, in: Circle())
+                            .background(Palette.accent.forKey, in: Circle())
                             .popIn(delay: 0.3 + Double(index) * 0.1)
                         Text(step).font(.body)
                     }

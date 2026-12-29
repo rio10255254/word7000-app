@@ -217,16 +217,21 @@ public enum ActivityCalendar {
     /// practice, at least `fewest` so a new learner's calendar is not a wall
     /// of empty squares, at most `most`.
     public static func weekCount(today: String, analytics: LearningAnalyticsState?, fewest: Int = 8, most: Int = 20) -> Int {
-        guard let analytics, let number = DayMath.dayNumber(today), let weekday = WeekStamps.weekdayIndex(today) else { return fewest }
-        let first = analytics.days.keys
+        guard let number = DayMath.dayNumber(today), let weekday = WeekStamps.weekdayIndex(today),
+              let first = firstDayNumber(today: today, analytics: analytics) else { return fewest }
+        let monday = number - weekday
+        let span = monday >= first ? (monday - first + 6) / 7 + 1 : 1
+        return min(most, max(fewest, span))
+    }
+
+    /// The day practice began (as `DayMath` counts days), nil before it has.
+    public static func firstDayNumber(today: String, analytics: LearningAnalyticsState?) -> Int? {
+        guard let analytics, let number = DayMath.dayNumber(today) else { return nil }
+        return analytics.days.keys
             .filter { analytics.day($0).practiceActions > 0 }
             .compactMap(DayMath.dayNumber)
             .filter { $0 <= number }
             .min()
-        guard let first else { return fewest }
-        let monday = number - weekday
-        let span = monday >= first ? (monday - first + 6) / 7 + 1 : 1
-        return min(most, max(fewest, span))
     }
 
     /// Days this calendar year with any practice.

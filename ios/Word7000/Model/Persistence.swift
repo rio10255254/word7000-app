@@ -106,6 +106,14 @@ struct AppSettings: Codable, Equatable, Sendable {
     /// day it did: once a day each at most.
     var memoAskedDay: String?
     var memoAskedIds: [String]?
+    /// Silly Cat poking its head in now and then; nil means it does.
+    var catPeeks: Bool?
+    /// After a right answer the next question comes by itself; nil means yes.
+    var advancesByItself: Bool?
+    /// A mock exam put down halfway, and how the last round of each kind of
+    /// practice went, keyed as the speaking path is.
+    var mockExamByOwner: [String: MockExamSheet]?
+    var practiceLogByOwner: [String: PracticeLog]?
 
     var speakingHistoryOwnerKey: String {
         Self.speakingHistoryKey(ownerId: localOwnerId, anonymous: localOwnerIsAnonymous)
@@ -173,7 +181,34 @@ struct AppSettings: Codable, Equatable, Sendable {
         for mode in [StudyMode.english, .chinese] {
             speakingPathByOwner?.removeValue(forKey: Self.speakingPathKey(owner: owner, mode: mode))
             speakingResumeByOwner?.removeValue(forKey: Self.speakingPathKey(owner: owner, mode: mode))
+            mockExamByOwner?.removeValue(forKey: Self.speakingPathKey(owner: owner, mode: mode))
+            practiceLogByOwner?.removeValue(forKey: Self.speakingPathKey(owner: owner, mode: mode))
         }
+    }
+
+    /// The mock exam this learner put down halfway in the current study mode.
+    var currentMockExam: MockExamSheet? {
+        get { mockExamByOwner?[currentOwnerModeKey] }
+        set {
+            guard newValue != nil || mockExamByOwner?[currentOwnerModeKey] != nil else { return }
+            var sheets = mockExamByOwner ?? [:]
+            sheets[currentOwnerModeKey] = newValue
+            mockExamByOwner = sheets
+        }
+    }
+
+    /// How this learner's last rounds went in the current study mode.
+    var currentPracticeLog: PracticeLog {
+        get { practiceLogByOwner?[currentOwnerModeKey] ?? PracticeLog() }
+        set {
+            var logs = practiceLogByOwner ?? [:]
+            logs[currentOwnerModeKey] = newValue
+            practiceLogByOwner = logs
+        }
+    }
+
+    private var currentOwnerModeKey: String {
+        Self.speakingPathKey(owner: speakingHistoryOwnerKey, mode: studyMode ?? .english)
     }
 
     static func speakingPathKey(owner: String, mode: StudyMode) -> String { "\(owner)|\(mode.rawValue)" }
@@ -209,6 +244,12 @@ struct AppSettings: Codable, Equatable, Sendable {
             // The stage they were in the middle of goes with them.
             if let place = speakingResumeByOwner?.removeValue(forKey: Self.speakingPathKey(owner: old, mode: mode)) {
                 speakingResumeByOwner?[Self.speakingPathKey(owner: new, mode: mode)] = place
+            }
+            if let sheet = mockExamByOwner?.removeValue(forKey: Self.speakingPathKey(owner: old, mode: mode)) {
+                mockExamByOwner?[Self.speakingPathKey(owner: new, mode: mode)] = sheet
+            }
+            if let log = practiceLogByOwner?.removeValue(forKey: Self.speakingPathKey(owner: old, mode: mode)) {
+                practiceLogByOwner?[Self.speakingPathKey(owner: new, mode: mode)] = log
             }
             guard let moved = speakingPathByOwner?.removeValue(forKey: Self.speakingPathKey(owner: old, mode: mode)) else { continue }
             let key = Self.speakingPathKey(owner: new, mode: mode)

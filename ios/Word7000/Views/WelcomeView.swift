@@ -561,9 +561,9 @@ struct WelcomeView: View {
             VStack(spacing: 0) {
                 Text("\(number)")
                     .font(.subheadline.weight(.heavy))
-                    .foregroundStyle(Palette.surface)
+                    .foregroundStyle(Palette.keyInk)
                     .frame(width: 30, height: 30)
-                    .background(Palette.accent.gradient, in: Circle())
+                    .background(Palette.accent.forKey, in: Circle())
                 if !last {
                     Capsule().fill(Palette.accent.opacity(0.25)).frame(width: 3, height: 18)
                 }

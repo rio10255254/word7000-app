@@ -263,9 +263,9 @@ struct ClassicTodayView: View {
                 } label: {
                     Text(mode == .english ? "EN" : "中")
                         .font(.subheadline.weight(.bold))
-                        .foregroundStyle(selected ? Color.white : Color.secondary)
+                        .foregroundStyle(selected ? Palette.keyInk : Palette.secondaryLabel)
                         .frame(minWidth: 34, minHeight: 30)
-                        .background(selected ? Palette.accent : Color.clear, in: Capsule())
+                        .background(selected ? Palette.accent.forKey : Color.clear, in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(SoftPressStyle())
@@ -419,6 +419,7 @@ struct ClassicTodayView: View {
             // Nothing left in the range studied (a filter, a small bank): the
             // key opens the range rather than greying out unexplained.
             if nothingToStudy { studySettingsOpen = true; return }
+            ZoomOrigin.current = "today-start"
             // Today's set, also when a round of chosen words was opened since.
             model.openTodaysWords()
             start(.study)
@@ -446,6 +447,7 @@ struct ClassicTodayView: View {
                     .offset(x: -8, y: -16)
             }
         }
+        .zoomSource("today-start")
         .accessibilityIdentifier("today-start")
     }
 
@@ -555,20 +557,29 @@ struct ClassicTodayView: View {
     private var tiles: [ClassicTileItem] {
         var items: [ClassicTileItem] = []
         items.append(ClassicTileItem(id: "today-quiz", icon: "checklist", tint: Palette.chinese, title: L.quickQuiz,
-                                     detail: L.t("\(model.settings.quizQuestionCount) 題", "\(model.settings.quizQuestionCount) questions")) { quizSetupOpen = true })
+                                     detail: L.t("\(model.settings.quizQuestionCount) 題", "\(model.settings.quizQuestionCount) questions"),
+                                     marks: marks(.meaning)) { quizSetupOpen = true })
         items.append(ClassicTileItem(id: "today-speaking", icon: "bubble.left.and.text.bubble.right.fill", tint: Palette.known, title: L.speaking,
-                                     detail: speakingDetail) { openSpeaking() })
+                                     detail: speakingDetail,
+                                     marks: marks(model.practiceLog.doneToday(.questions, today: model.today) ? .questions : .rolePlay)) { openSpeaking() })
         // Learners of English spell the word; learners of Chinese write it
         // in characters or pinyin. Writing can be turned off in Settings.
         if !model.skipsWriting {
             items.append(ClassicTileItem(id: "today-spelling", icon: model.studyMode == .english ? "character.cursor.ibeam" : "pencil.and.scribble",
                                          tint: Palette.accent, title: L.spelling,
-                                         detail: L.t("\(Spelling.sessionLength) 題", "\(Spelling.sessionLength) words")) { start(.spelling) })
+                                         detail: L.t("\(Spelling.sessionLength) 題", "\(Spelling.sessionLength) words"),
+                                         marks: marks(.spelling)) { start(.spelling) })
         }
         items.append(ClassicTileItem(id: "today-exam", icon: "timer", tint: Palette.review, title: L.t("模擬考", "Mock exam"),
                                      detail: L.t("限時 \(ExamView.minutes) 分鐘", "\(ExamView.minutes) min timed"),
-                                     locked: plus.decide(.examPractice) != .allowed) { start(.exam) })
+                                     locked: plus.decide(.examPractice) != .allowed, marks: marks(.mockExam)) { start(.exam) })
         return items
+    }
+
+    private func marks(_ kind: PracticeKind) -> PracticeMarks? {
+        let marks = PracticeMarks(mark: model.practiceLog[kind], unfinished: kind == .mockExam ? model.unfinishedExam?.answers.count : nil,
+                                  today: model.today)
+        return marks.isEmpty ? nil : marks
     }
 
     private func practice(_ m: ClassicMetrics, fill: Bool) -> some View {
@@ -599,6 +610,7 @@ struct ClassicTodayView: View {
         let height = grows ? m.tileHeight(tallCard: tallCard) : m.stripHeight
         return Button {
             tileTaps[item.id, default: 0] += 1
+            ZoomOrigin.current = item.id
             item.action()
         } label: {
             ClassicTile(item: item, tallCard: tallCard, style: m.tileStyle(tallCard: tallCard),
@@ -606,13 +618,15 @@ struct ClassicTodayView: View {
                         bounce: tileTaps[item.id, default: 0])
         }
         .buttonStyle(ClassicTilePressStyle())
+        .zoomSource(item.id)
         .overlay {
             if model.guideStep?.tileId == item.id { GuideRing().transition(.opacity) }
         }
         .entrance(order, distance: 12)
         .accessibilityIdentifier(item.id)
         .accessibilityHint(item.detail)
-        .accessibilityValue(model.guideStep?.tileId == item.id ? L.t("傻貓推薦", "Silly Cat suggests") : "")
+        .accessibilityValue([model.guideStep?.tileId == item.id ? L.t("傻貓推薦", "Silly Cat suggests") : nil, item.marks?.spoken]
+            .compactMap(\.self).joined(separator: L.t("，", ", ")))
     }
 
     // MARK: Companion
@@ -734,6 +748,8 @@ struct ClassicTileItem: Identifiable {
     var detail: String
     var locked = false
     var badge: String? = nil
+    /// The last score, a paw for today, an exam left halfway.
+    var marks: PracticeMarks? = nil
     /// A chapter's step: done (a gold stamp), or the one to do next (ringed,
     /// with a "Next" tab).
     var done = false
@@ -850,7 +866,7 @@ struct ClassicTile: View {
                     // "Exam" whole and shows only the lock.
                     .layoutPriority(1)
                     // Nothing at the end leaves its room to the title.
-                    if item.next || item.locked || item.badge != nil {
+                    if item.next || item.locked || item.badge != nil || item.marks != nil {
                         Spacer(minLength: 2)
                         rowEnd
                     }
@@ -958,6 +974,9 @@ struct ClassicTile: View {
             PlusBadgeFitting()
         } else if let badge = item.badge {
             pill(badge)
+        } else if let marks = item.marks {
+            // Written on the paper: it takes no room from the icon beside it.
+            marks.sized(smallCard ? 24 : 32, inRow: smallCard).frame(height: 1, alignment: .top)
         }
     }
 
@@ -983,6 +1002,8 @@ struct ClassicTile: View {
             } else {
                 pill(badge)
             }
+        } else if let marks = item.marks {
+            marks.sized(roomy ? 26 : 22, inRow: false)
         }
     }
 
@@ -990,22 +1011,22 @@ struct ClassicTile: View {
     private var nextTab: some View {
         Text(L.t("下一步", "Next"))
             .font(.caption.weight(.heavy))
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.keyInk)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 9)
             .padding(.vertical, 4)
-            .background(item.tint, in: Capsule())
+            .background(item.tint.forKey, in: Capsule())
     }
 
     private func pill(_ text: String) -> some View {
         Text(text)
             .font(.display(.footnote, weight: .bold))
             .monospacedDigit()
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.keyInk)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(item.tint, in: Capsule())
+            .background(item.tint.forKey, in: Capsule())
     }
 }
 

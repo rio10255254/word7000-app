@@ -18,6 +18,18 @@ public struct TextTone: Equatable, Sendable {
     public static let ink = TextTone(light: 0x2B2620, dark: 0xEDE6DA)
     public static let all = [clay, sage, ochre, brick, slate, soft, ink]
 
+    /// What a key with words on it is filled with, and what is written on it:
+    /// ivory on the deep tones by day, dark on the lighter ones at night.
+    /// The plain fills (0xC98A2E and the like) left ivory at 2.8 to 3.7.
+    public static let keyInk = TextTone(light: 0xFBF8F2, dark: 0x22201C)
+    public static let clayKey = TextTone(light: 0xAC5031, dark: 0xD97757)
+    public static let sageKey = TextTone(light: 0x58724B, dark: 0x8FAE7E)
+    public static let ochreKey = TextTone(light: 0x8F6221, dark: 0xDDA552)
+    public static let brickKey = TextTone(light: 0xB4483A, dark: 0xD46A5A)
+    public static let slateKey = TextTone(light: 0x5B6B8C, dark: 0x93A3C6)
+    public static let oliveKey = TextTone(light: 0x5E7040, dark: 0x93A86C)
+    public static let keys = [clayKey, sageKey, ochreKey, brickKey, slateKey, oliveKey]
+
     /// The peach scrap the cat's tips are written on is deeper than the other
     /// papers, so it takes stronger tones of the same hues.
     public static let peach = TextTone(light: 0xF2CDB0, dark: 0x634231)

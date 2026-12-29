@@ -25,6 +25,8 @@ enum Palette {
     static let knownText = Color(uiColor: WarmTone.text(.sage))
     static let reviewText = Color(uiColor: WarmTone.text(.ochre))
     static let missText = Color(uiColor: WarmTone.text(.brick))
+    /// Words on a key or a tag filled with a palette colour (see `forKey`).
+    static let keyInk = Color(uiColor: WarmTone.text(.keyInk))
     /// Words on peach paper, which is deeper than the rest.
     enum Peach {
         static let accent = Color(uiColor: WarmTone.text(.peachClay))
@@ -49,6 +51,21 @@ extension Color {
         case Palette.known: Palette.knownText
         case Palette.review: Palette.reviewText
         case Palette.miss: Palette.missText
+        default: self
+        }
+    }
+
+    /// For a key, a chip or a tag filled with a palette colour and written on
+    /// in `Palette.keyInk`: the same hue, deep enough by day for ivory words
+    /// to be read. Any other colour stays as it is.
+    var forKey: Color {
+        switch self {
+        case Palette.accent: Color(uiColor: WarmTone.text(.clayKey))
+        case Palette.known: Color(uiColor: WarmTone.text(.sageKey))
+        case Palette.review: Color(uiColor: WarmTone.text(.ochreKey))
+        case Palette.miss: Color(uiColor: WarmTone.text(.brickKey))
+        case Palette.chinese: Color(uiColor: WarmTone.text(.slateKey))
+        case TodayView.speakingTint: Color(uiColor: WarmTone.text(.oliveKey))
         default: self
         }
     }
@@ -152,13 +169,52 @@ extension AnyTransition {
 
 /// WordCat Next: after a right answer the next question comes by itself,
 /// so a run of right answers flows without a tap each time. A wrong answer
-/// waits, so the explanation can be read. Off in UI tests: a slow test
+/// waits, so the explanation can be read. Turned off in Settings, and under
+/// VoiceOver (see `AppModel.advancesByItself`). Off in UI tests: a slow test
 /// machine could take longer than the wait between finding Next and tapping
 /// it, and the question would move on under the test.
 enum AutoAdvance {
     static var enabled: Bool { !AppRuntime.uiTesting }
     static var delay: Duration { .milliseconds(1300) }
     static var seconds: Double { 1.3 }
+}
+
+/// Moves on once `active` has been set for a moment. A sentence being read
+/// aloud is heard to its end first, and a touch anywhere on the page (or a
+/// scroll) holds the question, so what was just learned can be looked at.
+struct AutoAdvances: ViewModifier {
+    @Binding var active: Bool
+    var next: () -> Void
+    /// When the wait began: the tap that gave the answer is not a touch that
+    /// holds it.
+    @State private var since: Date?
+
+    func body(content: Content) -> some View {
+        content
+            .simultaneousGesture(TapGesture().onEnded { hold() })
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in hold() }, including: active ? .all : .subviews)
+            .onChange(of: active) { _, now in since = now ? Date() : nil }
+            .task(id: active) {
+                guard active else { return }
+                do {
+                    try await Task.sleep(for: AutoAdvance.delay)
+                    while Speaker.shared.activeText != nil { try await Task.sleep(for: .milliseconds(200)) }
+                } catch { return }
+                guard active else { return }
+                next()
+            }
+    }
+
+    private func hold() {
+        guard active, let since, Date().timeIntervalSince(since) > 0.25 else { return }
+        active = false
+    }
+}
+
+extension View {
+    func autoAdvances(_ active: Binding<Bool>, next: @escaping () -> Void) -> some View {
+        modifier(AutoAdvances(active: active, next: next))
+    }
 }
 
 /// A key's face filling from the left while the next question is on its way.
@@ -505,12 +561,14 @@ private struct ActionButton: ViewModifier {
             labelled.buttonStyle(CollageButtonStyle(prominent: prominent, tint: tint)).tint(tint)
         } else if #available(iOS 26.0, *) {
             if prominent {
-                labelled.buttonStyle(.glassProminent).buttonBorderShape(.capsule).controlSize(.large).tint(tint)
+                labelled.foregroundStyle(Palette.keyInk)
+                    .buttonStyle(.glassProminent).buttonBorderShape(.capsule).controlSize(.large).tint(tint.forKey)
             } else {
                 labelled.buttonStyle(.glass).buttonBorderShape(.capsule).controlSize(.large).tint(tint)
             }
         } else if prominent {
-            labelled.buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(tint)
+            labelled.foregroundStyle(Palette.keyInk)
+                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(tint.forKey)
         } else {
             labelled.buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large).tint(tint)
         }
@@ -541,15 +599,15 @@ private struct CollageButtonBody: View {
         let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
         configuration.label
             .font(.headline)
-            // Ivory by day; dark at night, where the tints are lighter and
-            // white on green or ochre was hard to read (2.2–2.5:1).
-            .foregroundStyle(prominent ? Palette.surface : tint.forText)
+            // Ivory by day on the deeper tones; dark at night, where the
+            // tints are lighter.
+            .foregroundStyle(prominent ? Palette.keyInk : tint.forText)
             .padding(.horizontal, 16)
             .padding(.vertical, 13)
             .frame(minHeight: 50)
             .background {
                 shape
-                    .fill(prominent ? AnyShapeStyle(tint) : AnyShapeStyle(PaperKind.ivory.color))
+                    .fill(prominent ? AnyShapeStyle(tint.forKey) : AnyShapeStyle(PaperKind.ivory.color))
                     .overlay { PaperGrain(opacity: prominent ? 0.9 : 0.6).blendMode(prominent ? .overlay : .multiply).clipShape(shape) }
                     .overlay { shape.strokeBorder(Collage.ink.opacity(0.85), lineWidth: 1.5) }
             }

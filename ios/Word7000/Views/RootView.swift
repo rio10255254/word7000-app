@@ -37,6 +37,7 @@ struct RootView: View {
     @Environment(PlusModel.self) private var plus
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Namespace private var papers
     @State private var announcements = AnnouncementStore.shared
     @State private var updateGate = UpdateGate.shared
     @State private var plusAfterAnnouncement = false
@@ -152,7 +153,8 @@ struct RootView: View {
         // WordCat Next: Silly Cat pops in from the edges now and then.
         .overlay { CatPeekHost() }
         .onChange(of: tab) { _, new in
-            CatPeek.shared.poke(CatPeek.tabLines(new), mood: .smug, chance: 0.35, gap: 30)
+            let gentle = model.gentleToday
+            CatPeek.shared.poke(gentle ? CatPeek.kindLines : CatPeek.tabLines(new), mood: gentle ? .happy : .smug, chance: 0.35, gap: 30)
         }
         // A tab the other layout does not have is left for Today.
         .onChange(of: model.classicLayout) { _, classic in
@@ -163,10 +165,13 @@ struct RootView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(Double.random(in: 45...80)))
                 guard !Task.isCancelled, !welcomeOpen, plus.paywallReason == nil else { continue }
+                // On the first day back it does not nag.
+                guard !model.gentleToday else { continue }
                 CatPeek.shared.poke(CatPeek.idleLines, mood: [.smug, .idle, .cheeky].randomElement() ?? .smug, chance: 0.6, gap: 40)
             }
         }
         .task { Feel.enabled = model.settings.hapticsEnabled ?? true }
+        .onChange(of: model.settings.catPeeks, initial: true) { _, on in CatPeek.shared.enabled = on ?? true }
         .onChange(of: model.settings.hapticsEnabled) { _, on in Feel.enabled = on ?? true }
         .environment(\.locale, Locale(identifier: L.zh ? "zh_Hant_TW" : "en_US"))
         .sheet(item: Binding(get: { plus.paywallReason }, set: { plus.paywallReason = $0 }), onDismiss: afterPaywall) { reason in
@@ -193,7 +198,10 @@ struct RootView: View {
         .onChange(of: activity) { _, new in
             if let new, let step = GuideStep(activity: new) { model.noteTried(step) }
         }
+        .environment(\.zoomSpace, papers)
         .fullScreenCover(item: $activity, onDismiss: {
+            // What opens next by itself comes from no paper.
+            ZoomOrigin.current = nil
             guard let next = pendingActivity else {
                 model.chapterScope = nil
                 if model.dayCompleteDue { dayCompleteOpen = true } else { openRequestedPractice() }
@@ -202,6 +210,7 @@ struct RootView: View {
             pendingActivity = nil
             activity = next
         }) { activity in
+            ZoomedCover(space: papers) {
             Group {
             switch activity {
             case .study:
@@ -238,6 +247,7 @@ struct RootView: View {
             }
             // The cat follows you into practice too, to comment on your answers.
             .overlay { CatPeekHost() }
+            }
         }
         .fullScreenCover(isPresented: $dayCompleteOpen, onDismiss: openRequestedPractice) {
             DayCompleteView()

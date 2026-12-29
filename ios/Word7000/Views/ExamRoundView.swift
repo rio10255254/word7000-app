@@ -81,12 +81,7 @@ struct ExamRoundView: View {
             return new == question.answerIndex ? .correct : .wrong
         }
         .soundEffect(trigger: finished) { (_: Bool, now: Bool) -> SoundEffect? in now && asked > 0 && right == asked ? .complete : nil }
-        .task(id: advancing) {
-            guard advancing else { return }
-            do { try await Task.sleep(for: AutoAdvance.delay) } catch { return }
-            guard advancing else { return }
-            next()
-        }
+        .autoAdvances($advancing, next: next)
     }
 
     private var title: String {
@@ -149,7 +144,7 @@ struct ExamRoundView: View {
         asked += 1
         if correct { right += 1 } else { missed.append(question.wordId) }
         model.recordQuizAnswer(wordId: question.wordId, correct: correct)
-        advancing = AutoAdvance.enabled && correct && index + 1 < ids.count
+        advancing = model.advancesByItself && correct && index + 1 < ids.count
     }
 
     private func next() {

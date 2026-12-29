@@ -112,10 +112,10 @@ struct ClozeCard: View {
             if attempt.solved, let comeBack {
                 Text(comeBack)
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.keyInk)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
-                    .background(Palette.known, in: RoundedRectangle(cornerRadius: appStyle == .collage ? 3 : 14, style: .continuous))
+                    .background(Palette.known.forKey, in: RoundedRectangle(cornerRadius: appStyle == .collage ? 3 : 14, style: .continuous))
                     .rotationEffect(.degrees(appStyle == .collage ? 2 : 0))
                     .popIn(delay: 0.15)
                     .offset(x: -14, y: -13)

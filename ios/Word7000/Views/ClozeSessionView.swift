@@ -241,7 +241,10 @@ struct ClozeSessionView: View {
             round.record(outcome)
             prepareCurrent()
         }
-        if round.isComplete { focused = false }
+        if round.isComplete {
+            focused = false
+            model.notePractice(.spelling, right: round.firstOutcome.values.filter { $0 != .missed }.count, total: round.initialCount)
+        }
     }
 
     private func comeBackLabel(_ wordId: String, after preview: ClozeRound) -> String {

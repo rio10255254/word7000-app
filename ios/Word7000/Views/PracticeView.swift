@@ -15,13 +15,13 @@ struct PracticeView: View {
     /// One way to practise, as the page shows it.
     private struct Item {
         var id: String
+        /// Whose last round its corner shows; nil keeps no record.
+        var kind: PracticeKind?
         var icon: String
         var tint: Color
         var title: String
         /// What it is, for VoiceOver; the icon and the name say it on the page.
         var detail: String
-        /// How many are waiting, the one line worth showing.
-        var count: String? = nil
         var locked = false
         var action: () -> Void
     }
@@ -29,16 +29,15 @@ struct PracticeView: View {
     private var wordItems: [Item] {
         var items: [Item] = []
         if model.stats.review > 0 {
-            items.append(Item(id: "practice-missed", icon: "arrow.counterclockwise", tint: Palette.miss,
+            items.append(Item(id: "practice-missed", kind: .missed, icon: "arrow.counterclockwise", tint: Palette.miss,
                               title: L.t("錯題本", "Missed words"),
-                              detail: L.t("\(model.stats.review) 個還不熟", "\(model.stats.review) still shaky"),
-                              count: L.t("\(model.stats.review) 個字", "\(model.stats.review) words")) {
+                              detail: L.t("\(model.stats.review) 個還不熟", "\(model.stats.review) still shaky")) {
                 model.startStudySession(onlyIds: model.missedRoundIds)
                 start(.study)
             })
         }
         let english = model.studyMode == .english
-        items.append(Item(id: "practice-spell", icon: "pencil.line", tint: Palette.accent,
+        items.append(Item(id: "practice-spell", kind: .spelling, icon: "pencil.line", tint: Palette.accent,
                           title: english ? L.t("拼字", "Spelling") : L.t("寫字", "Writing"),
                           detail: english ? L.t("看中文拼出句中字", "Type the missing word")
                                           : L.t("看英文寫中文", "Write the Chinese")) {
@@ -47,41 +46,32 @@ struct PracticeView: View {
             start(english && model.clozeAvailable ? .cloze : .spelling)
         })
         // Both languages: a learner of Chinese is asked in the Chinese sentence.
-        items.append(Item(id: "practice-exam-style", icon: "checklist", tint: Palette.chinese,
+        items.append(Item(id: "practice-exam-style", kind: .quiz, icon: "checklist", tint: Palette.chinese,
                           title: L.t("考考看", "Quiz"),
                           detail: L.t("\(model.examStyleName) · 10 題", "\(model.examStyleName) · 10 questions")) {
             start(.quickExam)
         })
-        items.append(Item(id: "practice-meaning", icon: "list.bullet.rectangle", tint: Palette.known,
+        items.append(Item(id: "practice-meaning", kind: .meaning, icon: "list.bullet.rectangle", tint: Palette.known,
                           title: L.t("看字選意思", "Pick the meaning"), detail: L.t("快速四選一", "Quick multiple choice")) {
             quizSetupOpen = true
         })
-        items.append(Item(id: "practice-mock", icon: "timer", tint: Palette.review,
+        items.append(Item(id: "practice-mock", kind: .mockExam, icon: "timer", tint: Palette.review,
                           title: L.t("模擬考", "Mock exam"),
                           detail: L.t("限時 \(ExamView.minutes) 分鐘", "\(ExamView.minutes) minutes, timed"),
                           locked: plus.decide(.examPractice) != .allowed) {
             start(.exam)
         })
-        // The tiles under the lead card come in pairs: an odd one out left a
-        // hole in the grid. The pair is made up with another set of cards.
-        if (items.count - 1) % 2 == 1 {
-            items.append(Item(id: "practice-cards", icon: "rectangle.on.rectangle.angled", tint: Palette.accent,
-                              title: L.t("翻卡", "Cards"), detail: L.t("再背一組", "One more set")) {
-                model.startStudySession()
-                start(.study)
-            })
-        }
         return items
     }
 
     private var speakingItems: [Item] {
         [
-            Item(id: "practice-scenarios", icon: "bubble.left.and.text.bubble.right.fill", tint: TodayView.speakingTint,
+            Item(id: "practice-scenarios", kind: .rolePlay, icon: "bubble.left.and.text.bubble.right.fill", tint: TodayView.speakingTint,
                  title: L.t("情境對話", "Role-play"), detail: L.t("餐廳、商店、看醫生", "Restaurant, shop, doctor")) {
                 model.settings.speakingWordsTab = false
                 start(.speaking)
             },
-            Item(id: "practice-word-speaking", icon: "mic.fill", tint: TodayView.speakingTint,
+            Item(id: "practice-word-speaking", kind: .questions, icon: "mic.fill", tint: TodayView.speakingTint,
                  title: L.t("開放式問答", "Open questions"), detail: L.t("用學過的字自由回答", "Answer freely with your words")) {
                 model.settings.speakingWordsTab = true
                 start(.speaking)
@@ -89,31 +79,79 @@ struct PracticeView: View {
         ]
     }
 
+    /// The page: the one most worth doing now, why, and the rest.
+    private struct Desk {
+        var featured: Item
+        var reason: String
+        var rest: [Item]
+    }
+
+    /// The one to do now leads, big; the rest are smaller papers two by two.
+    private var desk: Desk {
+        let words = wordItems, speaking = speakingItems
+        let all = words + speaking
+        let exam = model.unfinishedExam.map { (answered: $0.answers.count, total: $0.wordIds.count) }
+        let suggestion = model.practiceLog.suggestion(kinds: all.filter { !$0.locked }.compactMap(\.kind),
+                                                      shaky: model.stats.review, unfinishedExam: exam, today: model.today)
+        let featured = all.first { $0.kind == suggestion?.kind } ?? all[0]
+        var rest = words.filter { $0.id != featured.id }
+        let talk = speaking.filter { $0.id != featured.id }
+        // The papers lie in pairs: an odd one out left a hole in the grid. The
+        // pair is made up with another set of cards.
+        if (rest.count + talk.count) % 2 == 1 {
+            rest.append(Item(id: "practice-cards", icon: "rectangle.on.rectangle.angled", tint: Palette.accent,
+                             title: L.t("翻卡", "Cards"), detail: L.t("再背一組", "One more set")) {
+                model.startStudySession()
+                start(.study)
+            })
+        }
+        return Desk(featured: featured, reason: suggestion.map(Self.reason) ?? featured.detail, rest: rest + talk)
+    }
+
+    /// Why this one, in a few words.
+    private static func reason(_ suggestion: PracticeLog.Suggestion) -> String {
+        switch suggestion.reason {
+        case let .unfinished(answered, total): L.t("考到 \(answered) / \(total)，接著考", "\(answered) of \(total) done, go on")
+        case let .shaky(count): L.t("\(count) 個字還不熟", count == 1 ? "1 shaky word" : "\(count) shaky words")
+        case .untried: L.t("今天練這個", "Today's pick")
+        case let .weak(mark): L.t("上次 \(mark.score ?? "")，再試一次", "Last time \(mark.score ?? ""), try again")
+        case let .rested(days): L.t("\(days) 天沒練了", days == 1 ? "Not since yesterday" : "Not for \(days) days")
+        case .again: L.t("再來一輪", "One more round")
+        }
+    }
+
+    private func marks(_ item: Item, size: CGFloat, inRow: Bool = false) -> PracticeMarks {
+        PracticeMarks(mark: item.kind.flatMap { model.practiceLog[$0] },
+                      unfinished: item.kind == .mockExam ? model.unfinishedExam?.answers.count : nil,
+                      today: model.today, size: size, inRow: inRow)
+    }
+
+    private func open(_ item: Item) {
+        ZoomOrigin.current = item.id
+        item.action()
+    }
+
     var body: some View {
-        // The one most worth doing now leads, big (the missed words when
-        // there are any, else spelling); the rest are tiles two by two, so
-        // the page is seen at a glance, as Duolingo's practice hub leads with
-        // your mistakes.
-        let words = wordItems
+        let desk = desk
         // The tiles grow to fill whatever phone it is, so a tall screen has
         // no empty bottom half; where even the short tiles do not fit (a
         // small phone, the large text sizes), the page scrolls instead.
         Group {
             if dynamicTypeSize.isAccessibilitySize {
-                ScrollView { page(words, rowHeight: nil) }
+                ScrollView { page(desk, rowHeight: nil) }
                     .scrollBounceBehavior(.basedOnSize)
             } else {
                 VStack(alignment: .leading, spacing: 10) {
-                    if let featured = words.first { featuredCard(featured) }
+                    featuredCard(desk)
                     // Every row of tiles gets the same share of what is left,
                     // so all of them look alike and the page is filled.
                     GeometryReader { proxy in
-                        let rows = rowCount(words)
+                        let rows = (desk.rest.count + 1) / 2
                         let height = rowHeight(available: proxy.size.height, rows: rows)
                         if height >= Self.shortTile {
-                            tiles(words, rowHeight: height)
+                            grid(desk.rest, rowHeight: height)
                         } else {
-                            ScrollView { tiles(words, rowHeight: Self.shortTile).padding(.bottom, Self.tabBarRoom) }
+                            ScrollView { grid(desk.rest, rowHeight: Self.shortTile).padding(.bottom, Self.tabBarRoom) }
                                 .scrollBounceBehavior(.basedOnSize)
                         }
                     }
@@ -145,28 +183,14 @@ struct PracticeView: View {
 
     /// The whole page in one scroll, for the accessibility text sizes: the
     /// tiles as tall as their words.
-    private func page(_ words: [Item], rowHeight: CGFloat?) -> some View {
+    private func page(_ desk: Desk, rowHeight: CGFloat?) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let featured = words.first { featuredCard(featured) }
-            tiles(words, rowHeight: rowHeight)
+            featuredCard(desk)
+            grid(desk.rest, rowHeight: rowHeight)
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)
         .padding(.bottom, Self.tabBarRoom)
-    }
-
-    /// The words tiles and the speaking tiles after them, every row
-    /// `rowHeight` tall (nil: as tall as it needs).
-    private func tiles(_ words: [Item], rowHeight: CGFloat?) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            grid(Array(words.dropFirst()), rowHeight: rowHeight)
-            grid(speakingItems, rowHeight: rowHeight)
-        }
-    }
-
-    private func rowCount(_ words: [Item]) -> Int {
-        let columns = dynamicTypeSize.isAccessibilitySize ? 1 : 2
-        return (words.count - 1 + columns - 1) / columns + (speakingItems.count + columns - 1) / columns
     }
 
     /// The height left under the card, less the gaps and
@@ -185,35 +209,51 @@ struct PracticeView: View {
     /// From this height a tile shows its icon above the name.
     private static let tallFrom: CGFloat = 112
 
-    /// The practice to do now, on the same leather or paper as Today's card.
-    private func featuredCard(_ item: Item) -> some View {
-        Button(action: item.action) {
-            HStack(spacing: 14) {
-                Image(systemName: item.icon)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(TodayView.cream)
-                    .frame(width: 52, height: 52)
-                    .background(Circle().fill(TodayView.cream.opacity(0.16)))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.title)
-                        .font(.display(.title, weight: .heavy))
+    /// The practice to do now, on the same leather or paper as Today's card,
+    /// with a key of its own: the one large thing on the page.
+    private func featuredCard(_ desk: Desk) -> some View {
+        let item = desk.featured
+        return Button { open(item) } label: {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 16) {
+                    Image(systemName: item.icon)
+                        .font(.system(size: 28, weight: .bold))
                         .foregroundStyle(TodayView.cream)
-                    if let count = item.count {
-                        Text(count)
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(TodayView.cream.opacity(0.85))
+                        .frame(width: 64, height: 64)
+                        .background(Circle().fill(TodayView.cream.opacity(0.16)))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.title)
+                            .font(.display(.largeTitle, weight: .heavy))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text(desk.reason)
+                            .font(.title3.weight(.semibold))
+                            .opacity(0.9)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+                            .minimumScaleFactor(0.7)
                     }
+                    .foregroundStyle(TodayView.cream)
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                HStack(spacing: 8) {
+                    Text(L.t("開始", "Start"))
+                    Image(systemName: "arrow.right")
+                }
+                .font(.title3.weight(.heavy))
+                .foregroundStyle(TodayView.deep)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 13)
+                .background(TodayView.cream, in: Capsule())
+                .accessibilityHidden(true)
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 14)
+            .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { HeroBackground(tone: .words, loops: false) }
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressStyle())
+        .zoomSource(item.id)
         .accessibilityHint(item.detail)
         .accessibilityIdentifier(item.id)
     }
@@ -246,17 +286,19 @@ struct PracticeView: View {
     /// A tile on the same plain paper as the rest, laid down a little by hand.
     private func tile(_ item: Item, tall: Bool) -> some View {
         let tilt = Self.tilts[item.id] ?? 0
-        return Button(action: item.action) {
+        let marks = marks(item, size: tall ? 32 : 24, inRow: !tall)
+        return Button { open(item) } label: {
             // Every tile on the page has the same face: icon above the name
             // when the rows are tall, beside it when they are short.
             Group {
-                if tall { tallTile(item).padding(14) } else { shortTile(item).padding(12) }
+                if tall { tallTile(item, marks).padding(14) } else { shortTile(item, marks).padding(12) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(alignment: .topTrailing) {
                 // A big faint copy of the icon in the empty top corner of a
-                // tall tile, clear of the words at its foot.
-                if tall {
+                // tall tile, clear of the words at its foot; it gives way to
+                // what was written there.
+                if tall, marks.isEmpty {
                     Image(systemName: item.icon)
                         .font(.system(size: 56, weight: .bold))
                         .foregroundStyle(item.tint.opacity(0.1))
@@ -274,6 +316,8 @@ struct PracticeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressStyle())
+        .zoomSource(item.id)
+        .accessibilityValue(marks.spoken)
         .accessibilityHint(item.detail)
         .accessibilityIdentifier(item.id)
     }
@@ -281,9 +325,15 @@ struct PracticeView: View {
 
 extension PracticeView {
     /// Icon on top, the name at the foot.
-    private func tallTile(_ item: Item) -> some View {
+    private func tallTile(_ item: Item, _ marks: PracticeMarks) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            icon(item, size: 52)
+            HStack(alignment: .top, spacing: 4) {
+                icon(item, size: 52)
+                Spacer(minLength: 0)
+                if !item.locked { marks }
+            }
+            // The stamp under the score may hang into the room below.
+            .frame(height: 52, alignment: .top)
             Spacer(minLength: 10)
             Text(item.title)
                 .font(.display(.title2, weight: .bold))
@@ -294,7 +344,7 @@ extension PracticeView {
     }
 
     /// Icon beside the name, for a short screen.
-    private func shortTile(_ item: Item) -> some View {
+    private func shortTile(_ item: Item, _ marks: PracticeMarks) -> some View {
         HStack(spacing: 10) {
             icon(item, size: 40)
             Text(item.title)
@@ -303,6 +353,7 @@ extension PracticeView {
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
             Spacer(minLength: 0)
+            if !item.locked, !marks.isEmpty { marks }
         }
         .frame(maxHeight: .infinity)
     }
@@ -310,7 +361,7 @@ extension PracticeView {
     private func icon(_ item: Item, size: CGFloat) -> some View {
         Image(systemName: item.icon)
             .font(.system(size: size * 0.43, weight: .bold))
-            .foregroundStyle(Palette.surface)
+            .foregroundStyle(Palette.keyInk)
             .frame(width: size, height: size)
             .background { RaisedFill(shape: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous), tint: item.tint, depth: 3) }
     }

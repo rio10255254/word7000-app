@@ -20,4 +20,11 @@ final class TextToneTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(TextTone.contrast(tone.dark, TextTone.peach.dark), 4.5)
         }
     }
+
+    func testTheWordsOnAKeyReadOnItsColour() {
+        for key in TextTone.keys {
+            XCTAssertGreaterThanOrEqual(TextTone.contrast(TextTone.keyInk.light, key.light), 4.5, String(format: "%06X", key.light))
+            XCTAssertGreaterThanOrEqual(TextTone.contrast(TextTone.keyInk.dark, key.dark), 4.5, String(format: "%06X", key.dark))
+        }
+    }
 }

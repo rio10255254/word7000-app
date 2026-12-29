@@ -33,13 +33,13 @@ struct LearnerSays: View {
     var body: some View {
         Text(text)
             .font(.body.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.keyInk)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background {
                 UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 16, bottomTrailingRadius: 4, topTrailingRadius: 16,
                                        style: .continuous)
-                    .fill(Palette.accent)
+                    .fill(Palette.accent.forKey)
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.leading, 40)

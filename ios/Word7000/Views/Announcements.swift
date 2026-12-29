@@ -106,9 +106,9 @@ struct NoticeStage<Keys: View>: View {
                 VStack(spacing: 18) {
                     Label(tag, systemImage: tagIcon)
                         .font(.subheadline.weight(.heavy))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Palette.keyInk)
                         .padding(.horizontal, 14).padding(.vertical, 7)
-                        .background(tint, in: Capsule())
+                        .background(tint.forKey, in: Capsule())
                         .overlay { if appStyle == .collage { Capsule().strokeBorder(Collage.ink.opacity(0.8), lineWidth: 1.5) } }
                         .rotationEffect(.degrees(appStyle == .collage ? -2 : 0))
                         .popIn()

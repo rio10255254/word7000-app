@@ -39,9 +39,19 @@ extension AppModel {
 
     func playSound(_ effect: SoundEffect) {
         // WordCat Next: the cat hears every answer, sound on or off.
-        if effect == .correct || effect == .wrong { CatPeek.shared.noteAnswer(correct: effect == .correct) }
+        if effect == .correct || effect == .wrong {
+            CatPeek.shared.noteAnswer(correct: effect == .correct, gentle: isGentleNow)
+            announceVerdict(effect == .correct)
+        }
         guard soundEffectsOn else { return }
         SoundBoard.play(effect)
+    }
+
+    /// VoiceOver says how the answer went; on the page a colour and a pen
+    /// mark show it, on options that are read out only when touched again.
+    private func announceVerdict(_ right: Bool) {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        AccessibilityNotification.Announcement(right ? L.t("答對了", "Correct") : L.t("答錯了", "Not quite")).post()
     }
 }
 

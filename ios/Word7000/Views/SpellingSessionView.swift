@@ -357,7 +357,10 @@ struct SpellingSessionView: View {
             result = nil
             index += 1
         }
-        if index >= words.count { focused = false }
+        if index >= words.count {
+            focused = false
+            model.notePractice(.spelling, right: correctCount, total: words.count)
+        }
     }
 
     // MARK: Results

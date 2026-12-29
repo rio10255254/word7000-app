@@ -52,7 +52,8 @@ struct MeView: View {
                 let weekCount = ActivityCalendar.weekCount(today: model.today, analytics: model.progress.analytics)
                 Section {
                     ActivityCalendarView(weeks: ActivityCalendar.weeks(weekCount, today: model.today, analytics: model.progress.analytics),
-                                         today: model.today)
+                                         today: model.today,
+                                         first: ActivityCalendar.firstDayNumber(today: model.today, analytics: model.progress.analytics))
                         .padding(.vertical, 4)
                     // The days in detail, and the week's counts, are one tap away.
                     Button { historyOpen = true } label: {
@@ -252,6 +253,14 @@ struct SettingsView: View {
                         SettingsLabel(L.autoReveal, icon: (model.settings.studyAutoReveal ?? false) ? "eye.fill" : "eye.slash.fill", tint: Palette.chinese)
                     }
                     .accessibilityIdentifier("settings-auto-reveal")
+                    Toggle(isOn: Binding(
+                        get: { model.settings.advancesByItself ?? true },
+                        set: { model.settings.advancesByItself = $0 }
+                    )) {
+                        SettingsLabel(L.t("答對自動下一題", "Next question by itself"), icon: "forward.fill", tint: Palette.known,
+                                      trigger: model.settings.advancesByItself ?? true)
+                    }
+                    .accessibilityIdentifier("settings-auto-advance")
                     // WordCat Next: the speaking card on the home page.
                     Toggle(isOn: Binding(
                         get: { model.homeShowsSpeaking },
@@ -333,6 +342,14 @@ struct SettingsView: View {
                     }
                     .accessibilityHint(L.t("手機切到靜音時不會響。", "Silent when the phone is set to silent."))
                     .accessibilityIdentifier("settings-sounds")
+                    Toggle(isOn: Binding(
+                        get: { model.settings.catPeeks ?? true },
+                        set: { model.settings.catPeeks = $0 }
+                    )) {
+                        SettingsLabel(L.t("傻貓探頭", "Silly Cat drops by"), icon: "pawprint.fill", tint: Palette.accent,
+                                      trigger: model.settings.catPeeks ?? true)
+                    }
+                    .accessibilityIdentifier("settings-cat-peeks")
                 } header: {
                     Text(L.t("顯示與操作", "Display and feel"))
                 }
@@ -814,11 +831,28 @@ private struct PlusManageSheet: ViewModifier {
 /// WordCat Next: the last weeks as a grid of squares, one column a week
 /// (Monday on top), darker the more was practised that day.
 struct ActivityCalendarView: View {
+    /// A circle drawn round a day by hand: it overshoots where it began.
+    private struct PencilRing: Shape {
+        func path(in rect: CGRect) -> Path {
+            func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height) }
+            var path = Path()
+            path.move(to: at(0.62, 0.04))
+            path.addCurve(to: at(0.03, 0.55), control1: at(0.28, -0.06), control2: at(0.02, 0.18))
+            path.addCurve(to: at(0.55, 0.98), control1: at(0.04, 0.9), control2: at(0.3, 1.02))
+            path.addCurve(to: at(0.98, 0.45), control1: at(0.86, 0.94), control2: at(1.0, 0.78))
+            path.addCurve(to: at(0.42, 0.06), control1: at(0.95, 0.12), control2: at(0.7, -0.02))
+            return path
+        }
+    }
+
+
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     var weeks: [[Int?]]
     var today: String
+    /// The day practice began, as `DayMath` counts; nil before it has.
+    var first: Int?
     @State private var width: CGFloat = 300
     @State private var selected: Cell?
     /// The square floating up by itself, to show that the days open.
@@ -887,10 +921,32 @@ struct ActivityCalendarView: View {
         .frame(width: gridWidth, alignment: .leading)
     }
 
+    /// Before the first day of practice the page is still a blank notebook:
+    /// its dots, not a wall of missed days. A new learner's first square
+    /// stands alone, and the others grow from it.
+    private func isBlank(_ cell: Cell, actions: Int?) -> Bool {
+        guard actions == 0, let number = number(cell) else { return false }
+        return first.map { number < $0 } ?? true
+    }
+
+    private func number(_ cell: Cell) -> Int? { firstMonday.map { $0 + 7 * cell.week + cell.day } }
+
     private func square(_ cell: Cell, actions: Int?) -> some View {
-        RoundedRectangle(cornerRadius: 2.5, style: .continuous)
-            .fill(color(actions))
+        let blank = isBlank(cell, actions: actions)
+        return RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+            .fill(blank ? .clear : color(actions))
             .frame(width: side, height: rowHeight)
+            .overlay {
+                if blank { Circle().fill(Palette.tertiaryLabel.opacity(0.7)).frame(width: 3.5, height: 3.5) }
+            }
+            .overlay {
+                // Today, ringed in pencil as on a wall calendar.
+                if let number = number(cell), number == DayMath.dayNumber(today) {
+                    PencilRing()
+                        .stroke(Palette.miss, style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                        .frame(width: max(side, 16) + 9, height: rowHeight + 9)
+                }
+            }
             .overlay {
                 if selected == cell {
                     RoundedRectangle(cornerRadius: 2.5, style: .continuous).stroke(Palette.ink, lineWidth: 1.5)

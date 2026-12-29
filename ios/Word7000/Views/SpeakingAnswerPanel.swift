@@ -866,10 +866,10 @@ private struct ChatSendKey: View {
             .lineLimit(1)
             // Its words are never squeezed into "…" by keys beside it.
             .fixedSize(horizontal: true, vertical: false)
-            .foregroundStyle(prominent ? Color.white : Palette.accentText)
+            .foregroundStyle(prominent ? Palette.keyInk : Palette.accentText)
             .padding(.horizontal, 16)
             .frame(minHeight: 44)
-            .background(prominent ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(Palette.accent.opacity(0.14)), in: Capsule())
+            .background(prominent ? AnyShapeStyle(Palette.accent.forKey) : AnyShapeStyle(Palette.accent.opacity(0.14)), in: Capsule())
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.45)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)

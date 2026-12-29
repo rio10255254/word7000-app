@@ -138,6 +138,9 @@ final class HomeTests: XCTestCase {
 
     func testTheCalendarReachesBackToTheFirstWeekBetweenEightAndTwentyWeeks() {
         XCTAssertEqual(ActivityCalendar.weekCount(today: "2026-11-05", analytics: nil), 8)
+        XCTAssertNil(ActivityCalendar.firstDayNumber(today: "2026-11-05", analytics: nil))
+        XCTAssertEqual(ActivityCalendar.firstDayNumber(today: "2026-11-05", analytics: analytics(studied: ["2026-11-04", "2026-11-05", "2026-11-09"])),
+                       DayMath.dayNumber("2026-11-04"))
         XCTAssertEqual(ActivityCalendar.weekCount(today: "2026-11-05", analytics: analytics(studied: ["2026-11-04", "2026-11-05"])), 8)
         // 2026-08-03 is a Monday, 13 weeks before this week's Monday (11-02): 14 weeks.
         XCTAssertEqual(ActivityCalendar.weekCount(today: "2026-11-05", analytics: analytics(studied: ["2026-08-03"])), 14)

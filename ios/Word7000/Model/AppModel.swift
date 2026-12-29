@@ -217,6 +217,16 @@ final class AppModel {
         }
         if arguments.contains("-uiTestingClassic") { settings.classicLayout = true }
         if arguments.contains("-uiTestingLight") { settings.theme = .light }
+        // Rounds done before, for what is written on the practice papers.
+        if arguments.contains("-uiTestingMarks") {
+            let today = DayMath.today()
+            settings.currentPracticeLog.note(.missed, today: today)
+            settings.currentPracticeLog.note(.spelling, right: 8, total: 10, today: DayMath.addDays(today, -3) ?? today)
+            settings.currentPracticeLog.note(.quiz, right: 10, total: 10, today: today)
+            settings.currentPracticeLog.note(.meaning, right: 5, total: 10, today: DayMath.addDays(today, -1) ?? today)
+            settings.currentPracticeLog.note(.mockExam, right: 41, total: 50, today: DayMath.addDays(today, -6) ?? today)
+            settings.currentPracticeLog.note(.rolePlay, today: today)
+        }
         if arguments.contains("-uiTestingCollage") { settings.appStyle = .collage }
         // UI tests see the default look, the paper collage, unless they ask
         // for leather.
@@ -892,6 +902,8 @@ final class AppModel {
         progress = graded
         gradingStudyCard = false
         studySession = session.grading(cardId, as: grade)
+        // The end of a round of chosen words (the shaky ones, mostly).
+        if studySession?.isComplete == true, !studySessionIsDaySet, session.warmUp != true { notePractice(.missed) }
         scheduleSave()
         Usage.log("study_card", studyMode.rawValue)
         if let sample { Usage.log("review_recall", "\(sample).\(grade == .known ? "known" : "missed")") }
@@ -1308,6 +1320,7 @@ final class AppModel {
         guard result.cleared else { return }
         refreshToday()
         settings.clearSpeakingStage(stage, stars: result.stars, today: today)
+        notePractice(stage == nil ? .questions : .rolePlay)
     }
 
     var speakingCandidates: [WordEntry] {

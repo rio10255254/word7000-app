@@ -56,9 +56,9 @@ struct VoiceDownloadGuide: View {
         HStack(alignment: .top, spacing: 10) {
             Text("\(number)")
                 .font(.subheadline.weight(.heavy))
-                .foregroundStyle(Palette.surface)
+                .foregroundStyle(Palette.keyInk)
                 .frame(width: 26, height: 26)
-                .background(Palette.accent, in: Circle())
+                .background(Palette.accent.forKey, in: Circle())
             VStack(alignment: .leading, spacing: 8) {
                 Text(caption)
                     .font(.subheadline.weight(.semibold))

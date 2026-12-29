@@ -142,10 +142,10 @@ struct SpeakingDock<Extra: View, Hint: View, Corner: View>: View {
                 if let icon = next.icon { Image(systemName: icon) }
             }
             .font(.headline)
-            .foregroundStyle(next.enabled ? .white : Palette.tertiaryLabel)
+            .foregroundStyle(next.enabled ? Palette.keyInk : Palette.tertiaryLabel)
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(next.enabled ? next.tint : Palette.fill, in: Capsule())
+            .background(next.enabled ? next.tint.forKey : Palette.fill, in: Capsule())
             .overlay(alignment: .leading) {
                 if let countdown = next.countdown {
                     Rectangle().fill(.white.opacity(0.22))

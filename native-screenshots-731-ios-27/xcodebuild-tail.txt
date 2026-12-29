@@ -1,0 +1,80 @@
+    t =   307.13s Find the "shadow-skip" Button
+    t =   307.30s Tap "shadow-skip" Button
+    t =   307.30s     Wait for com.rio.word7000 to idle
+    t =   307.30s     Find the "shadow-skip" Button
+    t =   307.43s     Check for interrupting elements affecting "shadow-skip" Button
+    t =   307.60s     Synthesize event
+    t =   307.98s     Wait for com.rio.word7000 to idle
+    t =   308.29s Waiting 1.0s for "speaking-question" StaticText to exist
+    t =   309.29s     Checking `Expect predicate `existsNoRetry == 1` for object "speaking-question" StaticText`
+    t =   309.30s         Checking existence of `"speaking-question" StaticText`
+    t =   309.46s     Checking existence of `"speaking-question" StaticText`
+    t =   309.64s Checking existence of `"speaking-question" StaticText`
+    t =   309.84s Checking existence of `"speaking-question" StaticText`
+    t =   310.01s Checking existence of `"speaking-question" StaticText`
+    t =   310.12s Checking existence of `"speaking-question" StaticText`
+    t =   310.23s Checking existence of `"speaking-question" StaticText`
+    t =   310.39s Checking existence of `"speaking-question" StaticText`
+    t =   311.56s Find the Target Application 'com.rio.word7000'
+    t =   312.14s Added attachment named 'store-en-n9-answer'
+    t =   312.14s Waiting 5.0s for "speaking-scenarios" Button to exist
+    t =   313.17s     Checking `Expect predicate `existsNoRetry == 1` for object "speaking-scenarios" Button`
+    t =   313.17s         Checking existence of `"speaking-scenarios" Button`
+    t =   313.34s Tap "speaking-scenarios" Button
+    t =   313.34s     Wait for com.rio.word7000 to idle
+    t =   313.35s     Find the "speaking-scenarios" Button
+    t =   313.56s     Check for interrupting elements affecting "speaking-scenarios" Button
+    t =   313.78s     Synthesize event
+    t =   314.15s     Wait for com.rio.word7000 to idle
+    t =   317.37s Find the Target Application 'com.rio.word7000'
+    t =   318.09s Added attachment named 'store-en-n10-map'
+    t =   318.10s Terminate com.rio.word7000:88142
+    t =   319.19s Open com.rio.word7000
+    t =   319.19s     Launch com.rio.word7000
+2026-12-29 18:54:25.962 xcodebuild[43339:117477] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-29 18:54:25.962 xcodebuild[43339:117477] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   319.73s         Setting up automation session
+    t =   327.90s         Wait for com.rio.word7000 to idle
+    t =   330.89s Waiting 10.0s for "day-complete-keep" Button to exist
+    t =   331.89s     Checking `Expect predicate `existsNoRetry == 1` for object "day-complete-keep" Button`
+    t =   331.90s         Checking existence of `"day-complete-keep" Button`
+    t =   336.20s Find the Target Application 'com.rio.word7000'
+    t =   337.21s Added attachment named 'store-en-n11-stamp'
+    t =   337.25s Tap "day-complete-keep" Button
+    t =   337.25s     Wait for com.rio.word7000 to idle
+    t =   337.27s     Find the "day-complete-keep" Button
+    t =   338.17s     Check for interrupting elements affecting "day-complete-keep" Button
+    t =   338.41s     Synthesize event
+    t =   338.91s     Wait for com.rio.word7000 to idle
+    t =   339.36s Waiting 10.0s for "today-start" Button to exist
+    t =   340.37s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =   340.37s         Checking existence of `"today-start" Button`
+    t =   340.46s Tap Button (First Match)
+    t =   340.46s     Wait for com.rio.word7000 to idle
+    t =   340.47s     Find the Button (First Match)
+    t =   340.58s     Check for interrupting elements affecting "person.crop.circle.fill" Button
+    t =   340.67s     Synthesize event
+    t =   341.03s     Wait for com.rio.word7000 to idle
+    t =   343.65s Waiting 5.0s for "me-calendar" Any to exist
+    t =   344.69s     Checking `Expect predicate `existsNoRetry == 1` for object "me-calendar" Any`
+    t =   344.69s         Checking existence of `"me-calendar" Any`
+    t =   346.46s Find the Target Application 'com.rio.word7000'
+    t =   347.08s Added attachment named 'store-en-n12-me'
+    t =   347.11s Tear Down
+Test Case '-[Word7000UITests.AppStoreScreenshotTests testStoreNextEnglish]' passed (351.089 seconds).
+Test Suite 'AppStoreScreenshotTests' passed at 2026-12-29 18:54:57.865.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1539.555 (1539.580) seconds
+Test Suite 'Word7000UITests.xctest' passed at 2026-12-29 18:54:58.037.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1539.555 (1539.752) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 18:54:58.038.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1539.555 (1539.756) seconds
+2026-12-29 18:55:00.480 xcodebuild[43339:117477] [MT] IDETestOperationsObserverDebug: 1575.841 elapsed -- Testing started completed.
+2026-12-29 18:55:00.480 xcodebuild[43339:117477] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 18:55:00.480 xcodebuild[43339:117477] [MT] IDETestOperationsObserverDebug: 1575.841 sec, +1575.841 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/Word7000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

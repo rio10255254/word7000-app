@@ -119,6 +119,11 @@ final class PaperTests: XCTestCase {
         let shown = app.cells.allElementsBoundByIndex.map(\.frame).filter { $0.minX < window.midX && $0.maxX > window.midX }
         XCTAssertFalse(shown.isEmpty)
         for frame in shown { XCTAssertEqual(frame.minX, window.maxX - frame.maxX, accuracy: 2, "\(frame)") }
+        // Scrolled to its end, the last card stands clear of the guide words.
+        app.swipeUp()
+        app.swipeUp()
+        sleep(1)
+        snap(app, "word-page-end")
         previous.tap()
         sleep(1)
         XCTAssertEqual(next.label, coming)

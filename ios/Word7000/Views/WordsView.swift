@@ -617,9 +617,10 @@ struct WordDetailView: View {
                 .mask {
                     VStack(spacing: 0) {
                         Color.black
-                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 18)
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28)
                     }
-                    .ignoresSafeArea()
+                    // Not at the foot: the fade ends where the guide words begin.
+                    .ignoresSafeArea(edges: [.top, .horizontal])
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { guideWords }
             } else {
@@ -688,9 +689,6 @@ struct WordDetailView: View {
         }
         .padding(.horizontal, Metrics.gutter)
         .frame(minHeight: 48)
-        .overlay(alignment: .top) {
-            Rectangle().fill(Palette.ink.opacity(0.14)).frame(height: 1).padding(.horizontal, Metrics.gutter)
-        }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
@@ -829,6 +827,8 @@ private struct WordSheet: View {
         // Set here: a page waiting beside the one shown worked out a narrower
         // left margin of its own.
         .contentMargins(.horizontal, Metrics.gutter, for: .scrollContent)
+        // Scrolled to its end, the last card clears the fade.
+        .contentMargins(.bottom, 32, for: .scrollContent)
         // The meaning, the sentence and the progress belong to one word: near each other.
         .listSectionSpacing(14)
     }

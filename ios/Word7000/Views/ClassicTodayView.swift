@@ -432,6 +432,9 @@ struct ClassicTodayView: View {
             .font(m.compact ? .headline : .title3.weight(.bold))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
+            // Smaller only for want of width: a full page squeezed its height,
+            // and the words on the main key were the first to give way.
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 16)
             .foregroundStyle(model.goalDone ? Self.doneDeep : Self.deep)
             .frame(maxWidth: .infinity)

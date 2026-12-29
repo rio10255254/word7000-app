@@ -21,13 +21,14 @@ extension EnvironmentValues {
     }
 }
 
-/// A paper that a page can grow out of.
+/// A paper that a page can grow out of. Not on iOS 18, which cuts the paper to
+/// its frame: the shadow shows square corners and the tape loses its top.
 private struct ZoomSource: ViewModifier {
     @Environment(\.zoomSpace) private var space
     var id: String
 
     func body(content: Content) -> some View {
-        if #available(iOS 18.0, *), let space {
+        if #available(iOS 26.0, *), let space {
             content.matchedTransitionSource(id: id, in: space)
         } else {
             content
@@ -36,13 +37,13 @@ private struct ZoomSource: ViewModifier {
 }
 
 /// A page growing out of the paper touched. With Reduce Motion, before
-/// iOS 18, or when no paper was touched, it comes in the usual way.
+/// iOS 26, or when no paper was touched, it comes in the usual way.
 private struct ZoomsFrom: ViewModifier {
     var space: Namespace.ID?
     var id: String?
 
     func body(content: Content) -> some View {
-        if #available(iOS 18.0, *), let space, let id {
+        if #available(iOS 26.0, *), let space, let id {
             content.navigationTransition(.zoom(sourceID: id, in: space))
         } else {
             content

@@ -982,7 +982,7 @@ struct ClassicTile: View {
             pill(badge)
         } else if let marks = item.marks {
             // Written on the paper: it takes no room from the icon beside it.
-            marks.sized(smallCard ? 24 : 32, inRow: smallCard).frame(height: 1, alignment: .top)
+            marks.sized(smallCard ? 24 : 28, inRow: smallCard).frame(height: 1, alignment: .top)
         }
     }
 

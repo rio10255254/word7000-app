@@ -289,7 +289,7 @@ struct PracticeView: View {
     /// A tile on the same plain paper as the rest, laid down a little by hand.
     private func tile(_ item: Item, tall: Bool) -> some View {
         let tilt = Self.tilts[item.id] ?? 0
-        let marks = marks(item, size: tall ? 32 : 18, inRow: !tall)
+        let marks = marks(item, size: tall ? 28 : 18, inRow: !tall)
         return Button { open(item) } label: {
             // Every tile on the page has the same face: icon above the name
             // when the rows are tall, beside it when they are short.

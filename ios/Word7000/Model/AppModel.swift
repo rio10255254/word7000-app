@@ -181,7 +181,10 @@ final class AppModel {
             progress = SampleData.away(progress, days: days, today: DayMath.today())
         }
         // Today's goal met, for what appears only then.
-        if arguments.contains("-uiTestingGoalDone") { progress.dailyTarget = max(1, progress.studiedToday) }
+        if arguments.contains("-uiTestingGoalDone") {
+            progress.dailyTarget = max(1, progress.studiedToday)
+            progress = SampleData.practised(progress, words: progress.studiedToday, on: DayMath.today())
+        }
         // The missed words have been missed twice: the next time is the third.
         if arguments.contains("-uiTestingStuck") {
             for (id, saved) in progress.words where saved.status == .review {
@@ -1452,6 +1455,15 @@ enum SampleData {
             older.dueDate = DayMath.addDays(last, LearningEngine.reviewIntervalDays[LearningEngine.reviewStage(progress)])
             next.words[id] = older
         }
+        return practised(next, words: next.words.count, on: last)
+    }
+
+    /// Those words in the day's counts, as studying them would have left it.
+    static func practised(_ state: ProgressState, words: Int, on date: String) -> ProgressState {
+        var next = state
+        var analytics = next.analytics ?? LearningAnalyticsState()
+        analytics.record(date: date, source: "sample") { $0.studyKnown = words }
+        next.analytics = analytics
         return next
     }
 

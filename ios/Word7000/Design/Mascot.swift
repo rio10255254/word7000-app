@@ -130,6 +130,8 @@ struct Mascot: View {
         let lift = bounce + pose.lift * s + stand
         let leftStep = walking ? CGFloat(max(0, sin(step))) * s * 0.06 : 0
         let rightStep = walking ? CGFloat(max(0, -sin(step))) * s * 0.06 : 0
+        let pawsApart: CGFloat = s * (0.16 + 0.3 * build.slump)
+        let settling = Animation.spring(response: 0.7, dampingFraction: 0.75)
         return ZStack {
             // The shadow on the ground shrinks while the body is up.
             Ellipse()
@@ -148,11 +150,10 @@ struct Mascot: View {
                     leg(s, side: -1, length: max(0, stand + walkBob - leftStep))
                     leg(s, side: 1, length: max(0, stand + walkBob - rightStep))
                 }
-                furBody(s)
-                    .animation(.spring(response: 0.7, dampingFraction: 0.75), value: build)
+                furBody(s).animation(settling, value: build)
                 // Its paws: tucked under the chest while it sits, at the end of its
                 // legs while it walks, stepping in turn.
-                HStack(spacing: s * (0.16 + 0.3 * build.slump)) {
+                HStack(spacing: pawsApart) {
                     paw(s, lift: legs > 0.02 ? -max(0, stand + walkBob - leftStep) : leftStep)
                     paw(s, lift: legs > 0.02 ? -max(0, stand + walkBob - rightStep) : rightStep)
                 }
@@ -160,9 +161,8 @@ struct Mascot: View {
                 face(s, time: t, yawning: pose.yawning)
                     // Sunk to the floor, its face goes down with it.
                     .offset(y: s * 0.13 * build.slump)
-                    .animation(.spring(response: 0.7, dampingFraction: 0.75), value: build)
-                if build.blanket { blanket(s).transition(.opacity) }
-                if build.book { book(s).transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity)) }
+                    .animation(settling, value: build)
+                belongings(s)
             }
             .scaleEffect(x: 1 - breathe * 0.6 - pose.stretch * 0.45 - plop * 0.5,
                          y: 1 + breathe + pose.stretch + plop * 0.7, anchor: .bottom)
@@ -303,7 +303,15 @@ struct Mascot: View {
     /// cheek and on top, and a small cream chest with a tuft of its own.
     /// Deliberately vague, so the face does the talking.
     private func furBody(_ s: CGFloat) -> some View {
-        MascotFluff(tufts: 20, puff: 0.015, roundness: 0.9, settle: 0.92)
+        // Melting, it spreads and loses its height; the floor stays put.
+        let width: CGFloat = s * (0.9 * build.girth + 0.14 * build.slump)
+        let height: CGFloat = s * (0.74 - 0.27 * build.slump)
+        let drop: CGFloat = s * (0.07 + 0.135 * build.slump)
+        // The belly fills out, or falls in; lying down hides it.
+        let belly: CGFloat = 1 + (build.girth - 1) * 1.8
+        let bellyShown: Double = 1 - min(1, Double(build.slump) * 1.6)
+        let cheeks: CGFloat = s * (0.8 * build.girth + 0.14 * build.slump)
+        return MascotFluff(tufts: 20, puff: 0.015, roundness: 0.9, settle: 0.92)
             .fill(LinearGradient(colors: [Self.top, Self.bottom], startPoint: .top, endPoint: .bottom))
             .overlay(alignment: .bottom) {
                 // The cream chest, with a little tuft on top.
@@ -315,9 +323,8 @@ struct Mascot: View {
                         .fill(Self.cream)
                         .frame(width: s * 0.34, height: s * 0.2)
                 }
-                // The belly fills out, or falls in; lying down hides it.
-                .scaleEffect(1 + (build.girth - 1) * 1.8, anchor: .bottom)
-                .opacity(1 - min(1, build.slump * 1.6))
+                .scaleEffect(belly, anchor: .bottom)
+                .opacity(bellyShown)
                 .offset(y: -s * 0.05)
             }
             .overlay(alignment: .top) {
@@ -329,15 +336,14 @@ struct Mascot: View {
             }
             .overlay {
                 // A tuft at each cheek, sticking out past the outline.
-                HStack(spacing: s * (0.8 * build.girth + 0.14 * build.slump)) {
+                HStack(spacing: cheeks) {
                     MascotCheekTuft().fill(Self.top).frame(width: s * 0.065, height: s * 0.105).scaleEffect(x: -1)
                     MascotCheekTuft().fill(Self.top).frame(width: s * 0.065, height: s * 0.105)
                 }
                 .offset(y: s * 0.06)
             }
-            // Melting, it spreads and loses its height; the floor stays put.
-            .frame(width: s * (0.9 * build.girth + 0.14 * build.slump), height: s * (0.74 - 0.27 * build.slump))
-            .offset(y: s * (0.07 + 0.135 * build.slump))
+            .frame(width: width, height: height)
+            .offset(y: drop)
             .shadow(color: Self.bottom.opacity(0.3), radius: s * 0.07, y: s * 0.04)
     }
 
@@ -358,11 +364,12 @@ struct Mascot: View {
         }
         let twitchLeft = reduceMotion ? 0 : Self.twitch(t, every: 6.1, offset: 0)
         let twitchRight = reduceMotion ? 0 : Self.twitch(t, every: 7.3, offset: 2.4)
+        let height: CGFloat = s * (0.33 - 0.27 * build.slump)
         return ZStack {
             ear(s).rotationEffect(.degrees(-18 - droop - twitchLeft), anchor: .bottom).offset(x: -s * 0.23)
             ear(s).rotationEffect(.degrees(18 + droop + twitchRight), anchor: .bottom).offset(x: s * 0.23)
         }
-        .offset(y: -s * (0.33 - 0.27 * build.slump))
+        .offset(y: -height)
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: mood)
         .animation(.spring(response: 0.7, dampingFraction: 0.75), value: build)
     }
@@ -381,12 +388,13 @@ struct Mascot: View {
 
     /// A short, plain tail curling up behind the right side.
     private func tail(_ s: CGFloat, sway: Double) -> some View {
-        MascotTail()
+        // Down on the floor, the tail lies out flat beside it.
+        let angle: Double = sway + 46 * Double(build.slump)
+        return MascotTail()
             .stroke(LinearGradient(colors: [Self.top, Self.bottom], startPoint: .top, endPoint: .bottom),
                     style: StrokeStyle(lineWidth: s * 0.12, lineCap: .round, lineJoin: .round))
             .frame(width: s, height: s)
-            // Down on the floor, the tail lies out flat beside it.
-            .rotationEffect(.degrees(sway + 46 * build.slump), anchor: UnitPoint(x: MascotTail.base.x, y: MascotTail.base.y))
+            .rotationEffect(.degrees(angle), anchor: UnitPoint(x: MascotTail.base.x, y: MascotTail.base.y))
     }
 
     private func tailSway(time t: Double) -> Double {
@@ -619,6 +627,13 @@ struct Mascot: View {
         return cycle > 4 && cycle < 5.1
     }
 
+    /// What it has in front of it.
+    @ViewBuilder
+    private func belongings(_ s: CGFloat) -> some View {
+        if build.blanket { blanket(s).transition(.opacity) }
+        if build.book { book(s).transition(.opacity) }
+    }
+
     /// A word card pulled up to its chin, with the paws holding the edge.
     private func blanket(_ s: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: s * 0.03, style: .continuous)
@@ -656,17 +671,8 @@ struct Mascot: View {
     /// An open book, seen from the cover.
     private func book(_ s: CGFloat) -> some View {
         HStack(spacing: 0) {
-            ForEach([-1.0, 1], id: \.self) { side in
-                UnevenRoundedRectangle(topLeadingRadius: side < 0 ? s * 0.03 : 0, bottomLeadingRadius: side < 0 ? s * 0.02 : 0,
-                                       bottomTrailingRadius: side > 0 ? s * 0.02 : 0, topTrailingRadius: side > 0 ? s * 0.03 : 0,
-                                       style: .continuous)
-                    .fill(Self.bookCover)
-                    .overlay(alignment: .top) {
-                        Rectangle().fill(MascotBubble.cream).frame(height: s * 0.018)
-                    }
-                    .frame(width: s * 0.2, height: s * 0.17)
-                    .rotationEffect(.degrees(side * -7), anchor: side < 0 ? .bottomTrailing : .bottomLeading)
-            }
+            bookSide(s, leading: true)
+            bookSide(s, leading: false)
         }
         .overlay {
             Image(systemName: "pawprint.fill")
@@ -675,6 +681,21 @@ struct Mascot: View {
                 .offset(x: s * 0.1)
         }
         .offset(y: s * 0.35)
+    }
+
+    private func bookSide(_ s: CGFloat, leading: Bool) -> some View {
+        let outer: CGFloat = s * 0.03
+        let shape = UnevenRoundedRectangle(topLeadingRadius: leading ? outer : 0, bottomLeadingRadius: leading ? outer : 0,
+                                           bottomTrailingRadius: leading ? 0 : outer, topTrailingRadius: leading ? 0 : outer,
+                                           style: .continuous)
+        return shape
+            .fill(Self.bookCover)
+            .overlay(alignment: .top) {
+                Rectangle().fill(MascotBubble.cream).frame(height: s * 0.018)
+            }
+            .clipShape(shape)
+            .frame(width: s * 0.2, height: s * 0.17)
+            .rotationEffect(.degrees(leading ? 7 : -7), anchor: leading ? .bottomTrailing : .bottomLeading)
     }
 
     /// Brows over the eyes, set by mood: at rest the right one cocked up in

@@ -174,15 +174,17 @@ struct CatBowl: View {
 
     var body: some View {
         let w = width
-        ZStack(alignment: .bottom) {
+        return ZStack(alignment: .bottom) {
             ForEach(Self.heap.indices, id: \.self) { index in
                 let spot = Self.heap[index]
                 let there = index < biscuits
+                let falls: CGFloat = there || reduceMotion ? 0 : w * 0.5
+                let lies: CGFloat = w * (0.34 + spot.y)
                 Circle()
                     .fill(RadialGradient(colors: [Color(red: 0.86, green: 0.6, blue: 0.34), Color(red: 0.62, green: 0.36, blue: 0.18)],
                                          center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: w * 0.16))
                     .frame(width: w * 0.24, height: w * 0.2)
-                    .offset(x: spot.x * w, y: -w * (0.34 + spot.y) - (there || reduceMotion ? 0 : w * 0.5))
+                    .offset(x: spot.x * w, y: -lies - falls)
                     .opacity(there ? 1 : 0)
                     .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6).delay(Double(index) * 0.09), value: biscuits)
             }

@@ -190,6 +190,7 @@ struct SignInSheet: View {
 /// The account rows in "我".
 struct AccountSection: View {
     var includeDeletion = false
+    @Environment(AppModel.self) private var model
     @Environment(AccountModel.self) private var account
     @Environment(PlusModel.self) private var plus
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -198,6 +199,9 @@ struct AccountSection: View {
     @State private var confirmDelete = false
 
     var body: some View {
+        // Drawn again when what is learnt changes the language: nothing else
+        // here does, and it stayed in English among the Chinese.
+        let _ = model.studyMode
         Section {
             if !account.configured {
                 Label(A.localOnly, systemImage: "iphone")

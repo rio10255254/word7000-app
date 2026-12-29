@@ -83,10 +83,10 @@ struct LayoutChoiceView: View {
                         if let badge {
                             Text(badge)
                                 .font(.caption.weight(.heavy))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Palette.keyInk)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
-                                .background(Palette.known, in: Capsule())
+                                .background(Palette.known.forKey, in: Capsule())
                         }
                     }
                     Text(detail)

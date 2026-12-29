@@ -513,10 +513,10 @@ struct PlanCard: View {
                 if plan.monthsSaved > 0 {
                     Text(P.saveMonths(plan.monthsSaved))
                         .font(.footnote.weight(.bold))
-                        .foregroundStyle(Palette.surface)
+                        .foregroundStyle(Palette.keyInk)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Palette.review, in: Capsule())
+                        .background(Palette.review.forKey, in: Capsule())
                         .shadow(color: Palette.review.opacity(0.35), radius: 4, y: 2)
                         .offset(x: -14, y: -10)
                 }

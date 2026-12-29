@@ -234,10 +234,10 @@ struct ChapterPageView: View {
                 } else {
                     Text("\(number)")
                         .font(.display(.subheadline, weight: .heavy))
-                        .foregroundStyle(next ? .white : Palette.secondaryLabel)
+                        .foregroundStyle(next ? Palette.keyInk : Palette.secondaryLabel)
                         .frame(width: 32, height: 32)
                         .background {
-                            if next { Circle().fill(tint) } else {
+                            if next { Circle().fill(tint.forKey) } else {
                                 Circle().fill(Palette.background)
                                 Circle().strokeBorder(Palette.secondaryLabel.opacity(0.45), lineWidth: 1.5)
                             }
@@ -383,12 +383,12 @@ private struct ChapterStepCard: View {
             Image(systemName: "arrow.right")
         }
         .font((compact ? Font.footnote : .subheadline).weight(.heavy))
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.keyInk)
         .lineLimit(1)
         .fixedSize()
         .padding(.horizontal, compact ? 10 : 12)
         .padding(.vertical, compact ? 5 : 6)
-        .background(tint, in: Capsule())
+        .background(tint.forKey, in: Capsule())
     }
 
     var body: some View {

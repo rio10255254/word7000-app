@@ -20,4 +20,21 @@ final class TextToneTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(TextTone.contrast(tone.dark, TextTone.peach.dark), 4.5)
         }
     }
+
+    func testTheWordsOnAKeyReadOnItsColour() {
+        for key in TextTone.keys {
+            XCTAssertGreaterThanOrEqual(TextTone.contrast(TextTone.keyInk.light, key.light), 4.5, String(format: "%06X", key.light))
+            XCTAssertGreaterThanOrEqual(TextTone.contrast(TextTone.keyInk.dark, key.dark), 4.5, String(format: "%06X", key.dark))
+        }
+    }
+
+    /// Large handwriting: 3:1 is enough, on every paper of the collage.
+    func testTheRedPenReadsOnEveryPaper() {
+        for paper: UInt32 in [0xF2F4EC, 0xFBF8F2, 0xF2CDB0, 0xDDB04E, 0xDCE5D0] {
+            XCTAssertGreaterThanOrEqual(TextTone.contrast(TextTone.redPen.light, paper), 3.5, String(format: "%06X", paper))
+        }
+        for paper: UInt32 in [0x31352E, 0x37332C, 0x634231, 0x6E5524, 0x3D4F38] {
+            XCTAssertGreaterThanOrEqual(TextTone.contrast(TextTone.redPen.dark, paper), 3.5, String(format: "%06X", paper))
+        }
+    }
 }

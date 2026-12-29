@@ -570,7 +570,7 @@ struct TodayView: View {
         // says so and opens the range, rather than greying out unexplained.
         let empty = node?.isWords == true && model.studyPlan.total == 0 && !model.routinePending
         return Button {
-            if empty { studySettingsOpen = true } else { goNext() }
+            if empty { studySettingsOpen = true } else { ZoomOrigin.current = "today-start"; goNext() }
         } label: {
             HStack(spacing: 8) {
                 Text(empty ? L.t("換個學習範圍", "Change what to study") : mainTitle)
@@ -592,6 +592,7 @@ struct TodayView: View {
                 StartHereSticker().offset(x: -8, y: -16)
             }
         }
+        .zoomSource("today-start")
         .accessibilityIdentifier("today-start")
     }
 
@@ -909,7 +910,7 @@ struct TodayView: View {
     /// The light olive of the goal-met card, which 2.0 used for its greens;
     /// speaking takes it too rather than a teal of its own.
     static let speakingTint = Color(red: 0.42, green: 0.5, blue: 0.29)
-    private static let deep = Color(red: 0.45, green: 0.27, blue: 0.16)
+    static let deep = Color(red: 0.45, green: 0.27, blue: 0.16)
     private static let doneDeep = Color(red: 0.3, green: 0.38, blue: 0.22)
     private static let speakingDeep = Color(red: 0.3, green: 0.38, blue: 0.22)
     /// Text and the button on the leather card.
@@ -1243,10 +1244,10 @@ struct StartHereSticker: View {
             Text(L.t("從這裡開始！", "Start here!"))
         }
         .font(.subheadline.weight(.heavy))
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.keyInk)
         .padding(.horizontal, 9)
         .padding(.vertical, 4)
-        .background(Palette.miss, in: Capsule())
+        .background(Palette.miss.forKey, in: Capsule())
         .rotationEffect(.degrees(4))
         .offset(y: bob ? -3 : 0)
         .allowsHitTesting(false)

@@ -94,12 +94,7 @@ struct QuizSessionView: View {
             return new.correct ? SoundEffect.correct : SoundEffect.wrong
         }
         .soundEffect(trigger: finished) { (_: Bool, new: Bool) -> SoundEffect? in new && missedIds.isEmpty ? .complete : nil }
-        .task(id: advancing) {
-            guard advancing else { return }
-            do { try await Task.sleep(for: AutoAdvance.delay) } catch { return }
-            guard advancing else { return }
-            next()
-        }
+        .autoAdvances($advancing, next: next)
         .catTip(.quiz)
     }
 
@@ -327,7 +322,7 @@ struct QuizSessionView: View {
         let wordId = questions[index].id
         model.recordQuizAnswer(wordId: wordId, correct: option.correct)
         if option.correct { correctCount += 1 } else { missedIds.append(wordId) }
-        advancing = AutoAdvance.enabled && option.correct && index + 1 < questions.count
+        advancing = model.advancesByItself && option.correct && index + 1 < questions.count
     }
 
     private func next() {
@@ -335,6 +330,7 @@ struct QuizSessionView: View {
         guard chosen != nil else { return }
         Speaker.shared.stop()
         if index + 1 >= questions.count {
+            model.notePractice(.meaning, right: correctCount, total: questions.count)
             withAnimation(reduceMotion ? nil : Motion.card) { finished = true }
         } else {
             // The old question fades as the new one's parts settle in, and

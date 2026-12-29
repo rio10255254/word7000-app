@@ -106,7 +106,6 @@ struct RoutineStepStrip: View {
 /// check step, then the step itself.
 struct RoutineChecksView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var routine: WordRoutine
     /// The step whose hand-off was tapped through.
@@ -204,7 +203,7 @@ struct RoutineChecksView: View {
     }
 
     private static let handOffSeconds = 2.6
-    private var autoStarts: Bool { AutoAdvance.enabled && !voiceOver }
+    private var autoStarts: Bool { model.advancesByItself }
 }
 
 /// Spelling the young words marked known: the fill-in-the-blank card, one
@@ -225,7 +224,7 @@ struct RoutineSpellView: View {
     @State private var streak = 0
     /// How the cat takes the answer just given.
     @State private var moment = CatManner.Moment.teasing
-    /// A right answer moves on by itself after a moment; a touch holds it.
+    /// A right answer moves on by itself after a moment (AutoAdvances).
     @State private var advancing = false
     @FocusState private var focused: Bool
 
@@ -250,12 +249,7 @@ struct RoutineSpellView: View {
             }
         }
         .modifier(AnswerFeedback(solves: solves, misses: misses, haptics: haptics))
-        .task(id: advancing) {
-            guard advancing else { return }
-            do { try await Task.sleep(for: AutoAdvance.delay) } catch { return }
-            guard advancing else { return }
-            next()
-        }
+        .autoAdvances($advancing, next: next)
     }
 
     private func question(_ word: WordEntry, _ sentence: Cloze.Sentence, _ attempt: ClozeAttempt) -> some View {
@@ -268,8 +262,6 @@ struct RoutineSpellView: View {
                     .pulse(trigger: solves, scale: 1.03, enabled: !reduceMotion)
                     .id(word.id)
                     .transition(.questionSwap(reduceMotion))
-                    // A touch on the card holds the next question back.
-                    .simultaneousGesture(TapGesture().onEnded { advancing = false })
                 WritingEnd()
             }
             .padding(.bottom, 8)
@@ -423,7 +415,7 @@ struct RoutineSpellView: View {
             solves += 1
             streak = outcome == .knew ? streak + 1 : 0
             // Right without the answer shown: on to the next by itself.
-            advancing = AutoAdvance.enabled && outcome != .missed
+            advancing = model.advancesByItself && outcome != .missed
         } else {
             misses += 1
             streak = 0
@@ -481,12 +473,7 @@ struct RoutineExamView: View {
             guard let new, let question else { return nil }
             return new == question.answerIndex ? .correct : .wrong
         }
-        .task(id: advancing) {
-            guard advancing else { return }
-            do { try await Task.sleep(for: AutoAdvance.delay) } catch { return }
-            guard advancing else { return }
-            next()
-        }
+        .autoAdvances($advancing, next: next)
     }
 
     private func content(_ word: WordEntry, _ question: ExamQuestion) -> some View {
@@ -532,7 +519,7 @@ struct RoutineExamView: View {
         withAnimation(reduceMotion ? nil : Motion.reveal) { chosen = index }
         model.recordRoutineCheck(wordId: wordId, outcome: index == question.answerIndex ? .knew : .missed, exam: true)
         // Right: on to the next by itself. Wrong: wait, so the explanation is read.
-        advancing = AutoAdvance.enabled && index == question.answerIndex
+        advancing = model.advancesByItself && index == question.answerIndex
     }
 
     private func load() async {

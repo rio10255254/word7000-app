@@ -234,11 +234,11 @@ struct StagePathView: View {
         VStack(spacing: 4) {
             ZStack {
                 Circle()
-                    .fill(stars > 0 ? Palette.known : next ? Palette.accent : Palette.fill)
+                    .fill(stars > 0 ? Palette.known.forKey : next ? Palette.accent.forKey : Palette.fill)
                     .frame(width: next ? 42 : 34, height: next ? 42 : 34)
                 Image(systemName: stars > 0 ? "checkmark" : icon)
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(stars > 0 || next ? .white : Palette.secondaryLabel)
+                    .foregroundStyle(stars > 0 || next ? Palette.keyInk : Palette.secondaryLabel)
             }
             // Its stars; the size and colour already say which comes next.
             Text(stars > 0 ? String(repeating: "★", count: stars) : " ")

@@ -41,8 +41,11 @@ final class CatPeek {
     @ObservationIgnored private var lastVisit = Date.distantPast
     @ObservationIgnored private var lastLine: String?
 
+    /// Follows Settings → Silly Cat drops by.
+    @ObservationIgnored var enabled = true
+
     private var allowed: Bool {
-        !AppRuntime.uiTesting && !UIAccessibility.isReduceMotionEnabled
+        enabled && !AppRuntime.uiTesting && !UIAccessibility.isReduceMotionEnabled
     }
 
     /// Pops in with one of `lines`, with probability `chance`, at most once
@@ -62,13 +65,15 @@ final class CatPeek {
     @ObservationIgnored private var rightInARow = 0
 
     /// Hears every answer (through the sound it makes): a miss is mocked now
-    /// and then, a good run grudgingly praised.
-    func noteAnswer(correct: Bool) {
+    /// and then, a good run grudgingly praised. In a gentle stretch it keeps
+    /// out of it: the page's own cat is already being kind.
+    func noteAnswer(correct: Bool, gentle: Bool) {
         if correct {
             rightInARow += 1
-            if rightInARow % 6 == 0 { poke(Self.streakLines, mood: .happy, chance: 0.6, gap: 30) }
+            if rightInARow % 6 == 0 { poke(gentle ? Self.kindLines : Self.streakLines, mood: .happy, chance: 0.6, gap: 30) }
         } else {
             rightInARow = 0
+            guard !gentle else { return }
             poke(Self.missLines, mood: .cheeky, chance: 0.3, gap: 25)
         }
     }
@@ -109,6 +114,13 @@ final class CatPeek {
         ]
         }
     }
+
+    /// On the first day back, and for a good run in a gentle stretch.
+    static var kindLines: [String] { [
+        L.t("你在這裡就很好。", "Good to have you here."),
+        L.t("慢慢來，我陪你。", "Take your time. I'm right here."),
+        L.t("有在前進喔。", "You're getting there."),
+    ] }
 
     /// After a while of doing nothing.
     static var idleLines: [String] { [

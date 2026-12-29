@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Word7000Core
 
 // WordCat Next: what the home page shows, from the rules in Word7000Core.
@@ -31,9 +32,52 @@ extension AppModel {
         Usage.log("classic_layout", on ? "on" : "off")
     }
 
+    /// Which of the looks is really used, to know which ones to keep working on.
+    var lookInUse: String {
+        "\(classicLayout ? "classic" : "easy").\((settings.appStyle ?? .standard).rawValue).\(settings.theme.rawValue)"
+    }
+
     func setWritingOff(_ off: Bool) {
         settings.classicWritingOff = off
         scheduleSave()
+    }
+
+    // MARK: Rounds outside today's words
+
+    /// How the last round of each kind went, for its tile.
+    var practiceLog: PracticeLog { settings.currentPracticeLog }
+
+    func notePractice(_ kind: PracticeKind, right: Int? = nil, total: Int? = nil) {
+        refreshToday()
+        settings.currentPracticeLog.note(kind, right: right, total: total, today: today)
+        scheduleSave()
+    }
+
+    /// The mock exam to go on with, if one was put down halfway.
+    var unfinishedExam: MockExamSheet? {
+        guard let sheet = settings.currentMockExam, sheet.canResume(bank: settings.activeBankId, today: today),
+              sheet.wordIds.allSatisfy({ bank.index(of: $0) != nil }) else { return nil }
+        return sheet
+    }
+
+    /// Puts the paper aside, or (nil) throws it away.
+    func keepExam(_ sheet: MockExamSheet?) {
+        settings.currentMockExam = sheet
+        scheduleSave()
+    }
+
+    /// The rest of the round is without teasing: after a run of misses, or
+    /// on the first day back.
+    var isGentleNow: Bool { catManner.isGentle || gentleToday }
+
+    /// The day's goal is met, or the round was a hard one: Done leads at the
+    /// end of a round, and going over the misses is there for who wants it.
+    var restsAfterRound: Bool { goalDone || catManner.isGentle }
+
+    /// The next question comes by itself after a right answer. Not under
+    /// VoiceOver, which would be cut off before it has read the answer out.
+    var advancesByItself: Bool {
+        AutoAdvance.enabled && (settings.advancesByItself ?? true) && !UIAccessibility.isVoiceOverRunning
     }
 
     /// The steps of the day: the words' cards, writing and quiz, and the
@@ -155,6 +199,8 @@ extension AppModel {
         if kind == .weekly {
             settings.weeklyQuizDoneOn = today
             scheduleSave()
+        } else {
+            notePractice(.quiz, right: right, total: asked)
         }
         Usage.log("exam_round", "\(kind.rawValue).\(asked).\(right)")
     }

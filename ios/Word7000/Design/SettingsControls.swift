@@ -141,12 +141,12 @@ struct ChoiceChips<Value: Hashable>: View {
                     .minimumScaleFactor(0.75)
             }
         }
-        .foregroundStyle(chosen ? Palette.surface : Palette.ink)
+        .foregroundStyle(chosen ? Palette.keyInk : Palette.ink)
         .padding(.horizontal, 12)
         .padding(.vertical, option.detail == nil ? 9 : 7)
         .frame(maxWidth: equalWidths ? .infinity : nil, minHeight: 38)
         .background {
-            Capsule().fill(chosen ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(Palette.fill))
+            Capsule().fill(chosen ? AnyShapeStyle(tint.forKey) : AnyShapeStyle(Palette.fill))
         }
         .overlay {
             Capsule().strokeBorder(chosen ? Color.clear : Palette.khaki.opacity(0.7), lineWidth: 1)

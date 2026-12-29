@@ -5,7 +5,10 @@ import SwiftUI
 /// only the ✕ in the corner), and another round is a quiet link under them,
 /// called the same everywhere.
 struct RoundEndActions: View {
-    /// Words missed this round; with `reviewMissed`, going over them leads.
+    @Environment(AppModel.self) private var model
+    /// Words missed this round; with `reviewMissed`, going over them leads,
+    /// unless the day is done or the round was a hard one: then the cat says
+    /// to rest, and Done leads as it does.
     var missed: Int = 0
     var reviewMissed: (() -> Void)? = nil
     var reviewTitle: String? = nil
@@ -22,7 +25,14 @@ struct RoundEndActions: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if missed > 0, let reviewMissed {
+            if missed > 0, let reviewMissed, model.restsAfterRound {
+                doneKey
+                Button(action: reviewMissed) {
+                    Text(reviewTitle ?? L.practiceMissed(missed)).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
+                }
+                .secondaryAction(tint: Palette.review)
+                .accessibilityIdentifier(reviewId)
+            } else if missed > 0, let reviewMissed {
                 Button(action: reviewMissed) {
                     Text(reviewTitle ?? L.practiceMissed(missed)).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                 }
@@ -34,11 +44,7 @@ struct RoundEndActions: View {
                 .secondaryAction()
                 .accessibilityIdentifier(doneId)
             } else {
-                Button(action: done) {
-                    Text(L.done).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
-                }
-                .prominentAction()
-                .accessibilityIdentifier(doneId)
+                doneKey
             }
             if let extra {
                 Button(action: extra) {
@@ -60,6 +66,14 @@ struct RoundEndActions: View {
                 .accessibilityIdentifier(againId)
             }
         }
+    }
+
+    private var doneKey: some View {
+        Button(action: done) {
+            Text(L.done).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
+        }
+        .prominentAction()
+        .accessibilityIdentifier(doneId)
     }
 }
 

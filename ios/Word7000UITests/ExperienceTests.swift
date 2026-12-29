@@ -543,6 +543,8 @@ final class ExperienceTests: XCTestCase {
         app.swipeUp()
         app.swipeUp()
         snapshot(app, "settings-bottom")
+        XCTAssertTrue(app.staticTexts["帳號"].exists, "back in Chinese, the account too")
+        XCTAssertFalse(app.staticTexts["Account"].exists)
         for _ in 0..<6 { app.swipeDown() }
         reach(intelligence)
         intelligence.tap()

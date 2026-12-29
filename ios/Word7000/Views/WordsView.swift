@@ -10,6 +10,7 @@ struct WordsView: View {
     var study: () -> Void
     var listen: () -> Void
 
+    @Namespace private var papers
     @State private var query = ""
     private enum BankNameAction { case create, rename(String) }
     @State private var bankNameAction: BankNameAction = .create
@@ -72,6 +73,7 @@ struct WordsView: View {
                 ForEach(results) { word in
                     NavigationLink(value: word) {
                         WordRow(word: word, progress: model.progress(for: word.id), query: query)
+                            .zoomSource(word.id)
                     }
                     .swipeActions(edge: .trailing) {
                         let favorite = model.progress(for: word.id).favorite
@@ -105,7 +107,8 @@ struct WordsView: View {
         // A large title, as on Practice, Language learning and Me.
         .navigationBarTitleDisplayMode(.large)
         .navigationDestination(for: WordEntry.self) { word in
-            WordDetailView(word: word)
+            WordDetailView(word: word, among: results)
+                .zooms(from: reduceMotion ? nil : word.id, in: papers)
         }
         .navigationDestination(item: $managingID) { BankManagementView(setId: $0) }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: L.searchPlaceholder)
@@ -195,6 +198,7 @@ struct WordsView: View {
             }
         }
         .sensoryFeedback(.success, trigger: bankRenames) { _, _ in model.settings.hapticsEnabled ?? true }
+        .environment(\.zoomSpace, papers)
     }
 
     /// What the "+" offers: scan a sheet, a new bank, a word typed in.
@@ -560,20 +564,193 @@ struct SearchHighlightedText: View {
     }
 }
 
+/// A word's page, turned like a dictionary's: a swipe goes to the word before
+/// or after it in the list it was opened from, and the two stand at the foot
+/// as guide words, to be tapped.
 struct WordDetailView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.appStyle) private var appStyle
-    var word: WordEntry
+    /// The pages, settled as it opens: starring a word may take it off the
+    /// list behind, not off the page being read.
+    @State private var pages: [WordEntry]
+    @State private var current: String
     @State private var editing = false
     @State private var bankMenuOpen = false
     /// Bumped when the word joins a bank, for a short success tap.
     @State private var addedToBank = 0
-    /// The word at the top of the page is on screen: the bar need not repeat it.
-    @State private var headerVisible = true
+    /// Pages scrolled past their word: the bar repeats it.
+    @State private var scrolled: Set<String> = []
+
+    /// How many words lie to either side; the list may hold seven thousand.
+    private static let reach = 100
+
+    init(word: WordEntry, among words: [WordEntry] = []) {
+        var pages = [word]
+        if let at = words.firstIndex(where: { $0.id == word.id }) {
+            pages = Array(words[max(0, at - Self.reach)..<min(words.count, at + Self.reach + 1)])
+        }
+        _pages = State(initialValue: pages)
+        _current = State(initialValue: word.id)
+    }
+
+    private var position: Int { pages.firstIndex { $0.id == current } ?? 0 }
+
+    /// An edited word shows its new self.
+    private func fresh(_ word: WordEntry) -> WordEntry {
+        model.customSets.customWords.first { $0.id == word.id } ?? word
+    }
 
     var body: some View {
-        let word = model.customSets.customWords.first { $0.id == self.word.id } ?? self.word
+        let word = fresh(pages[position])
+        let progress = model.progress(for: word.id)
+        let face = model.face(word)
+        let headerVisible = !scrolled.contains(word.id)
+        Group {
+            if pages.count > 1 {
+                TabView(selection: $current) {
+                    ForEach(pages) { page in
+                        sheet(page).tag(page.id)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                // The page runs out softly under the bar and above the guide
+                // words: a page of the pager is cut off at both.
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 16)
+                        Color.black
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28)
+                    }
+                    .ignoresSafeArea(edges: .horizontal)
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) { guideWords }
+            } else {
+                sheet(word)
+            }
+        }
+        .background { AmbientBackground() }
+        .navigationTitle(face.prompt)
+        .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.impact(weight: .light), trigger: progress.favorite) { _, _ in model.settings.hapticsEnabled ?? true }
+        .sensoryFeedback(.success, trigger: addedToBank) { _, _ in model.settings.hapticsEnabled ?? true }
+        .sensoryFeedback(.selection, trigger: current) { _, _ in model.settings.hapticsEnabled ?? true }
+        .onChange(of: current) { _, _ in Speaker.shared.stop() }
+        .onDisappear { Speaker.shared.stop() }
+        .sheet(isPresented: $editing) {
+            WordEditorSheet(word: word, setId: model.customSets.sets.first { $0.wordIds.contains(word.id) }?.id ?? model.settings.activeBankId)
+        }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(face.prompt)
+                    .font(.display(.headline, weight: .bold))
+                    .lineLimit(1)
+                    .opacity(headerVisible ? 0 : 1)
+                    .accessibilityHidden(headerVisible)
+            }
+            if model.customSets.customWords.contains(where: { $0.id == word.id }) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { editing = true } label: { Image(systemName: "pencil") }
+                        .accessibilityLabel(L.t("編輯單字", "Edit word"))
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { bankMenuOpen = true } label: {
+                    Image(systemName: "folder.badge.plus")
+                }
+                .accessibilityIdentifier("word-add-to-bank")
+                .accessibilityLabel(L.addToBank)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { model.toggleFavorite(word.id) } label: {
+                    Image(systemName: progress.favorite ? "star.fill" : "star")
+                        .contentTransition(.symbolEffect(.replace))
+                        .symbolEffect(.bounce, value: reduceMotion ? false : progress.favorite)
+                }
+                .tint(Palette.review)
+                .accessibilityLabel(progress.favorite ? L.unfavoriteWord : L.favoriteWord)
+            }
+        }
+        .warmActions(isPresented: $bankMenuOpen, title: L.addToBank, actions: bankActions(word))
+    }
+
+    private func sheet(_ word: WordEntry) -> some View {
+        WordSheet(word: fresh(word)) { visible in
+            withAnimation(.easeOut(duration: 0.2)) {
+                if visible { scrolled.remove(word.id) } else { scrolled.insert(word.id) }
+            }
+        }
+    }
+
+    /// The words either side, at the foot of the page.
+    private var guideWords: some View {
+        HStack(spacing: 16) {
+            guideWord(position - 1, back: true)
+            Spacer(minLength: 0)
+            guideWord(position + 1, back: false)
+        }
+        .padding(.horizontal, Metrics.gutter)
+        .frame(minHeight: 48)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    @ViewBuilder
+    private func guideWord(_ at: Int, back: Bool) -> some View {
+        if pages.indices.contains(at) {
+            let prompt = model.face(fresh(pages[at])).prompt
+            Button {
+                withAnimation(reduceMotion ? nil : Motion.card) { current = pages[at].id }
+            } label: {
+                HStack(spacing: 6) {
+                    if back { Image(systemName: "chevron.left").font(.subheadline.weight(.bold)) }
+                    Text(prompt).font(.display(.title3, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    if !back { Image(systemName: "chevron.right").font(.subheadline.weight(.bold)) }
+                }
+                .foregroundStyle(Palette.secondaryLabel)
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(SoftPressStyle())
+            .accessibilityLabel(back ? L.t("上一個字：\(prompt)", "Previous word: \(prompt)") : L.t("下一個字：\(prompt)", "Next word: \(prompt)"))
+            .accessibilityIdentifier(back ? "word-previous" : "word-next")
+        }
+    }
+
+    /// Each bank to put the word in, a new one, or out of the bank it is in.
+    private func bankActions(_ word: WordEntry) -> [WarmAction] {
+        var actions: [WarmAction] = model.customSets.sets.map { (set: CustomVocabSet) -> WarmAction in
+            let inside = set.wordIds.contains(word.id)
+            return WarmAction(title: set.name, icon: inside ? "checkmark" : "folder",
+                              detail: inside ? L.t("已在這個字庫", "Already in this bank") : nil,
+                              identifier: "word-bank-\(set.id)", disabled: inside) {
+                model.addWord(word.id, toSet: set.id)
+                addedToBank += 1
+            }
+        }
+        actions.append(WarmAction(title: L.newBank, icon: "folder.badge.plus", identifier: "word-bank-new") {
+            let id = model.createSet(named: L.newBankDefault)
+            model.addWord(word.id, toSet: id)
+            addedToBank += 1
+        })
+        if let active = model.activeSet, active.wordIds.contains(word.id) {
+            let activeId = active.id
+            actions.append(WarmAction(title: L.removeFromBank, icon: "minus.circle", destructive: true, identifier: "word-bank-remove") {
+                model.removeWord(word.id, fromSet: activeId)
+            })
+        }
+        return actions
+    }
+}
+
+/// One word's page: the word on its card, what it means, its sentence, and
+/// how well it is known.
+private struct WordSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.appStyle) private var appStyle
+    var word: WordEntry
+    /// Whether the word at the top is on screen.
+    var headerShown: (Bool) -> Void
+
+    var body: some View {
         let progress = model.progress(for: word.id)
         let face = model.face(word)
         List {
@@ -604,8 +781,8 @@ struct WordDetailView: View {
                 }
                 .padding(.top, appStyle == .collage ? 12 : 0)
                 .entrance(0)
-                .onAppear { withAnimation(.easeOut(duration: 0.2)) { headerVisible = true } }
-                .onDisappear { withAnimation(.easeOut(duration: 0.2)) { headerVisible = false } }
+                .onAppear { headerShown(true) }
+                .onDisappear { headerShown(false) }
                 .listRowBackground(Color.clear)
             }
             Group {
@@ -648,73 +825,13 @@ struct WordDetailView: View {
             .listRowBackground(StyledRowBackground(paper: .graph))
         }
         .warmList()
+        // Set here: a page waiting beside the one shown worked out a narrower
+        // left margin of its own.
+        .contentMargins(.horizontal, Metrics.gutter, for: .scrollContent)
+        // Scrolled to its end, the last card clears the fade.
+        .contentMargins(.bottom, 32, for: .scrollContent)
         // The meaning, the sentence and the progress belong to one word: near each other.
         .listSectionSpacing(14)
-        .navigationTitle(face.prompt)
-        .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.impact(weight: .light), trigger: progress.favorite) { _, _ in model.settings.hapticsEnabled ?? true }
-        .sensoryFeedback(.success, trigger: addedToBank) { _, _ in model.settings.hapticsEnabled ?? true }
-        .onDisappear { Speaker.shared.stop() }
-        .sheet(isPresented: $editing) {
-            WordEditorSheet(word: word, setId: model.customSets.sets.first { $0.wordIds.contains(word.id) }?.id ?? model.settings.activeBankId)
-        }
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text(face.prompt)
-                    .font(.display(.headline, weight: .bold))
-                    .lineLimit(1)
-                    .opacity(headerVisible ? 0 : 1)
-                    .accessibilityHidden(headerVisible)
-            }
-            if model.customSets.customWords.contains(where: { $0.id == word.id }) {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { editing = true } label: { Image(systemName: "pencil") }
-                        .accessibilityLabel(L.t("編輯單字", "Edit word"))
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { bankMenuOpen = true } label: {
-                    Image(systemName: "folder.badge.plus")
-                }
-                .accessibilityIdentifier("word-add-to-bank")
-                .accessibilityLabel(L.addToBank)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { model.toggleFavorite(word.id) } label: {
-                    Image(systemName: progress.favorite ? "star.fill" : "star")
-                        .contentTransition(.symbolEffect(.replace))
-                        .symbolEffect(.bounce, value: reduceMotion ? false : progress.favorite)
-                }
-                .tint(Palette.review)
-                .accessibilityLabel(progress.favorite ? L.unfavoriteWord : L.favoriteWord)
-            }
-        }
-        .warmActions(isPresented: $bankMenuOpen, title: L.addToBank, actions: bankActions(word))
-    }
-
-    /// Each bank to put the word in, a new one, or out of the bank it is in.
-    private func bankActions(_ word: WordEntry) -> [WarmAction] {
-        var actions: [WarmAction] = model.customSets.sets.map { (set: CustomVocabSet) -> WarmAction in
-            let inside = set.wordIds.contains(word.id)
-            return WarmAction(title: set.name, icon: inside ? "checkmark" : "folder",
-                              detail: inside ? L.t("已在這個字庫", "Already in this bank") : nil,
-                              identifier: "word-bank-\(set.id)", disabled: inside) {
-                model.addWord(word.id, toSet: set.id)
-                addedToBank += 1
-            }
-        }
-        actions.append(WarmAction(title: L.newBank, icon: "folder.badge.plus", identifier: "word-bank-new") {
-            let id = model.createSet(named: L.newBankDefault)
-            model.addWord(word.id, toSet: id)
-            addedToBank += 1
-        })
-        if let active = model.activeSet, active.wordIds.contains(word.id) {
-            let activeId = active.id
-            actions.append(WarmAction(title: L.removeFromBank, icon: "minus.circle", destructive: true, identifier: "word-bank-remove") {
-                model.removeWord(word.id, fromSet: activeId)
-            })
-        }
-        return actions
     }
 }
 

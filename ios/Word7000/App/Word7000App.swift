@@ -116,6 +116,7 @@ struct Word7000App: App {
                 plus.refreshAccessState()
                 account.heartbeat()
                 Usage.log("app_open", model.studyMode.rawValue)
+                Usage.log("look", model.lookInUse)
                 Task {
                     await account.confirmAccountExists()
                     if let content = await account.fetchRemoteContent(cached: model.remoteContent) {

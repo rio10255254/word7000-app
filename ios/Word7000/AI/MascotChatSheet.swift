@@ -257,9 +257,9 @@ struct MascotChatSheet: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(index + 1)")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Palette.keyInk)
                             .frame(width: 20, height: 20)
-                            .background(Palette.accent, in: Circle())
+                            .background(Palette.accent.forKey, in: Circle())
                         Text(step).font(.body)
                     }
                 }

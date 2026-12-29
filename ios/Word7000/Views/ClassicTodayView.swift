@@ -862,14 +862,17 @@ struct ClassicTile: View {
                         Text(item.title)
                             .font(.display(rowTitle, weight: .bold))
                             .foregroundStyle(.primary)
-                            .lineLimit(item.title.contains(" ") ? 2 : 1)
+                            .lineLimit(item.title.contains(" ") && rowMarks == nil ? 2 : 1)
                             .minimumScaleFactor(0.7)
+                        // Under the name, never beside it: on a narrow phone
+                        // the score pushed the name out.
+                        rowMarks
                     }
                     // The words come before the badge: a narrow tile keeps
                     // "Exam" whole and shows only the lock.
                     .layoutPriority(1)
                     // Nothing at the end leaves its room to the title.
-                    if item.next || item.locked || item.badge != nil || item.marks != nil {
+                    if item.next || item.locked || item.badge != nil {
                         Spacer(minLength: 2)
                         rowEnd
                     }
@@ -1005,9 +1008,12 @@ struct ClassicTile: View {
             } else {
                 pill(badge)
             }
-        } else if let marks = item.marks {
-            marks.sized(roomy ? 26 : 22, inRow: false)
         }
+    }
+
+    /// What is written on a short row, where nothing else is at its end.
+    private var rowMarks: PracticeMarks? {
+        item.next || item.locked || item.badge != nil ? nil : item.marks?.sized(roomy ? 19 : 15, inRow: true)
     }
 
     /// "Next", on the step to do now.

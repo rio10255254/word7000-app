@@ -289,7 +289,7 @@ struct PracticeView: View {
     /// A tile on the same plain paper as the rest, laid down a little by hand.
     private func tile(_ item: Item, tall: Bool) -> some View {
         let tilt = Self.tilts[item.id] ?? 0
-        let marks = marks(item, size: tall ? 32 : 24, inRow: !tall)
+        let marks = marks(item, size: tall ? 32 : 18, inRow: !tall)
         return Button { open(item) } label: {
             // Every tile on the page has the same face: icon above the name
             // when the rows are tall, beside it when they are short.
@@ -346,17 +346,22 @@ extension PracticeView {
         }
     }
 
-    /// Icon beside the name, for a short screen.
+    /// Icon beside the name, for a short screen; the score under the name,
+    /// which it pushed out when it stood beside it.
     private func shortTile(_ item: Item, _ marks: PracticeMarks) -> some View {
-        HStack(spacing: 10) {
+        let marked = !item.locked && !marks.isEmpty
+        return HStack(spacing: 10) {
             icon(item, size: 40)
-            Text(item.title)
-                .font(.display(.title3, weight: .bold))
-                .foregroundStyle(Palette.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.title)
+                    .font(.display(.title3, weight: .bold))
+                    .foregroundStyle(Palette.ink)
+                    // A Chinese name is never broken in two.
+                    .lineLimit(item.title.contains(" ") && !marked ? 2 : 1)
+                    .minimumScaleFactor(0.7)
+                if marked { marks }
+            }
             Spacer(minLength: 0)
-            if !item.locked, !marks.isEmpty { marks }
         }
         .frame(maxHeight: .infinity)
     }

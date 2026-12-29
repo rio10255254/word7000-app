@@ -64,7 +64,7 @@ const detailText = (event, detail) => {
     trial: '含免費試用', restored: '恢復成功', noneFound: '沒有可恢復的', apple: 'Apple', guest: '訪客',
     apple_revoked: 'Apple 已撤銷', apple_listed: 'Apple 未撤銷',
     knew: '直接答對', gotIt: '提示後答對', missed: '答錯', spell: '拼字', exam: '考題', words: '單字', used: '有用到',
-    on: '開', off: '關', classic: '經典版面', easy: '輕鬆版面', collage: '拼貼', leather: '皮革', system: '跟系統', light: '淺色', dark: '深色', open: '打開', paywall: '看到付費頁',
+    on: '開', off: '關', classic: '經典模式', easy: '懶人模式', collage: '拼貼', leather: '皮革', system: '跟系統', light: '淺色', dark: '深色', open: '打開', paywall: '看到付費頁',
   }[part] ?? part).join('・');
 };
 

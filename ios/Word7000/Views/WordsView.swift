@@ -613,14 +613,15 @@ struct WordDetailView: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                // The page runs out softly above the guide words.
+                // The page runs out softly under the bar and above the guide
+                // words: a page of the pager is cut off at both.
                 .mask {
                     VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 16)
                         Color.black
                         LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28)
                     }
-                    // Not at the foot: the fade ends where the guide words begin.
-                    .ignoresSafeArea(edges: [.top, .horizontal])
+                    .ignoresSafeArea(edges: .horizontal)
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { guideWords }
             } else {

@@ -64,6 +64,7 @@ struct TodayView: View {
     @MainActor private static var showcasedChat = false
     @State private var insightHeadline: String?
     @State private var mascotChatOpen = false
+    @State private var catLifeOpen = false
     @State private var focusPractice: [String]?
     @State private var memory = CatMemory.shared
     @State private var sheet: TodaySheet?
@@ -127,6 +128,7 @@ struct TodayView: View {
         }
         .sheet(isPresented: $studySettingsOpen) { StudySettingsSheet().compactSheet() }
         .sheet(isPresented: $signInOpen) { SignInSheet(reason: .general) }
+        .catLifeSheet(isPresented: $catLifeOpen, feed: startNext)
         .sheet(isPresented: $mascotChatOpen, onDismiss: {
             insightHeadline = InsightsStore.today(mode: model.studyMode)?.headline
             guard let ids = focusPractice else { return }
@@ -472,13 +474,12 @@ struct TodayView: View {
             }
             .overlay(alignment: .topTrailing) {
                 if !dynamicTypeSize.isAccessibilitySize {
-                    StrollingCompanion(mood: mascotMood, size: 70, lines: mascotLines,
-                                       greeting: model.gentleToday ? mascotGreeting : guideTip?.text ?? insightHeadline ?? mascotGreeting,
-                                       tip: model.gentleToday ? nil : guideTip ?? mascotTip ?? MascotTip(text: L.t("有問題就問我。", "Ask me anything.")) { mascotChatOpen = true },
-                                       hop: greetingHops + taps, range: max(0, cardWidth - 100), pause: taps,
-                                       onTap: { mascotChatOpen = true })
+                    HomeCat(mood: mascotMood, size: 70, lines: mascotLines,
+                            greeting: model.gentleToday ? mascotGreeting : guideTip?.text ?? insightHeadline ?? mascotGreeting,
+                            tip: model.gentleToday ? nil : guideTip ?? mascotTip ?? MascotTip(text: L.t("有問題就問我。", "Ask me anything.")) { mascotChatOpen = true },
+                            hop: greetingHops + taps, range: max(0, cardWidth - 100), pause: taps,
+                            onTap: { mascotChatOpen = true }, onBowl: { catLifeOpen = true })
                         .offset(x: -14, y: -54)
-                        .accessibilityIdentifier("today-mascot")
                 }
             }
             .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : 44)
@@ -566,12 +567,8 @@ struct TodayView: View {
 
     private func mainButton(roomy: Bool) -> some View {
         let node = currentNode
-        // Nothing left in the range studied (a filter, a small bank): the key
-        // says so and opens the range, rather than greying out unexplained.
-        let empty = node?.isWords == true && model.studyPlan.total == 0 && !model.routinePending
-        return Button {
-            if empty { studySettingsOpen = true } else { ZoomOrigin.current = "today-start"; goNext() }
-        } label: {
+        let empty = nothingToStudy
+        return Button(action: startNext) {
             HStack(spacing: 8) {
                 Text(empty ? L.t("換個學習範圍", "Change what to study") : mainTitle)
                 Image(systemName: "arrow.right").symbolEffect(.bounce, value: greetingHops)
@@ -594,6 +591,18 @@ struct TodayView: View {
         }
         .zoomSource("today-start")
         .accessibilityIdentifier("today-start")
+    }
+
+    /// Nothing left in the range studied (a filter, a small bank): the key
+    /// says so and opens the range, rather than greying out unexplained.
+    private var nothingToStudy: Bool {
+        currentNode?.isWords == true && model.studyPlan.total == 0 && !model.routinePending
+    }
+
+    private func startNext() {
+        if nothingToStudy { studySettingsOpen = true; return }
+        ZoomOrigin.current = "today-start"
+        goNext()
     }
 
     /// The button: the next stop, or another set once all are done.
@@ -929,6 +938,10 @@ struct TodayView: View {
 struct StrollingCompanion: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var mood: Mascot.Mood
+    var build = Mascot.Build()
+    /// Lying down, asleep or reading: it stays home.
+    var still = false
+    var news: String? = nil
     var size: CGFloat
     var lines: [String]
     var greeting: String
@@ -953,10 +966,10 @@ struct StrollingCompanion: View {
     @State private var asleep = false
     @State private var dazeTask: Task<Void, Never>?
 
-    private var roams: Bool { range > 40 && !reduceMotion && !AppRuntime.uiTesting }
+    private var roams: Bool { range > 40 && !still && !reduceMotion && !AppRuntime.uiTesting }
 
     var body: some View {
-        MascotBuddy(mood: dazed ? .dizzy : asleep ? .sleepy : mood, size: size, lines: lines, greeting: greeting,
+        MascotBuddy(mood: dazed ? .dizzy : asleep ? .sleepy : mood, build: build, news: news, size: size, lines: lines, greeting: greeting,
                     // The bubble opens toward the room: left of it at home, right of it out on the left.
                     bubbleSide: x < -range / 2 ? .trailing : .leading,
                     hop: hop, walking: walking, facing: facing, tip: tip, onInteract: rest,

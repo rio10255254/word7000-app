@@ -350,6 +350,17 @@ struct SettingsView: View {
                                       trigger: model.settings.catPeeks ?? true)
                     }
                     .accessibilityIdentifier("settings-cat-peeks")
+                    Toggle(isOn: Binding(
+                        get: { model.catGetsHungry },
+                        set: {
+                            model.settings.catGetsHungry = $0
+                            Usage.log("cat_hunger", $0 ? "on" : "off")
+                        }
+                    )) {
+                        SettingsLabel(L.t("傻貓會餓", "Silly Cat gets hungry"), icon: "fish.fill", tint: Palette.review,
+                                      trigger: model.catGetsHungry)
+                    }
+                    .accessibilityIdentifier("settings-cat-hunger")
                 } header: {
                     Text(L.t("顯示與操作", "Display and feel"))
                 }

@@ -217,6 +217,7 @@ final class AppModel {
         }
         if arguments.contains("-uiTestingClassic") { settings.classicLayout = true }
         if arguments.contains("-uiTestingLight") { settings.theme = .light }
+        if arguments.contains("-uiTestingCatNeverHungry") { settings.catGetsHungry = false }
         // Rounds done before, for what is written on the practice papers.
         if arguments.contains("-uiTestingMarks") {
             let today = DayMath.today()

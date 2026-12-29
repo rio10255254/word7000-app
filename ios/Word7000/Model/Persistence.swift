@@ -108,6 +108,8 @@ struct AppSettings: Codable, Equatable, Sendable {
     var memoAskedIds: [String]?
     /// Silly Cat poking its head in now and then; nil means it does.
     var catPeeks: Bool?
+    /// The cat has a bowl and goes hungry without words; nil means it does.
+    var catGetsHungry: Bool?
     /// After a right answer the next question comes by itself; nil means yes.
     var advancesByItself: Bool?
     /// A mock exam put down halfway, and how the last round of each kind of

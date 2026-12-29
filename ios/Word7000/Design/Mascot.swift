@@ -22,8 +22,27 @@ struct Mascot: View {
         /// WordCat Next: a wink, one brow up and its tongue out at you:
         /// mocking a miss, or just being a little brat.
         case cheeky
+        /// Days without a word: lids heavy, brows up in the middle.
+        case weak
+        /// At death's door, supposedly: eyes shut and tongue out, but one
+        /// eye opens now and then to see whether you are watching.
+        case faint
     }
 
+    /// How its body is: well fed or thin, sitting or sunk to the floor, and
+    /// what it has with it.
+    struct Build: Equatable {
+        /// 0 sitting, 1 melted flat onto the floor.
+        var slump: CGFloat = 0
+        /// 1 as ever; less is thin, more is a full belly.
+        var girth: CGFloat = 1
+        /// Tucked in under a word card.
+        var blanket = false
+        /// A book open in front of it.
+        var book = false
+    }
+
+    var build = Build()
     var mood: Mood = .idle
     var size: CGFloat = 96
     /// Bump to make it hop, e.g. when it is tapped.
@@ -130,14 +149,20 @@ struct Mascot: View {
                     leg(s, side: 1, length: max(0, stand + walkBob - rightStep))
                 }
                 furBody(s)
+                    .animation(.spring(response: 0.7, dampingFraction: 0.75), value: build)
                 // Its paws: tucked under the chest while it sits, at the end of its
                 // legs while it walks, stepping in turn.
-                HStack(spacing: s * 0.16) {
+                HStack(spacing: s * (0.16 + 0.3 * build.slump)) {
                     paw(s, lift: legs > 0.02 ? -max(0, stand + walkBob - leftStep) : leftStep)
                     paw(s, lift: legs > 0.02 ? -max(0, stand + walkBob - rightStep) : rightStep)
                 }
                 .offset(y: s * 0.42)
                 face(s, time: t, yawning: pose.yawning)
+                    // Sunk to the floor, its face goes down with it.
+                    .offset(y: s * 0.13 * build.slump)
+                    .animation(.spring(response: 0.7, dampingFraction: 0.75), value: build)
+                if build.blanket { blanket(s).transition(.opacity) }
+                if build.book { book(s).transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity)) }
             }
             .scaleEffect(x: 1 - breathe * 0.6 - pose.stretch * 0.45 - plop * 0.5,
                          y: 1 + breathe + pose.stretch + plop * 0.7, anchor: .bottom)
@@ -290,6 +315,9 @@ struct Mascot: View {
                         .fill(Self.cream)
                         .frame(width: s * 0.34, height: s * 0.2)
                 }
+                // The belly fills out, or falls in; lying down hides it.
+                .scaleEffect(1 + (build.girth - 1) * 1.8, anchor: .bottom)
+                .opacity(1 - min(1, build.slump * 1.6))
                 .offset(y: -s * 0.05)
             }
             .overlay(alignment: .top) {
@@ -301,14 +329,15 @@ struct Mascot: View {
             }
             .overlay {
                 // A tuft at each cheek, sticking out past the outline.
-                HStack(spacing: s * 0.8) {
+                HStack(spacing: s * (0.8 * build.girth + 0.14 * build.slump)) {
                     MascotCheekTuft().fill(Self.top).frame(width: s * 0.065, height: s * 0.105).scaleEffect(x: -1)
                     MascotCheekTuft().fill(Self.top).frame(width: s * 0.065, height: s * 0.105)
                 }
                 .offset(y: s * 0.06)
             }
-            .frame(width: s * 0.9, height: s * 0.74)
-            .offset(y: s * 0.07)
+            // Melting, it spreads and loses its height; the floor stays put.
+            .frame(width: s * (0.9 * build.girth + 0.14 * build.slump), height: s * (0.74 - 0.27 * build.slump))
+            .offset(y: s * (0.07 + 0.135 * build.slump))
             .shadow(color: Self.bottom.opacity(0.3), radius: s * 0.07, y: s * 0.04)
     }
 
@@ -321,6 +350,8 @@ struct Mascot: View {
         case .sleepy, .encourage: 12
         case .smug: 8
         case .cheeky: 2
+        case .weak: 16
+        case .faint: 26
         case .annoyed: 14
         case .dizzy: 20
         default: 0
@@ -331,8 +362,9 @@ struct Mascot: View {
             ear(s).rotationEffect(.degrees(-18 - droop - twitchLeft), anchor: .bottom).offset(x: -s * 0.23)
             ear(s).rotationEffect(.degrees(18 + droop + twitchRight), anchor: .bottom).offset(x: s * 0.23)
         }
-        .offset(y: -s * 0.33)
+        .offset(y: -s * (0.33 - 0.27 * build.slump))
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: mood)
+        .animation(.spring(response: 0.7, dampingFraction: 0.75), value: build)
     }
 
     private func ear(_ s: CGFloat) -> some View {
@@ -353,7 +385,8 @@ struct Mascot: View {
             .stroke(LinearGradient(colors: [Self.top, Self.bottom], startPoint: .top, endPoint: .bottom),
                     style: StrokeStyle(lineWidth: s * 0.12, lineCap: .round, lineJoin: .round))
             .frame(width: s, height: s)
-            .rotationEffect(.degrees(sway), anchor: UnitPoint(x: MascotTail.base.x, y: MascotTail.base.y))
+            // Down on the floor, the tail lies out flat beside it.
+            .rotationEffect(.degrees(sway + 46 * build.slump), anchor: UnitPoint(x: MascotTail.base.x, y: MascotTail.base.y))
     }
 
     private func tailSway(time t: Double) -> Double {
@@ -361,6 +394,8 @@ struct Mascot: View {
         switch mood {
         case .cheer, .happy: return sin(t * 6) * 14
         case .sleepy: return sin(t * 0.8) * 3
+        case .weak: return sin(t * 0.8) * 1.5
+        case .faint: return 0
         // Unimpressed, and restless with it: the tail never stops flicking.
         case .smug, .idle: return sin(t * 3.4) * 9 + sin(t * 7.1) * 2
         case .cheeky: return sin(t * 5) * 12
@@ -479,6 +514,18 @@ struct Mascot: View {
             MascotArc(bulgesUp: false)
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.03, lineCap: .round))
                 .frame(width: s * 0.12, height: s * 0.035)
+        case .weak:
+            // Lids heavy, slanting out: no strength left.
+            lidEye(s, lid: 0.6, tilt: side * 9, blink: blink)
+        case .faint:
+            // Shut, but the left one checks now and then that you are looking.
+            if side < 0, !reduceMotion, Self.peeping(t) {
+                lidEye(s, lid: 0.42, tilt: 0, blink: false)
+            } else {
+                MascotArc(bulgesUp: false)
+                    .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.03, lineCap: .round))
+                    .frame(width: s * 0.12, height: s * 0.03)
+            }
         case .encourage, .thinking:
             // Wide open for once.
             Capsule()
@@ -541,7 +588,7 @@ struct Mascot: View {
                 // WordCat Next: the tongue: always out when cheeky, and now
                 // and then at rest, a quick blep at you for no reason at all.
                 .overlay(alignment: .top) {
-                    if mood == .cheeky || (mood == .idle && !reduceMotion && Self.blepping(t)) {
+                    if mood == .cheeky || mood == .faint || (mood == .idle && !reduceMotion && Self.blepping(t)) {
                         tongue(s)
                             .offset(y: s * 0.012)
                             .transition(.scale(scale: 0.2, anchor: .top))
@@ -566,6 +613,70 @@ struct Mascot: View {
         return cycle < 1.3
     }
 
+    /// One eye open for a moment, once every 6 seconds.
+    private static func peeping(_ t: Double) -> Bool {
+        let cycle = t.truncatingRemainder(dividingBy: 6)
+        return cycle > 4 && cycle < 5.1
+    }
+
+    /// A word card pulled up to its chin, with the paws holding the edge.
+    private func blanket(_ s: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: s * 0.03, style: .continuous)
+            .fill(MascotBubble.cream)
+            .overlay(alignment: .top) {
+                VStack(spacing: s * 0.045) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        Rectangle().fill(Self.bottom.opacity(0.4)).frame(height: max(0.5, s * 0.008))
+                    }
+                }
+                .padding(.top, s * 0.06)
+            }
+            .overlay {
+                // Large enough to read, it turns out to be the first word of every list.
+                if s >= 100 {
+                    Text(verbatim: "abandon")
+                        .font(.system(size: s * 0.085, weight: .bold, design: .serif))
+                        .foregroundStyle(Self.shade)
+                        .fixedSize()
+                }
+            }
+            .frame(width: s * 0.86, height: s * 0.17)
+            .overlay(alignment: .top) {
+                HStack(spacing: s * 0.34) {
+                    paw(s, lift: 0)
+                    paw(s, lift: 0)
+                }
+                .offset(y: -s * 0.03)
+            }
+            .shadow(color: Self.shade.opacity(0.25), radius: s * 0.02, y: s * 0.01)
+            .rotationEffect(.degrees(-2))
+            .offset(y: s * 0.38)
+    }
+
+    /// An open book, seen from the cover.
+    private func book(_ s: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach([-1.0, 1], id: \.self) { side in
+                UnevenRoundedRectangle(topLeadingRadius: side < 0 ? s * 0.03 : 0, bottomLeadingRadius: side < 0 ? s * 0.02 : 0,
+                                       bottomTrailingRadius: side > 0 ? s * 0.02 : 0, topTrailingRadius: side > 0 ? s * 0.03 : 0,
+                                       style: .continuous)
+                    .fill(Self.bookCover)
+                    .overlay(alignment: .top) {
+                        Rectangle().fill(MascotBubble.cream).frame(height: s * 0.018)
+                    }
+                    .frame(width: s * 0.2, height: s * 0.17)
+                    .rotationEffect(.degrees(side * -7), anchor: side < 0 ? .bottomTrailing : .bottomLeading)
+            }
+        }
+        .overlay {
+            Image(systemName: "pawprint.fill")
+                .font(.system(size: s * 0.06))
+                .foregroundStyle(MascotBubble.cream.opacity(0.8))
+                .offset(x: s * 0.1)
+        }
+        .offset(y: s * 0.35)
+    }
+
     /// Brows over the eyes, set by mood: at rest the right one cocked up in
     /// doubt (it twitches higher now and then), knitted when smug or smacked,
     /// raised in the middle when worried, one shot up when cheeky.
@@ -588,6 +699,9 @@ struct Mascot: View {
         case .encourage, .thinking:
             left = (-14, -s * 0.01)
             right = (14, -s * 0.01)
+        case .weak, .faint:
+            left = (-16, 0)
+            right = (16, 0)
         case .cheeky:
             left = (10, s * 0.016)
             right = (-18, -s * 0.045)
@@ -638,6 +752,10 @@ struct Mascot: View {
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.022, lineCap: .round))
                 .frame(width: s * 0.08, height: s * 0.025)
                 .rotationEffect(.degrees(-10))
+        case .weak, .faint:
+            MascotArc(bulgesUp: true)
+                .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.02, lineCap: .round))
+                .frame(width: s * 0.07, height: s * 0.016)
         case .idle, .encourage, .cheeky:
             MascotCatMouth()
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.02, lineCap: .round, lineJoin: .round))
@@ -705,6 +823,7 @@ struct Mascot: View {
     private static let blush = Color(red: 0.95, green: 0.5, blue: 0.45)
     private static let gold = Color(red: 1.0, green: 0.86, blue: 0.4)
     private static let amber = Color(red: 1.0, green: 0.6, blue: 0.3)
+    private static let bookCover = Color(red: 0.36, green: 0.47, blue: 0.6)
     private static let dustTint = Color(red: 0.8, green: 0.68, blue: 0.55)
     private static let sparkleSpots = [CGSize(width: -0.48, height: -0.3), CGSize(width: 0.46, height: -0.4), CGSize(width: 0.44, height: 0.08)]
 }
@@ -1034,6 +1153,9 @@ private struct DoubleTapSmack: ViewModifier {
 
 struct MascotBuddy: View {
     var mood: Mascot.Mood = .idle
+    var build = Mascot.Build()
+    /// Something that has just happened, said at once when it changes.
+    var news: String? = nil
     var size: CGFloat = 64
     /// What it may say when tapped; silent when empty.
     var lines: [String] = []
@@ -1097,7 +1219,7 @@ struct MascotBuddy: View {
         // Eyes on the finger while dragged, else where it is heading.
         let look = drag == .zero ? CGSize(width: facing * 0.8, height: 0) : pull
         let actionable = tip != nil && bubble == tip?.text
-        Mascot(mood: held ? .happy : seeingStars ? .dizzy : smarting ? .annoyed : sassing ? .cheeky : mood,
+        Mascot(build: build, mood: held ? .happy : seeingStars ? .dizzy : smarting ? .annoyed : sassing ? .cheeky : mood,
                size: size, hop: hop, gaze: look, blush: held, walking: walking && drag == .zero,
                pace: pace, antic: antic, anticStart: anticStart)
             // Knocked sideways by a smack, squashed a little, then wobbling back upright.
@@ -1168,6 +1290,9 @@ struct MascotBuddy: View {
             )
             .onChange(of: cue) { _, new in
                 if let new { play(new.antic) }
+            }
+            .onChange(of: news) { _, new in
+                if let new { say(new, for: 3.2) }
             }
             // Shake the phone and it gets dizzy, and lets you know about it.
             .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in shaken() }

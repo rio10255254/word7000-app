@@ -20,7 +20,7 @@ struct PracticeMarks: View {
         layout {
             if let unfinished {
                 HStack(spacing: 4) {
-                    Image(systemName: "bookmark.fill").font(.system(size: size * 0.55, weight: .bold)).foregroundStyle(Palette.miss)
+                    Image(systemName: "bookmark.fill").font(.system(size: size * 0.55, weight: .bold)).foregroundStyle(Palette.redPen)
                     Text(verbatim: "\(unfinished)").font(.hand(size))
                 }
                 .foregroundStyle(Palette.ink)
@@ -28,10 +28,10 @@ struct PracticeMarks: View {
             } else if let score = mark?.score {
                 Text(verbatim: score)
                     .font(.hand(size))
-                    .foregroundStyle(Palette.missText)
+                    .foregroundStyle(Palette.redPen)
                     .padding(.bottom, mark?.isFull == true ? 5 : 0)
                     .overlay(alignment: .bottom) {
-                        if mark?.isFull == true { FullMarksLine(color: Palette.miss, delay: 0.5) }
+                        if mark?.isFull == true { FullMarksLine(color: Palette.redPen, delay: 0.5) }
                     }
                     .rotationEffect(.degrees(-7))
             }

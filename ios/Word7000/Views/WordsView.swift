@@ -826,6 +826,9 @@ private struct WordSheet: View {
             .listRowBackground(StyledRowBackground(paper: .graph))
         }
         .warmList()
+        // Set here: a page waiting beside the one shown worked out a narrower
+        // left margin of its own.
+        .contentMargins(.horizontal, Metrics.gutter, for: .scrollContent)
         // The meaning, the sentence and the progress belong to one word: near each other.
         .listSectionSpacing(14)
     }

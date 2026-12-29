@@ -30,6 +30,10 @@ public struct TextTone: Equatable, Sendable {
     public static let oliveKey = TextTone(light: 0x5E7040, dark: 0x93A86C)
     public static let keys = [clayKey, sageKey, ochreKey, brickKey, slateKey, oliveKey]
 
+    /// A teacher's red pen: scores in large handwriting, on any of the papers,
+    /// the mustard one included (the brick text was 2.7 on it).
+    public static let redPen = TextTone(light: 0x8F2A20, dark: 0xF0A89C)
+
     /// The peach scrap the cat's tips are written on is deeper than the other
     /// papers, so it takes stronger tones of the same hues.
     public static let peach = TextTone(light: 0xF2CDB0, dark: 0x634231)

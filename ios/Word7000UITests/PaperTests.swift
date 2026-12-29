@@ -8,7 +8,8 @@ final class PaperTests: XCTestCase {
 
     private func launch(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTestingReset", "-uiTestingLight", "-uiTestingSampleProgress", "-uiTestingFakePlans"] + extra
+        app.launchArguments = ["-uiTestingReset", "-uiTestingSampleProgress", "-uiTestingFakePlans"]
+            + (extra.contains("-uiTestingDark") ? [] : ["-uiTestingLight"]) + extra
         app.launch()
         XCTAssertTrue(app.buttons["today-start"].waitForExistence(timeout: 10))
         return app
@@ -112,6 +113,12 @@ final class PaperTests: XCTestCase {
         sleep(1)
         XCTAssertNotEqual(next.label, coming, "the page did not turn")
         snap(app, "word-page-next")
+        // The new page keeps the margins of the one before.
+        let window = app.windows.firstMatch.frame
+        // The pages waiting either side are there too, off the screen.
+        let shown = app.cells.allElementsBoundByIndex.map(\.frame).filter { $0.minX < window.midX && $0.maxX > window.midX }
+        XCTAssertFalse(shown.isEmpty)
+        for frame in shown { XCTAssertEqual(frame.minX, window.maxX - frame.maxX, accuracy: 2, "\(frame)") }
         previous.tap()
         sleep(1)
         XCTAssertEqual(next.label, coming)

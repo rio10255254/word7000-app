@@ -27,6 +27,7 @@ enum Palette {
     static let missText = Color(uiColor: WarmTone.text(.brick))
     /// Words on a key or a tag filled with a palette colour (see `forKey`).
     static let keyInk = Color(uiColor: WarmTone.text(.keyInk))
+    static let redPen = Color(uiColor: WarmTone.text(.redPen))
     /// Words on peach paper, which is deeper than the rest.
     enum Peach {
         static let accent = Color(uiColor: WarmTone.text(.peachClay))

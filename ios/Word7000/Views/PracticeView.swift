@@ -83,6 +83,8 @@ struct PracticeView: View {
     private struct Desk {
         var featured: Item
         var reason: String
+        /// What its key says.
+        var action = L.t("開始", "Start")
         var rest: [Item]
     }
 
@@ -105,13 +107,14 @@ struct PracticeView: View {
                 start(.study)
             })
         }
-        return Desk(featured: featured, reason: suggestion.map(Self.reason) ?? featured.detail, rest: rest + talk)
+        return Desk(featured: featured, reason: suggestion.map(Self.reason) ?? featured.detail,
+                    action: exam != nil && featured.kind == .mockExam ? L.t("接著考", "Go on") : L.t("開始", "Start"), rest: rest + talk)
     }
 
     /// Why this one, in a few words.
     private static func reason(_ suggestion: PracticeLog.Suggestion) -> String {
         switch suggestion.reason {
-        case let .unfinished(answered, total): L.t("考到 \(answered) / \(total)，接著考", "\(answered) of \(total) done, go on")
+        case let .unfinished(answered, total): L.t("考到 \(answered) / \(total)", "\(answered) of \(total) done")
         case let .shaky(count): L.t("\(count) 個字還不熟", count == 1 ? "1 shaky word" : "\(count) shaky words")
         case .untried: L.t("今天練這個", "Today's pick")
         case let .weak(mark): L.t("上次 \(mark.score ?? "")，再試一次", "Last time \(mark.score ?? ""), try again")
@@ -237,7 +240,7 @@ struct PracticeView: View {
                     Spacer(minLength: 0)
                 }
                 HStack(spacing: 8) {
-                    Text(L.t("開始", "Start"))
+                    Text(desk.action)
                     Image(systemName: "arrow.right")
                 }
                 .font(.title3.weight(.heavy))

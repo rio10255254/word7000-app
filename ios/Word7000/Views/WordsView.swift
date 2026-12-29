@@ -613,6 +613,14 @@ struct WordDetailView: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                // The page runs out softly above the guide words.
+                .mask {
+                    VStack(spacing: 0) {
+                        Color.black
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 18)
+                    }
+                    .ignoresSafeArea()
+                }
                 .safeAreaInset(edge: .bottom, spacing: 0) { guideWords }
             } else {
                 sheet(word)

@@ -145,7 +145,7 @@ struct HistoryActivityChart: View {
             HStack(spacing: 12) { legendItems(count) }
             VStack(alignment: .leading, spacing: 6) { legendItems(count) }
         }
-        .font(.caption)
+        .font(.subheadline)
     }
 
     private func legendItems(_ count: @escaping (Kind) -> Int) -> some View {
@@ -189,7 +189,7 @@ struct HistoryActivityChart: View {
                         if today { TodayHalo(waiting: day.total == 0) }
                     }
                     Text(axisLabel(day.date))
-                        .font(.caption2.weight(today ? .bold : .regular))
+                        .font(.footnote.weight(today ? .bold : .regular))
                         .foregroundStyle(today ? Palette.accentText : Palette.secondaryLabel)
                 }
                 .frame(maxWidth: .infinity)
@@ -229,7 +229,7 @@ struct HistoryActivityChart: View {
             AxisMarks(values: bars.map(\.date)) { value in
                 AxisValueLabel(anchor: bars.count > 7 && value.as(String.self) == bars.last?.date ? .topTrailing : .top) {
                     if let date = value.as(String.self) {
-                        Text(ticks.contains(date) ? axisLabel(date) : "").font(.caption2).fixedSize()
+                        Text(ticks.contains(date) ? axisLabel(date) : "").font(.caption).fixedSize()
                     }
                 }
             }

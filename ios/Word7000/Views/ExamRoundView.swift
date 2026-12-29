@@ -213,68 +213,72 @@ struct ExamRoundView: View {
     private var summary: some View {
         let total = max(asked, 1)
         let perfect = asked > 0 && right == asked
-        return VStack(spacing: 18) {
-            Spacer(minLength: 0)
-            Mascot(mood: perfect ? .cheer : right * 2 >= total ? .happy : .encourage, size: 110)
-                .popIn()
-                // Every one right: the same stamp as today's words thumps down.
-                .overlay(alignment: .topTrailing) {
-                    if perfect {
-                        StampMark(color: Palette.known, size: 70, angle: -12) {
-                            Text(L.t("全對", "Spot on")).font(.display(.headline, weight: .heavy))
+        return RoundEndPage {
+            VStack(spacing: 18) {
+                Spacer(minLength: 0)
+                Mascot(mood: perfect ? .cheer : right * 2 >= total ? .happy : .encourage, size: 110)
+                    .popIn()
+                    // Every one right: the same stamp as today's words thumps down.
+                    .overlay(alignment: .topTrailing) {
+                        if perfect {
+                            StampMark(color: Palette.known, size: 70, angle: -12) {
+                                Text(L.t("全對", "Spot on")).font(.display(.headline, weight: .heavy))
+                            }
+                            .modifier(StampSlam(delay: 0.7))
+                            .offset(x: 64, y: 0)
+                            .accessibilityLabel(L.t("全部答對", "All right"))
                         }
-                        .modifier(StampSlam(delay: 0.7))
-                        .offset(x: 64, y: 0)
-                        .accessibilityLabel(L.t("全部答對", "All right"))
                     }
+                Text(L.t("\(title)完成！", "\(title) done!"))
+                    .font(.display(.largeTitle, weight: .bold))
+                    .entrance(1)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    CountUpText(value: right, delay: 0.3)
+                        .font(.displaySize(64, weight: .bold))
+                        .foregroundStyle(perfect ? Palette.knownText : Palette.accentText)
+                    Text("/ \(asked)")
+                        .font(.display(.title, weight: .semibold))
+                        .foregroundStyle(Palette.secondaryLabel)
                 }
-            Text(L.t("\(title)完成！", "\(title) done!"))
-                .font(.display(.largeTitle, weight: .bold))
-                .entrance(1)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                CountUpText(value: right, delay: 0.3)
-                    .font(.displaySize(64, weight: .bold))
-                    .foregroundStyle(perfect ? Palette.knownText : Palette.accentText)
-                Text("/ \(asked)")
-                    .font(.display(.title, weight: .semibold))
-                    .foregroundStyle(Palette.secondaryLabel)
-            }
-            .monospacedDigit()
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(L.t("答對 \(right) 題，共 \(asked) 題", "\(right) of \(asked) right"))
-            .entrance(2)
-            if !missed.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(L.t("被抓包的字", "Caught out"))
-                        .font(.headline)
-                        .foregroundStyle(Palette.missText)
-                    ForEach(missed.prefix(6), id: \.self) { id in
-                        if let word = model.word(id: id) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(word.word).font(.title3.weight(.bold))
-                                Spacer(minLength: 8)
-                                Text(ChineseDisplay.conciseMeaning(word.meaningZh))
-                                    .font(.body)
-                                    .foregroundStyle(Palette.secondaryLabel)
-                                    .lineLimit(1)
+                .monospacedDigit()
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(L.t("答對 \(right) 題，共 \(asked) 題", "\(right) of \(asked) right"))
+                .entrance(2)
+                if !missed.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(model.catManner.isGentle ? L.t("再看一次的字", "Worth another look") : L.t("被抓包的字", "Caught out"))
+                            .font(.headline)
+                            .foregroundStyle(Palette.missText)
+                        ForEach(missed.prefix(6), id: \.self) { id in
+                            if let word = model.word(id: id) {
+                                HStack(alignment: .firstTextBaseline) {
+                                    // The word learned, then what it means: Chinese first for a learner of Chinese.
+                                    let face = model.face(word)
+                                    Text(face.prompt).font(.title3.weight(.bold))
+                                    Spacer(minLength: 8)
+                                    Text(model.learnsChinese ? face.answer : ChineseDisplay.conciseMeaning(word.meaningZh))
+                                        .font(.body)
+                                        .foregroundStyle(Palette.secondaryLabel)
+                                        .lineLimit(1)
+                                }
                             }
                         }
                     }
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background { PremiumSurface(radius: 20) }
-                .entrance(3)
-            } else {
-                Text(L.t("全對。我沒話說了。", "All right. I have nothing to say."))
-                    .font(.title3.weight(.semibold))
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background { PremiumSurface(radius: 20) }
                     .entrance(3)
+                } else {
+                    Text(L.t("全對。我沒話說了。", "All right. I have nothing to say."))
+                        .font(.title3.weight(.semibold))
+                        .entrance(3)
+                }
+                Spacer(minLength: 0)
+                RoundEndActions(missed: missed.count, reviewMissed: { studyMissed(missed) },
+                                reviewTitle: L.t("錯的字再翻一次", "Flip the missed words again"), reviewId: "exam-round-again",
+                                done: { dismiss() }, doneId: "exam-round-done")
+                    .padding(.bottom, 8)
             }
-            Spacer(minLength: 0)
-            RoundEndActions(missed: missed.count, reviewMissed: { studyMissed(missed) },
-                            reviewTitle: L.t("錯的字再翻一次", "Flip the missed words again"), reviewId: "exam-round-again",
-                            done: { dismiss() }, doneId: "exam-round-done")
-                .padding(.bottom, 8)
         }
         .overlay(alignment: .top) {
             if perfect, !reduceMotion { ConfettiBurst().allowsHitTesting(false) }

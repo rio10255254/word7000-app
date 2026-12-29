@@ -780,7 +780,7 @@ struct SessionSummary: View {
             SessionVerdict(fallback: CatQuips.studyDone(reachedGoal: reachedGoal || model.goalDone, gentle: model.catManner.isGentle, source: model.catLines),
                            mood: reachedGoal || model.goalDone || model.catManner.isGentle ? .happy : .smug, kind: "study",
                            total: session.knownIds.count + session.reviewIds.count, correct: session.knownIds.count,
-                           missedIds: session.reviewIds)
+                           missedIds: session.reviewIds, gentle: model.catManner.isGentle)
                 .entrance(3)
             if account.configured, !account.isPermanent {
                 GuestKeepCard(count: session.knownIds.count + session.reviewIds.count) { signInOpen = true }

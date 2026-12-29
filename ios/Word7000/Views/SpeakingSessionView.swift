@@ -619,10 +619,8 @@ struct SpeakingSessionView: View {
                 }
                 // Part of speech and meaning, so the word can be used right.
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    // The word's own part of speech (the face's label names the
-                    // answer's language when learning Chinese).
-                    if !word.partOfSpeech.isEmpty {
-                        Text(word.partOfSpeech).font(.body.weight(.semibold)).foregroundStyle(Palette.accentText.opacity(0.85))
+                    if !face.answerLabel.isEmpty {
+                        Text(face.answerLabel).font(.body.weight(.semibold)).foregroundStyle(Palette.accentText.opacity(0.85))
                     }
                     Text(face.answer).font(.body).foregroundStyle(.secondary)
                 }

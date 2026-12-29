@@ -180,6 +180,8 @@ struct WelcomeView: View {
 
     private func go(_ next: Step) {
         forward = (flow.firstIndex(of: next) ?? 0) > position
+        // Back on the reminder scene, its keys work again.
+        if next == .notify { notifyAnswered = false }
         withAnimation(reduceMotion ? nil : Motion.swap) { step = next }
         if !reduceMotion { hop += 1 }
     }
@@ -614,6 +616,8 @@ struct WelcomeView: View {
                     guard !notifyAnswered else { return }
                     notifyAnswered = true
                     model.settings.reminderAskDeclinedOn = model.today
+                    // Said yes first, then came back and changed their mind.
+                    if model.settings.streakReminder == true { model.setReminderEnabled(false) }
                     advance()
                 }
                 .font(.subheadline.weight(.semibold))
@@ -939,9 +943,11 @@ struct WelcomeView: View {
     // MARK: WordCat Next: the cat works it out
 
     private var thinking: some View {
-        let lines = mode == .english
-            ? [text("看你認得哪些字", "Which words you know"), text("看你拼得出幾個", "How many you can spell"), text("排好你每天的路線", "Planning your days")]
-            : [text("看你認得哪些字", "Which words you know"), text("排好你每天的路線", "Planning your days")]
+        // Only what was asked: the test can be skipped, and the first launch has no spelling.
+        var lines: [String] = []
+        if !test.answers.isEmpty { lines.append(text("看你認得哪些字", "Which words you know")) }
+        if !spellOutcomes.isEmpty { lines.append(text("看你拼得出幾個", "How many you can spell")) }
+        lines.append(text("排好你每天的路線", "Planning your days"))
         return VStack(spacing: 26) {
             Mascot(mood: .thinking, size: 120, hop: hop).popIn()
             Text(text("傻貓在算……", "Silly Cat is working it out…"))

@@ -98,7 +98,7 @@ struct TodayWidgetView: View {
     }
 
     private func goalLine(_ display: HomeWidgetSnapshot.Display) -> String {
-        if display.goalDone { return entry.t("今天的目標完成了", "Today's goal is done") }
+        if display.goalDone { return entry.t("今天的目標完成了", "Goal done") }
         let left = display.target - display.studied
         return entry.t("還差 \(left) 個字", left == 1 ? "1 word to go" : "\(left) words to go")
     }
@@ -117,7 +117,7 @@ struct TodayWidgetView: View {
                 .frame(maxWidth: .infinity)
             Spacer(minLength: 0)
             Text(goalLine(display))
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -137,7 +137,7 @@ struct TodayWidgetView: View {
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: 0)
                 Text(goalLine(display))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -153,7 +153,7 @@ struct TodayWidgetView: View {
     private func wordOfTheDay(_ word: HomeWidgetSnapshot.Word?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(entry.t("每日一字", "Word of the day"), systemImage: "sparkles")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(WidgetPalette.accent)
             if let word {
                 Spacer(minLength: 0)
@@ -163,12 +163,12 @@ struct TodayWidgetView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 if entry.chinese, !word.pronunciation.isEmpty {
-                    Text(word.pronunciation).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(word.pronunciation).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
                 } else if !entry.chinese, let pinyin = word.meaningPinyin, !pinyin.isEmpty {
-                    Text(pinyin).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(pinyin).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
                 }
-                Text([word.partOfSpeech, entry.chinese ? word.meaning : word.word].filter { !$0.isEmpty }.joined(separator: "  "))
-                    .font(.system(size: 14, weight: .medium))
+                Text([PartOfSpeech.label(word.partOfSpeech), entry.chinese ? word.meaning : word.word].filter { !$0.isEmpty }.joined(separator: "  "))
+                    .font(.system(size: 15, weight: .medium))
                     .lineLimit(2)
                 Spacer(minLength: 0)
             } else {
@@ -224,8 +224,8 @@ struct TodayWidgetView: View {
     private func rectangular(_ display: HomeWidgetSnapshot.Display) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: "flame.fill")
-                Text(entry.t("連續 \(display.streak) 天", "\(display.streak)-day streak"))
+                Image(systemName: display.streak > 0 ? "flame.fill" : "flame")
+                Text(streakLine(display))
             }
             .font(.system(size: 14, weight: .bold))
             .widgetAccentable()
@@ -237,15 +237,23 @@ struct TodayWidgetView: View {
     }
 
     private func inline(_ display: HomeWidgetSnapshot.Display) -> some View {
-        Label(entry.t("\(display.studied)/\(display.target) · 連續 \(display.streak) 天", "\(display.studied)/\(display.target) · \(display.streak)-day streak"),
-              systemImage: "flame.fill")
+        Label(display.streak > 0
+              ? entry.t("\(display.studied)/\(display.target) · 連續 \(display.streak) 天", "\(display.studied)/\(display.target) · \(display.streak)-day streak")
+              : entry.t("今天 \(display.studied)/\(display.target) 個", "Today \(display.studied) of \(display.target)"),
+              systemImage: display.streak > 0 ? "flame.fill" : "book.closed.fill")
+    }
+
+    /// Before the flame is lit there are no days to count.
+    private func streakLine(_ display: HomeWidgetSnapshot.Display) -> String {
+        display.streak > 0 ? entry.t("連續 \(display.streak) 天", "\(display.streak)-day streak")
+            : entry.t("今天點亮火苗", "Light the flame")
     }
 
     private var empty: some View {
         VStack(spacing: 6) {
             Image(systemName: "book.closed.fill").font(.title2).foregroundStyle(WidgetPalette.accent)
             Text(entry.t("打開單字貓開始今天的學習", "Open WordCat to start today"))
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .multilineTextAlignment(.center)
         }
     }

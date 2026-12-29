@@ -350,49 +350,52 @@ struct QuizSessionView: View {
 
     private var results: some View {
         let fraction = Double(correctCount) / Double(max(1, questions.count))
-        return VStack(spacing: 18) {
-            Spacer()
-            ResultRing(fraction: fraction, color: Palette.known, lineWidth: 14) {
-                Text("\(reduceMotion ? correctCount : shownScore)/\(questions.count)")
-                    .font(.displaySize(40, weight: .bold))
-                    .monospacedDigit()
-                    .contentTransition(.numericText(value: Double(shownScore)))
-                    .accessibilityLabel("\(correctCount)/\(questions.count)")
+        return RoundEndPage {
+            VStack(spacing: 18) {
+                Spacer()
+                ResultRing(fraction: fraction, color: Palette.known, lineWidth: 14) {
+                    Text("\(reduceMotion ? correctCount : shownScore)/\(questions.count)")
+                        .font(.displaySize(40, weight: .bold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(shownScore)))
+                        .accessibilityLabel("\(correctCount)/\(questions.count)")
+                }
+                .frame(width: 164, height: 164)
+                .overlay(alignment: .topTrailing) {
+                    Mascot(mood: Mascot.Mood(score: fraction), size: 64)
+                        .offset(x: 44, y: -22)
+                        .popIn(delay: 0.5)
+                }
+                .entrance(0)
+                Text(L.quizFinished).font(.display(.title, weight: .bold))
+                    .entrance(1)
+                Text(missedIds.isEmpty ? L.quizPerfect : L.quizMissedHint(missedIds.count))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .entrance(2)
+                // Only when the missed words' AI list is not taking the room.
+                if !(CloudAssistant.shared.offered && !missedIds.isEmpty) {
+                    SessionVerdict(fallback: CatQuips.verdict(fraction, gentle: model.catManner.isGentle, source: catLines),
+                                   mood: Mascot.Mood(score: fraction) == .encourage && !model.catManner.isGentle ? .smug : .happy, kind: "quiz",
+                                   total: correctCount + missedIds.count, correct: correctCount, missedIds: missedIds,
+                                   gentle: model.catManner.isGentle)
+                        .entrance(3)
+                }
+                // The offer stays while its paywall (and the welcome after buying) is open.
+                if CloudAssistant.shared.offered, !plus.holdsOffers, !missedIds.isEmpty {
+                    missedWordsForAI
+                        .entrance(3)
+                } else if !missedIds.isEmpty, !AppRuntime.uiTesting {
+                    PlusUpsellCard(feature: .smartAI,
+                                   title: L.t("為什麼會選錯？", "Why the wrong answer?"),
+                                   detail: L.t("讓傻貓解釋每個錯的選項", "Silly Cat explains each wrong choice"))
+                        .entrance(3)
+                }
+                Spacer()
+                RoundEndActions(missed: missedIds.count, reviewMissed: { studyMissed(missedIds) }, reviewId: "quiz-review-missed",
+                                done: { dismiss() }, doneId: "quiz-done",
+                                again: { start() }, againTitle: L.anotherQuiz, againId: "quiz-again")
             }
-            .frame(width: 164, height: 164)
-            .overlay(alignment: .topTrailing) {
-                Mascot(mood: Mascot.Mood(score: fraction), size: 64)
-                    .offset(x: 44, y: -22)
-                    .popIn(delay: 0.5)
-            }
-            .entrance(0)
-            Text(L.quizFinished).font(.display(.title, weight: .bold))
-                .entrance(1)
-            Text(missedIds.isEmpty ? L.quizPerfect : L.quizMissedHint(missedIds.count))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .entrance(2)
-            // Only when the missed words' AI list is not taking the room.
-            if !(CloudAssistant.shared.offered && !missedIds.isEmpty) {
-                SessionVerdict(fallback: CatQuips.verdict(fraction, gentle: model.catManner.isGentle, source: catLines),
-                               mood: Mascot.Mood(score: fraction) == .encourage && !model.catManner.isGentle ? .smug : .happy, kind: "quiz",
-                               total: correctCount + missedIds.count, correct: correctCount, missedIds: missedIds)
-                    .entrance(3)
-            }
-            // The offer stays while its paywall (and the welcome after buying) is open.
-            if CloudAssistant.shared.offered, !plus.holdsOffers, !missedIds.isEmpty {
-                missedWordsForAI
-                    .entrance(3)
-            } else if !missedIds.isEmpty, !AppRuntime.uiTesting {
-                PlusUpsellCard(feature: .smartAI,
-                               title: L.t("為什麼會選錯？", "Why the wrong answer?"),
-                               detail: L.t("讓傻貓解釋每個錯的選項", "Silly Cat explains each wrong choice"))
-                    .entrance(3)
-            }
-            Spacer()
-            RoundEndActions(missed: missedIds.count, reviewMissed: { studyMissed(missedIds) }, reviewId: "quiz-review-missed",
-                            done: { dismiss() }, doneId: "quiz-done",
-                            again: { start() }, againTitle: L.anotherQuiz, againId: "quiz-again")
         }
         .accessibilityIdentifier("quiz-results")
         .overlay(alignment: .top) {

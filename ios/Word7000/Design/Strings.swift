@@ -79,7 +79,6 @@ enum L {
     static var nextSession: String { t("再一組", "Another set") }
     static var nothingToStudy: String { t("目前沒有要學的字", "Nothing to study") }
     static var nothingToStudyText: String { t("這個字庫都學完了，可以換一個字庫。", "You have finished this bank. Pick another one.") }
-    static var englishWord: String { t("英文", "English") }
 
     // Quiz
     static var noQuizWords: String { t("這個字庫還沒有單字", "This bank has no words yet") }

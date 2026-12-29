@@ -295,7 +295,7 @@ struct ClassicTodayView: View {
             Text(back != nil ? ComingBack.Welcome.title : model.goalDone ? L.goalDoneTitle : L.goalTitle)
                 .font(.display(m.compact ? .title3 : .title, weight: .bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.55)
                 .foregroundStyle(Self.cream)
                 .contentTransition(.opacity)
             Group {
@@ -310,7 +310,7 @@ struct ClassicTodayView: View {
             // The flame and its days, written on the card: a frame around
             // them read as one more button.
             HStack(spacing: 6) {
-                StreakFlame(lit: back == nil, bounce: flameBounce, outline: Self.cream)
+                StreakFlame(lit: back == nil && progress.streak > 0, bounce: flameBounce, outline: Self.cream)
                 Text(back != nil ? ComingBack.Welcome.relight : L.t("\(progress.streak) 天", "\(progress.streak)d"))
                     .foregroundStyle(Self.cream)
                     .contentTransition(.numericText(value: Double(progress.streak)))
@@ -337,6 +337,8 @@ struct ClassicTodayView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.4)
             .padding(.horizontal, 12)
+            // Large text must not push the number out of its ring.
+            .dynamicTypeSize(...DynamicTypeSize.large)
             .animation(reduceMotion ? nil : Motion.fill, value: progress.studiedToday)
         }
         .frame(width: m.ring, height: m.ring)
@@ -414,16 +416,22 @@ struct ClassicTodayView: View {
 
     private func startButton(_ m: ClassicMetrics) -> some View {
         Button {
+            // Nothing left in the range studied (a filter, a small bank): the
+            // key opens the range rather than greying out unexplained.
+            if nothingToStudy { studySettingsOpen = true; return }
             // Today's set, also when a round of chosen words was opened since.
             model.openTodaysWords()
             start(.study)
         } label: {
             HStack(spacing: 8) {
-                Text(model.welcomeBack?.action ?? model.primaryActionTitle)
+                Text(nothingToStudy ? L.t("換個學習範圍", "Change what to study") : model.welcomeBack?.action ?? model.primaryActionTitle)
                 Image(systemName: "arrow.right")
                     .symbolEffect(.bounce, value: greetingHops)
             }
             .font(m.compact ? .headline : .title3.weight(.bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 16)
             .foregroundStyle(model.goalDone ? Self.doneDeep : Self.deep)
             .frame(maxWidth: .infinity)
             .padding(.vertical, m.compact ? 13 : m.tall ? 17 : 15)
@@ -431,8 +439,6 @@ struct ClassicTodayView: View {
             .shadow(color: PremiumSurface.umber.opacity(0.3), radius: 10, y: 5)
         }
         .buttonStyle(SoftPressStyle())
-        .disabled(nothingToStudy)
-        .opacity(nothingToStudy ? 0.55 : 1)
         // A new learner who hasn't finished a round yet: this is where to start.
         .overlay(alignment: .topTrailing) {
             if model.settings.guideActive == true, model.progress.lastStudyDate == nil, !AppRuntime.catShowcase {
@@ -824,7 +830,7 @@ struct ClassicTile: View {
                         .font(.display(cardTitle, weight: .bold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .minimumScaleFactor(0.6)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, smallCard ? 12 : 14)

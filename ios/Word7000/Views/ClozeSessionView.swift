@@ -67,7 +67,7 @@ struct ClozeSessionView: View {
                 ToolbarItem(placement: .principal) {
                     if started, !round.isComplete, round.total > 0 {
                         Text("\(round.done + 1) / \(round.total)")
-                            .font(.display(.subheadline, weight: .semibold))
+                            .font(.display(.headline, weight: .semibold))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(round.done)))
                             .animation(reduceMotion ? nil : Motion.swap, value: round.done)
@@ -113,7 +113,7 @@ struct ClozeSessionView: View {
             VStack(spacing: 6) {
                 if let message = ClozeCard.message(for: word, attempt: attempt) {
                     Text(message.text)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline)
                         .foregroundStyle(message.tint.forText)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -255,25 +255,27 @@ struct ClozeSessionView: View {
         let summary = round.summary
         let right = round.firstOutcome.values.filter { $0 != .missed }.count
         let score = Double(right) / Double(max(1, round.initialCount))
-        return VStack(spacing: 18) {
-            Spacer()
-            Mascot(mood: summary.missed == 0 ? .cheer : .happy, size: 96)
-                .popIn(delay: 0.2)
-            Text(L.t("這一輪完成！", "Round complete!"))
-                .font(.display(.title, weight: .bold))
-                .entrance(0)
-            HStack(spacing: 10) {
-                stat(L.t("本來就會", "Knew already"), summary.alreadyKnew, Palette.known)
-                stat(L.t("新學", "Learned"), summary.learned, Palette.accent)
-                stat(L.t("複習", "Reviewed"), summary.reviewed, Palette.chinese)
+        return RoundEndPage {
+            VStack(spacing: 18) {
+                Spacer()
+                Mascot(mood: summary.missed == 0 ? .cheer : .happy, size: 96)
+                    .popIn(delay: 0.2)
+                Text(L.t("這一輪完成！", "Round complete!"))
+                    .font(.display(.title, weight: .bold))
+                    .entrance(0)
+                HStack(spacing: 10) {
+                    stat(L.t("本來就會", "Knew already"), summary.alreadyKnew, Palette.known)
+                    stat(L.t("新學", "Learned"), summary.learned, Palette.accent)
+                    stat(L.t("複習", "Reviewed"), summary.reviewed, Palette.chinese)
+                }
+                .entrance(1)
+                Text(CatQuips.verdict(score, gentle: model.catManner.isGentle, source: catLines))
+                    .font(.title3.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .entrance(4)
+                Spacer()
+                RoundEndActions(done: { dismiss() }, doneId: "cloze-done", again: { start() }, againId: "cloze-again")
             }
-            .entrance(1)
-            Text(CatQuips.verdict(score, gentle: model.catManner.isGentle, source: catLines))
-                .font(.subheadline)
-                .multilineTextAlignment(.center)
-                .entrance(4)
-            Spacer()
-            RoundEndActions(done: { dismiss() }, doneId: "cloze-done", again: { start() }, againId: "cloze-again")
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("cloze-results")
@@ -285,13 +287,15 @@ struct ClozeSessionView: View {
     private func stat(_ title: String, _ value: Int, _ tint: Color) -> some View {
         VStack(spacing: 4) {
             CountUpText(value: value, delay: 0.35)
-                .font(.displaySize(30, weight: .bold))
+                .font(.displaySize(54, weight: .bold))
                 .foregroundStyle(tint.forText)
             Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .card(radius: 18, padding: 14)
+        .padding(.vertical, 8)
     }
 }

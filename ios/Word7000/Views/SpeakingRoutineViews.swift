@@ -275,7 +275,10 @@ struct SpeakingListenView: View {
                 guard !Task.isCancelled else { break }
                 try? await Task.sleep(for: .milliseconds(300))
             }
-            if !Task.isCancelled { played = true }
+            // A stopped playback has already been put away, and the next one
+            // may be under way.
+            guard !Task.isCancelled else { return }
+            played = true
             typing = false
             playing = nil
             playTask = nil

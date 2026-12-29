@@ -167,12 +167,12 @@ private struct PlanRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.semibold))
-                Text(model).font(.caption).foregroundStyle(.secondary)
-                Text(L.t("每天 \(daily) 次", "\(daily) a day")).font(.caption).foregroundStyle(.secondary)
+                Text(model).font(.subheadline).foregroundStyle(.secondary)
+                Text(L.t("每天 \(daily) 次", "\(daily) a day")).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
             if current {
-                Text(L.t("目前方案", "Current")).font(.caption.weight(.semibold))
+                Text(L.t("目前方案", "Current")).font(.footnote.weight(.semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Palette.accent.opacity(0.15), in: Capsule())
                     .foregroundStyle(Palette.accentText)

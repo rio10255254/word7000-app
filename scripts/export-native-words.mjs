@@ -10,6 +10,9 @@
 // its sentence, because the sentence was edited, is left out and listed so it
 // can be annotated again; an empty cue means the word has no visible
 // counterpart in the translation.
+//
+// src/data/words.ts keeps every word in lowercase; content/word-capitals.json
+// says how the ones with a capital are written (Monday, TV, Christmas).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,11 +23,12 @@ const start = source.indexOf('= [', source.indexOf('export const sampleWords')) 
 const end = source.lastIndexOf(']');
 const words = JSON.parse(source.slice(start, end + 1));
 const cues = JSON.parse(fs.readFileSync(path.join(root, 'content/example-cues.json'), 'utf8'));
+const capitals = JSON.parse(fs.readFileSync(path.join(root, 'content/word-capitals.json'), 'utf8'));
 const keys = ['id', 'word', 'partOfSpeech', 'pronunciation', 'meaningZh', 'supplementalMeaningZh', 'example', 'exampleZh', 'exampleZhCue', 'group'];
 const stale = [];
 const compact = words.map((word) => {
   const cue = cues[word.id];
-  const entry = { ...word };
+  const entry = { ...word, word: capitals[word.word] ?? word.word };
   if (cue) {
     if (word.exampleZh.includes(cue.replace('|', ''))) entry.exampleZhCue = cue;
     else stale.push(word.id);

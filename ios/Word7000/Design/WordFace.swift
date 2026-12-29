@@ -34,7 +34,7 @@ struct WordFace {
             prompt = word.word
             promptDetail = Self.pronunciation(word)
             answer = ChineseDisplay.conciseMeaning(word.meaningZh)
-            answerLabel = word.partOfSpeech
+            answerLabel = PartOfSpeech.label(word.partOfSpeech)
             answerDetail = ""
             supplemental = Self.supplementalParts(word).joined(separator: " · ")
             examplePrimary = word.example
@@ -46,11 +46,10 @@ struct WordFace {
             prompt = concise
             promptDetail = ChineseDisplay.pronunciationWithTones(concise)
             answer = word.word
-            answerLabel = L.englishWord
+            answerLabel = PartOfSpeech.label(word.partOfSpeech)
             // The Taiwan Mandarin bank keeps the pinyin in `pronunciation`,
             // already shown with the prompt; the English bank keeps IPA there.
-            answerDetail = [word.partOfSpeech, Self.pronunciation(word).hasPrefix("/") ? Self.pronunciation(word) : ""]
-                .filter { !$0.isEmpty }.joined(separator: "  ")
+            answerDetail = Self.pronunciation(word).hasPrefix("/") ? Self.pronunciation(word) : ""
             supplemental = Self.supplementalParts(word)
                 .map { part in
                     let pinyin = ChineseDisplay.pronunciationWithTones(part)

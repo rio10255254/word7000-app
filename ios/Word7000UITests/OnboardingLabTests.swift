@@ -59,6 +59,15 @@ final class OnboardingLabTests: XCTestCase {
         XCTAssertTrue(begin.waitForExistence(timeout: 5))
         sleep(1)
         snap(app, "welcome-06-test-intro")
+
+        // Back to the reminder and a change of mind: its keys work again.
+        app.buttons["上一步"].tap()
+        let later = app.buttons["welcome-notify-later"]
+        XCTAssertTrue(later.waitForExistence(timeout: 5))
+        sleep(1)
+        later.tap()
+        XCTAssertTrue(begin.waitForExistence(timeout: 5), "the reminder scene can be answered twice")
+        sleep(1)
         begin.tap()
 
         // The level test: the first option, or "don't know", in turn.

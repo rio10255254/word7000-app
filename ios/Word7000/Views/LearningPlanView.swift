@@ -141,7 +141,7 @@ struct LearningPlanView: View {
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline).foregroundStyle(Palette.ink)
-                if let detail { Text(detail).font(.footnote).foregroundStyle(Palette.secondaryLabel) }
+                if let detail { Text(detail).font(.subheadline).foregroundStyle(Palette.secondaryLabel) }
             }
         }
     }

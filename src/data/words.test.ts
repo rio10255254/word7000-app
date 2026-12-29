@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import capitals from '../../content/word-capitals.json';
 import { sampleWords } from './words';
 import {
   awkwardPatterns,
@@ -51,6 +52,25 @@ describe('full vocabulary dataset', () => {
 
     expect(ids.size).toBe(sampleWords.length);
     expect(words.size).toBe(sampleWords.length);
+  });
+
+  test('writes every pronunciation in standard IPA', () => {
+    const reading = /^(?:[ˈˌ]?[ptkbdɡfvθðszʃʒhmnŋlrjwiɪeæaɑɒɔʊuʌɜəː]+)+$/u;
+    const odd = sampleWords.filter((word) => {
+      if (!/^\/.+\/$/.test(word.pronunciation)) return true;
+      return !word.pronunciation.slice(1, -1).split(', ').every((one) =>
+        one.split(' ').every((part) => reading.test(part)) && (one.match(/ˈ/g) ?? []).length <= 1 && !/ː{2}|[ˈˌ]{2}/.test(one));
+    });
+    expect(odd.map((word) => `${word.word} ${word.pronunciation}`)).toEqual([]);
+  });
+
+  test('capitals name real words and only change their case', () => {
+    const words = new Set(sampleWords.map((word) => word.word));
+    for (const [word, written] of Object.entries(capitals)) {
+      expect(words.has(word)).toBe(true);
+      expect(written.toLowerCase()).toBe(word);
+      expect(written).not.toBe(word);
+    }
   });
 
   test('has complete fields for every word', () => {

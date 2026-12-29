@@ -176,7 +176,7 @@ struct ExamView: View {
                                     .foregroundStyle(chosen ? Palette.surface : Palette.accentText)
                                     .frame(width: 34, height: 34)
                                     .background(chosen ? Palette.accent : Palette.accent.opacity(0.12), in: Circle())
-                                Text(option.text).font(.body.weight(.medium)).multilineTextAlignment(.leading)
+                                Text(option.text).font(.title3.weight(.semibold)).multilineTextAlignment(.leading)
                                 Spacer(minLength: 8)
                                 if chosen {
                                     Image(systemName: "checkmark.circle.fill")
@@ -214,17 +214,18 @@ struct ExamView: View {
                 }
                 .secondaryAction(tint: .secondary)
                 .disabled(index == 0)
+                .accessibilityLabel(L.t("上一題", "Previous question"))
                 if index + 1 < questions.count {
                     Button {
                         forward = true
                         withAnimation(reduceMotion ? nil : .snappy) { index += 1 }
                     } label: {
-                        Text(L.t("下一題", "Next")).font(.headline).frame(maxWidth: .infinity)
+                        Text(L.t("下一題", "Next")).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                     }
                     .secondaryAction()
                 } else {
                     Button { handIn() } label: {
-                        Text(L.t("交卷", "Submit")).font(.headline).frame(maxWidth: .infinity)
+                        Text(L.t("交卷", "Submit")).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
                     }
                     .prominentAction()
                     .accessibilityIdentifier("exam-submit-last")
@@ -250,7 +251,7 @@ struct ExamView: View {
         guard !finished else { return }
         for (i, word) in questions.enumerated() {
             if let answer = answers[i] {
-                model.recordQuizAnswer(wordId: word.id, correct: answer.correct)
+                model.recordQuizAnswer(wordId: word.id, correct: answer.correct, mockExam: true)
             }
         }
         withAnimation { finished = true }
@@ -327,7 +328,9 @@ struct ExamView: View {
                 Text(L.t("答對 \(correctCount) / \(total) 題", "\(correctCount) of \(total) correct"))
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("exam-summary")
-                CatVerdict(text: CatQuips.verdict(Double(score) / 100), mood: score >= 60 ? .happy : .smug)
+                // A mock exam asks words not learned yet too: a low score is no
+                // cause for teasing.
+                CatVerdict(text: CatQuips.verdict(Double(score) / 100, gentle: score < 60), mood: .happy)
                 VStack(spacing: 8) {
                     ForEach(Array(byLevel.enumerated()), id: \.offset) { _, row in
                         let ratio = Double(row.correct) / Double(max(1, row.total))

@@ -10,14 +10,14 @@ const tokens = text => text.toLowerCase().match(/[a-z]+/g) ?? [];
 
 export function validateRecords(records, vocabulary, expectedCount = 600) {
   if (records.length !== expectedCount) throw new Error(`Expected ${expectedCount} questions, found ${records.length}`);
-  const words = new Map(vocabulary.map(word => [word.word, word]));
+  const words = new Map(vocabulary.map(word => [word.word.toLowerCase(), word]));
   const seen = new Map(['id', 'word', 'question', 'questionZh', 'answerEn', 'answerZh'].map(field => [field, new Set()]));
   for (const record of records) {
     for (const field of fields) {
       if (typeof record[field] !== 'string' || !record[field].trim()) throw new Error(`Missing ${field}: ${record.word}`);
       if (record[field] !== record[field].trim() || /[\r\n]/.test(record[field])) throw new Error(`Unexpected whitespace: ${record.word}.${field}`);
     }
-    const word = words.get(record.word);
+    const word = words.get(record.word.toLowerCase());
     if (!word || record.id !== `${word.id}-reviewed-1`) throw new Error(`Vocabulary identity mismatch: ${record.word}`);
     for (const [field, values] of seen) {
       // The Chinese question is added by the build (cards under review have none yet).
@@ -36,7 +36,7 @@ export function validateRecords(records, vocabulary, expectedCount = 600) {
     if (!/[?]$/.test(record.question) && !/^(Describe|Imagine|Explain|Discuss|Tell)\b/.test(record.question)) throw new Error(`Incomplete question: ${record.word}`);
     if (tokens(record.question).length < 6 || tokens(record.question).length > 60) throw new Error(`Question length: ${record.word}`);
     const answerWords = tokens(record.answerEn);
-    if (!answerWords.includes(record.word)) throw new Error(`Missing English target: ${record.word}`);
+    if (!answerWords.includes(record.word.toLowerCase())) throw new Error(`Missing English target: ${record.word}`);
     if (answerWords.length < 16 || answerWords.length > 90) throw new Error(`Answer length: ${record.word}`);
     if ((record.answerEn.match(/[.!?](?:\s|$)/g) ?? []).length < 2) throw new Error(`Answer needs context and development: ${record.word}`);
     if (!/\p{Script=Han}/u.test(record.keywordZh) || !record.keywordZh.split('…').every(part => record.answerZh.includes(part))) {
@@ -52,10 +52,10 @@ export function buildLibrary() {
   const sourceText = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
   const read = file => JSON.parse(sourceText(file));
   const vocabulary = read('ios/Word7000/Resources/words.json');
-  const byWord = new Map(vocabulary.map(word => [word.word, word]));
+  const byWord = new Map(vocabulary.map(word => [word.word.toLowerCase(), word]));
   const plan = read('content/speaking/expansion-plan.json');
   const sources = ['content/speaking/base-reviewed.json'];
-  const records = [...read(sources[0]).records];
+  const records = read(sources[0]).records.map(record => ({ ...record, word: byWord.get(record.word)?.word ?? record.word }));
   for (const [topic, plannedWords] of Object.entries(plan)) {
     const file = `content/speaking/topics/${topic}.json`;
     sources.push(file);
@@ -68,7 +68,7 @@ export function buildLibrary() {
       const [word, keywordZh, question, answerEn, answerZh] = row;
       const entry = byWord.get(word);
       if (!entry) throw new Error(`Unknown word: ${word}`);
-      records.push({ id: `${entry.id}-reviewed-1`, word, keywordZh, question, answerEn, answerZh });
+      records.push({ id: `${entry.id}-reviewed-1`, word: entry.word, keywordZh, question, answerEn, answerZh });
     }
   }
   // Learners of Chinese read the question in Chinese (content/speaking/questions-zh.json).
@@ -87,7 +87,7 @@ export function buildLibrary() {
   records.sort((a, b) => a.id.localeCompare(b.id));
   const groups = {};
   for (const record of records) {
-    const group = byWord.get(record.word).group;
+    const group = byWord.get(record.word.toLowerCase()).group;
     groups[group] = (groups[group] ?? 0) + 1;
   }
   if (Object.keys(groups).length !== 14) throw new Error('Questions must remain available across all fourteen levels');

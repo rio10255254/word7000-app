@@ -225,8 +225,9 @@ struct TodayView: View {
                 chip(id: "today-streak",
                      label: back ? ComingBack.Welcome.relightLabel : L.t("連續 \(model.progress.streak) 天", "\(model.progress.streak)-day streak"),
                      action: { open(.week) }) {
-                    // Not lit yet on the first day back: the outline alone, no "0".
-                    StreakFlame(lit: !back, bounce: flameBounce, outline: Palette.secondaryLabel)
+                    // Not lit before the first word of a streak; on the first
+                    // day back the outline alone, no "0".
+                    StreakFlame(lit: !back && model.progress.streak > 0, bounce: flameBounce, outline: Palette.secondaryLabel)
                     if !back {
                         Text("\(model.progress.streak)")
                             .contentTransition(.numericText(value: Double(model.progress.streak)))
@@ -576,6 +577,9 @@ struct TodayView: View {
                 Image(systemName: "arrow.right").symbolEffect(.bounce, value: greetingHops)
             }
             .font(.title2.weight(.heavy))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 16)
             .foregroundStyle(node == .speaking ? Self.speakingDeep : node == nil ? Self.doneDeep : Self.deep)
             .frame(maxWidth: .infinity)
             .padding(.vertical, roomy ? 17 : 14)
@@ -686,8 +690,12 @@ struct TodayView: View {
 
     private var weekSheet: some View {
         VStack(spacing: 18) {
-            Text(L.t("🔥 連續 \(model.progress.streak) 天", "🔥 \(model.progress.streak)-day streak"))
+            // No flame before the first word of a streak, as on Today.
+            Text(model.progress.streak > 0
+                 ? L.t("🔥 連續 \(model.progress.streak) 天", "🔥 \(model.progress.streak)-day streak")
+                 : L.t("今天學 1 個字，火就點起來", "One word today lights the flame"))
                 .font(.display(.title2, weight: .heavy))
+                .multilineTextAlignment(.center)
                 .padding(.top, 24)
             HStack(spacing: 8) {
                 ForEach(Array(model.weekStamps.enumerated()), id: \.offset) { index, stamp in

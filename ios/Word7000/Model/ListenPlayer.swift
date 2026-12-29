@@ -49,7 +49,9 @@ final class ListenPlayer: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
     @ObservationIgnored private var artwork: MPMediaItemArtwork?
 
     private static let thinking = Duration.seconds(2)
-    private static let between = Duration.seconds(1)
+    /// A test that measures the example keeps it on the page.
+    private static let between: Duration = ProcessInfo.processInfo.arguments.contains("-uiTestingListenHold")
+        ? .seconds(600) : .seconds(1)
 
     override init() {
         super.init()

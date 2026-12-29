@@ -70,7 +70,7 @@ struct ListenView: View {
                 VStack(spacing: 0) {
                     ScrollView {
                         VStack(spacing: short ? 20 : 34) {
-                            cassette(width: min(330, proxy.size.width - 64) * (short || dynamicTypeSize.isAccessibilitySize ? 0.72 : 1))
+                            cassette(width: cassetteWidth(in: proxy.size, short: short))
                                 .entrance(0)
                             words
                                 .frame(maxWidth: .infinity, alignment: .top)
@@ -115,6 +115,15 @@ struct ListenView: View {
         .onDisappear { player.close() }
     }
 
+    /// As large as leaves room for a word whose example takes three lines and
+    /// its translation two, above the keys.
+    private func cassetteWidth(in size: CGSize, short: Bool) -> CGFloat {
+        let widest = min(330, size.width - 64)
+        if dynamicTypeSize.isAccessibilitySize { return widest * 0.72 }
+        // With the cat on top it is 0.83 as high as wide.
+        return max(170, min(widest, (size.height - (short ? 426 : 484)) / 0.83))
+    }
+
     private func cassette(width: CGFloat) -> some View {
         Cassette(fraction: player.fraction, turning: player.playing,
                  label: player.items.isEmpty ? "" : "\(min(player.index + 1, player.items.count)) / \(player.items.count)")
@@ -155,6 +164,7 @@ struct ListenView: View {
                 VStack(spacing: 6) {
                     Text(item.example).font(.title3).foregroundStyle(Palette.ink)
                     Text(item.exampleTranslation).font(.body).foregroundStyle(Palette.secondaryLabel)
+                        .accessibilityIdentifier("listen-translation")
                 }
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

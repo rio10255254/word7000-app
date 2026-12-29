@@ -813,8 +813,8 @@
   },
   {
     "word": "kidnap",
-    "example": "Kidnappers tried to kidnap the merchant's son near the pier.",
-    "exampleZh": "綁匪企圖在碼頭旁綁架商人的兒子。",
+    "example": "Two masked men tried to kidnap the merchant's son near the pier.",
+    "exampleZh": "兩個蒙面人企圖在碼頭旁綁架商人的兒子。",
     "status": "approved",
     "batch": "full-content-audit-2026-08-09-core11"
   },
@@ -2045,8 +2045,8 @@
   },
   {
     "word": "smuggle",
-    "example": "Smugglers tried to smuggle gold inside frozen fish.",
-    "exampleZh": "走私者企圖把黃金藏在冷凍魚裡走私。",
+    "example": "The sailors tried to smuggle gold inside frozen fish.",
+    "exampleZh": "那些船員企圖把黃金藏在冷凍魚裡走私。",
     "status": "approved",
     "batch": "full-content-audit-2026-08-09-core11"
   },

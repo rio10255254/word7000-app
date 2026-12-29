@@ -20,7 +20,7 @@ struct BankManagementView: View {
     @State private var transfers = 0
 
     private var bank: CustomVocabSet? { model.customSets.sets.first { $0.id == setId } }
-    private var words: [WordEntry] { WordBanks.words(of: bank, in: model.allWords) }
+    private var words: [WordEntry] { model.words(of: bank) }
 
     var body: some View {
         List {

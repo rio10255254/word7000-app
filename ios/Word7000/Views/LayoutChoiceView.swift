@@ -90,7 +90,7 @@ struct LayoutChoiceView: View {
                         }
                     }
                     Text(detail)
-                        .font(.subheadline)
+                        .font(.body)
                         .foregroundStyle(Palette.secondaryLabel)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)

@@ -232,7 +232,7 @@ function desk({ name, pages }, lang) {
 }
 
 const css = (count) => `
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Source+Serif+4:opsz,wght@8..60,700;8..60,900&family=Noto+Sans+TC:wght@500;700&family=Inter:wght@500;700&family=Caveat:wght@700&family=LXGW+WenKai+TC:wght@700&display=block');
+  @import url('https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@900&family=Source+Serif+4:opsz,wght@8..60,700;8..60,900&family=Noto+Sans+TC:wght@500;700&family=Inter:wght@500;700&family=Caveat:wght@700&family=LXGW+WenKai+TC:wght@700&display=block');
   * { box-sizing: border-box; margin: 0; }
   html, body { width: ${count * W}px; height: ${H}px; overflow: hidden; }
   body { position: relative; background: ${C.desk}; color: ${C.ink}; font-family: Inter, 'Noto Sans TC', sans-serif; -webkit-font-smoothing: antialiased; }
@@ -243,8 +243,8 @@ const css = (count) => `
 
   .brand { display: flex; align-items: center; gap: 24px; font-weight: 700; font-size: 46px; color: ${C.cream}; z-index: 10; }
   .brand img { width: 92px; height: 92px; border-radius: 22px; box-shadow: 0 8px 22px rgba(50,16,4,.35); }
-  h1 { font-family: 'Source Serif 4', 'Noto Serif TC', serif; font-weight: 900; font-size: 166px; line-height: 1.1; letter-spacing: -4px; }
-  :lang(zh) h1 { font-family: 'Noto Serif TC', serif; font-size: 184px; line-height: 1.27; letter-spacing: 2px; white-space: nowrap; }
+  h1 { font-family: 'Source Serif 4', serif; font-weight: 900; font-size: 166px; line-height: 1.1; letter-spacing: -4px; }
+  :lang(zh) h1 { font-family: 'Chiron GoRound TC', 'Noto Sans TC', sans-serif; font-size: 184px; line-height: 1.27; letter-spacing: 2px; white-space: nowrap; }
   .mark { position: relative; display: inline-block; white-space: nowrap; }
   .mark svg { position: absolute; left: -1%; bottom: -.13em; width: 102%; height: .24em; overflow: visible; }
   .words p { margin-top: 56px; font-weight: 500; font-size: 52px; line-height: 1.5; }

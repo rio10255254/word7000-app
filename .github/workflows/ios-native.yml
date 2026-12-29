@@ -215,7 +215,7 @@ jobs:
           fi
           # The two halves of the full check: the first names its test classes, the
           # second runs everything else, so a new test class is never left out.
-          FIRST_HALF=(SpeakingCoachTests ScreenshotTests OfficialBankTests)
+          FIRST_HALF=(SpeakingCoachTests ScreenshotTests OfficialBankTests AppStoreScreenshotTests)
           if [ "${#TEST_SELECTION[@]}" -eq 0 ] && [ "$SHARD" = "1" ]; then
             for c in "${FIRST_HALF[@]}"; do TEST_SELECTION+=(-only-testing:Word7000UITests/$c); done
           elif [ "${#TEST_SELECTION[@]}" -eq 0 ] && [ "$SHARD" = "2" ]; then

@@ -40,7 +40,7 @@ const COPY = {
       { file: '01-7000', ink: 'light', title: '7000 單字\n傻貓*陪你背完*', text: '學測・統測・會考・英檢', screen: 'store-zh-c1-today', says: '今天背了沒？' },
       { file: '02-cards', ink: 'dark', title: '翻一張\n*記一個*', text: '音標、例句、發音都在卡上，\n忘掉的字會自己回來。', screen: 'store-zh-2-card', second: 'store-zh-n3-write-solved' },
       { file: '03-listen', ink: 'light', title: '先聽*真人*\n怎麼說', text: '點餐、問路、看醫生，20 關生活對話。', screen: 'store-zh-n7-listen' },
-      { file: '04-feedback', ink: 'light', title: '講錯沒差\nAI 幫你*改順*', text: '', note: 'AI 批改為 Premium 功能', screen: 'store-zh-5-coach' },
+      { file: '04-feedback', ink: 'light', title: '講錯沒差\nAI 幫你*改順*', text: '', note: 'AI 批改為 Premium 功能，可免費試一次', screen: 'store-zh-5-coach' },
       { file: '05-tape', ink: 'dark', title: '走路\n也能*背一輪*', text: '戴上耳機，鎖著螢幕也會一直念。', screen: 'store-zh-listen' },
       { file: '06-scan', ink: 'dark', title: '講義拍一下\n就是*單字卡*', text: '', note: 'AI 掃描為 Premium 功能', screen: 'store-zh-6-scan',
         rows: [['objectively', '客觀地'], ['objective', '目標'], ['carefully', '小心地'], ['considerable', '相當大的']] },
@@ -54,7 +54,7 @@ const COPY = {
       { file: '01-chinese', ink: 'light', title: 'Chinese,\n*a few words*\na day', text: 'Traditional, with pinyin', screen: 'store-en-c1-today', says: 'Studied yet?' },
       { file: '02-cards', ink: 'dark', title: 'Flip it,\nthen *write it*', text: 'The words you forget come back by themselves.', screen: 'store-en-2-card', second: 'store-en-n3-write-solved' },
       { file: '03-listen', ink: 'light', title: 'Hear it from\n*real voices*', text: '20 everyday conversations in Taiwan', screen: 'store-en-n7-listen' },
-      { file: '04-feedback', ink: 'light', title: 'Say it.\nAI *smooths it*', text: '', note: 'AI feedback is part of Premium', screen: 'store-en-5-coach' },
+      { file: '04-feedback', ink: 'light', title: 'Say it.\nAI *smooths it*', text: '', note: 'AI feedback is part of Premium, with one free try', screen: 'store-en-5-coach' },
       { file: '05-tones', ink: 'dark', title: 'See\nyour *tones*', text: 'Every character lights up as you say it.', screen: 'store-en-n8-shadow' },
       { file: '06-scan', ink: 'dark', title: 'Snap a list,\n*get flashcards*', text: '', note: 'AI scanning is part of Premium', screen: 'store-en-6-scan',
         rows: [['醫院', 'hospital'], ['藥局', 'pharmacy'], ['發燒', 'fever'], ['掛號', 'register']] },
@@ -66,9 +66,9 @@ const COPY = {
 
 /** The parts of screens shown larger, in screen pixels: the word written in its sentence, the coach's version, the cat's chat. */
 const CLIPS = {
-  written: { zh: { x: 36, y: 455, w: 1146, h: 620 }, en: { x: 36, y: 455, w: 1146, h: 620 } },
-  smoother: { zh: { x: 44, y: 520, w: 1118, h: 950 }, en: { x: 44, y: 520, w: 1118, h: 950 } },
-  chat: { zh: { x: 40, y: 1500, w: 1130, h: 790 }, en: { x: 40, y: 1500, w: 1130, h: 790 } },
+  written: { zh: { x: 30, y: 636, w: 1156, h: 566 }, en: { x: 30, y: 636, w: 1156, h: 566 } },
+  smoother: { zh: { x: 150, y: 1000, w: 980, h: 838 }, en: { x: 150, y: 1082, w: 980, h: 664 } },
+  chat: { zh: { x: 40, y: 1655, w: 1130, h: 830 }, en: { x: 40, y: 1655, w: 1130, h: 830 } },
 };
 
 const png = (buffer) => `data:image/png;base64,${buffer.toString('base64')}`;
@@ -202,13 +202,14 @@ function desk({ name, pages }, lang) {
     clipping(shot(pages[1].second), CLIPS.written[lang], at(1) + 300, 2350, 960, 3), tape(at(1) + 790, 2356, 230, -3, 12),
     tape(at(1) + 14, 950, 210, -9, 12));
 
-  // 3, 4 — speaking, on one long sheet.
+  // 3, 4 — speaking, on one long sheet. A clipping lies over the words it enlarges.
+  const said = zh ? 1410 : 1490;
   add(words(pages[2], 2, { top: 190 }), phone(screens[2], at(2) + X, 930, P),
     words(pages[3], 3, { top: 190 }), phone(screens[3], at(3) + X, 930, P),
-    clipping(screens[3], CLIPS.smoother[lang], at(3) + 60, 1290, 1200, -1.5), tape(at(3) + 250, 1294, 230, -8, 12), tape(at(3) + 1080, 1270, 230, 5, 12));
+    clipping(screens[3], CLIPS.smoother[lang], at(3) + 60, said, 1200, -1.5), tape(at(3) + 250, said + 4, 230, -8, 12), tape(at(3) + 1080, said - 20, 230, 5, 12));
 
   // 5 — the words under the phone.
-  add(phone(screens[4], at(4) + X, -330, P, 0), words(pages[4], 4, { bottom: 170 }));
+  add(zh ? phone(screens[4], at(4) + X, -330, P, 0) : phone(screens[4], at(4) + 70, -745, 1180, 0), words(pages[4], 4, { bottom: 170 }));
 
   // 6 — a photographed list, lying over the cut with page 5.
   add(words(pages[5], 5, { top: 190 }), phone(screens[5], at(5) + X, 1330, P),
@@ -217,7 +218,7 @@ function desk({ name, pages }, lang) {
 
   // 7 — the cat's chat.
   add(words(pages[6], 6, { top: 190 }), phone(screens[6], at(6) + X, 1010, P),
-    clipping(screens[6], CLIPS.chat[lang], at(6) + 60, 1960, 1200, 1.2), tape(at(6) + 240, 1956, 230, -6, 12), tape(at(6) + 1090, 1974, 230, 7, 12),
+    clipping(screens[6], CLIPS.chat[lang], at(6) + 60, 1900, 1200, 1.2), tape(at(6) + 240, 1896, 230, -6, 12), tape(at(6) + 1090, 1914, 230, 7, 12),
     cat('cheeky', at(6) + 1090, 640, 400, 6));
 
   // 8 — the stamp, and a last word.

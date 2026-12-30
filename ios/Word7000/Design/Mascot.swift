@@ -180,7 +180,7 @@ struct Mascot: View {
                     .animation(settling, value: build)
                 // Its chin covers the top of the collar.
                 if let collar = build.collar {
-                    MascotCollar(item: collar, size: s, swing: collarSwing(t, pose: pose, step: step))
+                    MascotCollar(item: collar, size: s, width: s * (0.9 * build.girth + 0.14 * build.slump) * 0.9, swing: collarSwing(t, pose: pose, step: step))
                         .offset(collarPlace)
                         .animation(settling, value: build)
                 }
@@ -1336,6 +1336,8 @@ private struct MascotBubbleTail: Shape {
 struct MascotCollar: View {
     var item: String
     var size: CGFloat
+    /// All the way across the body: anything shorter reads as a second mouth.
+    var width: CGFloat
     /// The bell hanging to one side, in degrees.
     var swing: Double = 0
 
@@ -1344,10 +1346,10 @@ struct MascotCollar: View {
             let s = size
             ZStack(alignment: .top) {
                 CollarBand()
-                    .stroke(LinearGradient(colors: [Color(red: 0.8, green: 0.27, blue: 0.22), Color(red: 0.62, green: 0.17, blue: 0.16)],
+                    .stroke(LinearGradient(colors: [Color(red: 0.25, green: 0.54, blue: 0.57), Color(red: 0.15, green: 0.38, blue: 0.43)],
                                            startPoint: .top, endPoint: .bottom),
-                            style: StrokeStyle(lineWidth: s * 0.042, lineCap: .round))
-                    .frame(width: s * 0.46, height: s * 0.07)
+                            style: StrokeStyle(lineWidth: s * 0.046, lineCap: .butt))
+                    .frame(width: width, height: s * 0.045)
                 ZStack {
                     Circle().fill(RadialGradient(colors: [Color(red: 1, green: 0.88, blue: 0.5), Color(red: 0.83, green: 0.58, blue: 0.16)],
                                                  center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: s * 0.07))
@@ -1356,7 +1358,7 @@ struct MascotCollar: View {
                 }
                 .frame(width: s * 0.085, height: s * 0.085)
                 .rotationEffect(.degrees(swing), anchor: .top)
-                .offset(y: s * 0.06)
+                .offset(y: s * 0.05)
             }
         }
     }

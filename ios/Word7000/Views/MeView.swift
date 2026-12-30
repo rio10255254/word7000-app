@@ -12,6 +12,7 @@ struct MeView: View {
     @Environment(PlusModel.self) private var plus
     @Environment(AccountModel.self) private var account
     @State private var historyOpen = false
+    @State private var catHomeOpen = false
     @State private var signInOpen = false
     @State private var reportOpen = false
     private let dailyTargetOptions = [10, 20, 30, 50]
@@ -70,6 +71,11 @@ struct MeView: View {
                 AIInsightsSection()
     
                 Section {
+                    Button { catHomeOpen = true } label: {
+                        Label(L.t("傻貓的家", "Silly Cat's home"), systemImage: "house")
+                    }
+                    .tint(.primary)
+                    .accessibilityIdentifier("me-cat-home")
                     NavigationLink { CatMemoryView() } label: {
                         Label(L.t("傻貓記得的事", "What Silly Cat remembers"), systemImage: "pawprint")
                     }
@@ -107,6 +113,7 @@ struct MeView: View {
             }
         }
         .sheet(isPresented: $reportOpen) { ReportProblemView() }
+        .catLifeSheet(isPresented: $catHomeOpen)
         .navigationDestination(isPresented: $historyOpen) { HistoryView() }
         .navigationDestination(for: MeRoute.self) { route in
             switch route {

@@ -34,6 +34,8 @@ struct CatMoment: Equatable {
     var bond = CatBond(days: 0)
     var practised = DailyLearningCounters()
     var collar: String?
+    /// What lies about for it to chase.
+    var toy: String?
 
     /// What it is up to, when nothing is the matter.
     var activity: CatActivity { asleep ? .sleeping : day.activity }
@@ -53,12 +55,13 @@ extension AppModel {
 
     var catMoment: CatMoment {
         let life = catLife, bond = catBond, practised = catPractised, shows = catShows(bond)
+        let toy = shows[.rug].map(\.id).flatMap { CatGoods.toys.contains($0) ? $0 : nil }
         let hour = CatClock.hour
         return CatMoment(life: life,
-                         day: CatDay.at(date: CatClock.date(today), hour: hour, practised: practised, hasYarn: shows[.rug] == CatGoods.yarn),
+                         day: CatDay.at(date: CatClock.date(today), hour: hour, practised: practised, hasToy: toy != nil),
                          // With no bowl there is nothing to beg for.
                          appetite: catGetsHungry ? life.appetite(minute: CatClock.minute, mealtime: settings.reminderMinute ?? 720) : .content,
-                         asleep: life.isAsleep(hour: hour), bond: bond, practised: practised, collar: shows[.collar]?.id)
+                         asleep: life.isAsleep(hour: hour), bond: bond, practised: practised, collar: shows[.collar]?.id, toy: toy)
     }
 
     // MARK: Presents
@@ -78,6 +81,42 @@ extension AppModel {
         settings.catGiftsSeen = (settings.catGiftsSeen ?? []) + items.map(\.id)
         scheduleSave()
         for item in items { Usage.log("cat_gift", item.id) }
+    }
+
+    // MARK: Its home
+
+    /// Dried fish to spend.
+    var catFish: Int { CatPurse.balance(progress) }
+    /// What today's study has earned of it.
+    var catFishToday: Int { CatPurse.earned(on: catPractised) }
+
+    /// Enough for a first thing, and the learner has never been in to look.
+    var catFishWaiting: Bool {
+        CatClock.comes("Fish") && settings.catHomeSeen != true && CatPurse.canBuySomething(progress)
+    }
+
+    func noteCatHomeSeen() {
+        guard settings.catHomeSeen != true else { return }
+        settings.catHomeSeen = true
+        scheduleSave()
+    }
+
+    /// Puts something of the cat's out in its place; nil leaves the place bare.
+    func placeCatItem(_ item: CatItem?, in place: CatItem.Place) {
+        guard let next = CatGoods.placing(item, in: place, progress, bond: catBond) else { return }
+        progress = next
+        scheduleSave()
+        Usage.log("cat_place", item?.id ?? "bare_\(place.rawValue)")
+    }
+
+    /// Whether it could be paid for. What is bought goes on show at once.
+    @discardableResult
+    func buyCatItem(_ item: CatItem) -> Bool {
+        guard let next = CatPurse.buying(item, progress) else { return false }
+        progress = next
+        scheduleSave()
+        Usage.log("cat_buy", item.id)
+        return true
     }
 
     // MARK: The word it brings

@@ -59,6 +59,10 @@ struct CatRoom: View {
     /// What stands about in the room, and which of it is new today.
     var items: [CatItem] = []
     var gifts: [CatItem] = []
+    /// No bowl for a cat that never goes hungry.
+    var bowl = true
+    /// Something for it to say, about what was just done to its room.
+    var remark: CatRemark?
     /// One moment, holding still (see CatFrames).
     var frozenAt: Double? = nil
     var frozenAct: (antic: MascotAntic, start: Double)? = nil
@@ -103,10 +107,12 @@ struct CatRoom: View {
             .accessibilityHidden(true)
             .allowsHitTesting(false)
             HStack(alignment: .bottom, spacing: 0) {
-                CatBowl(fraction: life.fraction, width: 58)
-                    .modifier(BowlJostle(pats: pats))
-                    .padding(.bottom, 9)
-                    .zIndex(1)
+                if bowl {
+                    CatBowl(fraction: life.fraction, width: 58)
+                        .modifier(BowlJostle(pats: pats))
+                        .padding(.bottom, 9)
+                        .zIndex(1)
+                }
                 cat(look).offset(x: away)
             }
             .padding(.bottom, 10)
@@ -124,11 +130,19 @@ struct CatRoom: View {
         .frame(height: Self.height)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .onAppear {
-            guard !still, !AppRuntime.uiTesting, moment.bond.stage >= .friend, life.condition == .well, !look.still else { return }
+            guard !still, CatClock.comes("Visit"), moment.bond.stage >= .friend, life.condition == .well, !look.still else { return }
             away = 190
             walking = true
         }
         .task { await live() }
+        .onChange(of: remark) { _, remark in
+            guard let remark, !still else { return }
+            restUntil = Date().addingTimeInterval(5)
+            // Lying flat, it only has something to say.
+            if !life.isDown { perform(out ? .peek : remark.pleased ? .nuzzle : .shake) }
+            news = nil
+            Task { @MainActor in news = remark.text }
+        }
     }
 
     @ViewBuilder
@@ -160,7 +174,7 @@ struct CatRoom: View {
     }
 
     private func live() async {
-        guard !still, !AppRuntime.uiTesting else {
+        guard !still, CatClock.comes("Visit") else {
             unpacked = true
             return
         }
@@ -244,15 +258,24 @@ struct CatRoom: View {
         }
     }
 
-    /// What it owns, each in its place.
+    /// What it owns, each in its place. Swapped for another, the old thing
+    /// shrinks away as the new one pops up.
     private func things(_ t: Double) -> some View {
         ZStack {
-            ForEach(items) { item in
-                let there = unpacked || frozenAt != nil || !gifts.contains(item)
-                CatRoomItem(item: item, time: t, night: night, inPlay: playing)
-                    .scaleEffect(there ? 1 : 0.1, anchor: .bottom)
-                    .opacity(there ? 1 : 0)
-                    .modifier(RoomPlace(place: item.place))
+            ForEach(CatItem.Place.allCases.filter { $0 != .collar }, id: \.self) { place in
+                let item = items.first { $0.place == place }
+                ZStack(alignment: .bottom) {
+                    if let item {
+                        let there = unpacked || frozenAt != nil || !gifts.contains(item)
+                        CatRoomItem(item: item, time: t, night: night, inPlay: playing)
+                            .scaleEffect(there ? 1 : 0.1, anchor: .bottom)
+                            .opacity(there ? 1 : 0)
+                            .id(item.id)
+                            .transition(reduceMotion ? .opacity : .scale(scale: 0.1, anchor: .bottom).combined(with: .opacity))
+                    }
+                }
+                .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.6), value: item?.id)
+                .modifier(RoomPlace(place: place))
             }
         }
     }
@@ -559,9 +582,37 @@ extension CatItem {
         case CatGoods.grass.id: L.t("我種的草。你可以澆水。", "I grew this grass. You may water it.")
         case CatGoods.photo.id: L.t("掛了一張我們的照片。我比較大。", "I hung a picture of us. I'm the big one.")
         case CatGoods.bell.id: L.t("鈴鐺我戴了。只給你聽。", "I'm wearing the bell. For your ears only.")
+        case CatGoods.cactus.id: L.t("這個不能抱。我試過了。", "You can't hug this one. I tried.")
+        case CatGoods.mouse.id: L.t("假的。我知道。我還是要抓。", "It's fake. I know. I'll catch it anyway.")
+        case CatGoods.post.id: L.t("以後我抓這個。沙發先休息。", "I'll scratch this now. The sofa gets a break.")
+        case CatGoods.painting.id: L.t("看著牠吃飯，比較香。", "Dinner tastes better with a view of him.")
+        case CatGoods.bow.id: L.t("正式場合用的。例如吃飯。", "For formal occasions. Such as dinner.")
         default: L.t("給你的。", "For you.")
         }
     }
+
+    var name: String {
+        switch id {
+        case CatGoods.leaf.id: L.t("葉子", "Leaf")
+        case CatGoods.yarn.id: L.t("毛線", "Yarn")
+        case CatGoods.grass.id: L.t("貓草", "Grass")
+        case CatGoods.photo.id: L.t("合照", "Photo")
+        case CatGoods.bell.id: L.t("鈴鐺", "Bell")
+        case CatGoods.cactus.id: L.t("仙人掌", "Cactus")
+        case CatGoods.mouse.id: L.t("老鼠", "Mouse")
+        case CatGoods.post.id: L.t("貓抓柱", "Post")
+        case CatGoods.painting.id: L.t("魚的畫", "Painting")
+        case CatGoods.bow.id: L.t("領結", "Bow tie")
+        default: id
+        }
+    }
+}
+
+/// Said once, about something just changed.
+struct CatRemark: Equatable {
+    var text: String
+    var id: Int
+    var pleased = false
 }
 
 /// A round little bird, 18 points long.

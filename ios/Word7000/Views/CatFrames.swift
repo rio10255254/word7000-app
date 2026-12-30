@@ -104,7 +104,7 @@ struct CatFrames: View {
         }
         return LazyVGrid(columns: Array(repeating: GridItem(.fixed(130), spacing: 2), count: 3), spacing: 2) {
             ForEach(0..<27, id: \.self) { index in
-                CatRoom(moment: Self.moment(CatLife(words: 20), activity, collar: CatGoods.bell.id), dream: "serendipity", items: CatGoods.all,
+                CatRoom(moment: Self.moment(CatLife(words: 20), activity, collar: CatGoods.bell.id), dream: "serendipity", items: CatGoods.gifts,
                         frozenAt: begin + Double(part * 27 + index) / 12,
                         frozenAct: antic.map { ($0, begin + 1.5) })
                     .frame(width: 350)
@@ -115,16 +115,17 @@ struct CatFrames: View {
     }
 
     /// `room-watching`, three moments of it: bare, with what it brings later
-    /// on, and in the rain (or, at night, under cloud).
+    /// on, and with what fish buy, in the rain (or, at night, under cloud).
     private var rooms: some View {
         let activity = CatActivity.allCases.first { name.hasSuffix($0.rawValue) }
         let life = activity == nil ? CatLife(condition: name.hasSuffix("weak") ? .weak : .hungry) : CatLife(words: 20)
         return VStack(spacing: 6) {
             ForEach(0..<3, id: \.self) { index in
                 let owns = index > 0 || activity == .playing
+                let goods = index == 2 ? CatGoods.forFish : CatGoods.gifts
                 CatRoom(moment: Self.moment(life, activity ?? .sunbathing, index == 2 ? (name.hasSuffix("watching") ? .cloudy : .rain) : .sunny,
-                                            collar: owns ? CatGoods.bell.id : nil),
-                        dream: "serendipity", items: owns ? CatGoods.all : [], frozenAt: Self.start + 18 + [0.5, 7.2, 9.6][index])
+                                            collar: owns ? goods.last?.id : nil),
+                        dream: "serendipity", items: owns ? goods : [], frozenAt: Self.start + 18 + [0.5, 7.2, 9.6][index])
                     .padding(.horizontal, 20)
             }
         }

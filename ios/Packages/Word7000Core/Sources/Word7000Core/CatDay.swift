@@ -5,7 +5,7 @@ public enum CatActivity: String, CaseIterable, Sendable {
     case stretching, watching, sunbathing, reading, sleeping
     /// Indoors, with rain on the window.
     case listening
-    /// With its ball of yarn, once it has one.
+    /// With its ball of yarn or its mouse, once it has one.
     case playing
 }
 
@@ -47,11 +47,11 @@ public struct CatDay: Equatable, Sendable {
     static let quizDay = 5
 
     public static func at(date: String, hour: Int, practised: DailyLearningCounters = DailyLearningCounters(),
-                          hasYarn: Bool = false) -> CatDay {
+                          hasToy: Bool = false) -> CatDay {
         let part = Part(hour: hour)
         let weather = weather(on: date)
         return CatDay(part: part, weather: weather,
-                      activity: activity(part, weather: weather, practised: practised, hasYarn: hasYarn,
+                      activity: activity(part, weather: weather, practised: practised, hasToy: hasToy,
                                          roll: roll("\(date)|\(part.rawValue)")))
     }
 
@@ -64,7 +64,7 @@ public struct CatDay: Equatable, Sendable {
         }
     }
 
-    private static func activity(_ part: Part, weather: Weather, practised: DailyLearningCounters, hasYarn: Bool,
+    private static func activity(_ part: Part, weather: Weather, practised: DailyLearningCounters, hasToy: Bool,
                                  roll: Int) -> CatActivity {
         if part == .night { return .sleeping }
         // Two times in three it does as the learner did.
@@ -82,7 +82,7 @@ public struct CatDay: Equatable, Sendable {
         // No birds and no sun in the rain, and no sun to lie in under cloud.
         if weather == .rain { pool = part == .evening ? [.listening, .reading] : [.listening, .listening, .reading] }
         if weather == .cloudy { pool = pool.map { $0 == .sunbathing ? .watching : $0 } }
-        if hasYarn { pool.append(.playing) }
+        if hasToy { pool.append(.playing) }
         return pool[roll / 3 % pool.count]
     }
 

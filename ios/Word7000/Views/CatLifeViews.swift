@@ -126,7 +126,7 @@ extension CatMoment {
         case .watching: return L.t("看窗外", "Watching the birds")
         case .sunbathing: return L.t("曬太陽", "Sunbathing")
         case .listening: return L.t("聽雨", "Listening to the rain")
-        case .playing: return L.t("玩毛線", "Playing with yarn")
+        case .playing: return toy == CatGoods.mouse.id ? L.t("抓老鼠", "Hunting its mouse") : L.t("玩毛線", "Playing with yarn")
         case .reading: return L.t("看書", "Reading")
         case .sleeping: return L.t("睡覺中", "Asleep")
         }
@@ -177,7 +177,9 @@ extension CatMoment {
                 : L.t("我在看鳥。牠沒在看我。", "I'm watching a bird. It isn't watching me.")]
         case .sunbathing: return [L.t("曬太陽中，別擋光。", "Sunbathing. You're in my light.")]
         case .listening: return [L.t("下雨天，適合背字，也適合裝睡。", "Rain. Good for words. Better for naps.")]
-        case .playing: return [L.t("這顆毛線在挑釁我。", "This yarn started it.")]
+        case .playing:
+            return [toy == CatGoods.mouse.id ? L.t("這隻老鼠很假。我照抓。", "This mouse is so fake. Still counts.")
+                : L.t("這顆毛線在挑釁我。", "This yarn started it.")]
         case .reading:
             return [practised.quizCorrect + practised.quizWrong > 0 ? L.t("我在看你今天的考卷。嗯。", "I'm going over your quiz. Hm.")
                 : L.t("我在偷看你明天的字。", "I'm peeking at tomorrow's words.")]
@@ -377,7 +379,9 @@ struct HomeCat: View {
         let brought = word.map { word in
             MascotTip(text: L.t("撿到你掉的字。", "You dropped a word.")) { opened = word }
         }
-        let special = brought ?? gift
+        let shop = well && !moment.asleep && model.catFishWaiting
+            ? MascotTip(text: L.t("小魚乾存夠了。來我家。", "Enough fish saved. Come over.")) { onBowl() } : nil
+        let special = brought ?? gift ?? shop
         ZStack(alignment: .bottomTrailing) {
             if model.catGetsHungry {
                 bowl(life)
@@ -507,53 +511,39 @@ struct HomeCat: View {
 // MARK: How it is doing
 
 /// The cat at home: what it is doing at this hour, what is in its bowl, and
-/// on which days of the week it was fed.
+/// on which days of the week it was fed. The same room can be done up.
 private struct CatLifeSheet: View {
     @Environment(AppModel.self) private var model
-    var feed: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Starts today's words; nil where there is no way to them.
+    var feed: (() -> Void)?
     var close: () -> Void
     @State private var dream: String?
     /// Presents seen here for the first time.
     @State private var gifts: [CatItem] = []
+    @State private var furnishing = false
+    @State private var trying: CatItem?
+    @State private var remark: CatRemark?
 
     var body: some View {
-        let moment = model.catMoment
-        let life = moment.life
+        let real = model.catMoment
+        let shows = shows(real.bond)
         VStack(spacing: 18) {
-            CatRoom(moment: moment, dream: dream, items: Array(model.catShows(moment.bond).values), gifts: gifts)
+            CatRoom(moment: wearing(shows, real), dream: dream, items: Array(shows.values), gifts: gifts,
+                    bowl: model.catGetsHungry, remark: remark)
                 .padding(.top, 26)
-            VStack(spacing: 6) {
-                Text(moment.title)
-                    .font(.display(.largeTitle, weight: .heavy))
-                    .foregroundStyle(Palette.ink)
-                    .accessibilityIdentifier("cat-life-title")
-                Text(status(life))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Palette.secondaryLabel)
-                    .accessibilityIdentifier("cat-life-status")
+            if furnishing {
+                CatHomeShelf(trying: $trying, say: { remark = CatRemark(text: $0, id: (remark?.id ?? 0) + 1, pleased: $1) },
+                             close: { furnish(false) })
+                    .transition(.opacity)
+            } else {
+                about(real)
+                    .transition(.opacity)
             }
-            HStack(spacing: 8) {
-                ForEach(Array(model.weekStamps.enumerated()), id: \.offset) { index, stamp in
-                    DayStamp(mark: stamp.mark, weekday: WeekStamps.label(index), size: 40, index: index)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(diary)
-            Text(together(moment.bond))
-                .font(.headline)
-                .foregroundStyle(Palette.secondaryLabel)
-                .accessibilityIdentifier("cat-life-bond")
-            Button(action: life.isFull ? close : feed) {
-                Text(life.isFull ? L.t("知道了", "Got it") : L.t("去餵牠", "Feed it"))
-                    .font(.title3.weight(.bold))
-                    .frame(maxWidth: .infinity)
-            }
-            .prominentAction()
-            .accessibilityIdentifier("cat-life-feed")
-            .padding(.bottom, 12)
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, Metrics.gutter)
+        .padding(.bottom, 12)
         .background { Palette.background.ignoresSafeArea() }
         .onAppear {
             if dream == nil { dream = dreamt() }
@@ -561,6 +551,67 @@ private struct CatLifeSheet: View {
         }
         // Seen once the page has been open: noted on the way out.
         .onDisappear { model.noteGiftsSeen(gifts) }
+    }
+
+    @ViewBuilder
+    private func about(_ moment: CatMoment) -> some View {
+        let life = moment.life
+        VStack(spacing: 6) {
+            Text(moment.title)
+                .font(.display(.largeTitle, weight: .heavy))
+                .foregroundStyle(Palette.ink)
+                .accessibilityIdentifier("cat-life-title")
+            Text(status(life))
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Palette.secondaryLabel)
+                .accessibilityIdentifier("cat-life-status")
+        }
+        HStack(spacing: 8) {
+            ForEach(Array(model.weekStamps.enumerated()), id: \.offset) { index, stamp in
+                DayStamp(mark: stamp.mark, weekday: WeekStamps.label(index), size: 40, index: index)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(diary)
+        Text(together(moment.bond))
+            .font(.headline)
+            .foregroundStyle(Palette.secondaryLabel)
+            .accessibilityIdentifier("cat-life-bond")
+        ButtonRow {
+            Button { furnish(true) } label: {
+                Label(L.t("佈置", "Do it up"), systemImage: "sofa.fill")
+                    .font(.title3.weight(.bold))
+                    .frame(maxWidth: .infinity)
+            }
+            .secondaryAction()
+            .accessibilityIdentifier("cat-life-home")
+            Button(action: life.isFull ? close : feed ?? close) {
+                Text(life.isFull || feed == nil ? L.t("知道了", "Got it")
+                     : model.catGetsHungry ? L.t("去餵牠", "Feed it") : L.t("開始學習", "Start"))
+                    .font(.title3.weight(.bold))
+                    .frame(maxWidth: .infinity)
+            }
+            .prominentAction()
+            .accessibilityIdentifier("cat-life-feed")
+        }
+    }
+
+    private func furnish(_ on: Bool) {
+        trying = nil
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) { furnishing = on }
+    }
+
+    /// What stands in the room, with what is being tried out in its place.
+    private func shows(_ bond: CatBond) -> [CatItem.Place: CatItem] {
+        var shows = model.catShows(bond)
+        if let trying { shows[trying.place] = trying }
+        return shows
+    }
+
+    private func wearing(_ shows: [CatItem.Place: CatItem], _ moment: CatMoment) -> CatMoment {
+        var moment = moment
+        moment.collar = shows[.collar]?.id
+        return moment
     }
 
     /// One of the words learned today comes back in its dream.
@@ -575,6 +626,7 @@ private struct CatLifeSheet: View {
             let left = max(1, min(CatLife.recovers - life.bites, life.target - life.words))
             return L.t("再背 \(left) 個字就恢復", left == 1 ? "1 more word puts it right" : "\(left) more words put it right")
         }
+        guard model.catGetsHungry else { return L.t("今天背了 \(life.words) / \(life.target) 個字", "\(life.words) of \(life.target) words today") }
         return L.t("今天吃了 \(life.words) / \(life.target) 口", "\(life.words) of \(life.target) bites today")
     }
 
@@ -605,7 +657,7 @@ private struct CatLifeSheet: View {
 private struct CatLifeSheetModifier: ViewModifier {
     @Environment(AppModel.self) private var model
     @Binding var isPresented: Bool
-    var feed: () -> Void
+    var feed: (() -> Void)?
     /// Feeding starts once the sheet is gone.
     @State private var feeding = false
 
@@ -613,18 +665,19 @@ private struct CatLifeSheetModifier: ViewModifier {
         content.sheet(isPresented: $isPresented, onDismiss: {
             guard feeding else { return }
             feeding = false
-            feed()
+            feed?()
         }) {
-            CatLifeSheet(feed: { feeding = true; isPresented = false }, close: { isPresented = false })
-                .fittedSheet()
+            CatLifeSheet(feed: feed == nil ? nil : { feeding = true; isPresented = false }, close: { isPresented = false })
+                .fittedSheet(scrolls: true)
                 .onAppear { Usage.log("cat_life", model.catLife.condition.name) }
         }
     }
 }
 
 extension View {
-    /// How the cat is doing; `feed` starts today's words.
-    func catLifeSheet(isPresented: Binding<Bool>, feed: @escaping () -> Void) -> some View {
+    /// How the cat is doing; `feed` starts today's words, where there is a way
+    /// to them.
+    func catLifeSheet(isPresented: Binding<Bool>, feed: (() -> Void)? = nil) -> some View {
         modifier(CatLifeSheetModifier(isPresented: isPresented, feed: feed))
     }
 }

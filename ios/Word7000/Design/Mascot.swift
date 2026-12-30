@@ -1338,18 +1338,15 @@ struct MascotCollar: View {
     var size: CGFloat
     /// All the way across the body: anything shorter reads as a second mouth.
     var width: CGFloat
-    /// The bell hanging to one side, in degrees.
+    /// What hangs from it swings to one side, in degrees.
     var swing: Double = 0
 
     var body: some View {
-        if item == CatGoods.bell.id {
-            let s = size
+        let s = size
+        switch item {
+        case CatGoods.bell.id:
             ZStack(alignment: .top) {
-                CollarBand()
-                    .stroke(LinearGradient(colors: [Color(red: 0.25, green: 0.54, blue: 0.57), Color(red: 0.15, green: 0.38, blue: 0.43)],
-                                           startPoint: .top, endPoint: .bottom),
-                            style: StrokeStyle(lineWidth: s * 0.046, lineCap: .butt))
-                    .frame(width: width, height: s * 0.045)
+                band([Color(red: 0.25, green: 0.54, blue: 0.57), Color(red: 0.15, green: 0.38, blue: 0.43)])
                 ZStack {
                     Circle().fill(RadialGradient(colors: [Color(red: 1, green: 0.88, blue: 0.5), Color(red: 0.83, green: 0.58, blue: 0.16)],
                                                  center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: s * 0.07))
@@ -1360,7 +1357,50 @@ struct MascotCollar: View {
                 .rotationEffect(.degrees(swing), anchor: .top)
                 .offset(y: s * 0.05)
             }
+        case CatGoods.bow.id:
+            ZStack(alignment: .top) {
+                band([Color(red: 0.3, green: 0.36, blue: 0.5), Color(red: 0.19, green: 0.24, blue: 0.37)])
+                ZStack {
+                    ForEach([-1.0, 1.0], id: \.self) { side in
+                        BowWing()
+                            .fill(LinearGradient(colors: [Color(red: 0.97, green: 0.77, blue: 0.35), Color(red: 0.84, green: 0.56, blue: 0.18)],
+                                                 startPoint: .top, endPoint: .bottom))
+                            .overlay {
+                                // The fold, running in to the knot.
+                                Capsule().fill(Color.black.opacity(0.16)).frame(width: s * 0.05, height: s * 0.01).offset(x: -s * 0.02)
+                            }
+                            .frame(width: s * 0.115, height: s * 0.115)
+                            .offset(x: s * 0.062)
+                            .scaleEffect(x: side)
+                    }
+                    RoundedRectangle(cornerRadius: s * 0.012)
+                        .fill(Color(red: 0.76, green: 0.47, blue: 0.14))
+                        .frame(width: s * 0.036, height: s * 0.05)
+                }
+                .rotationEffect(.degrees(swing * 0.3))
+                .offset(y: -s * 0.012)
+            }
+        default: EmptyView()
         }
+    }
+
+    private func band(_ colors: [Color]) -> some View {
+        CollarBand()
+            .stroke(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom), style: StrokeStyle(lineWidth: size * 0.046, lineCap: .butt))
+            .frame(width: width, height: size * 0.045)
+    }
+}
+
+/// The right half of a bow: narrow at the knot, full at the end.
+private struct BowWing: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY - rect.height * 0.12))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX - rect.width * 0.08, y: rect.minY), control: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.04))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX - rect.width * 0.08, y: rect.maxY), control: CGPoint(x: rect.maxX + rect.width * 0.12, y: rect.midY))
+        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.midY + rect.height * 0.12), control: CGPoint(x: rect.midX, y: rect.maxY - rect.height * 0.04))
+        path.closeSubpath()
+        return path
     }
 }
 

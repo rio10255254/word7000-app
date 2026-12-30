@@ -45,7 +45,7 @@ struct CatWordSheet: View {
         }
         .padding(.horizontal, Metrics.gutter)
         .background { Palette.background.ignoresSafeArea() }
-        .fittedSheet()
+        .fittedSheet(scrolls: true)
         .onDisappear { Speaker.shared.stop() }
     }
 

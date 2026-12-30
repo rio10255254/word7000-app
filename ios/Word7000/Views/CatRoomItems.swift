@@ -19,6 +19,10 @@ struct CatRoomItem: View {
         case CatGoods.yarn.id: yarn
         case CatGoods.grass.id: grass
         case CatGoods.photo.id: photo
+        case CatGoods.cactus.id: cactus
+        case CatGoods.mouse.id: mouse
+        case CatGoods.post.id: post
+        case CatGoods.painting.id: painting
         default: EmptyView()
         }
     }
@@ -107,6 +111,162 @@ struct CatRoomItem: View {
         .frame(width: 60, height: 60, alignment: .bottom)
     }
 
+    /// A round little cactus in a pot, in flower.
+    private var cactus: some View {
+        let green = LinearGradient(colors: [shade(0.5, 0.7, 0.42), shade(0.31, 0.51, 0.31)], startPoint: .leading, endPoint: .trailing)
+        return ZStack(alignment: .bottom) {
+            // An arm, crooked at the elbow.
+            ZStack(alignment: .bottomTrailing) {
+                Capsule().fill(green).frame(width: 9, height: 6)
+                Capsule().fill(green).frame(width: 6, height: 13)
+            }
+            .offset(x: 10, y: -19)
+            Capsule()
+                .fill(green)
+                .frame(width: 16, height: 26)
+                .overlay {
+                    HStack(spacing: 3.4) {
+                        ForEach(0..<3, id: \.self) { _ in Capsule().fill(Color.black.opacity(0.13)).frame(width: 1) }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .overlay {
+                    ForEach(0..<7, id: \.self) { index in
+                        Capsule().fill(shade(0.98, 0.97, 0.85).opacity(0.9))
+                            .frame(width: 0.9, height: 2.6)
+                            .rotationEffect(.degrees(index % 2 == 0 ? 35 : -35))
+                            .offset(x: CGFloat(index % 3 - 1) * 4.6, y: CGFloat(index) * 3 - 8)
+                    }
+                }
+                .offset(y: -11)
+            // The flower on its head.
+            ZStack {
+                ForEach(0..<5, id: \.self) { index in
+                    Ellipse().fill(shade(0.95, 0.56, 0.6)).frame(width: 4.4, height: 6)
+                        .offset(y: -3)
+                        .rotationEffect(.degrees(Double(index) * 72))
+                }
+                Circle().fill(shade(1, 0.85, 0.45)).frame(width: 3.6)
+            }
+            .offset(x: -2, y: -34)
+            UnevenRoundedRectangle(topLeadingRadius: 1, bottomLeadingRadius: 4, bottomTrailingRadius: 4, topTrailingRadius: 1)
+                .fill(LinearGradient(colors: [shade(0.95, 0.9, 0.8), shade(0.79, 0.71, 0.6)], startPoint: .leading, endPoint: .trailing))
+                .frame(width: 19, height: 12)
+            Capsule().fill(shade(0.98, 0.94, 0.86)).frame(width: 23, height: 4).offset(y: -10)
+        }
+        .frame(width: 32, height: 44, alignment: .bottom)
+    }
+
+    /// A clockwork mouse. In play it scuttles to and fro, its key going round.
+    private var mouse: some View {
+        let along = inPlay ? RoomYarn.at(time) : 0
+        let ahead = inPlay ? RoomYarn.at(time + 0.15) - along : -1
+        let grey = LinearGradient(colors: [shade(0.72, 0.73, 0.77), shade(0.49, 0.5, 0.56)], startPoint: .top, endPoint: .bottom)
+        return ZStack(alignment: .bottom) {
+            MouseTail(sway: inPlay ? sin(time * 9) : sin(time * 0.8) * 0.4)
+                .stroke(shade(0.86, 0.6, 0.58), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                .frame(width: 16, height: 12)
+                .offset(x: 24, y: -3)
+            // The key in its back.
+            VStack(spacing: -0.5) {
+                HStack(spacing: -0.5) {
+                    Circle().strokeBorder(shade(0.88, 0.68, 0.3), lineWidth: 1.7).frame(width: 7, height: 7)
+                    Circle().strokeBorder(shade(0.88, 0.68, 0.3), lineWidth: 1.7).frame(width: 7, height: 7)
+                }
+                .scaleEffect(x: inPlay ? cos(time * 7) : 1)
+                Rectangle().fill(shade(0.78, 0.57, 0.22)).frame(width: 2, height: 5)
+            }
+            .offset(x: 5, y: -17)
+            HStack(spacing: 11) {
+                ForEach(0..<2, id: \.self) { _ in Circle().fill(shade(0.34, 0.27, 0.27)).frame(width: 6, height: 6) }
+            }
+            .offset(x: 2)
+            MouseBody().fill(grey).frame(width: 36, height: 18).offset(y: -2.5)
+            ZStack {
+                Circle().fill(grey)
+                Circle().fill(shade(0.93, 0.7, 0.68)).padding(2.6)
+            }
+            .frame(width: 12, height: 12)
+            .offset(x: -5, y: -14)
+            Circle().fill(Color.black.opacity(0.8)).frame(width: 2.6).offset(x: -11.5, y: -9)
+            Circle().fill(shade(0.93, 0.56, 0.56)).frame(width: 4).offset(x: -17.5, y: -5)
+        }
+        .rotationEffect(.degrees(inPlay ? sin(time * 16) * 1.5 : 0), anchor: .bottom)
+        .scaleEffect(x: ahead > 0 ? -1 : 1)
+        .offset(x: along * 15)
+        .frame(width: 60, height: 32, alignment: .bottom)
+    }
+
+    /// A post wound with rope, a shelf on top and a pompom to bat at. It has
+    /// been used.
+    private var post: some View {
+        let plush = LinearGradient(colors: [shade(0.5, 0.62, 0.6), shade(0.35, 0.47, 0.47)], startPoint: .top, endPoint: .bottom)
+        return ZStack(alignment: .bottom) {
+            RoundedRectangle(cornerRadius: 3).fill(plush).frame(width: 46, height: 8)
+            Rectangle()
+                .fill(LinearGradient(colors: [shade(0.9, 0.77, 0.56), shade(0.7, 0.55, 0.36)], startPoint: .leading, endPoint: .trailing))
+                .frame(width: 14, height: 48)
+                .overlay {
+                    VStack(spacing: 2.6) {
+                        ForEach(0..<13, id: \.self) { _ in
+                            Rectangle().fill(Color.black.opacity(0.16)).frame(width: 18, height: 1).rotationEffect(.degrees(-7))
+                        }
+                    }
+                    .frame(width: 14, height: 48)
+                    .clipped()
+                }
+                // Threads its claws have pulled.
+                .overlay(alignment: .topLeading) {
+                    ForEach(0..<4, id: \.self) { index in
+                        Capsule().fill(shade(0.93, 0.82, 0.63)).frame(width: 5, height: 1.1)
+                            .rotationEffect(.degrees(Double(index) * 31 - 62))
+                            .offset(x: -3 + CGFloat(index % 2), y: 14 + CGFloat(index) * 4)
+                    }
+                }
+                .offset(y: -8)
+            // The pompom, hanging from the shelf.
+            VStack(spacing: 0) {
+                Rectangle().fill(shade(0.95, 0.9, 0.8)).frame(width: 1.2, height: 12)
+                Circle().fill(RadialGradient(colors: [shade(0.98, 0.78, 0.4), shade(0.85, 0.56, 0.2)], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 7))
+                    .frame(width: 9, height: 9)
+            }
+            .rotationEffect(.degrees(sin(time * 1.3) * 7), anchor: .top)
+            .offset(x: -16, y: -35)
+            RoundedRectangle(cornerRadius: 4).fill(plush).frame(width: 42, height: 9).offset(y: -55)
+        }
+        .frame(width: 60, height: 66, alignment: .bottom)
+    }
+
+    /// A portrait of a fish, in a gilt frame.
+    private var painting: some View {
+        RoundedRectangle(cornerRadius: 1.5)
+            .fill(LinearGradient(colors: [shade(0.93, 0.76, 0.42), shade(0.7, 0.48, 0.2)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay {
+                ZStack {
+                    LinearGradient(colors: [shade(0.33, 0.53, 0.56), shade(0.18, 0.33, 0.4)], startPoint: .top, endPoint: .bottom)
+                    ZStack {
+                        Triangle().fill(shade(0.9, 0.5, 0.3)).frame(width: 12, height: 8).rotationEffect(.degrees(-90)).offset(x: 11)
+                        Triangle().fill(shade(0.9, 0.5, 0.3)).frame(width: 8, height: 6).offset(x: 0, y: -7)
+                        Ellipse()
+                            .fill(LinearGradient(colors: [shade(1, 0.72, 0.43), shade(0.9, 0.5, 0.3)], startPoint: .top, endPoint: .bottom))
+                            .frame(width: 22, height: 13)
+                        // It knows.
+                        Circle().fill(shade(1, 0.98, 0.92)).frame(width: 5).offset(x: -6, y: -1.5)
+                        Circle().fill(Color.black.opacity(0.85)).frame(width: 2.4).offset(x: -5.4, y: -1)
+                        Capsule().fill(shade(0.5, 0.22, 0.14)).frame(width: 3.6, height: 1).offset(x: -8, y: 3)
+                    }
+                    .offset(x: -1)
+                }
+                .clipped()
+                .padding(4.5)
+            }
+            .overlay { RoundedRectangle(cornerRadius: 1.5).strokeBorder(Color.white.opacity(night ? 0.12 : 0.4), lineWidth: 0.8) }
+            .frame(width: 46, height: 38)
+            .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
+            .rotationEffect(.degrees(2), anchor: .top)
+            .frame(width: 46, height: 40)
+    }
+
     /// The two of you, as it sees it: a big cat and a small person.
     private var photo: some View {
         RoundedRectangle(cornerRadius: 2)
@@ -169,6 +329,34 @@ private struct YarnEnd: Shape {
         path.addCurve(to: CGPoint(x: rect.maxX, y: rect.maxY - 4),
                       control1: CGPoint(x: rect.midX + 14, y: rect.maxY + 2),
                       control2: CGPoint(x: rect.maxX - 12, y: rect.minY))
+        return path
+    }
+}
+
+/// A mouse from the side, its nose to the left.
+private struct MouseBody: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY - 3))
+        path.addCurve(to: CGPoint(x: rect.midX + 5, y: rect.minY),
+                      control1: CGPoint(x: rect.minX + 5, y: rect.maxY - 9), control2: CGPoint(x: rect.minX + 11, y: rect.minY))
+        path.addCurve(to: CGPoint(x: rect.maxX, y: rect.maxY),
+                      control1: CGPoint(x: rect.maxX - 3, y: rect.minY), control2: CGPoint(x: rect.maxX, y: rect.minY + 7))
+        path.addLine(to: CGPoint(x: rect.minX + 3, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - 3), control: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct MouseTail: Shape {
+    var sway: Double
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addCurve(to: CGPoint(x: rect.maxX, y: rect.minY + 3 + sway * 3),
+                      control1: CGPoint(x: rect.midX, y: rect.maxY + 1), control2: CGPoint(x: rect.midX, y: rect.minY + sway * 3))
         return path
     }
 }

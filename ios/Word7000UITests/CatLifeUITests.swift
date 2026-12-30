@@ -106,6 +106,101 @@ final class CatLifeUITests: XCTestCase {
         }
     }
 
+    /// Its home: things tried out in the room, paid for with dried fish, put
+    /// away and put back.
+    func testItsHomeIsDoneUp() {
+        for (extra, name) in [(["-uiTestingHour", "14"], ""), (["-uiTestingHour", "19", "-uiTestingDark"], "-dark")] {
+            let app = launch(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHistoryData", "-uiTestingCatFish"] + extra)
+            sleep(2)
+            snap(app, "home-tip\(name)")
+            app.buttons["today-cat-bowl"].tap()
+            XCTAssertTrue(app.buttons["cat-life-home"].waitForExistence(timeout: 5))
+            app.buttons["cat-life-home"].tap()
+            let done = app.buttons["cat-home-done"]
+            XCTAssertTrue(done.waitForExistence(timeout: 5))
+            sleep(1)
+            XCTAssertTrue(done.isHittable, "fits this phone")
+            snap(app, "home\(name)")
+            // Still to come: how long, and nothing about what.
+            app.buttons["cat-item-bell"].tap()
+            XCTAssertTrue(app.staticTexts["cat-home-note"].waitForExistence(timeout: 3))
+            snap(app, "home-coming\(name)")
+            for id in ["post", "cactus", "bow", "painting", "mouse"] {
+                let item = app.buttons["cat-item-\(id)"]
+                item.tap()
+                let buy = app.buttons["cat-home-buy"]
+                XCTAssertTrue(buy.waitForExistence(timeout: 3), id)
+                sleep(1)
+                if id == "post" { snap(app, "home-trying\(name)") }
+                buy.tap()
+                XCTAssertTrue(done.waitForExistence(timeout: 3), id)
+                XCTAssertTrue(["擺出來了", "On show"].contains(item.value as? String ?? ""), "\(id): \(item.value ?? "")")
+                if id == "post" { snap(app, "home-bought\(name)") }
+            }
+            sleep(6)
+            snap(app, "home-full\(name)")
+            // What it gave comes back in place of what was bought, and a place can be left bare.
+            app.buttons["cat-item-leaf"].tap()
+            XCTAssertTrue(["收起來了", "Put away"].contains(app.buttons["cat-item-cactus"].value as? String ?? ""))
+            app.buttons["cat-item-painting"].tap()
+            XCTAssertTrue(["收起來了", "Put away"].contains(app.buttons["cat-item-painting"].value as? String ?? ""))
+            sleep(1)
+            snap(app, "home-mixed\(name)")
+            done.tap()
+            XCTAssertTrue(app.staticTexts["cat-life-title"].waitForExistence(timeout: 3))
+            app.terminate()
+        }
+    }
+
+    /// Not enough fish yet: it can be tried out, and says what is missing. In
+    /// English and in the largest ordinary type everything still fits.
+    func testAHomeOutOfReach() {
+        for (extra, name) in [([], "poor"), (["-uiTestingChineseMode"], "poor-en"),
+                              (["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"], "poor-large")] {
+            let app = launch(["-uiTestingClassic", "-uiTestingHour", "14"] + extra)
+            app.buttons["today-cat-bowl"].tap()
+            XCTAssertTrue(app.buttons["cat-life-home"].waitForExistence(timeout: 5))
+            sleep(1)
+            snap(app, "page-\(name)")
+            app.buttons["cat-life-home"].tap()
+            let post = app.buttons["cat-item-post"]
+            XCTAssertTrue(post.waitForExistence(timeout: 5))
+            sleep(1)
+            post.tap()
+            XCTAssertTrue(app.staticTexts["cat-home-note"].waitForExistence(timeout: 3))
+            XCTAssertFalse(app.buttons["cat-home-buy"].exists)
+            sleep(1)
+            snap(app, "home-\(name)")
+            app.terminate()
+        }
+    }
+
+    /// From the Me tab too, bowl or no bowl.
+    func testItsHomeFromMe() {
+        let app = launch(["-uiTestingClassic", "-uiTestingHour", "14", "-uiTestingCatNeverHungry"])
+        app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["我", "Me"])).firstMatch.tap()
+        let row = app.buttons["me-cat-home"]
+        for _ in 0..<6 where !row.isHittable { app.swipeUp() }
+        snap(app, "me-row")
+        row.tap()
+        XCTAssertTrue(app.staticTexts["cat-life-title"].waitForExistence(timeout: 5))
+        sleep(1)
+        snap(app, "page-no-bowl")
+        app.buttons["cat-life-feed"].tap()
+        XCTAssertTrue(app.staticTexts["cat-life-title"].waitForNonExistence(timeout: 5))
+    }
+
+    /// Someone it knows comes in: it walks over, then puts out what is new.
+    /// Shot as fast as the simulator goes, to look over by eye.
+    func testItComesOver() {
+        let app = launch(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHistoryData", "-uiTestingCatGifts",
+                          "-uiTestingCatVisit", "-uiTestingHour", "12"])
+        app.buttons["today-cat-bowl"].tap()
+        for index in 0..<26 {
+            snap(XCUIScreen.main.screenshot(), String(format: "visit-%02d", index))
+        }
+    }
+
     /// Two words bring it back from death's door, seen on coming home.
     func testAWordBringsItBack() {
         let app = launch(["-uiTestingClassic", "-uiTestingAway", "10", "-uiTestingHour", "14"])
@@ -162,10 +257,12 @@ final class CatLifeUITests: XCTestCase {
         XCTAssertFalse(["奄奄一息", "At death's door"].contains(cat(app).value as? String ?? ""))
     }
 
-    private func snap(_ app: XCUIApplication, _ name: String) {
+    private func snap(_ app: XCUIApplication, _ name: String) { snap(app.screenshot(), name) }
+
+    private func snap(_ shot: XCUIScreenshot, _ name: String) {
         guard let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] else { return }
         let directory = URL(fileURLWithPath: home).appendingPathComponent("word7000-screenshots")
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try? app.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("catlife-" + name + ".png"))
+        try? shot.pngRepresentation.write(to: directory.appendingPathComponent("catlife-" + name + ".png"))
     }
 }

@@ -77,6 +77,37 @@ final class CatBondTests: XCTestCase {
         XCTAssertEqual(CatGoods.shown(state: before, bond: CatBond(days: 100), products: ["cat.sofa"], goods: goods)[.corner], sofa)
     }
 
+    func testThereIsSomethingForFishInEveryPlace() throws {
+        for goods in [CatGoods.gifts, CatGoods.forFish] { XCTAssertEqual(goods.map(\.place), CatItem.Place.allCases) }
+        XCTAssertFalse(CatPurse.canBuySomething(state(days: 24)))
+        XCTAssertTrue(CatPurse.canBuySomething(state(days: 25)))
+        // Everything there is, one at a time, and then nothing more to want.
+        var rich = state(days: 250)
+        for item in CatGoods.forFish { rich = try XCTUnwrap(CatPurse.buying(item, rich)) }
+        XCTAssertEqual(CatPurse.balance(rich), 0)
+        XCTAssertFalse(CatPurse.canBuySomething(rich))
+        XCTAssertEqual(Set(CatGoods.shown(state: rich, bond: CatBond(days: 250)).values.map(\.id)), Set(CatGoods.forFish.map(\.id)))
+    }
+
+    func testPuttingThingsOut() throws {
+        let bond = CatBond(days: 40)
+        let start = try XCTUnwrap(CatPurse.buying(CatGoods.cactus, state(days: 40), at: "2026-03-01T00:00:00Z"))
+        func sill(_ state: ProgressState) -> CatItem? { CatGoods.shown(state: state, bond: bond)[.sill] }
+        XCTAssertEqual(sill(start), CatGoods.cactus)
+        let leaf = try XCTUnwrap(CatGoods.placing(CatGoods.leaf, in: .sill, start, bond: bond, at: "2026-03-02T00:00:00Z"))
+        XCTAssertEqual(sill(leaf), CatGoods.leaf)
+        let bare = try XCTUnwrap(CatGoods.placing(nil, in: .sill, leaf, bond: bond, at: "2026-03-03T00:00:00Z"))
+        XCTAssertNil(sill(bare))
+        XCTAssertEqual(CatPurse.balance(bare), CatPurse.balance(start), "moving things about is free")
+        XCTAssertEqual(CatGoods.shown(state: bare, bond: bond)[.rug], CatGoods.yarn, "the other places stay as they were")
+        // Not what is not theirs, and nothing where it does not belong.
+        XCTAssertNil(CatGoods.placing(CatGoods.photo, in: .wall, start, bond: bond))
+        XCTAssertNil(CatGoods.placing(CatGoods.post, in: .corner, start, bond: bond))
+        XCTAssertNil(CatGoods.placing(CatGoods.leaf, in: .wall, start, bond: bond))
+        // The last change wins on every phone.
+        XCTAssertNil(sill(LearningEngine.merge([bare, start, leaf])))
+    }
+
     func testAPlaceCanBeLeftBare() {
         var state = ProgressState()
         state.cat = CatKeeping(placed: ["wall": .init(item: "", updatedAt: "2026-02-01T00:00:00Z")])
@@ -122,14 +153,14 @@ final class CatBondTests: XCTestCase {
             for hour in 0..<24 {
                 let day = CatDay.at(date: date, hour: hour)
                 XCTAssertEqual(day.activity == .sleeping, day.part == .night)
-                XCTAssertNotEqual(day.activity, .playing, "no yarn yet")
+                XCTAssertNotEqual(day.activity, .playing, "no toy yet")
                 if day.activity == .listening { XCTAssertEqual(day.weather, .rain) }
                 if day.weather == .rain { XCTAssertFalse([.watching, .sunbathing].contains(day.activity)) }
                 if day.weather == .cloudy { XCTAssertNotEqual(day.activity, .sunbathing) }
             }
         }
         XCTAssertGreaterThan(Set(dates.map { CatDay.at(date: $0, hour: 14).activity }).count, 2)
-        XCTAssertTrue(dates.contains { CatDay.at(date: $0, hour: 14, hasYarn: true).activity == .playing })
+        XCTAssertTrue(dates.contains { CatDay.at(date: $0, hour: 14, hasToy: true).activity == .playing })
     }
 
     func testItTakesAfterTheLearner() {

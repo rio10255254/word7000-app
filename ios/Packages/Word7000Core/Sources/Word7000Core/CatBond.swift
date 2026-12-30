@@ -52,8 +52,9 @@ public struct CatItem: Identifiable, Equatable, Sendable {
     }
 }
 
-/// What there is to have. A shop adds to this list; the ids are stored, so
-/// one is never used for something else.
+/// What there is to have: in each place one present and one thing for fish.
+/// More can be added to this list; the ids are stored, so one is never used
+/// for something else.
 public enum CatGoods {
     public static let leaf = CatItem(id: "leaf", place: .sill, source: .gift(days: 3))
     public static let yarn = CatItem(id: "yarn", place: .rug, source: .gift(days: 14))
@@ -61,7 +62,18 @@ public enum CatGoods {
     public static let photo = CatItem(id: "photo", place: .wall, source: .gift(days: 60))
     public static let bell = CatItem(id: "bell", place: .collar, source: .gift(days: 100))
 
-    public static let all = [leaf, yarn, grass, photo, bell]
+    public static let cactus = CatItem(id: "cactus", place: .sill, source: .fish(price: 25))
+    public static let mouse = CatItem(id: "mouse", place: .rug, source: .fish(price: 35))
+    public static let post = CatItem(id: "post", place: .corner, source: .fish(price: 80))
+    public static let painting = CatItem(id: "painting", place: .wall, source: .fish(price: 50))
+    public static let bow = CatItem(id: "bow", place: .collar, source: .fish(price: 60))
+
+    public static let gifts = [leaf, yarn, grass, photo, bell]
+    public static let forFish = [cactus, mouse, post, painting, bow]
+    public static let all = gifts + forFish
+
+    /// Things to chase about the floor.
+    public static let toys: Set<String> = [yarn.id, mouse.id]
 
     public static func owned(state: ProgressState, bond: CatBond, products: Set<String> = [], goods: [CatItem] = all) -> [CatItem] {
         goods.filter { item in
@@ -85,6 +97,16 @@ public enum CatGoods {
             }
         }
         return shown
+    }
+
+    /// The learner's progress with `item` put out in its place, or with the
+    /// place left bare. Only what is theirs can be put out.
+    public static func placing(_ item: CatItem?, in place: CatItem.Place, _ state: ProgressState, bond: CatBond,
+                               products: Set<String> = [], goods: [CatItem] = all, at now: String = DayMath.timestamp()) -> ProgressState? {
+        if let item {
+            guard item.place == place, owned(state: state, bond: bond, products: products, goods: goods).contains(item) else { return nil }
+        }
+        return state.catPlaced(item?.id ?? "", in: place, at: now)
     }
 
     /// The next thing it will bring, and in how many days together.
@@ -146,7 +168,7 @@ public struct CatKeeping: Codable, Equatable, Sendable {
 /// Dried fish: a few for each day of study, worked out from the daily counts
 /// rather than stored, so every day since the first is paid for, two devices
 /// never count one twice, and it cannot be lost. What was spent is in
-/// `CatKeeping`. There is no shop yet.
+/// `CatKeeping`.
 public enum CatPurse {
     /// The most one day earns: enough for showing up and doing the work, and
     /// nothing for grinding.
@@ -176,11 +198,29 @@ public enum CatPurse {
     /// fish, already theirs, or too dear.
     public static func buying(_ item: CatItem, _ state: ProgressState, at now: String = DayMath.timestamp()) -> ProgressState? {
         guard case .fish(let price) = item.source, state.cat?.bought?[item.id] == nil, balance(state) >= price else { return nil }
-        var next = state
-        var keeping = next.cat ?? CatKeeping()
-        keeping.bought = (keeping.bought ?? [:]).merging([item.id: .init(price: price, at: now)]) { old, _ in old }
         // What was just bought is what goes on show.
-        keeping.placed = (keeping.placed ?? [:]).merging([item.place.rawValue: .init(item: item.id, updatedAt: now)]) { _, new in new }
+        var next = state.catPlaced(item.id, in: item.place, at: now)
+        var bought = next.cat?.bought ?? [:]
+        bought[item.id] = .init(price: price, at: now)
+        next.cat?.bought = bought
+        return next
+    }
+
+    /// There is something it does not have yet, and fish enough for it.
+    public static func canBuySomething(_ state: ProgressState, goods: [CatItem] = CatGoods.all) -> Bool {
+        let prices = goods.compactMap { item -> Int? in
+            guard case .fish(let price) = item.source, state.cat?.bought?[item.id] == nil else { return nil }
+            return price
+        }
+        return prices.min().map { balance(state) >= $0 } ?? false
+    }
+}
+
+private extension ProgressState {
+    func catPlaced(_ id: String, in place: CatItem.Place, at now: String) -> ProgressState {
+        var next = self
+        var keeping = next.cat ?? CatKeeping()
+        keeping.placed = (keeping.placed ?? [:]).merging([place.rawValue: .init(item: id, updatedAt: now)]) { _, new in new }
         next.cat = keeping
         return next
     }

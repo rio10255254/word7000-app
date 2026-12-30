@@ -13,6 +13,8 @@ import Word7000Core
 struct Mascot: View {
     enum Mood: Equatable {
         case idle, happy, cheer, encourage, sleepy, thinking
+        /// Quietly pleased: eyes closed, mouth too. In the sun, or stroked.
+        case content
         /// Seeing stars, e.g. after being flung into the end of the card.
         case dizzy
         /// Lids lowered, smirking: it has noticed you haven't practised.
@@ -168,8 +170,10 @@ struct Mascot: View {
                     // Sunk to the floor, its face goes down with it.
                     .offset(x: head.width * s, y: head.height * s + s * 0.13 * build.slump)
                     .animation(settling, value: build)
+                // A paw at the pages is behind the covers; any other is in front.
+                if let up = pose.paw, build.book { raisedPaw(s, at: up, side: pose.pawSide) }
                 belongings(s, pose: pose)
-                if let up = pose.paw { raisedPaw(s, at: up, side: pose.pawSide) }
+                if let up = pose.paw, !build.book { raisedPaw(s, at: up, side: pose.pawSide) }
                 if mood == .sleepy, s >= 60, !reduceMotion { noseBubble(s, time: t, breathe: breathe) }
             }
             .scaleEffect(x: 1 - breathe * 0.6 - pose.stretch * 0.45 - plop * 0.5,
@@ -192,6 +196,7 @@ struct Mascot: View {
         guard !reduceMotion else { return 0 }
         switch mood {
         case .sleepy: return CGFloat(sin(t * 1.25) * 0.034)
+        case .content: return CGFloat(sin(t * 1.6) * 0.028)
         case .weak: return CGFloat(sin(t * 1.5) * 0.016)
         case .faint: return CGFloat(sin(t * 1.1) * 0.013)
         case .cheer: return CGFloat(sin(t * 3.4) * 0.024)
@@ -217,15 +222,20 @@ struct Mascot: View {
         if let look = pose.look { return look }
         guard !reduceMotion, opensEyes || watching != nil else { return .zero }
         if build.book { return CatRhythm.reading(t) }
+        if let seen = watching?(t) { return seen }
         return CatRhythm.look(t, interest: interest(t), turn: 0.14)
     }
+
+    /// Something is out there: eyes wide, ears up, whatever its mood.
+    private func alert(_ t: Double) -> Bool { !reduceMotion && watching?(t) != nil }
 
     /// The face moved on the body: its head turning after its eyes, a little
     /// late, and wherever a habit has it. In fractions of its size.
     private func headTurn(_ t: Double, pose: CatPose) -> CGSize {
         var turn = CGSize.zero
         if gaze == .zero, pose.look == nil, !reduceMotion, !build.book, opensEyes || watching != nil {
-            turn = CatRhythm.look(t - 0.08, interest: interest(t), turn: 0.5)
+            turn = watching?(t - 0.12).map { CGSize(width: $0.width * 1.5, height: $0.height * 1.5) }
+                ?? CatRhythm.look(t - 0.08, interest: interest(t), turn: 0.5)
         }
         var y = turn.height * 0.018 + pose.head.height
         // No strength: it lifts its head to look at you, and lets it drop.
@@ -409,7 +419,7 @@ struct Mascot: View {
         let drop: CGFloat = s * (0.07 + 0.135 * build.slump)
         // The belly fills out, or falls in; lying down hides it.
         let belly: CGFloat = 1 + (build.girth - 1) * 1.8
-        let bellyShown: Double = 1 - min(1, Double(build.slump) * 1.6)
+        let bellyShown: Double = 1 - min(1, Double(build.slump) * 2)
         let cheeks: CGFloat = s * (0.8 * build.girth + 0.14 * build.slump)
         return MascotFluff(tufts: 20, puff: 0.015, roundness: 0.9, settle: 0.92)
             .fill(LinearGradient(colors: [Self.top, Self.bottom], startPoint: .top, endPoint: .bottom))
@@ -463,8 +473,9 @@ struct Mascot: View {
         default: 0
         }
         // Each flicks on its own, and turns a little toward what it hears.
-        let twitchLeft = reduceMotion ? 0 : Self.twitch(t, every: 6.1, seed: 1) + CatRhythm.drift(t * 0.45, 2) * 4 + pose.ears
-        let twitchRight = reduceMotion ? 0 : Self.twitch(t, every: 7.3, seed: 3) + CatRhythm.drift(t * 0.4, 4) * 4 + pose.ears
+        let pricked: Double = alert(t) ? -7 : 0
+        let twitchLeft = reduceMotion ? 0 : Self.twitch(t, every: 6.1, seed: 1) + CatRhythm.drift(t * 0.45, 2) * 4 + pose.ears + pricked
+        let twitchRight = reduceMotion ? 0 : Self.twitch(t, every: 7.3, seed: 3) + CatRhythm.drift(t * 0.4, 4) * 4 + pose.ears + pricked
         let height: CGFloat = s * (0.33 - 0.27 * build.slump)
         return ZStack {
             ear(s).rotationEffect(.degrees(-18 - droop - twitchLeft), anchor: .bottom).offset(x: -s * 0.23)
@@ -512,6 +523,7 @@ struct Mascot: View {
         switch mood {
         case .cheer, .happy: return sin(t * 6) * 14 * (0.5 + 0.5 * stir)
         case .sleepy: return sin(t * 0.8) * 3 + flick * 0.4
+        case .content: return sin(t * 1.5) * 8 * stir + flick * 0.6
         case .weak: return sin(t * 0.8) * 1.5 + flick * 0.3
         case .faint: return 0
         // Unimpressed, and restless with it.
@@ -589,6 +601,8 @@ struct Mascot: View {
                 .frame(width: s * 0.12, height: s * 0.035)
         } else if pose.peeking, side < 0 {
             lidEye(s, lid: 0.42, tilt: 0, shut: 0)
+        } else if alert(t) {
+            wideEye(s, shut: shut)
         } else {
             moodEye(s, side: side, shut: shut, time: t)
         }
@@ -626,7 +640,7 @@ struct Mascot: View {
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.026, lineCap: .round))
                 .frame(width: s * 0.1, height: s * 0.1)
                 .rotationEffect(.degrees(reduceMotion ? 0 : t * 420))
-        case .happy, .cheer:
+        case .happy, .cheer, .content:
             MascotArc(bulgesUp: true)
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.035, lineCap: .round))
                 .frame(width: s * 0.12, height: s * 0.05)
@@ -648,17 +662,21 @@ struct Mascot: View {
             }
         case .encourage, .thinking:
             // Wide open for once.
-            Capsule()
-                .fill(Self.ink)
-                .frame(width: s * 0.1, height: s * 0.135)
-                .overlay(alignment: .topTrailing) {
-                    Circle()
-                        .fill(Color.white)
-                        .frame(width: s * 0.036, height: s * 0.036)
-                        .offset(x: -s * 0.014, y: s * 0.022)
-                }
-                .scaleEffect(y: 1 - 0.88 * shut)
+            wideEye(s, shut: shut)
         }
+    }
+
+    private func wideEye(_ s: CGFloat, shut: CGFloat) -> some View {
+        Capsule()
+            .fill(Self.ink)
+            .frame(width: s * 0.1, height: s * 0.135)
+            .overlay(alignment: .topTrailing) {
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: s * 0.036, height: s * 0.036)
+                    .offset(x: -s * 0.014, y: s * 0.022)
+            }
+            .scaleEffect(y: 1 - 0.88 * shut)
     }
 
     /// A round eye with a flat lid across its top: `lid` is how much of it the
@@ -689,7 +707,7 @@ struct Mascot: View {
     }
 
     private func cheek(_ s: CGFloat) -> some View {
-        let shown = blush ? 0.9 : (mood == .happy || mood == .cheer) ? 0.5 : 0
+        let shown = blush ? 0.9 : (mood == .happy || mood == .cheer || mood == .content) ? 0.5 : 0
         return Ellipse()
             .fill(Self.blush.opacity(shown))
             .frame(width: s * 0.1, height: s * 0.05)
@@ -905,7 +923,7 @@ struct Mascot: View {
             MascotArc(bulgesUp: true)
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.02, lineCap: .round))
                 .frame(width: s * 0.07, height: s * 0.016)
-        case .idle, .encourage, .cheeky:
+        case .idle, .encourage, .cheeky, .content:
             MascotCatMouth()
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.02, lineCap: .round, lineJoin: .round))
                 .frame(width: s * 0.09, height: s * 0.026)
@@ -1374,7 +1392,7 @@ struct MascotBuddy: View {
         let look = drag == .zero ? CGSize(width: facing * 0.8, height: 0) : pull
         let actionable = tip != nil && bubble == tip?.text
         let loved = held || stroked
-        Mascot(build: build, mood: loved ? .happy : seeingStars ? .dizzy : smarting ? .annoyed : sassing ? .cheeky : mood,
+        Mascot(build: build, mood: loved ? .content : seeingStars ? .dizzy : smarting ? .annoyed : sassing ? .cheeky : mood,
                size: size, hop: hop, gaze: look, blush: loved, walking: walking && drag == .zero,
                pace: pace, antic: antic, anticStart: anticStart, watching: watching)
             // Knocked sideways by a smack, squashed a little, then wobbling back upright.

@@ -19,7 +19,7 @@ struct CatFrames: View {
     var body: some View {
         ZStack {
             Color(red: 0.93, green: 0.88, blue: 0.79).ignoresSafeArea()
-            if name.hasPrefix("room-") { rooms } else { cats }
+            if name.hasPrefix("room-") { rooms } else if name.hasPrefix("film-") { film } else { cats }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("WordCat")
@@ -70,6 +70,31 @@ struct CatFrames: View {
     }
 
     // MARK: The room
+
+    /// `film-watching-0`, then 1 and 2: 27 frames each, 12 a second.
+    private var film: some View {
+        let parts = name.split(separator: "-").map(String.init)
+        let activity = CatActivity(rawValue: parts[1]) ?? .watching
+        let part = Int(parts.last ?? "") ?? 0
+        let begin = Self.start + 18
+        let antic: MascotAntic? = switch activity {
+        case .watching: .chatter
+        case .reading: .turnPage
+        case .sunbathing: .knead
+        case .stretching: .stretch
+        case .sleeping: nil
+        }
+        return LazyVGrid(columns: Array(repeating: GridItem(.fixed(130), spacing: 2), count: 3), spacing: 2) {
+            ForEach(0..<27, id: \.self) { index in
+                CatRoom(life: CatLife(words: 20), activity: activity, dream: "serendipity",
+                        frozenAt: begin + Double(part * 27 + index) / 12,
+                        frozenAct: antic.map { ($0, begin + 1.5) })
+                    .frame(width: 350)
+                    .scaleEffect(130.0 / 350)
+                    .frame(width: 130, height: 87)
+            }
+        }
+    }
 
     private var rooms: some View {
         let activity = CatActivity.allCases.first { name.hasSuffix($0.rawValue) }

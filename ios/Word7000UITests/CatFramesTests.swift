@@ -11,6 +11,10 @@ final class CatFramesTests: XCTestCase {
         lay(["room-stretching", "room-watching", "room-sunbathing", "room-reading", "room-sleeping", "room-hungry", "room-weak"])
     }
 
+    func testFilm() {
+        lay(["watching", "sleeping"].flatMap { room in (0..<3).map { "film-\(room)-\($0)" } })
+    }
+
     private func lay(_ names: [String]) {
         for name in names {
             let app = XCUIApplication()

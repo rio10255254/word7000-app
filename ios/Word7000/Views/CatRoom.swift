@@ -59,6 +59,7 @@ struct CatRoom: View {
     var dream: String?
     /// One moment, holding still (see CatFrames).
     var frozenAt: Double? = nil
+    var frozenAct: (antic: MascotAntic, start: Double)? = nil
 
     @State private var cue: MascotCue?
     @State private var speech: String?
@@ -111,7 +112,8 @@ struct CatRoom: View {
     @ViewBuilder
     private func cat(_ look: CatLook) -> some View {
         if let frozenAt {
-            Mascot(build: look.build, mood: look.mood, size: 150, watching: watching, frozenAt: frozenAt)
+            Mascot(build: look.build, mood: look.mood, size: 150, antic: frozenAct?.antic,
+                   anticStart: frozenAct?.start ?? 0, watching: watching, frozenAt: frozenAt)
         } else {
             MascotBuddy(mood: look.mood, build: look.build, news: news, size: 150, cue: cue, speech: $speech,
                         watching: watching, onTap: prod)
@@ -166,7 +168,9 @@ struct CatRoom: View {
     private func scenery(_ t: Double) -> some View {
         ZStack(alignment: .bottom) {
             LinearGradient(colors: wall, startPoint: .top, endPoint: .bottom)
-            if activity == .reading { lamp(t) }
+                // Over the wall, whatever its own size, so nothing moves for it.
+                .overlay(alignment: .topTrailing) { if activity == .reading { lamp(t) } }
+            if activity == .sunbathing || activity == .stretching { beam }
             window(t)
                 .padding(.bottom, 78)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -179,7 +183,7 @@ struct CatRoom: View {
                 .fill(light.opacity(night ? 0.1 : 0.4))
                 .frame(width: 230, height: 34)
                 .offset(x: 10, y: -8)
-            if activity == .sunbathing || activity == .stretching { sunbeam(t) }
+            if activity == .sunbathing || activity == .stretching { dust(t) }
             if night, let dream, look.mood == .sleepy { dreaming(dream, t) }
         }
     }
@@ -279,11 +283,15 @@ struct CatRoom: View {
         .padding(.bottom, -6)
     }
 
-    /// Light falling in from the window, with the dust that hangs in it.
-    private func sunbeam(_ t: Double) -> some View {
+    /// Light falling in from the window.
+    private var beam: some View {
+        RoomBeam()
+            .fill(LinearGradient(colors: [light.opacity(0.5), light.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+
+    /// The dust that hangs in it.
+    private func dust(_ t: Double) -> some View {
         ZStack {
-            RoomBeam()
-                .fill(LinearGradient(colors: [light.opacity(0.34), light.opacity(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing))
             ForEach(0..<12, id: \.self) { index in
                 let along = CatRhythm.chance(index, 131), across = CatRhythm.chance(index, 132) - 0.5
                 let x = 90 + 150 * along + across * 60 + CatRhythm.drift(t * 0.25 + Double(index) * 7, 133) * 12
@@ -311,7 +319,6 @@ struct CatRoom: View {
             }
         }
         .rotationEffect(.degrees(sin(t * 0.8) * 1.2), anchor: .top)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         .offset(x: 62)
     }
 
@@ -340,8 +347,8 @@ struct CatRoom: View {
                     .foregroundStyle(fill)
                 }
                 .offset(y: 24 + float)
-            Circle().fill(fill).frame(width: 11).offset(x: -42, y: 74 + float * 0.6)
-            Circle().fill(fill).frame(width: 7).offset(x: -54, y: 88 + float * 0.3)
+            Circle().fill(fill).frame(width: 11).offset(x: -92, y: 74 + float * 0.6)
+            Circle().fill(fill).frame(width: 7).offset(x: -100, y: 91 + float * 0.3)
         }
         .opacity(shown * 0.95)
         .scaleEffect(0.9 + 0.1 * shown, anchor: .bottom)

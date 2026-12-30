@@ -198,7 +198,7 @@ struct CatPose {
             let up = hold(0...0.12, 0.88...1)
             let washing = ease(0.44, 0.54)
             let rub = (1 - cos((p - 0.5) / 0.38 * 4 * .pi)) / 2
-            let atMouth = CGPoint(x: 0.07, y: 0.15 + 0.018 * sin(seconds * 13))
+            let atMouth = CGPoint(x: 0.045, y: 0.215 + 0.018 * sin(seconds * 13))
             let atFace = CGPoint(x: 0.27 - 0.1 * rub, y: -0.2 + 0.27 * rub)
             reach(1, CGPoint(x: atMouth.x + (atFace.x - atMouth.x) * washing, y: atMouth.y + (atFace.y - atMouth.y) * washing), up)
             head = CGSize(width: 0.025 * up, height: 0.03 * up)
@@ -271,7 +271,7 @@ struct CatPose {
             // Two pats at the bowl, then a look at you.
             let up = hold(0...0.14, 0.56...0.7)
             let pat = abs(sin((p - 0.14) / 0.42 * 2 * .pi))
-            reach(-1, CGPoint(x: -0.5, y: 0.2 + 0.09 * pat), up)
+            reach(-1, CGPoint(x: -0.52, y: 0.08 + 0.1 * pat), up)
             sway = -6 * up
             shift = -0.06 * up
             look = p < 0.55 ? CGSize(width: -1, height: 0.8) : .zero
@@ -280,7 +280,7 @@ struct CatPose {
             // A paw along the top of the book, and the page goes over.
             let up = hold(0...0.2, 0.8...1)
             let across = ease(0.25, 0.75)
-            reach(1, CGPoint(x: 0.17 - 0.3 * across, y: 0.25 - 0.02 * sin(across * .pi)), up)
+            reach(1, CGPoint(x: 0.17 - 0.3 * across, y: 0.225 - 0.02 * sin(across * .pi)), up)
             page = p > 0.25 && p < 0.75 ? across : nil
             look = CGSize(width: 0.6 - 1.2 * across, height: 0.8)
         case .peek:

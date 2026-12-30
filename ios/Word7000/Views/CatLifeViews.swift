@@ -64,14 +64,14 @@ struct CatLook: Equatable {
             build.girth = life.isStuffed ? 1.13 : 1.06
             switch activity {
             case .stretching:
-                mood = .happy
+                mood = .content
                 habits = [.stretch, .stretch, .shake, .groom]
             case .watching:
                 // Eyes open, on the window.
                 mood = .idle
                 habits = [.pounce, .groom, .chatter]
             case .sunbathing:
-                mood = .happy
+                mood = .content
                 build.slump = 0.5
                 habits = [.knead, .groom, .stretch]
                 still = true

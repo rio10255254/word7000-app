@@ -64,6 +64,11 @@ extension AppModel {
                          asleep: life.isAsleep(hour: hour), bond: bond, practised: practised, collar: shows[.collar]?.id, toy: toy)
     }
 
+    /// For the home screen widget.
+    var catGlance: CatGlance {
+        CatGlance(getsHungry: catGetsHungry, mealtime: settings.reminderMinute ?? 720, life: catLife)
+    }
+
     // MARK: Presents
 
     /// What it has brought and nobody has seen yet.

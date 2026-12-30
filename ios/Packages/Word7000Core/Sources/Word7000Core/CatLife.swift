@@ -7,8 +7,8 @@ import Foundation
 ///
 /// Nothing of this is stored: it all follows from the last study day and what
 /// was done today, so every device agrees and old progress needs no change.
-public struct CatLife: Equatable, Sendable {
-    public enum Condition: Int, Comparable, CaseIterable, Sendable {
+public struct CatLife: Codable, Equatable, Sendable {
+    public enum Condition: Int, Codable, Comparable, CaseIterable, Sendable {
         case well, hungry, weak, faint, hibernating
 
         public static func < (a: Condition, b: Condition) -> Bool { a.rawValue < b.rawValue }

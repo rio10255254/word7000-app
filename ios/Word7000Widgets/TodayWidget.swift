@@ -4,8 +4,8 @@ import Word7000Core
 
 /// Today's progress, the streak and a word of the day on the home and lock
 /// screens. The app writes a small snapshot whenever progress changes; the
-/// timeline only adds an entry for each coming midnight so the day turns
-/// over without the app.
+/// timeline only adds entries for the coming midnights, so the day turns over
+/// without the app, and for the hours at which the cat wants its dinner.
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: HomeWidgetStore.kind, provider: TodayProvider()) { entry in
@@ -24,6 +24,16 @@ struct TodayEntry: TimelineEntry {
     /// The calendar day this entry stands for (YYYY-MM-DD).
     let day: String
     let snapshot: HomeWidgetSnapshot?
+    /// The cat's pictures, drawn by the app.
+    var pictures = HomeWidgetStore()
+
+    /// How the cat is at this hour, once its picture is there.
+    var cat: (pose: CatPose, image: UIImage)? {
+        let clock = Calendar.current.dateComponents([.hour, .minute], from: date)
+        guard let pose = snapshot?.catPose(on: day, minute: (clock.hour ?? 12) * 60 + (clock.minute ?? 0)),
+              let path = pictures.catPicture(pose)?.path, let image = UIImage(contentsOfFile: path) else { return nil }
+        return (pose, image)
+    }
 
     var display: HomeWidgetSnapshot.Display? { snapshot?.display(on: day) }
     var chinese: Bool { snapshot?.chineseInterface ?? true }
@@ -47,10 +57,15 @@ struct TodayProvider: TimelineProvider {
         let now = Date()
         var entries = [TodayEntry(date: now, day: DayMath.today(now), snapshot: snapshot)]
         var midnight = calendar.startOfDay(for: now)
-        for _ in 1..<HomeWidgetSnapshot.daysAhead {
-            guard let next = calendar.date(byAdding: .day, value: 1, to: midnight) else { break }
-            midnight = next
-            entries.append(TodayEntry(date: midnight, day: DayMath.today(midnight), snapshot: snapshot))
+        // The day turns over at midnight, and the cat has hours of its own.
+        let turns = Set((snapshot?.cat?.turns ?? []) + [0]).sorted()
+        for day in 0..<HomeWidgetSnapshot.daysAhead {
+            guard let start = calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: now)) else { break }
+            midnight = start
+            for turn in turns {
+                guard let time = calendar.date(bySettingHour: turn / 60, minute: turn % 60, second: 0, of: start), time > now else { continue }
+                entries.append(TodayEntry(date: time, day: DayMath.today(start), snapshot: snapshot))
+            }
         }
         completion(Timeline(entries: entries, policy: .after(midnight)))
     }
@@ -64,7 +79,7 @@ private enum WidgetPalette {
 }
 
 /// Warm paper, or warm charcoal in dark mode, like the app's pages.
-private struct WidgetBackground: View {
+struct WidgetBackground: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -76,8 +91,11 @@ private struct WidgetBackground: View {
 }
 
 struct TodayWidgetView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var ownFamily
     var entry: TodayEntry
+    /// Set where it is shown outside a widget (CatFrames).
+    var shownAs: WidgetFamily?
+    private var family: WidgetFamily { shownAs ?? ownFamily }
 
     var body: some View {
         if let display = entry.display {
@@ -99,6 +117,15 @@ struct TodayWidgetView: View {
 
     private func goalLine(_ display: HomeWidgetSnapshot.Display) -> String {
         if display.goalDone { return entry.t("今天的目標完成了", "Goal done") }
+        // Something the matter with the cat comes before the count.
+        switch entry.cat?.pose {
+        case .begging: return entry.t("傻貓在拍碗", "Banging its bowl")
+        case .hungry: return entry.t("傻貓餓了", "Silly Cat is hungry")
+        case .weak: return entry.t("傻貓沒力氣了", "Out of strength")
+        case .faint: return entry.t("傻貓奄奄一息", "At death's door")
+        case .hibernating: return entry.t("傻貓冬眠中", "Hibernating")
+        default: break
+        }
         let left = display.target - display.studied
         return entry.t("還差 \(left) 個字", left == 1 ? "1 word to go" : "\(left) words to go")
     }
@@ -113,8 +140,7 @@ struct TodayWidgetView: View {
                 streak(display)
             }
             Spacer(minLength: 0)
-            ring(display, size: 74, lineWidth: 9)
-                .frame(maxWidth: .infinity)
+            progress(display, size: 74)
             Spacer(minLength: 0)
             Text(goalLine(display))
                 .font(.system(size: 14, weight: .semibold))
@@ -133,8 +159,7 @@ struct TodayWidgetView: View {
                     streak(display)
                 }
                 Spacer(minLength: 0)
-                ring(display, size: 70, lineWidth: 9)
-                    .frame(maxWidth: .infinity)
+                progress(display, size: 70)
                 Spacer(minLength: 0)
                 Text(goalLine(display))
                     .font(.system(size: 14, weight: .semibold))
@@ -174,6 +199,36 @@ struct TodayWidgetView: View {
             } else {
                 Spacer()
             }
+        }
+    }
+
+    /// The ring, and the cat sitting by it as by its bowl.
+    @ViewBuilder
+    private func progress(_ display: HomeWidgetSnapshot.Display, size: CGFloat) -> some View {
+        if let cat = entry.cat {
+            HStack(alignment: .bottom, spacing: 0) {
+                ring(display, size: size - 12, lineWidth: 8)
+                Spacer(minLength: 0)
+                // Its picture has room about it, which may run over the ring.
+                picture(cat.image)
+                    .frame(width: size + 6, height: size + 6)
+                    .padding(.leading, -12)
+                    .padding(.trailing, -8)
+                    .accessibilityHidden(true)
+            }
+        } else {
+            ring(display, size: size, lineWidth: 9)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// Itself on a tinted home screen too, not a silhouette.
+    @ViewBuilder
+    private func picture(_ image: UIImage) -> some View {
+        if #available(iOS 18.0, *) {
+            Image(uiImage: image).resizable().widgetAccentedRenderingMode(.desaturated).scaledToFit()
+        } else {
+            Image(uiImage: image).resizable().scaledToFit()
         }
     }
 

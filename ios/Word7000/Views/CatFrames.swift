@@ -1,5 +1,6 @@
 #if DEBUG
 import SwiftUI
+import WidgetKit
 import Word7000Core
 
 /// The cat's movements frame by frame, to look over (CatFramesTests):
@@ -19,7 +20,7 @@ struct CatFrames: View {
     var body: some View {
         ZStack {
             Color(red: 0.93, green: 0.88, blue: 0.79).ignoresSafeArea()
-            if name.hasPrefix("room-") { rooms } else if name.hasPrefix("film-") { film } else { cats }
+            if name.hasPrefix("room-") { rooms } else if name.hasPrefix("film-") { film } else if name.hasPrefix("widget") { widgets } else { cats }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("WordCat")
@@ -112,6 +113,54 @@ struct CatFrames: View {
                     .frame(width: 130, height: 87)
             }
         }
+    }
+
+    /// `widget` and `widget-dark`: the home screen widget through the days,
+    /// with the pictures the app draws for it.
+    private var widgets: some View {
+        let store = HomeWidgetStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("cat-frames"))
+        var pictures: [CatPose: Data] = [:]
+        for pose in CatPose.allCases { pictures[pose] = CatPictures.draw(pose, collar: CatGoods.bell.id)?.pngData() }
+        store.saveCatPictures(pictures, key: "frames")
+        let today = "2026-02-16"
+        /// Days on from the last study, the hour, and what was done today.
+        func entry(_ days: Int, _ hour: Int, studied: Int = 0) -> TodayEntry {
+            let progress = ProgressState(dailyTarget: 20, streak: 12, studiedToday: studied, dailyProgressDate: today,
+                                         lastStudyDate: studied > 0 ? today : DayMath.addDays(today, -1), streakFreezeDate: DayMath.addDays(today, -2))
+            var snapshot = HomeWidgetSnapshot.sample
+            snapshot.date = today
+            snapshot.studiedToday = studied
+            snapshot.streak = 12
+            snapshot.lastStudyDate = progress.lastStudyDate
+            snapshot.streakFreezeDate = progress.streakFreezeDate
+            snapshot.cat = CatGlance(getsHungry: true, mealtime: 720, life: CatLife.now(state: progress, today: today))
+            let day = DayMath.addDays(today, days) ?? today
+            let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()
+            return TodayEntry(date: date, day: day, snapshot: snapshot, pictures: store)
+        }
+        let entries = [entry(0, 9), entry(0, 13), entry(0, 19), entry(0, 14, studied: 7), entry(0, 14, studied: 22), entry(0, 23, studied: 22),
+                       entry(1, 14), entry(3, 14), entry(8, 14), entry(40, 14)]
+        return VStack(spacing: 10) {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(120), spacing: 6), count: 3), spacing: 6) {
+                ForEach(entries.indices, id: \.self) { index in
+                    TodayWidgetView(entry: entries[index], shownAs: .systemSmall)
+                        .padding(16)
+                        .frame(width: 158, height: 158)
+                        .background { WidgetBackground() }
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .scaleEffect(120.0 / 158)
+                        .frame(width: 120, height: 120)
+                }
+            }
+            ForEach([3, 6], id: \.self) { index in
+                TodayWidgetView(entry: entries[index], shownAs: .systemMedium)
+                    .padding(16)
+                    .frame(width: 338, height: 158)
+                    .background { WidgetBackground() }
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+        }
+        .environment(\.colorScheme, name.hasSuffix("dark") ? .dark : .light)
     }
 
     /// `room-watching`, three moments of it: bare, with what it brings later

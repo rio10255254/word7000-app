@@ -166,6 +166,9 @@ struct Word7000App: App {
         var reminderMinute: Int?
         var customTime: Bool
         var asksWord: Bool
+        var catHungry: Bool
+        var tellsCat: Bool
+        var cat: CatKeeping?
         var studyMode: StudyMode
     }
 
@@ -175,7 +178,8 @@ struct Word7000App: App {
                        dailyTarget: model.progress.dailyTarget, streak: model.progress.streak,
                        streakFreezeDate: model.progress.streakFreezeDate, enabled: model.reminderEnabled,
                        reminderMinute: model.settings.reminderMinute, customTime: account.supportsCustomReminderTime,
-                       asksWord: account.supportsReminderWord, studyMode: model.studyMode)
+                       asksWord: account.supportsReminderWord,
+                       catHungry: model.catGetsHungry, tellsCat: account.supportsReminderCat, cat: model.progress.cat, studyMode: model.studyMode)
     }
 
     /// Keeps the local streak card and the server's view of this iPhone in
@@ -232,6 +236,10 @@ struct Word7000App: App {
                 let asked = model.reminderWord
                 row["reminder_word"] = asked.map { .string($0.text) } ?? .null
                 row["reminder_word_misses"] = asked.map { .number(Double($0.misses)) } ?? .null
+            }
+            if account.supportsReminderCat {
+                row["last_study_date"] = model.progress.lastStudyDate.map { .string($0) } ?? .null
+                row["cat_hungry"] = .bool(model.catGetsHungry)
             }
             registrations.submit(owner: owner, values: row, delay: delay) { row in
                 guard account.session?.user.id == owner, model.settings.localOwnerId == owner, !Task.isCancelled else { return false }

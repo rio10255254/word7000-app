@@ -49,6 +49,16 @@
 		A10000000000000000000008 /* Word7000Widgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Word7000Widgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A10000000000000000000070 /* Exceptions for "Word7000Widgets" folder in "Word7000" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TodayWidget.swift,
+			);
+			target = A10000000000000000000010 /* Word7000 */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000004 /* Word7000 */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -62,6 +72,9 @@
 		};
 		A10000000000000000000009 /* Word7000Widgets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A10000000000000000000070 /* Exceptions for "Word7000Widgets" folder in "Word7000" target */,
+			);
 			path = Word7000Widgets;
 			sourceTree = "<group>";
 		};

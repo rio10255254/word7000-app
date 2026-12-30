@@ -11,6 +11,11 @@ final class CatFramesTests: XCTestCase {
         lay(["room-stretching", "room-watching", "room-sunbathing", "room-reading", "room-sleeping", "room-listening", "room-playing", "room-hungry", "room-weak"])
     }
 
+    /// The home screen widget, day after day.
+    func testWidget() {
+        lay(["widget", "widget-dark"])
+    }
+
     func testFilm() {
         lay(["watching", "sleeping"].flatMap { room in (0..<3).map { "film-\(room)-\($0)" } })
     }

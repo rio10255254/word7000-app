@@ -1,10 +1,14 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2';
+import { catReminder, daysBetween } from './cat.ts';
 
 type LiveActivityDevice = {
   activity_started_for_expires_at: string | null;
   app_locale: 'en' | 'zh-TW';
+  /** The cat has a bowl and goes hungry; empty from versions that do not say. */
+  cat_hungry?: boolean | null;
   daily_target: number;
   device_id: string;
+  last_study_date?: string | null;
   noon_activity_expires_at: string | null;
   noon_activity_started_for_local_date: string | null;
   progress_date: string | null;
@@ -131,6 +135,9 @@ async function sendStartRequest(
     : 0;
   const remaining = Math.max(0, Math.max(1, device.daily_target) - studiedToday);
   const word = kind === 'noon' && studiedToday === 0 ? device.reminder_word?.trim() || null : null;
+  const cat = kind === 'noon' && studiedToday === 0 && device.cat_hungry
+    ? catReminder(daysBetween(device.last_study_date, device.noon_activity_started_for_local_date), chinese)
+    : null;
   const props = kind === 'streak'
     ? {
         activityKind: 'streak',
@@ -150,6 +157,8 @@ async function sendStartRequest(
         expiresAt,
         keepStreakLabel: word
           ? askAbout(word, device.reminder_word_misses ?? 0, chinese)
+          : cat?.line
+          ? cat.line
           : remaining > 0
           ? chinese
             ? `再學 ${remaining} 個單字，完成今天目標`
@@ -168,7 +177,7 @@ async function sendStartRequest(
           : chinese
             ? '今天開始連續學習'
             : 'Start your streak today',
-        title: chinese ? '單字不會自己背好喔' : "Those words won't learn themselves",
+        title: cat ? cat.title : chinese ? '單字不會自己背好喔' : "Those words won't learn themselves",
       };
   const payload = {
     aps: {

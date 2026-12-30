@@ -26,6 +26,7 @@ final class AccountModel {
     private(set) var session: AuthSession?
     private(set) var supportsCustomReminderTime = false
     private(set) var supportsReminderWord = false
+    private(set) var supportsReminderCat = false
     private(set) var busy = false
     /// Whether the line under the name is worth reading: something failed or
     /// is under way, or a guest's progress is not kept. Synced says nothing.
@@ -335,16 +336,19 @@ final class AccountModel {
         guard let client, let current = session else {
             supportsCustomReminderTime = false
             supportsReminderWord = false
+            supportsReminderCat = false
             return
         }
         let generation = identityGeneration
         guard let valid = try? await validSession(client: client, current) else { return }
         async let time = client.supportsCustomReminderTime(session: valid)
         async let word = client.supportsReminderWord(session: valid)
-        let supported = await (time: time, word: word)
+        async let cat = client.supportsReminderCat(session: valid)
+        let supported = await (time: time, word: word, cat: cat)
         guard generation == identityGeneration else { return }
         supportsCustomReminderTime = supported.time
         supportsReminderWord = supported.word
+        supportsReminderCat = supported.cat
     }
 
     /// Ties this iPhone's push token to whoever is signed in (a guest too).

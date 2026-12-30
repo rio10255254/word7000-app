@@ -893,13 +893,7 @@ final class AppModel {
         guard let session = studySession, let cardId = session.currentCardId else { return }
         guard expectedWordId == nil || expectedWordId == cardId else { return }
         let sample = LearningEngine.reviewSample(progress.words[cardId], today: today)
-        let changed = grade == .known
-            ? LearningEngine.markKnown(progress, wordId: cardId, today: today)
-            : LearningEngine.markReview(progress, wordId: cardId, today: today)
-        let graded = recordActivity(in: changed) { counters in
-            if grade == .known { counters.studyKnown += 1 } else { counters.studyReview += 1 }
-            if studyMode == .english { counters.englishActions += 1 } else { counters.chineseActions += 1 }
-        }
+        let graded = graded(cardId, as: grade)
         studyUndoStack.append((progress, session, mannerBefore))
         if studyUndoStack.count > 20 { studyUndoStack.removeFirst() }
         gradingStudyCard = true
@@ -908,6 +902,26 @@ final class AppModel {
         studySession = session.grading(cardId, as: grade)
         // The end of a round of chosen words (the shaky ones, mostly).
         if studySession?.isComplete == true, !studySessionIsDaySet, session.warmUp != true { notePractice(.missed) }
+        scheduleSave()
+        Usage.log("study_card", studyMode.rawValue)
+        if let sample { Usage.log("review_recall", "\(sample).\(grade == .known ? "known" : "missed")") }
+    }
+
+    private func graded(_ wordId: String, as grade: StudyGrade) -> ProgressState {
+        let changed = grade == .known
+            ? LearningEngine.markKnown(progress, wordId: wordId, today: today)
+            : LearningEngine.markReview(progress, wordId: wordId, today: today)
+        return recordActivity(in: changed) { counters in
+            if grade == .known { counters.studyKnown += 1 } else { counters.studyReview += 1 }
+            if studyMode == .english { counters.englishActions += 1 } else { counters.chineseActions += 1 }
+        }
+    }
+
+    /// One word on its own, outside any round of cards.
+    func gradeWord(_ wordId: String, as grade: StudyGrade) {
+        refreshToday()
+        let sample = LearningEngine.reviewSample(progress.words[wordId], today: today)
+        progress = graded(wordId, as: grade)
         scheduleSave()
         Usage.log("study_card", studyMode.rawValue)
         if let sample { Usage.log("review_recall", "\(sample).\(grade == .known ? "known" : "missed")") }

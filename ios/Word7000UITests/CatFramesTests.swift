@@ -3,12 +3,12 @@ import XCTest
 /// The cat's movements laid out frame by frame, to look over by eye.
 final class CatFramesTests: XCTestCase {
     func testHabits() {
-        lay(["groom", "scratch", "eat", "beg", "stretch", "knead", "shake", "nod", "pounce", "chatter", "turnPage", "peek",
+        lay(["groom", "scratch", "eat", "beg", "stretch", "knead", "shake", "nod", "pounce", "chatter", "turnPage", "peek", "slowBlink", "nuzzle", "card",
              "awake", "asleep", "weak", "faint"])
     }
 
     func testRooms() {
-        lay(["room-stretching", "room-watching", "room-sunbathing", "room-reading", "room-sleeping", "room-hungry", "room-weak"])
+        lay(["room-stretching", "room-watching", "room-sunbathing", "room-reading", "room-sleeping", "room-listening", "room-playing", "room-hungry", "room-weak"])
     }
 
     func testFilm() {

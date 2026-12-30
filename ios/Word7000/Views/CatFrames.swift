@@ -34,6 +34,19 @@ struct CatFrames: View {
         MascotAntic.allCases.first { "\($0)" == name }
     }
 
+    private static func moment(_ life: CatLife, _ activity: CatActivity, _ weather: CatDay.Weather = .sunny,
+                               part: CatDay.Part? = nil, collar: String? = nil) -> CatMoment {
+        let hour: CatDay.Part = switch activity {
+        case .stretching: .morning
+        case .watching, .playing: .noon
+        case .sunbathing, .listening: .afternoon
+        case .reading: .evening
+        case .sleeping: .night
+        }
+        return CatMoment(life: life, day: CatDay(part: part ?? hour, weather: activity == .listening ? .rain : weather, activity: activity),
+                         asleep: activity == .sleeping, collar: collar)
+    }
+
     private var look: CatLook {
         var life = CatLife(words: 20)
         var activity = CatActivity.stretching
@@ -42,12 +55,15 @@ struct CatFrames: View {
         case "turnPage", "nod": activity = .reading
         case "knead": activity = .sunbathing
         case "peek", "asleep": activity = .sleeping
-        case "chatter", "pounce", "awake": activity = .watching
+        case "chatter", "pounce", "awake", "slowBlink", "card": activity = .watching
+        case "nuzzle": activity = .playing
         case "weak": life = CatLife(condition: .weak)
         case "faint": life = CatLife(condition: .faint)
         default: break
         }
-        return CatLook(life: life, activity: activity, base: .smug)
+        var look = CatLook(Self.moment(life, activity, collar: ["nuzzle", "slowBlink", "card", "knead", "weak"].contains(name) ? CatGoods.bell.id : nil), base: .smug)
+        look.build.card = name == "card"
+        return look
     }
 
     private var cats: some View {
@@ -82,11 +98,13 @@ struct CatFrames: View {
         case .reading: .turnPage
         case .sunbathing: .knead
         case .stretching: .stretch
+        case .playing: .pounce
+        case .listening: .groom
         case .sleeping: nil
         }
         return LazyVGrid(columns: Array(repeating: GridItem(.fixed(130), spacing: 2), count: 3), spacing: 2) {
             ForEach(0..<27, id: \.self) { index in
-                CatRoom(life: CatLife(words: 20), activity: activity, dream: "serendipity",
+                CatRoom(moment: Self.moment(CatLife(words: 20), activity, collar: CatGoods.bell.id), dream: "serendipity", items: CatGoods.all,
                         frozenAt: begin + Double(part * 27 + index) / 12,
                         frozenAct: antic.map { ($0, begin + 1.5) })
                     .frame(width: 350)
@@ -96,12 +114,17 @@ struct CatFrames: View {
         }
     }
 
+    /// `room-watching`, three moments of it: bare, with what it brings later
+    /// on, and in the rain (or, at night, under cloud).
     private var rooms: some View {
         let activity = CatActivity.allCases.first { name.hasSuffix($0.rawValue) }
         let life = activity == nil ? CatLife(condition: name.hasSuffix("weak") ? .weak : .hungry) : CatLife(words: 20)
         return VStack(spacing: 6) {
             ForEach(0..<3, id: \.self) { index in
-                CatRoom(life: life, activity: activity ?? .sunbathing, dream: "serendipity", frozenAt: Self.start + 18 + [0.5, 7.2, 9.6][index])
+                let owns = index > 0 || activity == .playing
+                CatRoom(moment: Self.moment(life, activity ?? .sunbathing, index == 2 ? (name.hasSuffix("watching") ? .cloudy : .rain) : .sunny,
+                                            collar: owns ? CatGoods.bell.id : nil),
+                        dream: "serendipity", items: owns ? CatGoods.all : [], frozenAt: Self.start + 18 + [0.5, 7.2, 9.6][index])
                     .padding(.horizontal, 20)
             }
         }

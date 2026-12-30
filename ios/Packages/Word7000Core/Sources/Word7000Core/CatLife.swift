@@ -95,18 +95,3 @@ public struct CatLife: Equatable, Sendable {
         return analytics.days.keys.filter { $0 < today }.sorted(by: >).first { analytics.day($0).practiceActions > 0 }
     }
 }
-
-/// What the cat does with its day once it has eaten.
-public enum CatActivity: String, CaseIterable, Sendable {
-    case stretching, watching, sunbathing, reading, sleeping
-
-    public static func at(hour: Int) -> CatActivity {
-        switch hour {
-        case 5..<10: .stretching
-        case 10..<13: .watching
-        case 13..<17: .sunbathing
-        case 17..<22: .reading
-        default: .sleeping
-        }
-    }
-}

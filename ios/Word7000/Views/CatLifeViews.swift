@@ -6,25 +6,7 @@ import Word7000Core
 // floor, and once it has eaten it gets on with its day. Tap the bowl for how
 // it is doing.
 
-// MARK: What it is up to
-
-/// The hour the cat lives by; screenshot tests set their own.
-enum CatClock {
-    private static let fixedHour: Int? = {
-        let arguments = ProcessInfo.processInfo.arguments
-        guard let at = arguments.firstIndex(of: "-uiTestingHour"), at + 1 < arguments.count else { return nil }
-        return Int(arguments[at + 1])
-    }()
-
-    static var hour: Int { fixedHour ?? Calendar.current.component(.hour, from: Date()) }
-    static var activity: CatActivity { .at(hour: hour) }
-}
-
-extension AppModel {
-    /// Off in Settings, the cat has no bowl and is always well.
-    var catGetsHungry: Bool { settings.catGetsHungry ?? true }
-    var catLife: CatLife { CatLife.now(state: progress, today: today, getsHungry: catGetsHungry) }
-}
+// MARK: How it looks
 
 /// How the cat looks for how it is doing. `base` is the face it would have
 /// on any other day.
@@ -36,7 +18,8 @@ struct CatLook: Equatable {
     /// What it does now and then, the way it is.
     var habits: [MascotAntic] = MascotAntic.habits
 
-    init(life: CatLife, activity: CatActivity, base: Mascot.Mood) {
+    init(_ moment: CatMoment, base: Mascot.Mood) {
+        let life = moment.life
         let eating = life.bites > 0
         mood = base
         switch life.condition {
@@ -60,58 +43,90 @@ struct CatLook: Equatable {
             habits = []
             still = true
         case .well:
-            guard life.isFull else { return }
-            build.girth = life.isStuffed ? 1.13 : 1.06
-            switch activity {
-            case .stretching:
-                mood = .content
-                habits = [.stretch, .stretch, .shake, .groom]
-            case .watching:
-                // Eyes open, on the window.
-                mood = .idle
-                habits = [.pounce, .groom, .chatter]
-            case .sunbathing:
-                mood = .content
-                build.slump = 0.5
-                habits = [.knead, .groom, .stretch]
-                still = true
-            case .reading:
-                mood = .idle
-                build.book = true
-                habits = [.turnPage, .turnPage, .turnPage, .nod]
-                still = true
-            case .sleeping:
-                mood = .sleepy
-                build.slump = 0.55
-                build.blanket = true
-                habits = []
-                still = true
+            if life.isFull { build.girth = life.isStuffed ? 1.13 : 1.06 }
+            if moment.atEase || moment.asleep {
+                settle(into: moment.activity)
+            } else if life.bites == 0, !life.ateCan {
+                // Past its mealtime: first the eyes, then the paw.
+                build.eyesBowl = true
+                if moment.appetite == .hungry {
+                    mood = .encourage
+                    habits = [.beg, .beg, .groom]
+                } else {
+                    habits = [.beg, .groom, .stretch, .shake]
+                }
             }
+            // The better it knows you, the more of this.
+            if !moment.asleep, !habits.isEmpty {
+                if moment.bond.stage >= .friend { habits.append(.slowBlink) }
+                if moment.bond.stage >= .close { habits.append(.nuzzle) }
+                if moment.bond.stage >= .family { habits += [.slowBlink, .nuzzle] }
+            }
+        }
+        build.collar = moment.collar
+    }
+
+    private mutating func settle(into activity: CatActivity) {
+        switch activity {
+        case .stretching:
+            mood = .content
+            habits = [.stretch, .stretch, .shake, .groom]
+        case .watching:
+            // Eyes open, on the window.
+            mood = .idle
+            habits = [.pounce, .groom, .chatter]
+        case .sunbathing:
+            mood = .content
+            build.slump = 0.5
+            habits = [.knead, .groom, .stretch]
+            still = true
+        case .listening:
+            mood = .content
+            build.slump = 0.4
+            habits = [.groom, .knead, .nod]
+            still = true
+        case .playing:
+            mood = .idle
+            habits = [.pounce, .pounce, .pounce, .shake]
+        case .reading:
+            mood = .idle
+            build.book = true
+            habits = [.turnPage, .turnPage, .turnPage, .nod]
+            still = true
+        case .sleeping:
+            mood = .sleepy
+            build.slump = 0.55
+            build.blanket = true
+            habits = []
+            still = true
         }
     }
 }
 
 // MARK: What it says
 
-extension CatLife {
+extension CatMoment {
     /// In a few words, how it is or what it is doing.
-    func title(_ activity: CatActivity) -> String {
-        switch condition {
-        case .hungry: return bites > 0 ? L.t("好多了", "Much better") : L.t("餓了", "Hungry")
-        case .weak: return bites > 0 ? L.t("活過來了", "Back from the dead") : L.t("沒力氣了", "Out of strength")
+    var title: String {
+        switch life.condition {
+        case .hungry: return life.bites > 0 ? L.t("好多了", "Much better") : L.t("餓了", "Hungry")
+        case .weak: return life.bites > 0 ? L.t("活過來了", "Back from the dead") : L.t("沒力氣了", "Out of strength")
         case .faint: return L.t("奄奄一息", "At death's door")
         case .hibernating: return L.t("冬眠中", "Hibernating")
         case .well: break
         }
-        guard isFull else {
-            if bites > 0 { return L.t("還在吃", "Still eating") }
-            return ateCan ? L.t("吃了你的罐頭", "Ate your Cat Can") : L.t("等你餵", "Waiting for dinner")
+        guard atEase || asleep else {
+            if life.bites > 0 { return L.t("還在吃", "Still eating") }
+            if life.ateCan { return L.t("吃了你的罐頭", "Ate your Cat Can") }
+            return appetite == .hungry ? L.t("拍碗抗議中", "Banging the bowl") : L.t("等你餵", "Waiting for dinner")
         }
-        if isStuffed { return L.t("吃太撐了", "Stuffed") }
+        if life.isStuffed, !asleep { return L.t("吃太撐了", "Stuffed") }
         switch activity {
         case .stretching: return L.t("伸懶腰", "Stretching")
         case .watching: return L.t("看窗外", "Watching the birds")
         case .sunbathing: return L.t("曬太陽", "Sunbathing")
+        case .listening: return L.t("聽雨", "Listening to the rain")
+        case .playing: return L.t("玩毛線", "Playing with yarn")
         case .reading: return L.t("看書", "Reading")
         case .sleeping: return L.t("睡覺中", "Asleep")
         }
@@ -120,8 +135,9 @@ extension CatLife {
     /// What it has to say about it: the first is its greeting. Short, so the
     /// bubble stays clear of the card on a small phone, and never a reproach:
     /// the worse it is, the more it is acting.
-    func lines(_ activity: CatActivity) -> [String] {
-        switch condition {
+    var lines: [String] {
+        let bites = life.bites
+        switch life.condition {
         case .hungry:
             return bites > 0
                 ? [L.t("好吃。我還可以再吃。", "Tasty. I could eat more."), L.t("繼續，不要停。", "Keep it coming.")]
@@ -144,29 +160,59 @@ extension CatLife {
         case .well:
             break
         }
-        guard isFull else {
-            return ateCan && bites == 0 ? [L.t("我開了你的罐頭。不客氣。", "I opened your Cat Can. You're welcome.")] : []
+        guard atEase || asleep else {
+            if bites > 0 { return [] }
+            if life.ateCan { return [L.t("我開了你的罐頭。不客氣。", "I opened your Cat Can. You're welcome.")] }
+            return appetite == .hungry
+                ? [L.t("（拍碗）（看你）（拍碗）", "(bangs bowl) (looks at you) (bangs bowl)"), L.t("都這個時間了，碗還是亮的。", "This late, and the bowl is still shiny.")]
+                : [L.t("碗在那邊。我只是說說。", "The bowl is over there. Just saying.")]
         }
-        if isStuffed { return [L.t("太撐了……扶我一下。", "Too full… help me up.")] }
+        if life.isStuffed, !asleep { return [L.t("太撐了……扶我一下。", "Too full… help me up.")] }
         switch activity {
-        case .stretching: return [L.t("吃飽伸懶腰，貓生巔峰。", "Fed and stretching. Peak cat.")]
-        case .watching: return [L.t("我在看鳥。牠沒在看我。", "I'm watching a bird. It isn't watching me.")]
+        case .stretching:
+            return [life.isFull ? L.t("吃飽伸懶腰，貓生巔峰。", "Fed and stretching. Peak cat.") : L.t("先伸懶腰，再等你。", "Stretch first. Then you.")]
+        case .watching:
+            // It heard the learner practise, and does the same.
+            return [practised.speakingCompleted > 0 ? L.t("你練口說，我也在練。跟鳥。", "You practised speaking. So am I. With a bird.")
+                : L.t("我在看鳥。牠沒在看我。", "I'm watching a bird. It isn't watching me.")]
         case .sunbathing: return [L.t("曬太陽中，別擋光。", "Sunbathing. You're in my light.")]
-        case .reading: return [L.t("我在偷看你明天的字。", "I'm peeking at tomorrow's words.")]
-        case .sleeping: return [L.t("吃飽了就睡。你也是。", "Fed, so asleep. You too.")]
+        case .listening: return [L.t("下雨天，適合背字，也適合裝睡。", "Rain. Good for words. Better for naps.")]
+        case .playing: return [L.t("這顆毛線在挑釁我。", "This yarn started it.")]
+        case .reading:
+            return [practised.quizCorrect + practised.quizWrong > 0 ? L.t("我在看你今天的考卷。嗯。", "I'm going over your quiz. Hm.")
+                : L.t("我在偷看你明天的字。", "I'm peeking at tomorrow's words.")]
+        case .sleeping: return [life.isFull ? L.t("吃飽了就睡。你也是。", "Fed, so asleep. You too.") : L.t("Zzz……很晚了……", "Zzz… it's late…")]
         }
     }
 
-    /// What it says as it eats what was just learned.
-    func thanks(after old: CatLife) -> String? {
-        guard bites > old.bites else { return nil }
-        if isFull, !old.isFull { return L.t("吃飽了。今天不罵你。", "I'm full. No scolding today.") }
-        if condition < old.condition {
-            return condition == .well ? L.t("活過來了。是你救的，勉強記住。", "I live. You did that. Noted.")
+    /// How it talks to someone it has known this long.
+    var fondness: [String] {
+        guard life.condition == .well, !asleep else { return [] }
+        switch bond.stage {
+        case .stranger: return [L.t("我們很熟嗎？", "Do I know you?"), L.t("看可以，摸要預約。", "Look all you like. Petting is by appointment.")]
+        case .familiar: return [L.t("喔，又是你。", "Oh. You again."), L.t("可以摸。三秒。", "You may pet me. Three seconds.")]
+        case .friend: return [L.t("我沒有在等你。剛好坐在門口。", "I wasn't waiting. I just happen to sit by the door.")]
+        case .close: return [L.t("你的膝蓋借我一下。", "I'll be needing your lap."), L.t("今天也來了。還行。", "You came again. Good.")]
+        case .family: return [L.t("這裡是我家，你住這也可以。", "This is my home. You may live here."), L.t("我把你當自己貓。", "You're practically a cat to me.")]
+        }
+    }
+
+    /// What it says as it eats what was just learned. `rescued`: words that
+    /// left the missed words in that round.
+    func thanks(after old: CatMoment, rescued: Int) -> String? {
+        let life = life, before = old.life
+        guard life.bites > before.bites else { return nil }
+        if life.isFull, !before.isFull { return L.t("吃飽了。今天不罵你。", "I'm full. No scolding today.") }
+        if life.condition < before.condition {
+            return life.condition == .well ? L.t("活過來了。是你救的，勉強記住。", "I live. You did that. Noted.")
                 : L.t("嗯……吃到東西了。再來。", "Mm… food. More.")
         }
-        guard !isFull else { return nil }
-        return L.t("\(bites - old.bites) 口。還行。", "\(bites - old.bites) bites. Not bad.")
+        if rescued >= 3 { return L.t("老是忘的字，救回 \(rescued) 個。香。", "\(rescued) lost words rescued. Delicious.") }
+        if practised.speakingCompleted > old.practised.speakingCompleted { return L.t("聽到你開口了。有點像人話。", "I heard you speak. Almost human.") }
+        let right = practised.quizCorrect - old.practised.quizCorrect, wrong = practised.quizWrong - old.practised.quizWrong
+        if right >= 5, wrong == 0 { return L.t("全對？你是不是偷看我。", "All right? Were you copying off me?") }
+        guard !life.isFull else { return nil }
+        return L.t("\(life.bites - before.bites) 口。還行。", "\(life.bites - before.bites) bites. Not bad.")
     }
 }
 
@@ -290,6 +336,7 @@ struct HomeCat: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pageCovered) private var covered
+    @Environment(\.scenePhase) private var scenePhase
     var mood: Mascot.Mood
     var size: CGFloat
     var lines: [String]
@@ -304,20 +351,33 @@ struct HomeCat: View {
     var onTap: () -> Void
     var onBowl: () -> Void
 
-    /// The cat as the page last showed it.
-    @State private var shown: CatLife?
+    /// The cat as the page last showed it, and the missed words there were.
+    @State private var shown: CatMoment?
+    @State private var missed = 0
     @State private var news: String?
     /// Bumped with each meal, and with each pat it gives the bowl.
     @State private var meals = 0
     @State private var pats = 0
     /// What it will say once it has swallowed.
     @State private var thanks: String?
+    /// A word it has brought over, and the answer given to it.
+    @State private var word: WordEntry?
+    @State private var wordOpen = false
+    @State private var answer: Bool?
 
     var body: some View {
-        let life = shown ?? model.catLife
-        let activity = CatClock.activity
-        let look = CatLook(life: life, activity: activity, base: mood)
-        let own = life.lines(activity)
+        let moment = shown ?? model.catMoment
+        let life = moment.life
+        let look = appearance(moment)
+        let own = moment.lines
+        let well = life.condition == .well
+        // Something of its own to show comes before anything else it might say.
+        let gift = model.catNewGifts.isEmpty || !well || moment.asleep ? nil
+            : MascotTip(text: L.t("我家多了東西。來看。", "Something new at my place. Come see.")) { onBowl() }
+        let brought = word.map { _ in
+            MascotTip(text: L.t("撿到一個字。是你掉的吧？", "Found a word. Yours, I think?")) { wordOpen = true }
+        }
+        let special = brought ?? gift
         ZStack(alignment: .bottomTrailing) {
             if model.catGetsHungry {
                 bowl(life)
@@ -329,31 +389,88 @@ struct HomeCat: View {
             }
             StrollingCompanion(mood: look.mood, build: look.build, still: look.still, news: news, size: size,
                                // Well, it has plenty else to say; in a bad way, only that.
-                               lines: life.condition == .well ? own + lines : own,
-                               greeting: life.condition == .well && !life.ateCan ? greeting : own.first ?? greeting,
-                               tip: life.condition == .well ? tip : nil,
-                               hop: hop, range: range, pause: pause, onTap: onTap,
-                               habits: model.catGetsHungry ? look.habits : MascotAntic.habits, meal: meals, onAct: acted)
-                .accessibilityValue(life.title(activity))
+                               lines: well ? own + moment.fondness + lines : own,
+                               greeting: special?.text ?? (well && !life.ateCan ? greeting : own.first ?? greeting),
+                               tip: special ?? (well ? tip : nil),
+                               hop: hop, range: range, pause: pause,
+                               // With a word in its mouth, that is what a tap is for.
+                               onTap: word == nil ? onTap : { wordOpen = true },
+                               habits: look.habits, meal: meals, onAct: acted)
+                .accessibilityValue(moment.title)
                 .accessibilityIdentifier("today-mascot")
         }
-        .onAppear { if shown == nil { shown = model.catLife } }
-        .onChange(of: model.catLife) { _, new in
+        .onAppear {
+            guard shown == nil else { return }
+            shown = model.catMoment
+            missed = model.stats.review
+        }
+        .onChange(of: model.catMoment) { _, new in
             if !covered { show(new) }
         }
         .task(id: covered) {
             guard !covered else { return }
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
-            show(model.catLife)
+            show(model.catMoment)
+            fetchWord()
+        }
+        // Back in the app hours later: it has moved on with its day.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, !covered else { return }
+            show(model.catMoment)
+            fetchWord()
+        }
+        .sheet(isPresented: $wordOpen, onDismiss: answered) {
+            if let word {
+                CatWordSheet(word: word, collar: moment.collar) { known in
+                    answer = known
+                    wordOpen = false
+                }
+            }
         }
     }
 
-    private func show(_ new: CatLife) {
-        let old = shown
-        guard old != new else { return }
+    private func appearance(_ moment: CatMoment) -> CatLook {
+        var look = CatLook(moment, base: mood)
+        if !model.catGetsHungry { look.habits.removeAll { $0 == .beg } }
+        guard word != nil else { return look }
+        // It has come over with its mouth full, and waits.
+        look.mood = .idle
+        look.build.slump = 0
+        look.build.book = false
+        look.build.card = true
+        look.still = true
+        look.habits = [.nuzzle, .shake]
+        return look
+    }
+
+    private func fetchWord() {
+        let new = model.catBringsWord()
+        guard new?.id != word?.id, !wordOpen else { return }
+        withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.7)) { word = new }
+    }
+
+    /// The card is put away: now it counts, and the cat has its bite.
+    private func answered() {
+        guard let known = answer, let word else { return }
+        answer = nil
+        withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.8)) { self.word = nil }
+        thanks = known ? L.t("記得嘛。害我白叼了。", "You did remember. I carried it for nothing.")
+            : L.t("沒關係，我改天再叼來。", "Never mind. I'll bring it again.")
+        model.answerCatWord(word.id, known: known)
+    }
+
+    private func show(_ new: CatMoment) {
+        guard let old = shown, old != new else { return }
         withAnimation(reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.75)) { shown = new }
-        guard let old, let said = new.thanks(after: old) else { return }
+        guard new.life.bites != old.life.bites || new.practised != old.practised else { return }
+        let left = model.stats.review
+        // What it says about a word it brought itself comes first.
+        guard let said = thanks ?? new.thanks(after: old, rescued: missed - left) else {
+            missed = left
+            return
+        }
+        missed = left
         thanks = said
         meals += 1
     }
@@ -398,15 +515,17 @@ private struct CatLifeSheet: View {
     var feed: () -> Void
     var close: () -> Void
     @State private var dream: String?
+    /// Presents seen here for the first time.
+    @State private var gifts: [CatItem] = []
 
     var body: some View {
-        let life = model.catLife
-        let activity = CatClock.activity
+        let moment = model.catMoment
+        let life = moment.life
         VStack(spacing: 18) {
-            CatRoom(life: life, activity: activity, dream: dream)
+            CatRoom(moment: moment, dream: dream, items: Array(model.catShows(moment.bond).values), gifts: gifts)
                 .padding(.top, 26)
             VStack(spacing: 6) {
-                Text(life.title(activity))
+                Text(moment.title)
                     .font(.display(.largeTitle, weight: .heavy))
                     .foregroundStyle(Palette.ink)
                     .accessibilityIdentifier("cat-life-title")
@@ -422,10 +541,10 @@ private struct CatLifeSheet: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(diary)
-            Text(diary)
+            Text(together(moment.bond))
                 .font(.headline)
                 .foregroundStyle(Palette.secondaryLabel)
-                .accessibilityHidden(true)
+                .accessibilityIdentifier("cat-life-bond")
             Button(action: life.isFull ? close : feed) {
                 Text(life.isFull ? L.t("知道了", "Got it") : L.t("去餵牠", "Feed it"))
                     .font(.title3.weight(.bold))
@@ -438,7 +557,12 @@ private struct CatLifeSheet: View {
         .multilineTextAlignment(.center)
         .padding(.horizontal, Metrics.gutter)
         .background { Palette.background.ignoresSafeArea() }
-        .onAppear { if dream == nil { dream = dreamt() } }
+        .onAppear {
+            if dream == nil { dream = dreamt() }
+            if gifts.isEmpty { gifts = model.catNewGifts }
+        }
+        // Seen once the page has been open: noted on the way out.
+        .onDisappear { model.noteGiftsSeen(gifts) }
     }
 
     /// One of the words learned today comes back in its dream.
@@ -454,6 +578,17 @@ private struct CatLifeSheet: View {
             return L.t("再背 \(left) 個字就恢復", left == 1 ? "1 more word puts it right" : "\(left) more words put it right")
         }
         return L.t("今天吃了 \(life.words) / \(life.target) 口", "\(life.words) of \(life.target) bites today")
+    }
+
+    /// The days spent together, and what they are about to bring.
+    private func together(_ bond: CatBond) -> String {
+        guard bond.days > 0 else { return L.t("今天剛認識", "You've only just met") }
+        let days = bond.days == 1 ? "1 day" : "\(bond.days) days"
+        if let next = CatGoods.nextGift(bond: bond), next.days <= 7 {
+            return L.t("一起念了 \(bond.days) 天，再 \(next.days) 天牠有東西給你",
+                       "\(days) together. A present in \(next.days)")
+        }
+        return L.t("一起念了 \(bond.days) 天", "\(days) of study together")
     }
 
     /// The week in one line. Days before the first word ever are not held

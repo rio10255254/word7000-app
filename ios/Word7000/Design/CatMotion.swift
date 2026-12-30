@@ -99,6 +99,8 @@ enum MascotAntic: CaseIterable, Equatable, Hashable {
     case eat, beg
     /// Reading, and half awake.
     case turnPage, peek
+    /// For someone it knows: the slow blink, and its cheek rubbed against you.
+    case slowBlink, nuzzle
 
     static let tricks: [MascotAntic] = [.spin, .flip, .dance]
     static let habits: [MascotAntic] = [.groom, .groom, .scratch, .stretch, .knead, .shake]
@@ -115,6 +117,7 @@ enum MascotAntic: CaseIterable, Equatable, Hashable {
         case .dance, .turnPage: 1.6
         case .stretch: 1.9
         case .peek: 2.0
+        case .slowBlink, .nuzzle: 2.6
         case .pounce, .beg, .scratch: 2.2
         case .chatter: 2.4
         case .eat: 3.4
@@ -288,6 +291,20 @@ struct CatPose {
             peeking = p > 0.12 && p < 0.82
             head = CGSize(width: 0, height: -0.02 * hold(0...0.15, 0.8...1))
             ears = -8 * hold(0...0.15, 0.8...1)
+        case .slowBlink:
+            // Looks at you, lets its eyes close, and opens them again.
+            look = .zero
+            shut = hold(0.08...0.4, 0.6...0.95)
+            head = CGSize(width: 0, height: -0.015 * hold(0...0.3, 0.7...1))
+        case .nuzzle:
+            // One cheek, then the other, up against the glass.
+            let on = hold(0...0.14, 0.86...1)
+            let rub = sin(seconds * 3.6)
+            head = CGSize(width: 0.055 * rub * on, height: (-0.02 + 0.02 * abs(rub)) * on)
+            sway = on * rub * 8
+            stretch = 0.04 * on
+            shut = on
+            ears = on * (6 + 4 * rub)
         }
     }
 }

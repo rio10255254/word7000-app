@@ -42,6 +42,12 @@ struct Mascot: View {
         var blanket = false
         /// A book open in front of it.
         var book = false
+        /// Its eyes keep going to the bowl beside it.
+        var eyesBowl = false
+        /// A word card in its mouth, brought for you.
+        var card = false
+        /// What it wears round its neck: the id of a `CatItem`.
+        var collar: String?
     }
 
     var build = Build()
@@ -141,6 +147,8 @@ struct Mascot: View {
         let head = headTurn(t, pose: pose)
         // Held, it purrs all over.
         let purr: CGFloat = blush && !reduceMotion ? CGFloat(sin(t * 58)) * s * 0.005 : 0
+        let facePlace = CGSize(width: head.width * s, height: head.height * s + s * 0.13 * build.slump)
+        let collarPlace = CGSize(width: head.width * s * 0.5, height: s * (0.225 + 0.1 * build.slump) + head.height * s * 0.4)
         return ZStack {
             // The shadow on the ground shrinks while the body is up.
             Ellipse()
@@ -168,8 +176,20 @@ struct Mascot: View {
                      pose: pose, time: t)
                 face(s, time: t, pose: pose)
                     // Sunk to the floor, its face goes down with it.
-                    .offset(x: head.width * s, y: head.height * s + s * 0.13 * build.slump)
+                    .offset(facePlace)
                     .animation(settling, value: build)
+                // Its chin covers the top of the collar.
+                if let collar = build.collar {
+                    MascotCollar(item: collar, size: s, swing: collarSwing(t, pose: pose, step: step))
+                        .offset(collarPlace)
+                        .animation(settling, value: build)
+                }
+                // Put down to eat.
+                if build.card, pose.crumbs == nil {
+                    mouthCard(s, time: t)
+                        .offset(facePlace)
+                        .transition(.scale(scale: 0.3).combined(with: .opacity))
+                }
                 // A paw at the pages is behind the covers; any other is in front.
                 if let up = pose.paw, build.book { raisedPaw(s, at: up, side: pose.pawSide) }
                 belongings(s, pose: pose)
@@ -213,7 +233,7 @@ struct Mascot: View {
     private func interest(_ t: Double) -> CGSize? {
         if let watching { return watching(t) }
         // Hungry, it can't keep its eyes off the bowl beside it.
-        return build.girth < 0.95 ? CGSize(width: -0.9, height: 0.7) : nil
+        return build.girth < 0.95 || build.eyesBowl ? CGSize(width: -0.9, height: 0.7) : nil
     }
 
     /// Where its eyes are, -1 to 1 each way.
@@ -770,6 +790,30 @@ struct Mascot: View {
         }
     }
 
+    /// The bell swings with whatever the body is doing.
+    private func collarSwing(_ t: Double, pose: CatPose, step: Double) -> Double {
+        guard !reduceMotion else { return 0 }
+        return walking ? sin(step + 0.8) * 16 : -pose.sway * 1.4 + CatRhythm.drift(t * 0.7, 55) * 3
+    }
+
+    /// A word card held by its top edge, hanging from its mouth.
+    private func mouthCard(_ s: CGFloat, time t: Double) -> some View {
+        let sway = reduceMotion ? 0 : sin(t * 1.7) * 2.5
+        return RoundedRectangle(cornerRadius: s * 0.02, style: .continuous)
+            .fill(MascotBubble.cream)
+            .overlay {
+                VStack(spacing: s * 0.03) {
+                    Capsule().fill(Self.shade.opacity(0.75)).frame(width: s * 0.17, height: s * 0.028)
+                    Capsule().fill(Self.shade.opacity(0.3)).frame(width: s * 0.22, height: s * 0.016)
+                    Capsule().fill(Self.shade.opacity(0.3)).frame(width: s * 0.22, height: s * 0.016)
+                }
+            }
+            .frame(width: s * 0.33, height: s * 0.2)
+            .shadow(color: Self.shade.opacity(0.35), radius: s * 0.02, y: s * 0.012)
+            .rotationEffect(.degrees(-5 + sway), anchor: .top)
+            .offset(x: s * 0.01, y: s * 0.23)
+    }
+
     /// A word card pulled up to its chin, with the paws holding the edge.
     private func blanket(_ s: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: s * 0.03, style: .continuous)
@@ -1283,6 +1327,46 @@ private struct MascotBubbleTail: Shape {
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
         path.closeSubpath()
+        return path
+    }
+}
+
+/// What it can wear round its neck. An item this version does not know is
+/// simply not drawn.
+struct MascotCollar: View {
+    var item: String
+    var size: CGFloat
+    /// The bell hanging to one side, in degrees.
+    var swing: Double = 0
+
+    var body: some View {
+        if item == CatGoods.bell.id {
+            let s = size
+            ZStack(alignment: .top) {
+                CollarBand()
+                    .stroke(LinearGradient(colors: [Color(red: 0.8, green: 0.27, blue: 0.22), Color(red: 0.62, green: 0.17, blue: 0.16)],
+                                           startPoint: .top, endPoint: .bottom),
+                            style: StrokeStyle(lineWidth: s * 0.042, lineCap: .round))
+                    .frame(width: s * 0.46, height: s * 0.07)
+                ZStack {
+                    Circle().fill(RadialGradient(colors: [Color(red: 1, green: 0.88, blue: 0.5), Color(red: 0.83, green: 0.58, blue: 0.16)],
+                                                 center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: s * 0.07))
+                    Rectangle().fill(Color.black.opacity(0.35)).frame(height: max(0.5, s * 0.008)).offset(y: s * 0.008)
+                    Circle().fill(Color.black.opacity(0.45)).frame(width: s * 0.018).offset(y: s * 0.018)
+                }
+                .frame(width: s * 0.085, height: s * 0.085)
+                .rotationEffect(.degrees(swing), anchor: .top)
+                .offset(y: s * 0.06)
+            }
+        }
+    }
+}
+
+private struct CollarBand: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY), control: CGPoint(x: rect.midX, y: rect.maxY + rect.height))
         return path
     }
 }

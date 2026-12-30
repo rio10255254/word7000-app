@@ -53,10 +53,12 @@ struct RoomBird {
 
 struct CatRoom: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var life: CatLife
-    var activity: CatActivity
+    var moment: CatMoment
     /// A word it dreams of.
     var dream: String?
+    /// What stands about in the room, and which of it is new today.
+    var items: [CatItem] = []
+    var gifts: [CatItem] = []
     /// One moment, holding still (see CatFrames).
     var frozenAt: Double? = nil
     var frozenAct: (antic: MascotAntic, start: Double)? = nil
@@ -66,15 +68,30 @@ struct CatRoom: View {
     @State private var news: String?
     @State private var pats = 0
     @State private var restUntil = Date.distantPast
+    /// On its way over from the far side of the room to see who it is.
+    @State private var away: CGFloat = 0
+    @State private var walking = false
+    /// The new things are put out while you watch.
+    @State private var unpacked = false
 
     private static let height: CGFloat = 236
-    private var night: Bool { activity == .sleeping }
+    private var life: CatLife { moment.life }
+    private var activity: CatActivity { moment.activity }
+    private var part: CatDay.Part { moment.day.part }
+    private var weather: CatDay.Weather { moment.day.weather }
+    private var night: Bool { part == .night }
+    private var sunny: Bool { weather == .sunny }
+    private var birds: Bool { weather != .rain && part != .evening && !night }
+    /// Sun low enough to fall far into the room.
+    private var sunIn: Bool { sunny && (part == .morning || part == .afternoon) }
+    private var lampOn: Bool { part == .evening || (weather == .rain && !night) }
+    private var playing: Bool { activity == .playing && moment.atEase }
     private var still: Bool { reduceMotion || frozenAt != nil }
     /// Asleep on its feet or on the floor: only one eye opens for a visitor.
     private var out: Bool { look.mood == .sleepy || look.mood == .faint }
 
     private var look: CatLook {
-        CatLook(life: life, activity: activity, base: life.bites > 0 ? .happy : .smug)
+        CatLook(moment, base: life.bites > 0 ? .happy : .smug)
     }
 
     var body: some View {
@@ -90,7 +107,7 @@ struct CatRoom: View {
                     .modifier(BowlJostle(pats: pats))
                     .padding(.bottom, 9)
                     .zIndex(1)
-                cat(look)
+                cat(look).offset(x: away)
             }
             .padding(.bottom, 10)
             .offset(x: 14)
@@ -106,6 +123,11 @@ struct CatRoom: View {
         }
         .frame(height: Self.height)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .onAppear {
+            guard !still, !AppRuntime.uiTesting, moment.bond.stage >= .friend, life.condition == .well, !look.still else { return }
+            away = 190
+            walking = true
+        }
         .task { await live() }
     }
 
@@ -115,7 +137,8 @@ struct CatRoom: View {
             Mascot(build: look.build, mood: look.mood, size: 150, antic: frozenAct?.antic,
                    anticStart: frozenAct?.start ?? 0, watching: watching, frozenAt: frozenAt)
         } else {
-            MascotBuddy(mood: look.mood, build: look.build, news: news, size: 150, cue: cue, speech: $speech,
+            MascotBuddy(mood: look.mood, build: look.build, news: news, size: 150, walking: walking, facing: walking ? -1 : 0,
+                        cue: cue, speech: $speech,
                         watching: watching, onTap: prod)
                 .accessibilityIdentifier("cat-room-mascot")
         }
@@ -123,7 +146,9 @@ struct CatRoom: View {
 
     /// With nothing better to do, it keeps an eye on the window.
     private var watching: ((Double) -> CGSize?)? {
-        guard activity == .watching, life.condition == .well, life.isFull, !reduceMotion else { return nil }
+        guard moment.atEase, !reduceMotion else { return nil }
+        if activity == .playing { return { t in RoomYarn.seenFromTheCat(t) } }
+        guard activity == .watching, birds else { return nil }
         return { t in RoomBird.at(t)?.seenFromTheCat }
     }
 
@@ -135,12 +160,17 @@ struct CatRoom: View {
     }
 
     private func live() async {
-        guard !still, !AppRuntime.uiTesting else { return }
+        guard !still, !AppRuntime.uiTesting else {
+            unpacked = true
+            return
+        }
+        await comeOver()
+        await unpack()
         try? await Task.sleep(for: .seconds(1.6))
         while !Task.isCancelled {
             if Date() > restUntil, speech == nil {
                 let habits = look.habits
-                if watching != nil, let bird = RoomBird.at(Date().timeIntervalSinceReferenceDate) {
+                if activity == .watching, watching != nil, let bird = RoomBird.at(Date().timeIntervalSinceReferenceDate) {
                     // It talks to a bird on the sill, and leaves it at that.
                     if !bird.flying { perform(.chatter) }
                 } else if let habit = habits.filter({ $0 != .chatter }).randomElement() {
@@ -151,11 +181,34 @@ struct CatRoom: View {
         }
     }
 
+    /// Someone it likes has come: it gets up and walks over. A stranger is
+    /// looked at from where it sits.
+    private func comeOver() async {
+        guard walking else { return }
+        withAnimation(.linear(duration: 2.2)) { away = 0 }
+        try? await Task.sleep(for: .seconds(2.2))
+        walking = false
+        try? await Task.sleep(for: .milliseconds(450))
+        guard !Task.isCancelled else { return }
+        perform(moment.bond.stage >= .close ? .nuzzle : .slowBlink)
+        try? await Task.sleep(for: .seconds(MascotAntic.nuzzle.duration))
+    }
+
+    /// Presents appear in their places, and it plays them down.
+    private func unpack() async {
+        guard !gifts.isEmpty else { return }
+        try? await Task.sleep(for: .milliseconds(500))
+        guard !Task.isCancelled else { return }
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.55)) { unpacked = true }
+        restUntil = Date().addingTimeInterval(5)
+        news = gifts.count > 1 ? L.t("我把家裡佈置了一下。給你看的。", "I did the place up a bit. For you.") : gifts[0].present
+    }
+
     /// Tapped: asleep, one eye opens; awake, it has something to say.
     private func prod() {
         restUntil = Date().addingTimeInterval(5)
         perform(out ? .peek : [.shake, .stretch, .groom].randomElement() ?? .shake)
-        var pool = life.lines(activity)
+        var pool = moment.lines + moment.fondness
         if out { pool += [L.t("別吵。快夢到重點了。", "Shh. It's getting to the good part.")] }
         else { pool += [L.t("手有洗嗎？", "Did you wash your hands?"), L.t("我在忙。看不出來嗎？", "I'm busy. Can't you tell?")] }
         news = nil
@@ -169,8 +222,10 @@ struct CatRoom: View {
         ZStack(alignment: .bottom) {
             LinearGradient(colors: wall, startPoint: .top, endPoint: .bottom)
                 // Over the wall, whatever its own size, so nothing moves for it.
-                .overlay(alignment: .topTrailing) { if activity == .reading { lamp(t) } }
-            if activity == .sunbathing || activity == .stretching { beam }
+                .overlay(alignment: .topTrailing) { if lampOn { lamp(t) } }
+            // A grey day comes in too.
+            if weather == .rain { Color(red: 0.36, green: 0.42, blue: 0.52).opacity(night ? 0.12 : 0.2) }
+            if sunIn { beam }
             window(t)
                 .padding(.bottom, 78)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -180,11 +235,25 @@ struct CatRoom: View {
                 .fill(night ? Color(red: 0.2, green: 0.16, blue: 0.17) : Color(red: 0.73, green: 0.5, blue: 0.33))
                 .frame(height: 54)
             Ellipse()
-                .fill(light.opacity(night ? 0.1 : 0.4))
+                .fill(light.opacity(night ? 0.1 : sunny ? 0.4 : 0.16))
                 .frame(width: 230, height: 34)
                 .offset(x: 10, y: -8)
-            if activity == .sunbathing || activity == .stretching { dust(t) }
+            things(t)
+            if sunIn { dust(t) }
             if night, let dream, look.mood == .sleepy { dreaming(dream, t) }
+        }
+    }
+
+    /// What it owns, each in its place.
+    private func things(_ t: Double) -> some View {
+        ZStack {
+            ForEach(items) { item in
+                let there = unpacked || frozenAt != nil || !gifts.contains(item)
+                CatRoomItem(item: item, time: t, night: night, inPlay: playing)
+                    .scaleEffect(there ? 1 : 0.1, anchor: .bottom)
+                    .opacity(there ? 1 : 0)
+                    .modifier(RoomPlace(place: item.place))
+            }
         }
     }
 
@@ -194,21 +263,29 @@ struct CatRoom: View {
         let w = Self.windowSize.width, h = Self.windowSize.height
         return ZStack {
             LinearGradient(colors: sky, startPoint: .top, endPoint: .bottom)
-            if night { stars(t) }
-            Circle()
-                .fill(light)
-                .frame(width: 26, height: 26)
-                .shadow(color: light.opacity(0.8), radius: 8)
-                .offset(sun)
-            if !night {
-                cloud(t, seconds: 46, y: -0.24, width: 40, seed: 0)
-                cloud(t, seconds: 71, y: 0.04, width: 30, seed: 0.45)
+            if night, sunny { stars(t) }
+            if weather != .rain {
+                Circle()
+                    .fill(light)
+                    .frame(width: 26, height: 26)
+                    .shadow(color: light.opacity(0.8), radius: 8)
+                    .offset(sun)
+                    .opacity(sunny ? 1 : 0.55)
+            }
+            if !night || !sunny {
+                cloud(t, seconds: 46, y: -0.24, width: sunny ? 40 : 62, seed: 0)
+                cloud(t, seconds: 71, y: 0.04, width: sunny ? 30 : 48, seed: 0.45)
+            }
+            if !sunny {
+                cloud(t, seconds: 58, y: -0.36, width: 70, seed: 0.7)
+                cloud(t, seconds: 64, y: -0.12, width: 56, seed: 0.25)
             }
             hills
+            if weather == .rain { rain(t) }
             // The bars across the panes.
             Rectangle().fill(frame).frame(width: 5)
             Rectangle().fill(frame).frame(height: 5)
-            if activity == .watching || activity == .stretching, let bird = RoomBird.at(t) {
+            if birds, let bird = RoomBird.at(t) {
                 RoomBirdView(bird: bird, time: t)
                     .offset(x: (bird.place.x - 0.5) * w, y: (bird.place.y - 0.5) * h - 7 - bird.hop * 9)
             }
@@ -241,8 +318,40 @@ struct CatRoom: View {
             Circle().frame(width: width * 0.42).offset(x: -width * 0.1, y: -width * 0.13)
             Circle().frame(width: width * 0.3).offset(x: width * 0.17, y: -width * 0.08)
         }
-        .foregroundStyle(Color.white.opacity(activity == .reading ? 0.35 : 0.85))
+        .foregroundStyle(Color.white.opacity(night ? 0.14 : part == .evening ? 0.35 : weather == .rain ? 0.4 : 0.85))
         .offset(x: (along - 0.5) * (Self.windowSize.width + width * 1.4), y: y * Self.windowSize.height)
+    }
+
+    /// Rain slanting past, and drops running down the glass.
+    private func rain(_ t: Double) -> some View {
+        let w = Self.windowSize.width, h = Self.windowSize.height
+        return ZStack {
+            ForEach(0..<26, id: \.self) { index in
+                let speed: Double = 1.5 + CatRhythm.chance(index, 171) * 0.8
+                let fall: Double = (t * speed + CatRhythm.chance(index, 172)).truncatingRemainder(dividingBy: 1)
+                let across: Double = CatRhythm.chance(index, 173) * 1.2 - 0.6
+                let x: CGFloat = across * w - fall * 14
+                let y: CGFloat = (fall - 0.5) * (h + 24)
+                let length: CGFloat = 9 + 7 * CatRhythm.chance(index, 174)
+                Capsule()
+                    .fill(Color.white.opacity(night ? 0.28 : 0.55))
+                    .frame(width: 1.1, height: length)
+                    .rotationEffect(.degrees(9))
+                    .offset(x: x, y: y)
+            }
+            ForEach(0..<6, id: \.self) { index in
+                // Each stops and goes on its way down.
+                let seconds: Double = 7 + 5 * CatRhythm.chance(index, 175)
+                let along: Double = 3 * (t / seconds + CatRhythm.chance(index, 176)).truncatingRemainder(dividingBy: 1)
+                let slip: Double = (along.rounded(.down) + CatRhythm.ease(along - along.rounded(.down))) / 3
+                let x: CGFloat = (CatRhythm.chance(index, 177) - 0.5) * w * 0.86
+                let y: CGFloat = (slip - 0.5) * h
+                Capsule()
+                    .fill(Color.white.opacity(night ? 0.35 : 0.75))
+                    .frame(width: 2.6, height: 4.4)
+                    .offset(x: x, y: y)
+            }
+        }
     }
 
     /// Stars, each twinkling in its own time, and once in a while one that falls.
@@ -374,45 +483,80 @@ struct CatRoom: View {
     }
 
     private var hill: Color {
-        switch activity {
-        case .stretching, .watching, .sunbathing: Color(red: 0.56, green: 0.66, blue: 0.42)
-        case .reading: Color(red: 0.4, green: 0.34, blue: 0.4)
-        case .sleeping: Color(red: 0.09, green: 0.1, blue: 0.18)
+        switch part {
+        case .evening: Color(red: 0.4, green: 0.34, blue: 0.4)
+        case .night: Color(red: 0.09, green: 0.1, blue: 0.18)
+        default: weather == .rain ? Color(red: 0.42, green: 0.5, blue: 0.42) : Color(red: 0.56, green: 0.66, blue: 0.42)
         }
     }
 
     private var sun: CGSize {
-        switch activity {
-        case .stretching: CGSize(width: -22, height: 22)
-        case .watching: CGSize(width: -20, height: -26)
-        case .sunbathing: CGSize(width: 22, height: -28)
-        case .reading: CGSize(width: 22, height: 26)
-        case .sleeping: CGSize(width: 22, height: -26)
+        switch part {
+        case .morning: CGSize(width: -22, height: 22)
+        case .noon: CGSize(width: -20, height: -26)
+        case .afternoon: CGSize(width: 22, height: -28)
+        case .evening: CGSize(width: 22, height: 26)
+        case .night: CGSize(width: 22, height: -26)
         }
     }
 
     private var light: Color {
-        switch activity {
-        case .stretching, .watching, .sunbathing: Color(red: 1, green: 0.88, blue: 0.5)
-        case .reading: Color(red: 1, green: 0.68, blue: 0.38)
-        case .sleeping: Color(red: 0.96, green: 0.94, blue: 0.84)
+        switch part {
+        case .evening: Color(red: 1, green: 0.68, blue: 0.38)
+        case .night: Color(red: 0.96, green: 0.94, blue: 0.84)
+        default: Color(red: 1, green: 0.88, blue: 0.5)
         }
     }
 
     private var sky: [Color] {
-        switch activity {
-        case .stretching: [Color(red: 0.66, green: 0.82, blue: 0.9), Color(red: 1, green: 0.85, blue: 0.7)]
-        case .watching, .sunbathing: [Color(red: 0.5, green: 0.74, blue: 0.88), Color(red: 0.8, green: 0.91, blue: 0.94)]
-        case .reading: [Color(red: 0.52, green: 0.45, blue: 0.62), Color(red: 0.96, green: 0.62, blue: 0.42)]
-        case .sleeping: [Color(red: 0.1, green: 0.12, blue: 0.24), Color(red: 0.2, green: 0.24, blue: 0.4)]
+        switch (part, weather) {
+        case (.night, .rain): [Color(red: 0.11, green: 0.12, blue: 0.18), Color(red: 0.2, green: 0.22, blue: 0.3)]
+        case (.night, _): [Color(red: 0.1, green: 0.12, blue: 0.24), Color(red: 0.2, green: 0.24, blue: 0.4)]
+        case (.evening, .rain): [Color(red: 0.32, green: 0.33, blue: 0.44), Color(red: 0.52, green: 0.48, blue: 0.54)]
+        case (.evening, _): [Color(red: 0.52, green: 0.45, blue: 0.62), Color(red: 0.96, green: 0.62, blue: 0.42)]
+        case (_, .rain): [Color(red: 0.5, green: 0.56, blue: 0.63), Color(red: 0.69, green: 0.74, blue: 0.77)]
+        case (_, .cloudy): [Color(red: 0.62, green: 0.72, blue: 0.79), Color(red: 0.83, green: 0.87, blue: 0.88)]
+        case (.morning, _): [Color(red: 0.66, green: 0.82, blue: 0.9), Color(red: 1, green: 0.85, blue: 0.7)]
+        default: [Color(red: 0.5, green: 0.74, blue: 0.88), Color(red: 0.8, green: 0.91, blue: 0.94)]
         }
     }
 
     private var wall: [Color] {
-        switch activity {
-        case .stretching, .watching, .sunbathing: [Color(red: 0.95, green: 0.88, blue: 0.75), Color(red: 0.92, green: 0.8, blue: 0.64)]
-        case .reading: [Color(red: 0.8, green: 0.64, blue: 0.52), Color(red: 0.88, green: 0.68, blue: 0.5)]
-        case .sleeping: [Color(red: 0.22, green: 0.2, blue: 0.26), Color(red: 0.3, green: 0.26, blue: 0.3)]
+        switch part {
+        case .evening: [Color(red: 0.8, green: 0.64, blue: 0.52), Color(red: 0.88, green: 0.68, blue: 0.5)]
+        case .night: [Color(red: 0.22, green: 0.2, blue: 0.26), Color(red: 0.3, green: 0.26, blue: 0.3)]
+        default: [Color(red: 0.95, green: 0.88, blue: 0.75), Color(red: 0.92, green: 0.8, blue: 0.64)]
+        }
+    }
+}
+
+/// Where in the room each thing goes: the window is on the left, the bowl and
+/// the cat in the middle, a lamp above them on the right.
+private struct RoomPlace: ViewModifier {
+    var place: CatItem.Place
+
+    func body(content: Content) -> some View {
+        switch place {
+        case .sill: content.padding(.leading, 116).padding(.bottom, 78).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        case .rug: content.padding(.leading, 14).padding(.bottom, 12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        case .corner: content.padding(.trailing, 2).padding(.bottom, 40).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        case .wall: content.padding(.trailing, 16).padding(.top, 74).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+        // Worn, not placed.
+        case .collar: EmptyView()
+        }
+    }
+}
+
+extension CatItem {
+    /// What the cat says as it hands this over.
+    var present: String {
+        switch id {
+        case CatGoods.leaf.id: L.t("路上撿的葉子。給你。不要太感動。", "A leaf I found. For you. Don't cry.")
+        case CatGoods.yarn.id: L.t("這是我最好的毛線。借你看。", "My best yarn. You may look at it.")
+        case CatGoods.grass.id: L.t("我種的草。你可以澆水。", "I grew this grass. You may water it.")
+        case CatGoods.photo.id: L.t("掛了一張我們的照片。我比較大。", "I hung a picture of us. I'm the big one.")
+        case CatGoods.bell.id: L.t("鈴鐺我戴了。只給你聽。", "I'm wearing the bell. For your ears only.")
+        default: L.t("給你的。", "For you.")
         }
     }
 }

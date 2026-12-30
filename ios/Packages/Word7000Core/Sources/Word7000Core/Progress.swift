@@ -72,6 +72,8 @@ public struct ProgressState: Codable, Equatable, Sendable {
     /// When the daily goal was last changed, so the newest change wins a
     /// sync instead of whichever device studied more that day.
     public var dailyTargetUpdatedAt: String?
+    /// What the cat has been bought, and where it was put.
+    public var cat: CatKeeping?
 
     public init(
         analytics: LearningAnalyticsState? = nil,
@@ -82,7 +84,8 @@ public struct ProgressState: Codable, Equatable, Sendable {
         lastStudyDate: String? = nil,
         words: [String: WordProgress] = [:],
         streakFreezeDate: String? = nil,
-        dailyTargetUpdatedAt: String? = nil
+        dailyTargetUpdatedAt: String? = nil,
+        cat: CatKeeping? = nil
     ) {
         self.analytics = analytics
         self.dailyTarget = dailyTarget
@@ -93,6 +96,7 @@ public struct ProgressState: Codable, Equatable, Sendable {
         self.words = words
         self.streakFreezeDate = streakFreezeDate
         self.dailyTargetUpdatedAt = dailyTargetUpdatedAt
+        self.cat = cat
     }
 
     public static let empty = ProgressState()
@@ -426,7 +430,8 @@ public enum LearningEngine {
             words: words,
             // The latest use on any device, so protection is never used twice in a week.
             streakFreezeDate: streak.streakFreezeDate,
-            dailyTargetUpdatedAt: goalSource?.dailyTargetUpdatedAt
+            dailyTargetUpdatedAt: goalSource?.dailyTargetUpdatedAt,
+            cat: CatKeeping.merge(available.map(\.cat))
         )
     }
 

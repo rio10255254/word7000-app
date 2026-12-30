@@ -90,7 +90,7 @@ final class CatLifeTests: XCTestCase {
     }
 
     func testItsDayGoesRoundTheClock() {
-        XCTAssertEqual([0, 4, 5, 9, 10, 13, 17, 21, 22, 23].map(CatActivity.at),
-                       [.sleeping, .sleeping, .stretching, .stretching, .watching, .sunbathing, .reading, .reading, .sleeping, .sleeping])
+        XCTAssertEqual([0, 4, 5, 9, 10, 13, 17, 21, 22, 23].map(CatDay.Part.init(hour:)),
+                       [.night, .night, .morning, .morning, .noon, .afternoon, .evening, .evening, .night, .night])
     }
 }

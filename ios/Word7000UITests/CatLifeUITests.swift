@@ -44,6 +44,65 @@ final class CatLifeUITests: XCTestCase {
         check(["-uiTestingClassic", "-uiTestingHour", "14"], ["還在吃", "Still eating"], "eating")
     }
 
+    /// Not fed yet: it goes on with its morning, asks in the evening, and in
+    /// the small hours is simply asleep. In the rain it stays in and listens.
+    func testItsDay() {
+        let waiting = ["-uiTestingClassic", "-uiTestingAway", "1"]
+        check(waiting + ["-uiTestingHour", "8"], ["伸懶腰", "Stretching"], "morning")
+        check(waiting + ["-uiTestingHour", "13"], ["等你餵", "Waiting for dinner"], "mealtime")
+        check(waiting + ["-uiTestingHour", "18"], ["拍碗抗議中", "Banging the bowl"], "evening")
+        check(waiting + ["-uiTestingHour", "3", "-uiTestingDark"], ["睡覺中", "Asleep"], "small-hours-dark")
+        check(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHour", "14", "-uiTestingCatDate", "2026-01-08"],
+              ["聽雨", "Listening to the rain"], "rain")
+    }
+
+    /// The word it brings: one tap, turned over, and it counts as a bite.
+    func testItBringsAWord() {
+        for dark in [false, true] {
+            let app = launch(["-uiTestingClassic", "-uiTestingCatWord", "-uiTestingHour", "14"] + (dark ? ["-uiTestingDark"] : []))
+            let bowl = app.buttons["today-cat-bowl"]
+            XCTAssertTrue(bowl.waitForExistence(timeout: 5))
+            let before = bowl.value as? String
+            sleep(2)
+            snap(app, "word-brought" + (dark ? "-dark" : ""))
+            cat(app).tap()
+            XCTAssertTrue(app.staticTexts["cat-word"].waitForExistence(timeout: 5))
+            sleep(1)
+            snap(app, "word" + (dark ? "-dark" : ""))
+            app.buttons["cat-word-show"].tap()
+            let known = app.buttons["cat-word-known"]
+            XCTAssertTrue(known.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            sleep(1)
+            snap(app, "word-turned" + (dark ? "-dark" : ""))
+            known.tap()
+            XCTAssertTrue(app.staticTexts["cat-word"].waitForNonExistence(timeout: 5))
+            sleep(1)
+            snap(app, "word-answered" + (dark ? "-dark" : ""))
+            XCTAssertNotEqual(bowl.value as? String, before)
+            // Once a day: the next tap is a chat again.
+            cat(app).tap()
+            XCTAssertFalse(app.staticTexts["cat-word"].waitForExistence(timeout: 2))
+            app.terminate()
+        }
+    }
+
+    /// Ninety days together: what it has brought stands about its room.
+    func testItsRoomFillsUp() {
+        for (extra, name) in [(["-uiTestingHour", "14"], "gifts"),
+                              (["-uiTestingHour", "14", "-uiTestingCatDate", "2026-01-08", "-uiTestingDark"], "gifts-rain")] {
+            let app = launch(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHistoryData", "-uiTestingCatGifts"] + extra)
+            sleep(2)
+            snap(app, "\(name)-today")
+            app.buttons["today-cat-bowl"].tap()
+            let bond = app.staticTexts["cat-life-bond"]
+            XCTAssertTrue(bond.waitForExistence(timeout: 5))
+            XCTAssertTrue(bond.label.contains("一起念了") || bond.label.contains("together"), bond.label)
+            sleep(1)
+            snap(app, "page-\(name)")
+            app.terminate()
+        }
+    }
+
     /// Two words bring it back from death's door, seen on coming home.
     func testAWordBringsItBack() {
         let app = launch(["-uiTestingClassic", "-uiTestingAway", "10", "-uiTestingHour", "14"])

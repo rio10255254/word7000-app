@@ -181,7 +181,10 @@ final class AppModel {
             progress = SampleData.away(progress, days: days, today: DayMath.today())
         }
         // Today's goal met, for what appears only then.
-        if arguments.contains("-uiTestingGoalDone") { progress.dailyTarget = max(1, progress.studiedToday) }
+        if arguments.contains("-uiTestingGoalDone") {
+            progress.dailyTarget = max(1, progress.studiedToday)
+            progress = SampleData.practised(progress, words: progress.studiedToday, on: DayMath.today())
+        }
         // The missed words have been missed twice: the next time is the third.
         if arguments.contains("-uiTestingStuck") {
             for (id, saved) in progress.words where saved.status == .review {
@@ -217,6 +220,7 @@ final class AppModel {
         }
         if arguments.contains("-uiTestingClassic") { settings.classicLayout = true }
         if arguments.contains("-uiTestingLight") { settings.theme = .light }
+        if arguments.contains("-uiTestingCatNeverHungry") { settings.catGetsHungry = false }
         // Rounds done before, for what is written on the practice papers.
         if arguments.contains("-uiTestingMarks") {
             let today = DayMath.today()
@@ -889,13 +893,7 @@ final class AppModel {
         guard let session = studySession, let cardId = session.currentCardId else { return }
         guard expectedWordId == nil || expectedWordId == cardId else { return }
         let sample = LearningEngine.reviewSample(progress.words[cardId], today: today)
-        let changed = grade == .known
-            ? LearningEngine.markKnown(progress, wordId: cardId, today: today)
-            : LearningEngine.markReview(progress, wordId: cardId, today: today)
-        let graded = recordActivity(in: changed) { counters in
-            if grade == .known { counters.studyKnown += 1 } else { counters.studyReview += 1 }
-            if studyMode == .english { counters.englishActions += 1 } else { counters.chineseActions += 1 }
-        }
+        let graded = graded(cardId, as: grade)
         studyUndoStack.append((progress, session, mannerBefore))
         if studyUndoStack.count > 20 { studyUndoStack.removeFirst() }
         gradingStudyCard = true
@@ -904,6 +902,32 @@ final class AppModel {
         studySession = session.grading(cardId, as: grade)
         // The end of a round of chosen words (the shaky ones, mostly).
         if studySession?.isComplete == true, !studySessionIsDaySet, session.warmUp != true { notePractice(.missed) }
+        scheduleSave()
+        Usage.log("study_card", studyMode.rawValue)
+        if let sample { Usage.log("review_recall", "\(sample).\(grade == .known ? "known" : "missed")") }
+    }
+
+    private func graded(_ wordId: String, as grade: StudyGrade) -> ProgressState {
+        let changed = grade == .known
+            ? LearningEngine.markKnown(progress, wordId: wordId, today: today)
+            : LearningEngine.markReview(progress, wordId: wordId, today: today)
+        return recordActivity(in: changed) { counters in
+            if grade == .known { counters.studyKnown += 1 } else { counters.studyReview += 1 }
+            if studyMode == .english { counters.englishActions += 1 } else { counters.chineseActions += 1 }
+        }
+    }
+
+    /// The cat's things have changed: bought, put out or put away.
+    func keepCat(_ next: ProgressState) {
+        progress.cat = next.cat
+        scheduleSave()
+    }
+
+    /// One word on its own, outside any round of cards.
+    func gradeWord(_ wordId: String, as grade: StudyGrade) {
+        refreshToday()
+        let sample = LearningEngine.reviewSample(progress.words[wordId], today: today)
+        progress = graded(wordId, as: grade)
         scheduleSave()
         Usage.log("study_card", studyMode.rawValue)
         if let sample { Usage.log("review_recall", "\(sample).\(grade == .known ? "known" : "missed")") }
@@ -1451,6 +1475,15 @@ enum SampleData {
             older.dueDate = DayMath.addDays(last, LearningEngine.reviewIntervalDays[LearningEngine.reviewStage(progress)])
             next.words[id] = older
         }
+        return practised(next, words: next.words.count, on: last)
+    }
+
+    /// Those words in the day's counts, as studying them would have left it.
+    static func practised(_ state: ProgressState, words: Int, on date: String) -> ProgressState {
+        var next = state
+        var analytics = next.analytics ?? LearningAnalyticsState()
+        analytics.record(date: date, source: "sample") { $0.studyKnown = words }
+        next.analytics = analytics
         return next
     }
 

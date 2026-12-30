@@ -11,8 +11,11 @@ final class HomeWidgetBridge {
     func update(model: AppModel) {
         let snapshot = HomeWidgetSnapshot.make(progress: model.progress, today: model.today,
                                                chineseInterface: model.studyMode == .english,
-                                               words: model.coreWords, previous: store.load())
+                                               words: model.coreWords, previous: store.load(), cat: model.catGlance)
         if store.save(snapshot) {
+            WidgetCenter.shared.reloadTimelines(ofKind: HomeWidgetStore.kind)
+        }
+        CatPictures.refresh(store, collar: model.catShows(model.catBond)[.collar]?.id) {
             WidgetCenter.shared.reloadTimelines(ofKind: HomeWidgetStore.kind)
         }
     }

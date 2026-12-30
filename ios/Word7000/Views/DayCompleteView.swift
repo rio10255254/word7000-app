@@ -78,6 +78,12 @@ struct DayCompleteView: View {
                     if model.homeShowsSpeaking {
                         Label(L.t("口說過關", "Speaking"), systemImage: "checkmark")
                     }
+                    // What the cat's home is furnished with.
+                    if model.catFishToday > 0 {
+                        Label("+\(model.catFishToday)", systemImage: "fish.fill")
+                            .foregroundStyle(Self.gold)
+                            .accessibilityLabel(L.t("小魚乾 \(model.catFishToday) 條", "\(model.catFishToday) dried fish"))
+                    }
                 }
                 .font(.headline)
                 .foregroundStyle(Self.cream.opacity(0.8))

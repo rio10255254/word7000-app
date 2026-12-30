@@ -25,6 +25,39 @@ final class HomeWidgetTests: XCTestCase {
         XCTAssertNotNil(snapshot.display(on: "2026-10-23").word)
     }
 
+    func testTheCatGoesHungryWithoutTheApp() throws {
+        let progress = ProgressState(dailyTarget: 20, streak: 1, studiedToday: 20, dailyProgressDate: "2026-10-20", lastStudyDate: "2026-10-20",
+                                     streakFreezeDate: "2026-10-18")
+        func glance(_ on: Bool) -> CatGlance { CatGlance(getsHungry: on, mealtime: 720, life: CatLife.now(state: progress, today: "2026-10-20", getsHungry: on)) }
+        let snapshot = HomeWidgetSnapshot.make(progress: progress, today: "2026-10-20", chineseInterface: true, words: words, cat: glance(true))
+        XCTAssertEqual(snapshot.catPose(on: "2026-10-20", minute: 840), .full)
+        XCTAssertEqual(snapshot.catPose(on: "2026-10-20", minute: 1380), .asleep)
+        XCTAssertEqual([60, 480, 720, 1020].map { snapshot.catPose(on: "2026-10-21", minute: $0) }, [.asleep, .well, .peckish, .begging])
+        XCTAssertEqual(["2026-10-22", "2026-10-23", "2026-10-27", "2026-11-19"].map { snapshot.catPose(on: $0, minute: 840) },
+                       [.hungry, .weak, .faint, .hibernating])
+        // Its looks change at these minutes and no others.
+        let turns = try XCTUnwrap(snapshot.cat).turns
+        for minute in 1..<1440 where snapshot.catPose(on: "2026-10-21", minute: minute) != snapshot.catPose(on: "2026-10-21", minute: minute - 1) {
+            XCTAssertTrue(turns.contains(minute), "\(minute)")
+        }
+        // Off in Settings it only sleeps at night.
+        let easy = HomeWidgetSnapshot.make(progress: progress, today: "2026-10-20", chineseInterface: true, words: words, cat: glance(false))
+        XCTAssertEqual(easy.catPose(on: "2026-11-19", minute: 1200), .well)
+        // Both ways between versions.
+        XCTAssertEqual(try JSONDecoder().decode(HomeWidgetSnapshot.self, from: JSONEncoder().encode(snapshot)), snapshot)
+        let old = HomeWidgetSnapshot.make(progress: progress, today: "2026-10-20", chineseInterface: true, words: words)
+        XCTAssertNil(old.catPose(on: "2026-10-21", minute: 60))
+    }
+
+    func testCatPicturesAreKept() throws {
+        let store = HomeWidgetStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        XCTAssertNil(store.catPicturesKey)
+        XCTAssertTrue(store.saveCatPictures([.well: Data([1, 2])], key: "7-bell"))
+        XCTAssertEqual(store.catPicturesKey, "7-bell")
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(store.catPicture(.well))), Data([1, 2]))
+        XCTAssertFalse(HomeWidgetStore(directory: nil).saveCatPictures([:], key: "x"))
+    }
+
     func testWordOfTheDayStaysPutAndSkipsMasteredWords() {
         var progress = ProgressState()
         for word in words.dropLast() {

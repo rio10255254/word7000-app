@@ -292,6 +292,42 @@ final class LayoutTests: XCTestCase {
         }
     }
 
+    /// The cat's page, its home being done up and the word it brings: their
+    /// keys are in reach on every phone, without scrolling.
+    func testTheCatsPagesFitThisPhone() {
+        let app = launch(["-uiTestingClassic", "-uiTestingHistoryData", "-uiTestingHour", "14"])
+        app.buttons["today-cat-bowl"].tap()
+        let home = app.buttons["cat-life-home"]
+        XCTAssertTrue(home.waitForExistence(timeout: 5))
+        sleep(1)
+        snap(app, "layout-cat")
+        XCTAssertTrue(home.isHittable, "the way to its home is in reach")
+        XCTAssertTrue(app.buttons["cat-life-feed"].isHittable, "Feed it is in reach")
+        home.tap()
+        let post = app.buttons["cat-item-post"]
+        XCTAssertTrue(post.waitForExistence(timeout: 5))
+        sleep(1)
+        XCTAssertTrue(app.buttons["cat-home-done"].isHittable, "Done is in reach")
+        post.tap()
+        let buy = app.buttons["cat-home-buy"]
+        XCTAssertTrue(buy.waitForExistence(timeout: 5))
+        sleep(1)
+        snap(app, "layout-cat-home")
+        XCTAssertTrue(buy.isHittable, "The price is in reach")
+        app.terminate()
+
+        let word = launch(["-uiTestingClassic", "-uiTestingCatWord", "-uiTestingHour", "14"])
+        word.buttons["today-mascot"].tap()
+        let show = word.buttons["cat-word-show"]
+        XCTAssertTrue(show.waitForExistence(timeout: 8))
+        show.tap()
+        let known = word.buttons["cat-word-known"]
+        XCTAssertTrue(known.waitForExistence(timeout: 5))
+        sleep(1)
+        snap(word, "layout-cat-word")
+        XCTAssertTrue(known.isHittable, "The answers are in reach")
+    }
+
     /// Writing a note: its keys stay above the keyboard.
     func testWritingANoteFitsThisPhone() {
         let app = launch(["-uiTestingClassic"])

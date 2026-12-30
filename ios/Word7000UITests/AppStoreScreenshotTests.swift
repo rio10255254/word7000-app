@@ -312,7 +312,9 @@ final class AppStoreScreenshotTests: XCTestCase {
             }
             let skipLine = app.buttons["shadow-skip"]
             for _ in 0..<12 where !app.staticTexts["speaking-question"].exists {
-                if skipLine.exists, skipLine.isHittable { skipLine.tap() }
+                // Off once a line is said: it moves on by itself, and Skip
+                // cannot be pressed while the next line comes in.
+                if skipLine.exists, skipLine.isEnabled, skipLine.isHittable { skipLine.tap() }
                 _ = app.staticTexts["speaking-question"].waitForExistence(timeout: 1)
             }
             if app.staticTexts["speaking-question"].exists {

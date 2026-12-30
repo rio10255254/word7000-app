@@ -811,9 +811,19 @@ struct MascotPosterView: View {
 /// A sheet exactly as tall as what it holds: a note or a few rows does
 /// not open on half a screen of empty paper.
 private struct FittedSheet: ViewModifier {
+    /// Taller than the phone (small screen, large text), it scrolls.
+    var scrolls = false
     @State private var height: CGFloat = 300
 
     func body(content: Content) -> some View {
+        if scrolls {
+            sized(ScrollView { measured(content) }.scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden))
+        } else {
+            sized(measured(content))
+        }
+    }
+
+    private func measured(_ content: Content) -> some View {
         content
             .fixedSize(horizontal: false, vertical: true)
             .background {
@@ -823,6 +833,10 @@ private struct FittedSheet: ViewModifier {
                         .onChange(of: proxy.size.height) { _, value in height = value }
                 }
             }
+    }
+
+    private func sized(_ content: some View) -> some View {
+        content
             .frame(maxHeight: .infinity, alignment: .top)
             .presentationDetents([.height(height)])
             .presentationDragIndicator(.visible)
@@ -832,7 +846,7 @@ private struct FittedSheet: ViewModifier {
 }
 
 extension View {
-    func fittedSheet() -> some View { modifier(FittedSheet()) }
+    func fittedSheet(scrolls: Bool = false) -> some View { modifier(FittedSheet(scrolls: scrolls)) }
 
     /// A short sheet for a few settings or a note: opens at half height with a
     /// grabber, and can be pulled up to full height when there is more to see.

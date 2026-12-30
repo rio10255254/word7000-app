@@ -37,9 +37,11 @@ public struct HomeWidgetSnapshot: Codable, Equatable, Sendable {
     /// A bounded offline pool for any day outside `words`. Optional so snapshots
     /// written before this field existed still decode with synthesized Codable.
     public var fallbackWords: [Word]?
+    /// How the cat is, and what makes it change (older snapshots have none).
+    public var cat: CatGlance?
 
     public init(date: String, studiedToday: Int, dailyTarget: Int, streak: Int, lastStudyDate: String?,
-                streakFreezeDate: String?, chineseInterface: Bool, words: [String: Word], fallbackWords: [Word]? = nil) {
+                streakFreezeDate: String?, chineseInterface: Bool, words: [String: Word], fallbackWords: [Word]? = nil, cat: CatGlance? = nil) {
         self.date = date
         self.studiedToday = studiedToday
         self.dailyTarget = dailyTarget
@@ -48,6 +50,7 @@ public struct HomeWidgetSnapshot: Codable, Equatable, Sendable {
         self.streakFreezeDate = streakFreezeDate
         self.chineseInterface = chineseInterface
         self.words = words
+        self.cat = cat
         self.fallbackWords = fallbackWords.map { Array($0.prefix(Self.fallbackWordLimit)) }
     }
 
@@ -57,7 +60,7 @@ public struct HomeWidgetSnapshot: Codable, Equatable, Sendable {
     /// Days already given a word in `previous` keep it, so the word does not
     /// change during the day as the learner masters words.
     public static func make(progress: ProgressState, today: String, chineseInterface: Bool, words: [WordEntry],
-                            previous: HomeWidgetSnapshot? = nil) -> HomeWidgetSnapshot {
+                            previous: HomeWidgetSnapshot? = nil, cat: CatGlance? = nil) -> HomeWidgetSnapshot {
         var daily: [String: Word] = [:]
         let days = (0..<daysAhead).compactMap { DayMath.addDays(today, $0) }
         // Progress changes on every card. Reuse today's pool without scanning
@@ -81,7 +84,7 @@ public struct HomeWidgetSnapshot: Codable, Equatable, Sendable {
         return HomeWidgetSnapshot(date: today, studiedToday: progress.studiedToday, dailyTarget: max(1, progress.dailyTarget),
                                   streak: progress.streak, lastStudyDate: progress.lastStudyDate,
                                   streakFreezeDate: progress.streakFreezeDate, chineseInterface: chineseInterface,
-                                  words: daily, fallbackWords: fallback)
+                                  words: daily, fallbackWords: fallback, cat: cat)
     }
 
     private static func widgetWord(_ entry: WordEntry) -> Word {
@@ -130,10 +133,14 @@ public struct HomeWidgetSnapshot: Codable, Equatable, Sendable {
         public var goalDone: Bool { studied >= target }
     }
 
+    /// The progress it was written from, as far as it knows.
+    var stored: ProgressState {
+        ProgressState(dailyTarget: dailyTarget, streak: streak, studiedToday: studiedToday,
+                      dailyProgressDate: date, lastStudyDate: lastStudyDate, streakFreezeDate: streakFreezeDate)
+    }
+
     public func display(on day: String) -> Display {
-        let state = ProgressState(dailyTarget: dailyTarget, streak: streak, studiedToday: studiedToday,
-                                  dailyProgressDate: date, lastStudyDate: lastStudyDate, streakFreezeDate: streakFreezeDate)
-        let current = LearningEngine.normalizeForDate(state, today: day)
+        let current = LearningEngine.normalizeForDate(stored, today: day)
         return Display(studied: current.studiedToday, target: dailyTarget, streak: current.streak,
                        studiedToday: lastStudyDate.map { $0 >= day } ?? false, word: word(on: day))
     }
@@ -162,6 +169,31 @@ public struct HomeWidgetStore: Sendable {
     public func load() -> HomeWidgetSnapshot? {
         guard let url = directory?.appendingPathComponent(Self.fileName), let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(HomeWidgetSnapshot.self, from: data)
+    }
+
+    // MARK: Pictures of the cat, drawn by the app
+
+    /// Which pictures are there: the app draws them again when this changes
+    /// (a new version, another collar).
+    public var catPicturesKey: String? {
+        guard let url = directory?.appendingPathComponent("cat-pictures.txt") else { return nil }
+        return try? String(contentsOf: url, encoding: .utf8)
+    }
+
+    public func catPicture(_ pose: CatGuise) -> URL? {
+        directory?.appendingPathComponent("cat-\(pose.rawValue).png")
+    }
+
+    /// The key is written last, so a drawing cut short is done over.
+    @discardableResult
+    public func saveCatPictures(_ pictures: [CatGuise: Data], key: String) -> Bool {
+        guard let directory else { return false }
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        do {
+            for (pose, data) in pictures { try data.write(to: directory.appendingPathComponent("cat-\(pose.rawValue).png"), options: .atomic) }
+            try Data(key.utf8).write(to: directory.appendingPathComponent("cat-pictures.txt"), options: .atomic)
+            return true
+        } catch { return false }
     }
 
     /// Returns whether the file changed, so the caller only reloads widgets when needed.

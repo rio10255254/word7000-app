@@ -199,6 +199,7 @@ struct RootView: View {
             if let new, let step = GuideStep(activity: new) { model.noteTried(step) }
         }
         .environment(\.zoomSpace, papers)
+        .environment(\.pageCovered, activity != nil || dayCompleteOpen)
         .fullScreenCover(item: $activity, onDismiss: {
             // What opens next by itself comes from no paper.
             ZoomOrigin.current = nil

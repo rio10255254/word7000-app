@@ -99,6 +99,7 @@ struct ClassicTodayView: View {
     /// Today's AI insight headline, once worked out; the companion says it.
     @State private var insightHeadline: String?
     @State private var mascotChatOpen = false
+    @State private var catLifeOpen = false
     /// Focus words to practise once the companion's chat has closed.
     @State private var focusPractice: [String]?
 
@@ -137,6 +138,7 @@ struct ClassicTodayView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: tileTaps) { _, _ in model.settings.hapticsEnabled ?? true }
         .sheet(isPresented: $studySettingsOpen) { StudySettingsSheet().compactSheet() }
         .sheet(isPresented: $signInOpen) { SignInSheet(reason: .general) }
+        .catLifeSheet(isPresented: $catLifeOpen, feed: startToday)
         .sheet(isPresented: $mascotChatOpen, onDismiss: {
             insightHeadline = InsightsStore.today(mode: model.studyMode)?.headline
             guard let ids = focusPractice else { return }
@@ -371,14 +373,16 @@ struct ClassicTodayView: View {
         // in the right corner, and now and then strolls along it.
         .overlay(alignment: .topTrailing) {
             if !m.large {
-                StrollingCompanion(mood: mascotMood, size: m.mascot, lines: mascotLines,
-                                   greeting: model.gentleToday ? mascotGreeting : bubbleGuide?.text ?? insightHeadline ?? mascotGreeting,
-                                   tip: model.gentleToday ? nil : bubbleGuide ?? mascotTip,
-                                   hop: greetingHops + tileTaps.values.reduce(0, +),
-                                   range: m.standsOnCard ? max(0, heroWidth - m.mascot - 28) : 0,
-                                   pause: tileTaps.values.reduce(0, +), onTap: { mascotChatOpen = true })
+                HomeCat(mood: mascotMood, size: m.mascot, lines: mascotLines,
+                        greeting: model.gentleToday ? mascotGreeting : bubbleGuide?.text ?? insightHeadline ?? mascotGreeting,
+                        tip: model.gentleToday ? nil : bubbleGuide ?? mascotTip,
+                        hop: greetingHops + tileTaps.values.reduce(0, +),
+                        range: m.standsOnCard ? max(0, heroWidth - m.mascot - 28) : 0,
+                        pause: tileTaps.values.reduce(0, +),
+                        // On the card's edge, beside a cat hanging over it.
+                        bowlLift: m.standsOnCard ? 0 : m.mascot * 0.95 - m.peek,
+                        onTap: { mascotChatOpen = true }, onBowl: { catLifeOpen = true })
                     .offset(x: -12, y: -m.peek)
-                    .accessibilityIdentifier("today-mascot")
             }
         }
         .padding(.top, m.heroTop)
@@ -414,16 +418,18 @@ struct ClassicTodayView: View {
         }
     }
 
+    private func startToday() {
+        // Nothing left in the range studied (a filter, a small bank): the
+        // key opens the range rather than greying out unexplained.
+        if nothingToStudy { studySettingsOpen = true; return }
+        ZoomOrigin.current = "today-start"
+        // Today's set, also when a round of chosen words was opened since.
+        model.openTodaysWords()
+        start(.study)
+    }
+
     private func startButton(_ m: ClassicMetrics) -> some View {
-        Button {
-            // Nothing left in the range studied (a filter, a small bank): the
-            // key opens the range rather than greying out unexplained.
-            if nothingToStudy { studySettingsOpen = true; return }
-            ZoomOrigin.current = "today-start"
-            // Today's set, also when a round of chosen words was opened since.
-            model.openTodaysWords()
-            start(.study)
-        } label: {
+        Button(action: startToday) {
             HStack(spacing: 8) {
                 Text(nothingToStudy ? L.t("換個學習範圍", "Change what to study") : model.welcomeBack?.action ?? model.primaryActionTitle)
                 Image(systemName: "arrow.right")
@@ -639,7 +645,7 @@ struct ClassicTodayView: View {
         if model.gentleToday { return model.goalDone ? .cheer : .happy }
         if model.goalDone { return .cheer }
         if model.progress.studiedToday > 0 { return .happy }
-        let hour = Calendar.current.component(.hour, from: Date())
+        let hour = CatClock.hour
         if hour >= 23 || hour < 5 { return .sleepy }
         return hour >= 12 ? .smug : .idle
     }

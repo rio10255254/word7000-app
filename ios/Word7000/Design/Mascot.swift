@@ -13,6 +13,8 @@ import Word7000Core
 struct Mascot: View {
     enum Mood: Equatable {
         case idle, happy, cheer, encourage, sleepy, thinking
+        /// Quietly pleased: eyes closed, mouth too. In the sun, or stroked.
+        case content
         /// Seeing stars, e.g. after being flung into the end of the card.
         case dizzy
         /// Lids lowered, smirking: it has noticed you haven't practised.
@@ -22,8 +24,33 @@ struct Mascot: View {
         /// WordCat Next: a wink, one brow up and its tongue out at you:
         /// mocking a miss, or just being a little brat.
         case cheeky
+        /// Days without a word: lids heavy, brows up in the middle.
+        case weak
+        /// At death's door, supposedly: eyes shut and tongue out, but one
+        /// eye opens now and then to see whether you are watching.
+        case faint
     }
 
+    /// How its body is: well fed or thin, sitting or sunk to the floor, and
+    /// what it has with it.
+    struct Build: Equatable {
+        /// 0 sitting, 1 melted flat onto the floor.
+        var slump: CGFloat = 0
+        /// 1 as ever; less is thin, more is a full belly.
+        var girth: CGFloat = 1
+        /// Tucked in under a word card.
+        var blanket = false
+        /// A book open in front of it.
+        var book = false
+        /// Its eyes keep going to the bowl beside it.
+        var eyesBowl = false
+        /// A word card in its mouth, brought for you.
+        var card = false
+        /// What it wears round its neck: the id of a `CatItem`.
+        var collar: String?
+    }
+
+    var build = Build()
     var mood: Mood = .idle
     var size: CGFloat = 96
     /// Bump to make it hop, e.g. when it is tapped.
@@ -42,6 +69,11 @@ struct Mascot: View {
     /// when it began, in `timeIntervalSinceReferenceDate` seconds.
     var antic: MascotAntic? = nil
     var anticStart: Double = 0
+    /// Something in the room it keeps an eye on: where it is at a given
+    /// moment, -1 to 1 each way, or nil while there is nothing to see.
+    var watching: ((Double) -> CGSize?)? = nil
+    /// One moment of its life, holding still (see CatFrames).
+    var frozenAt: Double? = nil
 
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     /// Still under Reduce Motion, and for the store art's cut-outs.
@@ -54,8 +86,8 @@ struct Mascot: View {
 
     var body: some View {
         let s = size
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
-            figure(time: reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate)
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || frozenAt != nil)) { timeline in
+            figure(time: reduceMotion ? 0 : frozenAt ?? timeline.date.timeIntervalSinceReferenceDate)
         }
         .frame(width: s, height: s)
         .keyframeAnimator(initialValue: MascotHop(), trigger: reduceMotion ? 0 : hop + moodHops) { content, frame in
@@ -95,7 +127,7 @@ struct Mascot: View {
 
     private func figure(time t: Double) -> some View {
         let s = size
-        let breathe = sin(t * 2.1) * 0.022
+        let breathe = breath(t)
         let step = walking ? t * 9 * pace : 0
         let pose = anticPose(t)
         let bounce: CGFloat = mood == .cheer ? CGFloat(abs(sin(t * 5.5))) * s * 0.06
@@ -108,72 +140,156 @@ struct Mascot: View {
         let stand = s * 0.11 * legs
         let plop = min(0, legs)
         let walkBob = walking ? bounce : 0
-        let lift = bounce + pose.lift * s + stand
+        // Its whole shape: breathing, stretching, and squashed by a plop.
+        let stretch = CGFloat(pose.stretch), aside: CGFloat = CGFloat(pose.shift) * s
+        let wide: CGFloat = 1 - breathe * 0.6 - stretch * 0.45 - plop * 0.5
+        let tall: CGFloat = 1 + breathe + stretch + plop * 0.7
+        let lift: CGFloat = bounce + CGFloat(pose.lift) * s + stand
         let leftStep = walking ? CGFloat(max(0, sin(step))) * s * 0.06 : 0
         let rightStep = walking ? CGFloat(max(0, -sin(step))) * s * 0.06 : 0
+        let settling = Animation.spring(response: 0.7, dampingFraction: 0.75)
+        let head = headTurn(t, pose: pose)
+        // Held, it purrs all over.
+        let purr: CGFloat = blush && !reduceMotion ? CGFloat(sin(t * 58)) * s * 0.005 : 0
+        let facePlace = CGSize(width: head.width * s, height: head.height * s + s * 0.13 * build.slump)
+        let collarPlace = CGSize(width: head.width * s * 0.5, height: s * (0.225 + 0.1 * build.slump) + head.height * s * 0.4)
         return ZStack {
             // The shadow on the ground shrinks while the body is up.
             Ellipse()
                 .fill(Color.black.opacity(colorScheme == .dark ? 0.4 : 0.14))
                 .frame(width: max(s * 0.2, s * 0.58 - (lift - stand) * 0.8), height: s * 0.08)
                 .blur(radius: s * 0.025)
-                .offset(y: s * 0.44)
+                .offset(x: aside, y: s * 0.44)
             if walking && pace > 1.4 { dust(s, time: t) }
             ZStack {
                 // The tail curls up behind, swishing: lazily at rest, briskly
                 // on the move, wagging when it is pleased.
-                tail(s, sway: tailSway(time: t))
-                ears(s, time: t)
+                tail(s, time: t)
+                ears(s, time: t, pose: pose)
+                    .offset(x: head.width * s * 0.5, y: head.height * s * 0.35)
                 // Stubby legs, only while it stands: from inside the body down to the ground.
                 if legs > 0.02 {
                     leg(s, side: -1, length: max(0, stand + walkBob - leftStep))
                     leg(s, side: 1, length: max(0, stand + walkBob - rightStep))
                 }
-                furBody(s)
+                furBody(s).animation(settling, value: build)
                 // Its paws: tucked under the chest while it sits, at the end of its
                 // legs while it walks, stepping in turn.
-                HStack(spacing: s * 0.16) {
-                    paw(s, lift: legs > 0.02 ? -max(0, stand + walkBob - leftStep) : leftStep)
-                    paw(s, lift: legs > 0.02 ? -max(0, stand + walkBob - rightStep) : rightStep)
+                paws(s, left: legs > 0.02 ? -max(0, stand + walkBob - leftStep) : leftStep + CGFloat(pose.leftPaw) * s,
+                     right: legs > 0.02 ? -max(0, stand + walkBob - rightStep) : rightStep + CGFloat(pose.rightPaw) * s,
+                     pose: pose, time: t)
+                face(s, time: t, pose: pose)
+                    // Sunk to the floor, its face goes down with it.
+                    .offset(facePlace)
+                    .animation(settling, value: build)
+                // Its chin covers the top of the collar.
+                if let collar = build.collar {
+                    MascotCollar(item: collar, size: s, width: s * (0.9 * build.girth + 0.14 * build.slump) * 0.9, swing: collarSwing(t, pose: pose, step: step))
+                        .offset(collarPlace)
+                        .animation(settling, value: build)
                 }
-                .offset(y: s * 0.42)
-                face(s, time: t, yawning: pose.yawning)
+                // Put down to eat.
+                if build.card, pose.crumbs == nil {
+                    mouthCard(s, time: t)
+                        .offset(facePlace)
+                        .transition(.scale(scale: 0.3).combined(with: .opacity))
+                }
+                // A paw at the pages is behind the covers; any other is in front.
+                if let up = pose.paw, build.book { raisedPaw(s, at: up, side: pose.pawSide) }
+                belongings(s, pose: pose)
+                if let up = pose.paw, !build.book { raisedPaw(s, at: up, side: pose.pawSide) }
+                if mood == .sleepy, s >= 60, !reduceMotion { noseBubble(s, time: t, breathe: breathe) }
             }
-            .scaleEffect(x: 1 - breathe * 0.6 - pose.stretch * 0.45 - plop * 0.5,
-                         y: 1 + breathe + pose.stretch + plop * 0.7, anchor: .bottom)
+            .scaleEffect(x: wide, y: tall, anchor: .bottom)
             .rotationEffect(.degrees(tilt + pose.sway), anchor: .bottom)
             .rotation3DEffect(.degrees(pose.spin), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
             .rotationEffect(.degrees(pose.roll))
-            .offset(y: -lift)
+            .offset(x: aside + purr, y: -lift)
             .animation(.spring(response: 0.45, dampingFraction: 0.7), value: mood)
+            if let seconds = pose.crumbs { crumbs(s, seconds: seconds) }
             if mood == .cheer { sparkles(s, time: t) }
             if mood == .sleepy { snores(s, time: t) }
             if mood == .dizzy { stars(s, time: t) }
         }
     }
 
+    /// Its chest rising and falling: slow and deep asleep, shallow when it
+    /// has no strength, quick when it is excited.
+    private func breath(_ t: Double) -> CGFloat {
+        guard !reduceMotion else { return 0 }
+        switch mood {
+        case .sleepy: return CGFloat(sin(t * 1.25) * 0.034)
+        case .content: return CGFloat(sin(t * 1.6) * 0.028)
+        case .weak: return CGFloat(sin(t * 1.5) * 0.016)
+        case .faint: return CGFloat(sin(t * 1.1) * 0.013)
+        case .cheer: return CGFloat(sin(t * 3.4) * 0.024)
+        default: return CGFloat(sin(t * 2.1) * 0.022)
+        }
+    }
+
+    /// Awake with its eyes open, so it blinks and looks about.
+    private var opensEyes: Bool {
+        ([.idle, .smug, .encourage, .thinking, .cheeky, .weak] as [Mood]).contains(mood)
+    }
+
+    /// What it would look at of its own accord.
+    private func interest(_ t: Double) -> CGSize? {
+        if let watching { return watching(t) }
+        // Hungry, it can't keep its eyes off the bowl beside it.
+        return build.girth < 0.95 || build.eyesBowl ? CGSize(width: -0.9, height: 0.7) : nil
+    }
+
+    /// Where its eyes are, -1 to 1 each way.
+    private func eyes(_ t: Double, pose: CatPose) -> CGSize {
+        if gaze != .zero { return gaze }
+        if let look = pose.look { return look }
+        guard !reduceMotion, opensEyes || watching != nil else { return .zero }
+        if build.book { return CatRhythm.reading(t) }
+        if let seen = watching?(t) { return seen }
+        return CatRhythm.look(t, interest: interest(t), turn: 0.14)
+    }
+
+    /// Something is out there: eyes wide, ears up, whatever its mood.
+    private func alert(_ t: Double) -> Bool { !reduceMotion && watching?(t) != nil }
+
+    /// The face moved on the body: its head turning after its eyes, a little
+    /// late, and wherever a habit has it. In fractions of its size.
+    private func headTurn(_ t: Double, pose: CatPose) -> CGSize {
+        var turn = CGSize.zero
+        if gaze == .zero, pose.look == nil, !reduceMotion, !build.book, opensEyes || watching != nil {
+            turn = watching?(t - 0.12).map { CGSize(width: $0.width * 1.5, height: $0.height * 1.5) }
+                ?? CatRhythm.look(t - 0.08, interest: interest(t), turn: 0.5)
+        }
+        var y = turn.height * 0.018 + pose.head.height
+        // No strength: it lifts its head to look at you, and lets it drop.
+        if mood == .weak, !reduceMotion, let p = CatRhythm.passing(t, every: 8, lasting: 2.6, seed: 41) {
+            y -= 0.05 * CatRhythm.hold(p, 0...0.45, 0.8...0.9)
+        }
+        return CGSize(width: turn.width * 0.03 + pose.head.width, height: y)
+    }
+
     /// How far it leans: side to side while walking (more when running) or
     /// woozy, and a little one way or the other for some moods.
     private func tiltAngle(time t: Double, step: Double) -> Double {
         if walking { return sin(step) * (pace > 1.4 ? 9 : 6) }
+        // Sitting, its weight goes slowly from one side to the other.
+        let settling = reduceMotion || build.slump > 0.3 ? 0 : CatRhythm.drift(t * 0.3, 51) * 1.6
         switch mood {
-        case .encourage: return -6
-        case .thinking: return 5
+        case .encourage: return -6 + settling
+        case .thinking: return 5 + settling
         case .dizzy: return sin(t * 3.2) * 8
         case .cheeky: return -7
         // WordCat Next: never quite still: now and then it cocks its head at you.
-        case .idle, .smug: return reduceMotion ? 0 : Self.headCock(t)
-        default: return 0
+        case .idle, .smug: return reduceMotion ? 0 : settling + Self.headCock(t)
+        default: return settling
         }
     }
 
-    /// A slow tilt of the head to one side and back, every 9 seconds,
-    /// alternating sides: sizing you up.
+    /// A slow tilt of the head to one side and back: sizing you up.
     private static func headCock(_ t: Double) -> Double {
-        let cycle = t.truncatingRemainder(dividingBy: 9)
-        guard cycle > 2, cycle < 3.6 else { return 0 }
-        let side: Double = Int(t / 9) % 2 == 0 ? 1 : -1
-        return sin((cycle - 2) / 1.6 * .pi) * 7 * side
+        guard let p = CatRhythm.passing(t, every: 10, lasting: 1.8, seed: 52) else { return 0 }
+        let side: Double = CatRhythm.chance(Int(t / 10), 53) < 0.5 ? 1 : -1
+        return CatRhythm.hold(p, 0...0.3, 0.7...1) * 7 * side
     }
 
     /// How far its legs are out, from 0 (tucked in, a lump) to 1 (standing):
@@ -204,36 +320,43 @@ struct Mascot: View {
             .offset(x: side * s * 0.15, y: (top + bottom) / 2)
     }
 
-    /// Where the current trick has the body: up in the air, turning, rolling,
-    /// swaying or stretched tall. Nothing outside a trick, or with Reduce Motion.
-    private func anticPose(_ t: Double) -> AnticPose {
-        guard let antic, !reduceMotion else { return AnticPose() }
-        let p = (t - anticStart) / antic.duration
-        guard p > 0, p < 1 else { return AnticPose() }
-        var pose = AnticPose()
-        switch antic {
-        case .spin:
-            // Once round on the spot, with a little hop.
-            let eased = p < 0.5 ? 2 * p * p : 1 - pow(-2 * p + 2, 2) / 2
-            pose.spin = eased * 360
-            pose.lift = CGFloat(sin(p * .pi)) * 0.12
-        case .flip:
-            // Crouch, leap, a somersault in the air, and a soft landing.
-            let air = max(0, min(1, (p - 0.18) / 0.64))
-            pose.lift = CGFloat(sin(air * .pi)) * 0.5
-            pose.roll = -air * 360
-            if p < 0.18 { pose.stretch = -CGFloat(sin(p / 0.18 * .pi)) * 0.14 }
-            if p > 0.82 { pose.stretch = -CGFloat(sin((p - 0.82) / 0.18 * .pi)) * 0.12 }
-        case .dance:
-            // A little side-to-side jig, bouncing on each beat.
-            pose.sway = sin(p * .pi * 6) * 13
-            pose.lift = CGFloat(abs(sin(p * .pi * 6))) * 0.07
-        case .stretch:
-            // Up on tiptoe, eyes shut, a big yawn.
-            pose.stretch = CGFloat(sin(p * .pi)) * 0.16
-            pose.yawning = p > 0.12 && p < 0.88
+    /// Where the current habit or trick has the body. Nothing outside one, or
+    /// with Reduce Motion.
+    private func anticPose(_ t: Double) -> CatPose {
+        guard let antic, !reduceMotion else { return CatPose() }
+        return CatPose(antic, at: (t - anticStart) / antic.duration)
+    }
+
+    /// Biscuit crumbs flying from its mouth, down on the left, as it eats.
+    private func crumbs(_ s: CGFloat, seconds: Double) -> some View {
+        ZStack {
+            ForEach(0..<5, id: \.self) { index in
+                let turn = seconds * 1.7 + Double(index) * 0.37
+                let age = turn.truncatingRemainder(dividingBy: 1)
+                let way = CatRhythm.chance(Int(turn), 61 + index) * 2 - 1
+                let x = -0.46 + way * 0.2 * age
+                let y = 0.2 - 0.34 * age + 0.6 * age * age
+                Circle()
+                    .fill(Self.crumbTint)
+                    .frame(width: s * 0.028, height: s * 0.024)
+                    .offset(x: s * x, y: s * y)
+                    .opacity(age < 0.8 ? 1 : (1 - age) * 5)
+            }
         }
-        return pose
+    }
+
+    /// Asleep, a bubble at its nose grows and shrinks as it breathes.
+    private func noseBubble(_ s: CGFloat, time t: Double, breathe: CGFloat) -> some View {
+        let full: CGFloat = (breathe / 0.034 + 1) / 2
+        let d: CGFloat = s * (0.035 + 0.1 * full)
+        return Circle()
+            .fill(Color.white.opacity(0.35))
+            .overlay { Circle().strokeBorder(Color.white.opacity(0.75), lineWidth: max(0.6, s * 0.008)) }
+            .overlay(alignment: .topLeading) {
+                Circle().fill(Color.white.opacity(0.9)).frame(width: d * 0.22, height: d * 0.22).offset(x: d * 0.2, y: d * 0.18)
+            }
+            .frame(width: d, height: d)
+            .offset(x: s * 0.03 + d / 2, y: s * (0.085 + 0.13 * build.slump) + d * 0.2)
     }
 
     /// Puffs of dust kicked up behind it while it runs.
@@ -265,6 +388,25 @@ struct Mascot: View {
         .transition(.opacity)
     }
 
+    /// Both paws on the ground (or lifted off it), less the one that is up.
+    /// Asleep, they twitch: it is running in its dream.
+    private func paws(_ s: CGFloat, left: CGFloat, right: CGFloat, pose: CatPose, time t: Double) -> some View {
+        let apart: CGFloat = s * (0.15 + 0.15 * build.slump)
+        var dream: CGFloat = 0
+        if mood == .sleepy, !reduceMotion, let p = CatRhythm.passing(t, every: 9, lasting: 1.4, seed: 71) {
+            dream = CGFloat(max(0, sin(p * .pi * 8))) * s * 0.018
+        }
+        return ZStack {
+            paw(s, lift: left + dream)
+                .offset(x: -apart)
+                .opacity(pose.paw != nil && pose.pawSide < 0 ? 0 : 1)
+            paw(s, lift: right)
+                .offset(x: apart)
+                .opacity(pose.paw != nil && pose.pawSide > 0 ? 0 : 1)
+        }
+        .offset(y: s * 0.42)
+    }
+
     /// A little cream paw.
     private func paw(_ s: CGFloat, lift: CGFloat) -> some View {
         Ellipse()
@@ -273,12 +415,36 @@ struct Mascot: View {
             .offset(y: -lift)
     }
 
+    /// One paw up, on a stubby arm from the shoulder.
+    private func raisedPaw(_ s: CGFloat, at place: CGPoint, side: Double) -> some View {
+        let arm = MascotArm(shoulder: CGPoint(x: 0.5 + side * 0.24, y: 0.8), paw: CGPoint(x: 0.5 + place.x, y: 0.5 + place.y), side: side)
+        return ZStack {
+            // A darker edge, so it reads against the body behind it.
+            arm.stroke(Self.shade.opacity(0.3), style: StrokeStyle(lineWidth: s * 0.135, lineCap: .round, lineJoin: .round))
+            arm.stroke(LinearGradient(colors: [Self.top, Self.bottom], startPoint: .top, endPoint: .bottom),
+                       style: StrokeStyle(lineWidth: s * 0.115, lineCap: .round, lineJoin: .round))
+            Circle()
+                .fill(Self.cream)
+                .frame(width: s * 0.12, height: s * 0.11)
+                .offset(x: place.x * s, y: place.y * s)
+        }
+        .frame(width: s, height: s)
+    }
+
     /// The body (and head: it is all one lump): round on top and settled
     /// flat underneath, with a barely ruffled edge, a tuft of fur at each
     /// cheek and on top, and a small cream chest with a tuft of its own.
     /// Deliberately vague, so the face does the talking.
     private func furBody(_ s: CGFloat) -> some View {
-        MascotFluff(tufts: 20, puff: 0.015, roundness: 0.9, settle: 0.92)
+        // Melting, it spreads and loses its height; the floor stays put.
+        let width: CGFloat = s * (0.9 * build.girth + 0.14 * build.slump)
+        let height: CGFloat = s * (0.74 - 0.27 * build.slump)
+        let drop: CGFloat = s * (0.07 + 0.135 * build.slump)
+        // The belly fills out, or falls in; lying down hides it.
+        let belly: CGFloat = 1 + (build.girth - 1) * 1.8
+        let bellyShown: Double = 1 - min(1, Double(build.slump) * 2)
+        let cheeks: CGFloat = s * (0.8 * build.girth + 0.14 * build.slump)
+        return MascotFluff(tufts: 20, puff: 0.015, roundness: 0.9, settle: 0.92)
             .fill(LinearGradient(colors: [Self.top, Self.bottom], startPoint: .top, endPoint: .bottom))
             .overlay(alignment: .bottom) {
                 // The cream chest, with a little tuft on top.
@@ -290,6 +456,8 @@ struct Mascot: View {
                         .fill(Self.cream)
                         .frame(width: s * 0.34, height: s * 0.2)
                 }
+                .scaleEffect(belly, anchor: .bottom)
+                .opacity(bellyShown)
                 .offset(y: -s * 0.05)
             }
             .overlay(alignment: .top) {
@@ -301,38 +469,44 @@ struct Mascot: View {
             }
             .overlay {
                 // A tuft at each cheek, sticking out past the outline.
-                HStack(spacing: s * 0.8) {
+                HStack(spacing: cheeks) {
                     MascotCheekTuft().fill(Self.top).frame(width: s * 0.065, height: s * 0.105).scaleEffect(x: -1)
                     MascotCheekTuft().fill(Self.top).frame(width: s * 0.065, height: s * 0.105)
                 }
                 .offset(y: s * 0.06)
             }
-            .frame(width: s * 0.9, height: s * 0.74)
-            .offset(y: s * 0.07)
+            .frame(width: width, height: height)
+            .offset(y: drop)
             .shadow(color: Self.bottom.opacity(0.3), radius: s * 0.07, y: s * 0.04)
     }
 
     /// Two small rounded ears, pink inside. They prick up when it is pleased,
     /// droop when it is sleepy, sad or dizzy, flatten back when it is smug or
     /// has just been smacked, and each flicks now and then.
-    private func ears(_ s: CGFloat, time t: Double) -> some View {
+    private func ears(_ s: CGFloat, time t: Double, pose: CatPose) -> some View {
         let droop: Double = switch mood {
         case .happy, .cheer: -4
         case .sleepy, .encourage: 12
         case .smug: 8
         case .cheeky: 2
+        case .weak: 16
+        case .faint: 26
         case .annoyed: 14
         case .dizzy: 20
         default: 0
         }
-        let twitchLeft = reduceMotion ? 0 : Self.twitch(t, every: 6.1, offset: 0)
-        let twitchRight = reduceMotion ? 0 : Self.twitch(t, every: 7.3, offset: 2.4)
+        // Each flicks on its own, and turns a little toward what it hears.
+        let pricked: Double = alert(t) ? -7 : 0
+        let twitchLeft = reduceMotion ? 0 : Self.twitch(t, every: 6.1, seed: 1) + CatRhythm.drift(t * 0.45, 2) * 4 + pose.ears + pricked
+        let twitchRight = reduceMotion ? 0 : Self.twitch(t, every: 7.3, seed: 3) + CatRhythm.drift(t * 0.4, 4) * 4 + pose.ears + pricked
+        let height: CGFloat = s * (0.33 - 0.27 * build.slump)
         return ZStack {
             ear(s).rotationEffect(.degrees(-18 - droop - twitchLeft), anchor: .bottom).offset(x: -s * 0.23)
             ear(s).rotationEffect(.degrees(18 + droop + twitchRight), anchor: .bottom).offset(x: s * 0.23)
         }
-        .offset(y: -s * 0.33)
+        .offset(y: -height)
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: mood)
+        .animation(.spring(response: 0.7, dampingFraction: 0.75), value: build)
     }
 
     private func ear(_ s: CGFloat) -> some View {
@@ -347,45 +521,59 @@ struct Mascot: View {
             .frame(width: s * 0.22, height: s * 0.2)
     }
 
-    /// A short, plain tail curling up behind the right side.
-    private func tail(_ s: CGFloat, sway: Double) -> some View {
-        MascotTail()
+    /// A short, plain tail curling up behind the right side. It bends along
+    /// its length, the tip always a little behind the root.
+    private func tail(_ s: CGFloat, time t: Double) -> some View {
+        let lag = walking ? 0.12 : mood == .cheer || mood == .happy ? 0.2 : 0.4
+        let bends: [Double] = (0..<MascotTail.joints).map { joint in
+            let along = Double(joint) / Double(MascotTail.joints - 1)
+            return tailSway(time: reduceMotion ? 0 : t - along * lag) * (0.3 + 1.2 * along)
+        }
+        return MascotTail(bends: bends)
             .stroke(LinearGradient(colors: [Self.top, Self.bottom], startPoint: .top, endPoint: .bottom),
                     style: StrokeStyle(lineWidth: s * 0.12, lineCap: .round, lineJoin: .round))
             .frame(width: s, height: s)
-            .rotationEffect(.degrees(sway), anchor: UnitPoint(x: MascotTail.base.x, y: MascotTail.base.y))
+            // Down on the floor, the tail lies out flat beside it.
+            .rotationEffect(.degrees(46 * Double(build.slump)), anchor: UnitPoint(x: MascotTail.base.x, y: MascotTail.base.y))
     }
 
     private func tailSway(time t: Double) -> Double {
         if walking { return sin(t * 7 * pace) * 16 }
+        // It rests, then works itself up again, with a flick in between.
+        let stir = reduceMotion ? 1 : 0.25 + 0.75 * abs(CatRhythm.drift(t * 0.35, 81))
+        var flick: Double = 0
+        if !reduceMotion, let p = CatRhythm.passing(t, every: 6.5, lasting: 0.6, seed: 82) { flick = sin(p * .pi) * 15 }
         switch mood {
-        case .cheer, .happy: return sin(t * 6) * 14
-        case .sleepy: return sin(t * 0.8) * 3
-        // Unimpressed, and restless with it: the tail never stops flicking.
-        case .smug, .idle: return sin(t * 3.4) * 9 + sin(t * 7.1) * 2
+        case .cheer, .happy: return sin(t * 6) * 14 * (0.5 + 0.5 * stir)
+        case .sleepy: return sin(t * 0.8) * 3 + flick * 0.4
+        case .content: return sin(t * 1.5) * 8 * stir + flick * 0.6
+        case .weak: return sin(t * 0.8) * 1.5 + flick * 0.3
+        case .faint: return 0
+        // Unimpressed, and restless with it.
+        case .smug, .idle: return (sin(t * 3.4) * 11 + sin(t * 7.1) * 2) * stir + flick
         case .cheeky: return sin(t * 5) * 12
-        default: return sin(t * 1.7) * 9
+        default: return sin(t * 1.7) * 9 * stir + flick
         }
     }
 
-    /// A quick flick of an ear, once every `every` seconds.
-    private static func twitch(_ t: Double, every: Double, offset: Double) -> Double {
-        let cycle = (t + offset).truncatingRemainder(dividingBy: every)
-        guard cycle < 0.32 else { return 0 }
-        return sin(cycle / 0.32 * .pi) * 16
+    /// A quick flick of an ear, once in every `every` seconds.
+    private static func twitch(_ t: Double, every: Double, seed: Int) -> Double {
+        guard let p = CatRhythm.passing(t, every: every, lasting: 0.34, seed: seed) else { return 0 }
+        return sin(p * .pi) * 16
     }
 
-    private func face(_ s: CGFloat, time t: Double, yawning: Bool) -> some View {
-        let opensEyes = !yawning && ([.idle, .smug, .encourage, .thinking, .cheeky] as [Mood]).contains(mood)
-        let blink = !reduceMotion && opensEyes && Self.blinking(t)
+    private func face(_ s: CGFloat, time t: Double, pose: CatPose) -> some View {
+        let yawning = pose.yawning
+        let atEase = build.girth > 1 || mood == .idle
+        let lids = reduceMotion || yawning || !opensEyes ? 0 : CatRhythm.lids(t, atEase: atEase)
+        let shut = CGFloat(max(lids, pose.shut))
         let thinking = mood == .thinking ? CGSize(width: s * 0.03, height: -s * 0.03) : .zero
-        // While nobody is touching it, it glances to one side and back every few seconds.
-        let glance = gaze == .zero && !reduceMotion && opensEyes ? Self.glance(t) : 0
-        let look = CGSize(width: thinking.width + (gaze.width + glance) * s * 0.035, height: thinking.height + gaze.height * s * 0.03)
+        let toward = eyes(t, pose: pose)
+        let look = CGSize(width: thinking.width + toward.width * s * 0.035, height: thinking.height + toward.height * s * 0.03)
         return ZStack {
             HStack(spacing: s * 0.17) {
-                eye(s, side: -1, blink: blink, yawning: yawning, time: t)
-                eye(s, side: 1, blink: blink, yawning: yawning, time: t)
+                eye(s, side: -1, shut: shut, pose: pose, time: t)
+                eye(s, side: 1, shut: shut, pose: pose, time: t)
             }
             .offset(x: look.width, y: look.height)
             // WordCat Next: brows, for attitude: one cocked in doubt at rest,
@@ -403,7 +591,7 @@ struct Mascot: View {
                 .overlay { MascotNose().stroke(Self.nose, style: StrokeStyle(lineWidth: s * 0.012, lineJoin: .round)) }
                 .frame(width: s * 0.045, height: s * 0.028)
                 .offset(x: look.width * 0.6, y: s * 0.075)
-            mouth(s, yawning: yawning, time: t)
+            mouth(s, pose: pose, time: t)
                 .offset(x: look.width * 0.6, y: s * 0.125)
         }
     }
@@ -429,23 +617,27 @@ struct Mascot: View {
     }
 
     @ViewBuilder
-    private func eye(_ s: CGFloat, side: Double, blink: Bool, yawning: Bool, time t: Double) -> some View {
-        if yawning {
+    private func eye(_ s: CGFloat, side: Double, shut: CGFloat, pose: CatPose, time t: Double) -> some View {
+        if pose.yawning || (pose.shut > 0.9 && opensEyes) {
             MascotArc(bulgesUp: false)
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.03, lineCap: .round))
                 .frame(width: s * 0.12, height: s * 0.035)
+        } else if pose.peeking, side < 0 {
+            lidEye(s, lid: 0.42, tilt: 0, shut: 0)
+        } else if alert(t) {
+            wideEye(s, shut: shut)
         } else {
-            moodEye(s, side: side, blink: blink, time: t)
+            moodEye(s, side: side, shut: shut, time: t)
         }
     }
 
     @ViewBuilder
-    private func moodEye(_ s: CGFloat, side: Double, blink: Bool, time t: Double) -> some View {
+    private func moodEye(_ s: CGFloat, side: Double, shut: CGFloat, time t: Double) -> some View {
         switch mood {
         case .idle:
             // Its resting face: heavy-lidded, thoroughly unimpressed, one
             // eye a little lower than the other, as if doubting you.
-            lidEye(s, lid: side < 0 ? 0.36 : 0.52, tilt: side < 0 ? 0 : -7, blink: blink)
+            lidEye(s, lid: side < 0 ? 0.36 : 0.52, tilt: side < 0 ? 0 : -7, shut: shut)
         case .cheeky:
             // A wink on the left; the right eye half shut and knowing.
             if side < 0 {
@@ -453,11 +645,11 @@ struct Mascot: View {
                     .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.032, lineCap: .round))
                     .frame(width: s * 0.11, height: s * 0.045)
             } else {
-                lidEye(s, lid: 0.45, tilt: -10, blink: blink)
+                lidEye(s, lid: 0.45, tilt: -10, shut: shut)
             }
         case .smug:
             // Lids lower and slanting in: a knowing, judging look.
-            lidEye(s, lid: 0.58, tilt: side * -8, blink: blink)
+            lidEye(s, lid: 0.58, tilt: side * -8, shut: shut)
         case .annoyed:
             // Squeezed shut: > <.
             MascotChevron()
@@ -471,7 +663,7 @@ struct Mascot: View {
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.026, lineCap: .round))
                 .frame(width: s * 0.1, height: s * 0.1)
                 .rotationEffect(.degrees(reduceMotion ? 0 : t * 420))
-        case .happy, .cheer:
+        case .happy, .cheer, .content:
             MascotArc(bulgesUp: true)
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.035, lineCap: .round))
                 .frame(width: s * 0.12, height: s * 0.05)
@@ -479,24 +671,40 @@ struct Mascot: View {
             MascotArc(bulgesUp: false)
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.03, lineCap: .round))
                 .frame(width: s * 0.12, height: s * 0.035)
+        case .weak:
+            // Lids heavy, slanting out: no strength left.
+            lidEye(s, lid: 0.6, tilt: side * 9, shut: shut)
+        case .faint:
+            // Shut, but the left one checks now and then that you are looking.
+            if side < 0, !reduceMotion, Self.peeping(t) {
+                lidEye(s, lid: 0.42, tilt: 0, shut: 0)
+            } else {
+                MascotArc(bulgesUp: false)
+                    .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.03, lineCap: .round))
+                    .frame(width: s * 0.12, height: s * 0.03)
+            }
         case .encourage, .thinking:
             // Wide open for once.
-            Capsule()
-                .fill(Self.ink)
-                .frame(width: s * 0.1, height: s * 0.135)
-                .overlay(alignment: .topTrailing) {
-                    Circle()
-                        .fill(Color.white)
-                        .frame(width: s * 0.036, height: s * 0.036)
-                        .offset(x: -s * 0.014, y: s * 0.022)
-                }
-                .scaleEffect(y: blink ? 0.12 : 1)
+            wideEye(s, shut: shut)
         }
+    }
+
+    private func wideEye(_ s: CGFloat, shut: CGFloat) -> some View {
+        Capsule()
+            .fill(Self.ink)
+            .frame(width: s * 0.1, height: s * 0.135)
+            .overlay(alignment: .topTrailing) {
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: s * 0.036, height: s * 0.036)
+                    .offset(x: -s * 0.014, y: s * 0.022)
+            }
+            .scaleEffect(y: 1 - 0.88 * shut)
     }
 
     /// A round eye with a flat lid across its top: `lid` is how much of it the
     /// lid covers, `tilt` how the lid slants.
-    private func lidEye(_ s: CGFloat, lid: CGFloat, tilt: Double, blink: Bool) -> some View {
+    private func lidEye(_ s: CGFloat, lid: CGFloat, tilt: Double, shut: CGFloat) -> some View {
         let d = s * 0.11
         return Circle()
             .fill(Self.ink)
@@ -518,11 +726,11 @@ struct Mascot: View {
                     .offset(y: d * lid - s * 0.012)
                     .rotationEffect(.degrees(tilt))
             }
-            .scaleEffect(y: blink ? 0.15 : 1)
+            .scaleEffect(y: 1 - 0.85 * shut)
     }
 
     private func cheek(_ s: CGFloat) -> some View {
-        let shown = blush ? 0.9 : (mood == .happy || mood == .cheer) ? 0.5 : 0
+        let shown = blush ? 0.9 : (mood == .happy || mood == .cheer || mood == .content) ? 0.5 : 0
         return Ellipse()
             .fill(Self.blush.opacity(shown))
             .frame(width: s * 0.1, height: s * 0.05)
@@ -531,17 +739,22 @@ struct Mascot: View {
     }
 
     @ViewBuilder
-    private func mouth(_ s: CGFloat, yawning: Bool, time t: Double) -> some View {
-        if yawning {
+    private func mouth(_ s: CGFloat, pose: CatPose, time t: Double) -> some View {
+        if pose.yawning {
             Ellipse()
                 .fill(Self.ink)
                 .frame(width: s * 0.08, height: s * 0.09)
+        } else if pose.jaw > 0.15 {
+            // Chewing, or trembling at a bird.
+            Ellipse()
+                .fill(Self.ink)
+                .frame(width: s * 0.075, height: s * (0.02 + 0.055 * pose.jaw))
         } else {
             moodMouth(s)
                 // WordCat Next: the tongue: always out when cheeky, and now
                 // and then at rest, a quick blep at you for no reason at all.
                 .overlay(alignment: .top) {
-                    if mood == .cheeky || (mood == .idle && !reduceMotion && Self.blepping(t)) {
+                    if mood == .cheeky || mood == .faint || pose.tongue || (mood == .idle && !reduceMotion && Self.blepping(t)) {
                         tongue(s)
                             .offset(y: s * 0.012)
                             .transition(.scale(scale: 0.2, anchor: .top))
@@ -560,17 +773,129 @@ struct Mascot: View {
             .frame(width: s * 0.05, height: s * 0.05)
     }
 
-    /// A blep: the tongue out for a moment, once every 13 seconds.
+    /// A blep: the tongue out for a moment, once in a while.
     private static func blepping(_ t: Double) -> Bool {
-        let cycle = (t + 5).truncatingRemainder(dividingBy: 13)
-        return cycle < 1.3
+        CatRhythm.passing(t, every: 14, lasting: 1.3, seed: 91) != nil
+    }
+
+    /// One eye open for a moment, to see whether you are looking.
+    private static func peeping(_ t: Double) -> Bool {
+        CatRhythm.passing(t, every: 6.5, lasting: 1.2, seed: 92) != nil
+    }
+
+    /// What it has in front of it.
+    @ViewBuilder
+    private func belongings(_ s: CGFloat, pose: CatPose) -> some View {
+        if build.blanket { blanket(s).transition(.opacity) }
+        if build.book {
+            if let page = pose.page { turningPage(s, page) }
+            book(s).transition(.opacity)
+        }
+    }
+
+    /// The bell swings with whatever the body is doing.
+    private func collarSwing(_ t: Double, pose: CatPose, step: Double) -> Double {
+        guard !reduceMotion else { return 0 }
+        return walking ? sin(step + 0.8) * 16 : -pose.sway * 1.4 + CatRhythm.drift(t * 0.7, 55) * 3
+    }
+
+    /// A word card held by its top edge, hanging from its mouth.
+    private func mouthCard(_ s: CGFloat, time t: Double) -> some View {
+        let sway = reduceMotion ? 0 : sin(t * 1.7) * 2.5
+        return RoundedRectangle(cornerRadius: s * 0.02, style: .continuous)
+            .fill(MascotBubble.cream)
+            .overlay {
+                VStack(spacing: s * 0.03) {
+                    Capsule().fill(Self.shade.opacity(0.75)).frame(width: s * 0.17, height: s * 0.028)
+                    Capsule().fill(Self.shade.opacity(0.3)).frame(width: s * 0.22, height: s * 0.016)
+                    Capsule().fill(Self.shade.opacity(0.3)).frame(width: s * 0.22, height: s * 0.016)
+                }
+            }
+            .frame(width: s * 0.33, height: s * 0.2)
+            .shadow(color: Self.shade.opacity(0.35), radius: s * 0.02, y: s * 0.012)
+            .rotationEffect(.degrees(-5 + sway), anchor: .top)
+            .offset(x: s * 0.01, y: s * 0.23)
+    }
+
+    /// A word card pulled up to its chin, with the paws holding the edge.
+    private func blanket(_ s: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: s * 0.03, style: .continuous)
+            .fill(MascotBubble.cream)
+            .overlay(alignment: .top) {
+                VStack(spacing: s * 0.045) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        Rectangle().fill(Self.bottom.opacity(0.4)).frame(height: max(0.5, s * 0.008))
+                    }
+                }
+                .padding(.top, s * 0.06)
+            }
+            .overlay {
+                // Large enough to read, it turns out to be the first word of every list.
+                if s >= 100 {
+                    Text(verbatim: "abandon")
+                        .font(.system(size: s * 0.085, weight: .bold, design: .serif))
+                        .foregroundStyle(Self.shade)
+                        .fixedSize()
+                }
+            }
+            .frame(width: s * 0.86, height: s * 0.17)
+            .overlay(alignment: .top) {
+                HStack(spacing: s * 0.34) {
+                    paw(s, lift: 0)
+                    paw(s, lift: 0)
+                }
+                .offset(y: -s * 0.03)
+            }
+            .shadow(color: Self.shade.opacity(0.25), radius: s * 0.02, y: s * 0.01)
+            .rotationEffect(.degrees(-2))
+            .offset(y: s * 0.38)
+    }
+
+    /// The page going over, standing up behind the covers.
+    private func turningPage(_ s: CGFloat, _ p: Double) -> some View {
+        let across: CGFloat = CGFloat(cos(p * .pi))
+        return Rectangle()
+            .fill(MascotBubble.cream)
+            .frame(width: s * 0.19, height: s * 0.15)
+            .scaleEffect(x: across, anchor: .leading)
+            .offset(x: s * 0.095, y: s * (0.325 - 0.035 * CGFloat(sin(p * .pi))))
+    }
+
+    /// An open book, seen from the cover.
+    private func book(_ s: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            bookSide(s, leading: true)
+            bookSide(s, leading: false)
+        }
+        .overlay {
+            Image(systemName: "pawprint.fill")
+                .font(.system(size: s * 0.06))
+                .foregroundStyle(MascotBubble.cream.opacity(0.8))
+                .offset(x: s * 0.1)
+        }
+        .offset(y: s * 0.35)
+    }
+
+    private func bookSide(_ s: CGFloat, leading: Bool) -> some View {
+        let outer: CGFloat = s * 0.03
+        let shape = UnevenRoundedRectangle(topLeadingRadius: leading ? outer : 0, bottomLeadingRadius: leading ? outer : 0,
+                                           bottomTrailingRadius: leading ? 0 : outer, topTrailingRadius: leading ? 0 : outer,
+                                           style: .continuous)
+        return shape
+            .fill(Self.bookCover)
+            .overlay(alignment: .top) {
+                Rectangle().fill(MascotBubble.cream).frame(height: s * 0.018)
+            }
+            .clipShape(shape)
+            .frame(width: s * 0.2, height: s * 0.17)
+            .rotationEffect(.degrees(leading ? 7 : -7), anchor: leading ? .bottomTrailing : .bottomLeading)
     }
 
     /// Brows over the eyes, set by mood: at rest the right one cocked up in
     /// doubt (it twitches higher now and then), knitted when smug or smacked,
     /// raised in the middle when worried, one shot up when cheeky.
     private func brows(_ s: CGFloat, time t: Double) -> some View {
-        let raise = reduceMotion ? 0 : CGFloat(Self.twitch(t, every: 5.3, offset: 1.1) / 16)
+        let raise = reduceMotion ? 0 : CGFloat(Self.twitch(t, every: 5.3, seed: 93) / 16)
         // Each brow's angle and how far it sits below its usual place.
         var left: (angle: Double, drop: CGFloat) = (0, 0)
         var right: (angle: Double, drop: CGFloat) = (0, 0)
@@ -588,6 +913,9 @@ struct Mascot: View {
         case .encourage, .thinking:
             left = (-14, -s * 0.01)
             right = (14, -s * 0.01)
+        case .weak, .faint:
+            left = (-16, 0)
+            right = (16, 0)
         case .cheeky:
             left = (10, s * 0.016)
             right = (-18, -s * 0.045)
@@ -638,7 +966,11 @@ struct Mascot: View {
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.022, lineCap: .round))
                 .frame(width: s * 0.08, height: s * 0.025)
                 .rotationEffect(.degrees(-10))
-        case .idle, .encourage, .cheeky:
+        case .weak, .faint:
+            MascotArc(bulgesUp: true)
+                .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.02, lineCap: .round))
+                .frame(width: s * 0.07, height: s * 0.016)
+        case .idle, .encourage, .cheeky, .content:
             MascotCatMouth()
                 .stroke(Self.ink, style: StrokeStyle(lineWidth: s * 0.02, lineCap: .round, lineJoin: .round))
                 .frame(width: s * 0.09, height: s * 0.026)
@@ -673,25 +1005,6 @@ struct Mascot: View {
         }
     }
 
-    /// A look to the side, from -1 (left) to 1 (right): held about a second,
-    /// eased in and out, once every 7 seconds, alternating sides.
-    private static func glance(_ t: Double) -> CGFloat {
-        // WordCat Next: shiftier: a side-eye every 5 seconds.
-        let cycle = t.truncatingRemainder(dividingBy: 5)
-        guard cycle > 3, cycle < 4.5 else { return 0 }
-        let phase = (cycle - 3) / 1.5
-        let ease = sin(phase * .pi)
-        let side: Double = Int(t / 5) % 2 == 0 ? 1 : -1
-        return CGFloat(min(1, ease * 1.6) * side)
-    }
-
-    /// A blink every few seconds, now and then a double one.
-    private static func blinking(_ t: Double) -> Bool {
-        let cycle = t.truncatingRemainder(dividingBy: 4.6)
-        if cycle < 0.13 { return true }
-        return cycle > 0.3 && cycle < 0.42 && Int(t / 4.6) % 3 == 0
-    }
-
     // A ginger kitten in the app's warm apricot and terracotta, with a cream
     // chest, paws and tail tip; the eyes a deep brown.
     private static let top = Color(red: 0.98, green: 0.77, blue: 0.56)
@@ -705,35 +1018,13 @@ struct Mascot: View {
     private static let blush = Color(red: 0.95, green: 0.5, blue: 0.45)
     private static let gold = Color(red: 1.0, green: 0.86, blue: 0.4)
     private static let amber = Color(red: 1.0, green: 0.6, blue: 0.3)
+    private static let bookCover = Color(red: 0.36, green: 0.47, blue: 0.6)
+    private static let crumbTint = Color(red: 0.66, green: 0.4, blue: 0.2)
     private static let dustTint = Color(red: 0.8, green: 0.68, blue: 0.55)
     private static let sparkleSpots = [CGSize(width: -0.48, height: -0.3), CGSize(width: 0.46, height: -0.4), CGSize(width: 0.44, height: 0.08)]
 }
 
-/// The little tricks the companion does now and then, or when played with.
-enum MascotAntic: CaseIterable, Equatable {
-    case spin, flip, dance, stretch
-
-    var duration: Double {
-        switch self {
-        case .spin: 0.8
-        case .flip: 1.0
-        case .dance: 1.6
-        case .stretch: 1.6
-        }
-    }
-}
-
-/// How a trick has the body at one moment.
-private struct AnticPose {
-    var lift: CGFloat = 0
-    var spin: Double = 0
-    var roll: Double = 0
-    var sway: Double = 0
-    var stretch: CGFloat = 0
-    var yawning = false
-}
-
-/// A trick asked of the companion from outside; a new id plays it again.
+/// A habit or trick asked of the companion from outside; a new id plays it again.
 struct MascotCue: Equatable {
     var antic: MascotAntic
     var id: Int
@@ -827,17 +1118,59 @@ private struct MascotEar: Shape {
 }
 
 /// The tail's curve, in fractions of the figure's square: from behind the body
-/// low on the right, curling up.
+/// low on the right, curling up, each stretch of it turned by its own angle.
 private struct MascotTail: Shape {
     static let base = CGPoint(x: 0.74, y: 0.86)
+    static let joints = 8
+    /// The stretches of the tail at rest.
+    private static let rest: [CGVector] = {
+        let tip = CGPoint(x: 0.98, y: 0.52), control = CGPoint(x: 1.04, y: 0.84)
+        func at(_ u: CGFloat) -> CGPoint {
+            let v = 1 - u
+            return CGPoint(x: v * v * base.x + 2 * v * u * control.x + u * u * tip.x,
+                           y: v * v * base.y + 2 * v * u * control.y + u * u * tip.y)
+        }
+        return (0..<joints).map { joint in
+            let from = at(CGFloat(joint) / CGFloat(joints)), to = at(CGFloat(joint + 1) / CGFloat(joints))
+            return CGVector(dx: to.x - from.x, dy: to.y - from.y)
+        }
+    }()
+
+    /// Degrees, clockwise, for each stretch from the root to the tip.
+    var bends: [Double]
 
     func path(in rect: CGRect) -> Path {
-        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
+        var points = [Self.base]
+        for (stretch, bend) in zip(Self.rest, bends) {
+            let angle = CGFloat(bend * .pi / 180)
+            let last = points[points.count - 1]
+            points.append(CGPoint(x: last.x + stretch.dx * cos(angle) - stretch.dy * sin(angle),
+                                  y: last.y + stretch.dx * sin(angle) + stretch.dy * cos(angle)))
         }
+        let places = points.map { CGPoint(x: rect.minX + $0.x * rect.width, y: rect.minY + $0.y * rect.height) }
         var path = Path()
-        path.move(to: at(Self.base.x, Self.base.y))
-        path.addQuadCurve(to: at(0.98, 0.52), control: at(1.04, 0.84))
+        path.move(to: places[0])
+        for index in 1..<(places.count - 1) {
+            let next = CGPoint(x: (places[index].x + places[index + 1].x) / 2, y: (places[index].y + places[index + 1].y) / 2)
+            path.addQuadCurve(to: next, control: places[index])
+        }
+        path.addLine(to: places[places.count - 1])
+        return path
+    }
+}
+
+/// A raised foreleg, elbow out, in fractions of the figure's square.
+private struct MascotArm: Shape {
+    var shoulder: CGPoint
+    var paw: CGPoint
+    var side: Double
+
+    func path(in rect: CGRect) -> Path {
+        func at(_ p: CGPoint) -> CGPoint { CGPoint(x: rect.minX + p.x * rect.width, y: rect.minY + p.y * rect.height) }
+        let elbow = CGPoint(x: (shoulder.x + paw.x) / 2 + CGFloat(side) * 0.09, y: (shoulder.y + paw.y) / 2 + 0.03)
+        var path = Path()
+        path.move(to: at(shoulder))
+        path.addQuadCurve(to: at(paw), control: at(elbow))
         return path
     }
 }
@@ -1001,6 +1334,88 @@ private struct MascotBubbleTail: Shape {
     }
 }
 
+/// What it can wear round its neck. An item this version does not know is
+/// simply not drawn.
+struct MascotCollar: View {
+    var item: String
+    var size: CGFloat
+    /// All the way across the body: anything shorter reads as a second mouth.
+    var width: CGFloat
+    /// What hangs from it swings to one side, in degrees.
+    var swing: Double = 0
+
+    var body: some View {
+        let s = size
+        switch item {
+        case CatGoods.bell.id:
+            ZStack(alignment: .top) {
+                band([Color(red: 0.25, green: 0.54, blue: 0.57), Color(red: 0.15, green: 0.38, blue: 0.43)])
+                ZStack {
+                    Circle().fill(RadialGradient(colors: [Color(red: 1, green: 0.88, blue: 0.5), Color(red: 0.83, green: 0.58, blue: 0.16)],
+                                                 center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: s * 0.07))
+                    Rectangle().fill(Color.black.opacity(0.35)).frame(height: max(0.5, s * 0.008)).offset(y: s * 0.008)
+                    Circle().fill(Color.black.opacity(0.45)).frame(width: s * 0.018).offset(y: s * 0.018)
+                }
+                .frame(width: s * 0.085, height: s * 0.085)
+                .rotationEffect(.degrees(swing), anchor: .top)
+                .offset(y: s * 0.05)
+            }
+        case CatGoods.bow.id:
+            ZStack(alignment: .top) {
+                band([Color(red: 0.3, green: 0.36, blue: 0.5), Color(red: 0.19, green: 0.24, blue: 0.37)])
+                ZStack {
+                    ForEach([-1.0, 1.0], id: \.self) { side in
+                        BowWing()
+                            .fill(LinearGradient(colors: [Color(red: 0.97, green: 0.77, blue: 0.35), Color(red: 0.84, green: 0.56, blue: 0.18)],
+                                                 startPoint: .top, endPoint: .bottom))
+                            .overlay {
+                                // The fold, running in to the knot.
+                                Capsule().fill(Color.black.opacity(0.16)).frame(width: s * 0.05, height: s * 0.01).offset(x: -s * 0.02)
+                            }
+                            .frame(width: s * 0.115, height: s * 0.115)
+                            .offset(x: s * 0.062)
+                            .scaleEffect(x: side)
+                    }
+                    RoundedRectangle(cornerRadius: s * 0.012)
+                        .fill(Color(red: 0.76, green: 0.47, blue: 0.14))
+                        .frame(width: s * 0.036, height: s * 0.05)
+                }
+                .rotationEffect(.degrees(swing * 0.3))
+                .offset(y: -s * 0.012)
+            }
+        default: EmptyView()
+        }
+    }
+
+    private func band(_ colors: [Color]) -> some View {
+        CollarBand()
+            .stroke(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom), style: StrokeStyle(lineWidth: size * 0.046, lineCap: .butt))
+            .frame(width: width, height: size * 0.045)
+    }
+}
+
+/// The right half of a bow: narrow at the knot, full at the end.
+private struct BowWing: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY - rect.height * 0.12))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX - rect.width * 0.08, y: rect.minY), control: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.04))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX - rect.width * 0.08, y: rect.maxY), control: CGPoint(x: rect.maxX + rect.width * 0.12, y: rect.midY))
+        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.midY + rect.height * 0.12), control: CGPoint(x: rect.midX, y: rect.maxY - rect.height * 0.04))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct CollarBand: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY), control: CGPoint(x: rect.midX, y: rect.maxY + rect.height))
+        return path
+    }
+}
+
 /// Something the companion can tell you more about: a line for its bubble,
 /// and what tapping that bubble opens.
 struct MascotTip {
@@ -1034,6 +1449,9 @@ private struct DoubleTapSmack: ViewModifier {
 
 struct MascotBuddy: View {
     var mood: Mascot.Mood = .idle
+    var build = Mascot.Build()
+    /// Something that has just happened, said at once when it changes.
+    var news: String? = nil
     var size: CGFloat = 64
     /// What it may say when tapped; silent when empty.
     var lines: [String] = []
@@ -1062,6 +1480,8 @@ struct MascotBuddy: View {
     /// When given, what it says goes here for the page to show in its own
     /// layout, instead of a bubble floating over whatever is next to it.
     var speech: Binding<String?>? = nil
+    /// Something it keeps an eye on (see `Mascot.watching`).
+    var watching: ((Double) -> CGSize?)? = nil
     /// Told when a run of smacks has been too much, e.g. to storm off.
     var onBeatenUp: (() -> Void)? = nil
     /// WordCat Next: when given, a tap does this (e.g. opens the chat)
@@ -1075,6 +1495,9 @@ struct MascotBuddy: View {
     @State private var drag: CGSize = .zero
     @State private var held = false
     @State private var hearts = 0
+    @State private var purrs = 0
+    /// Stroked: held past the first moment, for as long as the finger stays.
+    @GestureState private var stroked = false
     @State private var greeted = false
     @State private var antic: MascotAntic?
     @State private var anticStart: Double = 0
@@ -1097,9 +1520,10 @@ struct MascotBuddy: View {
         // Eyes on the finger while dragged, else where it is heading.
         let look = drag == .zero ? CGSize(width: facing * 0.8, height: 0) : pull
         let actionable = tip != nil && bubble == tip?.text
-        Mascot(mood: held ? .happy : seeingStars ? .dizzy : smarting ? .annoyed : sassing ? .cheeky : mood,
-               size: size, hop: hop, gaze: look, blush: held, walking: walking && drag == .zero,
-               pace: pace, antic: antic, anticStart: anticStart)
+        let loved = held || stroked
+        Mascot(build: build, mood: loved ? .content : seeingStars ? .dizzy : smarting ? .annoyed : sassing ? .cheeky : mood,
+               size: size, hop: hop, gaze: look, blush: loved, walking: walking && drag == .zero,
+               pace: pace, antic: antic, anticStart: anticStart, watching: watching)
             // Knocked sideways by a smack, squashed a little, then wobbling back upright.
             .scaleEffect(x: 1 + abs(knock) * 0.1, y: 1 - abs(knock) * 0.1, anchor: .bottom)
             .rotationEffect(.degrees(Double(knock) * 18), anchor: .bottom)
@@ -1124,7 +1548,8 @@ struct MascotBuddy: View {
                     MascotBubble(text: bubble, pointing: bubblePointing, actionable: actionable)
                         .frame(width: actionable ? 230 : 210, alignment: bubbleAnchor)
                         .offset(x: bubbleSide == .leading ? -size - 6 : bubbleSide == .trailing ? size + 6 : 0,
-                                y: bubbleSide == .top ? -size * 0.62 : -size * 0.05)
+                                // Beside it, clear of the bowl at its feet.
+                                y: bubbleSide == .top ? -size * 0.62 : -size * 0.15)
                         .transition(.scale(scale: 0.6, anchor: bubbleSide == .top ? .bottom : bubbleSide == .leading ? .trailing : .leading)
                             .combined(with: .opacity))
                         .onTapGesture { if actionable { tip?.action() } }
@@ -1153,6 +1578,13 @@ struct MascotBuddy: View {
                 withAnimation(Motion.pop) { held = pressing && !reduceMotion }
             }
             .simultaneousGesture(
+                LongPressGesture(minimumDuration: 0.4, maximumDistance: 12)
+                    .sequenced(before: DragGesture(minimumDistance: 0))
+                    .updating($stroked) { value, state, _ in
+                        if case .second(true, _) = value { state = true }
+                    }
+            )
+            .simultaneousGesture(
                 DragGesture(minimumDistance: 8)
                     .onChanged { value in
                         onInteract?()
@@ -1169,6 +1601,9 @@ struct MascotBuddy: View {
             .onChange(of: cue) { _, new in
                 if let new { play(new.antic) }
             }
+            .onChange(of: news) { _, new in
+                if let new { say(new, for: 3.2) }
+            }
             // Shake the phone and it gets dizzy, and lets you know about it.
             .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in shaken() }
             .onChange(of: bubble) { _, new in
@@ -1179,12 +1614,22 @@ struct MascotBuddy: View {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(Double.random(in: 10...20)))
                     guard !Task.isCancelled else { return }
-                    if drag == .zero, !held { play(MascotAntic.allCases.randomElement() ?? .spin) }
+                    if drag == .zero, !held { play(.everyday()) }
                 }
             }
             .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.4), trigger: anticStart) { _, _ in haptics && antic == .flip }
             .sensoryFeedback(.impact(weight: .heavy, intensity: 0.9), trigger: slaps) { _, _ in haptics }
             .sensoryFeedback(.warning, trigger: shakes) { _, _ in haptics }
+            // Purring, for as long as it is held.
+            .task(id: stroked) {
+                guard stroked else { return }
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(110))
+                    guard !Task.isCancelled else { return }
+                    purrs += 1
+                }
+            }
+            .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.35), trigger: purrs) { _, _ in haptics && stroked }
             .sensoryFeedback(.success, trigger: hearts) { _, new in new > 0 && haptics }
             .task(id: greeting) {
                 // Once per appearance, except that a tip arriving later (today's

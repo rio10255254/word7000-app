@@ -79,6 +79,12 @@ struct CatRoom: View {
     @State private var unpacked = false
 
     private static let height: CGFloat = 236
+    /// Too long for one line, it breaks between sentences, not inside one.
+    static func lines(_ text: String) -> String {
+        guard text.count > 13, let stop = text.firstIndex(where: { "。？！".contains($0) }),
+              text.index(after: stop) < text.endIndex else { return text }
+        return text[...stop] + "\n" + text[text.index(after: stop)...]
+    }
     private var life: CatLife { moment.life }
     private var activity: CatActivity { moment.activity }
     private var part: CatDay.Part { moment.day.part }
@@ -118,7 +124,7 @@ struct CatRoom: View {
             .padding(.bottom, 10)
             .offset(x: 14)
             if let speech {
-                MascotBubble(text: speech)
+                MascotBubble(text: Self.lines(speech))
                     .frame(maxWidth: 220)
                     .padding(.trailing, 14)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -217,7 +223,7 @@ struct CatRoom: View {
         guard !Task.isCancelled, !unpacked else { return }
         withAnimation(.spring(response: 0.55, dampingFraction: 0.55)) { unpacked = true }
         restUntil = Date().addingTimeInterval(5)
-        news = gifts.count > 1 ? L.t("我把家裡佈置了一下。給你看的。", "I did the place up a bit. For you.") : gifts[0].present
+        news = gifts.count > 1 ? L.t("我佈置了一下。給你看的。", "I did the place up a bit. For you.") : gifts[0].present
     }
 
     /// Tapped: asleep, one eye opens; awake, it has something to say.

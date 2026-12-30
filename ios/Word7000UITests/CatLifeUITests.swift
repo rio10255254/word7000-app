@@ -204,7 +204,7 @@ final class CatLifeUITests: XCTestCase {
         let again = launch(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHistoryData", "-uiTestingCatGifts",
                             "-uiTestingCatVisit", "-uiTestingHour", "12"])
         again.buttons["today-cat-bowl"].tap()
-        XCTAssertTrue(again.staticTexts["我把家裡佈置了一下。給你看的。"].waitForExistence(timeout: 15))
+        XCTAssertTrue(again.staticTexts["我佈置了一下。給你看的。"].waitForExistence(timeout: 15))
         snap(again, "visit-unpacked")
     }
 

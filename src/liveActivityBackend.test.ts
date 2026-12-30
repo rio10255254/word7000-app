@@ -23,11 +23,15 @@ describe('Lock Screen learning reminder backend', () => {
   });
 
   test('personalizes noon copy from the latest daily progress registration', () => {
-    expect(edgeFunction).toContain(`title: chinese ? '單字不會自己背好喔' : "Those words won't learn themselves"`);
+    expect(edgeFunction).toContain(`title: cat ? cat.title : chinese ? '單字不會自己背好喔' : "Those words won't learn themselves"`);
     expect(edgeFunction).toContain('noon_activity_expires_at');
     expect(edgeFunction).toContain("activityKind: 'noon'");
     expect(edgeFunction).toContain('progressCurrent: studiedToday');
     expect(edgeFunction).toContain('progressTarget: Math.max(1, device.daily_target)');
+  });
+
+  test('speaks as the cat only where it goes hungry, before anything is studied', () => {
+    expect(edgeFunction).toContain("kind === 'noon' && studiedToday === 0 && device.cat_hungry");
   });
 
   test('asks about a waiting word only before anything is studied, and opens on it', () => {

@@ -119,8 +119,8 @@ struct CatFrames: View {
     /// with the pictures the app draws for it.
     private var widgets: some View {
         let store = HomeWidgetStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("cat-frames"))
-        var pictures: [CatPose: Data] = [:]
-        for pose in CatPose.allCases { pictures[pose] = CatPictures.draw(pose, collar: CatGoods.bell.id)?.pngData() }
+        var pictures: [CatGuise: Data] = [:]
+        for pose in CatGuise.allCases { pictures[pose] = CatPictures.draw(pose, collar: CatGoods.bell.id)?.pngData() }
         store.saveCatPictures(pictures, key: "frames")
         let today = "2026-02-16"
         /// Days on from the last study, the hour, and what was done today.

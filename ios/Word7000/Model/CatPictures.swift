@@ -20,19 +20,19 @@ enum CatPictures {
         guard store.directory != nil, store.catPicturesKey != key else { return }
         drawing?.cancel()
         drawing = Task {
-            var pictures: [CatPose: Data] = [:]
-            for pose in CatPose.allCases {
+            var pictures: [CatGuise: Data] = [:]
+            for pose in CatGuise.allCases {
                 guard !Task.isCancelled else { return }
                 pictures[pose] = draw(pose, collar: collar)?.pngData()
                 // One at a time, between frames of whatever is on screen.
                 try? await Task.sleep(for: .milliseconds(60))
             }
-            guard !Task.isCancelled, pictures.count == CatPose.allCases.count else { return }
+            guard !Task.isCancelled, pictures.count == CatGuise.allCases.count else { return }
             if store.saveCatPictures(pictures, key: key) { done() }
         }
     }
 
-    static func draw(_ pose: CatPose, collar: String?) -> UIImage? {
+    static func draw(_ pose: CatGuise, collar: String?) -> UIImage? {
         let look = CatLook(moment(pose, collar: collar), base: .smug)
         let renderer = ImageRenderer(content:
             Mascot(build: look.build, mood: look.mood, size: size, frozenAt: instant)
@@ -43,7 +43,7 @@ enum CatPictures {
         return renderer.uiImage
     }
 
-    private static func moment(_ pose: CatPose, collar: String?) -> CatMoment {
+    private static func moment(_ pose: CatGuise, collar: String?) -> CatMoment {
         var moment = CatMoment(life: CatLife(bites: 1, words: 1), collar: collar)
         switch pose {
         case .well: break

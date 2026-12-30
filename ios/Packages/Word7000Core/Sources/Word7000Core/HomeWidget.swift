@@ -180,13 +180,13 @@ public struct HomeWidgetStore: Sendable {
         return try? String(contentsOf: url, encoding: .utf8)
     }
 
-    public func catPicture(_ pose: CatPose) -> URL? {
+    public func catPicture(_ pose: CatGuise) -> URL? {
         directory?.appendingPathComponent("cat-\(pose.rawValue).png")
     }
 
     /// The key is written last, so a drawing cut short is done over.
     @discardableResult
-    public func saveCatPictures(_ pictures: [CatPose: Data], key: String) -> Bool {
+    public func saveCatPictures(_ pictures: [CatGuise: Data], key: String) -> Bool {
         guard let directory else { return false }
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         do {

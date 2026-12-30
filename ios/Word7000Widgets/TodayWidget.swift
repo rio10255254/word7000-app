@@ -28,7 +28,7 @@ struct TodayEntry: TimelineEntry {
     var pictures = HomeWidgetStore()
 
     /// How the cat is at this hour, once its picture is there.
-    var cat: (pose: CatPose, image: UIImage)? {
+    var cat: (pose: CatGuise, image: UIImage)? {
         let clock = Calendar.current.dateComponents([.hour, .minute], from: date)
         guard let pose = snapshot?.catPose(on: day, minute: (clock.hour ?? 12) * 60 + (clock.minute ?? 0)),
               let path = pictures.catPicture(pose)?.path, let image = UIImage(contentsOfFile: path) else { return nil }

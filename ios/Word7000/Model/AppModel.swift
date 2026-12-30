@@ -917,6 +917,12 @@ final class AppModel {
         }
     }
 
+    /// The cat's things have changed: bought, put out or put away.
+    func keepCat(_ next: ProgressState) {
+        progress.cat = next.cat
+        scheduleSave()
+    }
+
     /// One word on its own, outside any round of cards.
     func gradeWord(_ wordId: String, as grade: StudyGrade) {
         refreshToday()

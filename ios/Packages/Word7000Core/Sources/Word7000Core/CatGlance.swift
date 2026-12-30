@@ -1,7 +1,7 @@
 import Foundation
 
 /// How the cat looks at a glance, on the home screen widget.
-public enum CatPose: String, CaseIterable, Codable, Sendable {
+public enum CatGuise: String, CaseIterable, Codable, Sendable {
     /// Up and about; fed; asleep; an eye on the bowl; a paw on it.
     case well, full, asleep, peckish, begging
     /// Days without a word (see `CatLife.Condition`).
@@ -45,10 +45,10 @@ extension HomeWidgetSnapshot {
     /// The cat on `day`, which may be later than the day it was written: left
     /// alone, it goes hungry without the app's help. Nil from an app that did
     /// not say.
-    public func catPose(on day: String, minute: Int) -> CatPose? {
+    public func catPose(on day: String, minute: Int) -> CatGuise? {
         guard let cat else { return nil }
         let life = day <= date ? cat.life : CatLife.now(state: stored, today: day, getsHungry: cat.getsHungry)
-        return CatPose(life: life, hour: minute / 60,
+        return CatGuise(life: life, hour: minute / 60,
                        appetite: cat.getsHungry ? life.appetite(minute: minute, mealtime: cat.mealtime) : .content)
     }
 }

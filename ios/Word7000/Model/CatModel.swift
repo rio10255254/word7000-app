@@ -109,8 +109,7 @@ extension AppModel {
     /// Puts something of the cat's out in its place; nil leaves the place bare.
     func placeCatItem(_ item: CatItem?, in place: CatItem.Place) {
         guard let next = CatGoods.placing(item, in: place, progress, bond: catBond) else { return }
-        progress = next
-        scheduleSave()
+        keepCat(next)
         Usage.log("cat_place", item?.id ?? "bare_\(place.rawValue)")
     }
 
@@ -118,8 +117,7 @@ extension AppModel {
     @discardableResult
     func buyCatItem(_ item: CatItem) -> Bool {
         guard let next = CatPurse.buying(item, progress) else { return false }
-        progress = next
-        scheduleSave()
+        keepCat(next)
         Usage.log("cat_buy", item.id)
         return true
     }

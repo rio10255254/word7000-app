@@ -133,93 +133,96 @@ struct TodayWidgetView: View {
     // MARK: Home screen
 
     private func small(_ display: HomeWidgetSnapshot.Display) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(entry.t("今天", "Today")).font(.system(size: 15, weight: .bold, design: .serif))
-                Spacer()
-                streak(display)
-            }
-            Spacer(minLength: 0)
-            progress(display, size: 74)
-            Spacer(minLength: 0)
-            Text(goalLine(display))
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
+        today(display)
     }
 
     private func medium(_ display: HomeWidgetSnapshot.Display) -> some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(entry.t("今天", "Today")).font(.system(size: 15, weight: .bold, design: .serif))
-                    Spacer()
-                    streak(display)
-                }
-                Spacer(minLength: 0)
-                progress(display, size: 70)
-                Spacer(minLength: 0)
-                Text(goalLine(display))
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: 130)
-            Divider()
+        HStack(spacing: 22) {
+            today(display).frame(maxWidth: 130)
             wordOfTheDay(display.word)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
+    /// The day's count, and the cat sitting on how far it has come. How the
+    /// cat is needs no words; they are there for VoiceOver.
+    private func today(_ display: HomeWidgetSnapshot.Display) -> some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                if entry.cat != nil { count(display) }
+                Spacer(minLength: 4)
+                if display.streak > 0 { streak(display) }
+            }
+            .zIndex(1)
+            if let cat = entry.cat {
+                // Its picture has room above its ears, and a little below its paws.
+                picture(cat.image)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.top, -20)
+                    .padding(.bottom, -4)
+                    .zIndex(1)
+                bar(display)
+            } else {
+                ring(display, size: 88, lineWidth: 10)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.t("今天 \(display.studied) / \(display.target) 個", "\(display.studied) of \(display.target) today"))
+        .accessibilityValue([goalLine(display), display.streak > 0 ? streakLine(display) : ""].filter { !$0.isEmpty }.joined(separator: entry.t("，", ", ")))
+    }
+
+    private func count(_ display: HomeWidgetSnapshot.Display) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 2) {
+            Text("\(display.studied)")
+                .font(.system(size: 34, weight: .bold, design: .serif))
+                .contentTransition(.numericText(value: Double(display.studied)))
+            Text("/\(display.target)")
+                .font(.system(size: 18, weight: .semibold, design: .serif))
+                .foregroundStyle(.secondary)
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+    }
+
+    private func bar(_ display: HomeWidgetSnapshot.Display) -> some View {
+        Capsule()
+            .fill(color(display).opacity(0.2))
+            .frame(height: 10)
+            .overlay {
+                GeometryReader { place in
+                    if display.fraction > 0 {
+                        Capsule().fill(color(display))
+                            .frame(width: max(10, place.size.width * CGFloat(display.fraction)))
+                            .widgetAccentable()
+                    }
+                }
+            }
+    }
+
     @ViewBuilder
     private func wordOfTheDay(_ word: HomeWidgetSnapshot.Word?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label(entry.t("每日一字", "Word of the day"), systemImage: "sparkles")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(WidgetPalette.accent)
             if let word {
-                Spacer(minLength: 0)
                 // Learners of Chinese see the meaning first, like on their cards.
                 Text(entry.chinese ? word.word : word.meaning)
-                    .font(.system(size: 26, weight: .bold, design: .serif))
+                    .font(.system(size: 32, weight: .bold, design: .serif))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 if entry.chinese, !word.pronunciation.isEmpty {
-                    Text(word.pronunciation).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(word.pronunciation).font(.system(size: 16)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
                 } else if !entry.chinese, let pinyin = word.meaningPinyin, !pinyin.isEmpty {
-                    Text(pinyin).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(pinyin).font(.system(size: 16)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 Text([PartOfSpeech.label(word.partOfSpeech), entry.chinese ? word.meaning : word.word].filter { !$0.isEmpty }.joined(separator: "  "))
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 19, weight: .semibold))
                     .lineLimit(2)
-                Spacer(minLength: 0)
-            } else {
-                Spacer()
+                    .minimumScaleFactor(0.8)
+                    .padding(.top, 2)
             }
         }
-    }
-
-    /// The ring, and the cat sitting by it as by its bowl.
-    @ViewBuilder
-    private func progress(_ display: HomeWidgetSnapshot.Display, size: CGFloat) -> some View {
-        if let cat = entry.cat {
-            HStack(alignment: .bottom, spacing: 0) {
-                ring(display, size: size - 12, lineWidth: 8)
-                Spacer(minLength: 0)
-                // Its picture has room about it, which may run over the ring.
-                picture(cat.image)
-                    .frame(width: size + 6, height: size + 6)
-                    .padding(.leading, -12)
-                    .padding(.trailing, -8)
-                    .accessibilityHidden(true)
-            }
-        } else {
-            ring(display, size: size, lineWidth: 9)
-                .frame(maxWidth: .infinity)
-        }
+        .accessibilityElement(children: .combine)
     }
 
     /// Itself on a tinted home screen too, not a silhouette.
@@ -258,8 +261,8 @@ struct TodayWidgetView: View {
             Text("\(display.streak)").monospacedDigit()
                 .contentTransition(.numericText(value: Double(display.streak)))
         }
-        .font(.system(size: 14, weight: .bold, design: .serif))
-        .foregroundStyle(display.streak > 0 ? WidgetPalette.streak : .secondary)
+        .font(.system(size: 18, weight: .bold, design: .serif))
+        .foregroundStyle(WidgetPalette.streak)
         .accessibilityLabel(entry.t("連續 \(display.streak) 天", "\(display.streak)-day streak"))
     }
 
@@ -324,7 +327,9 @@ extension HomeWidgetSnapshot {
                 words[day] = Word(word: "abandon", pronunciation: "/əˈbændən/", meaning: "遺棄", partOfSpeech: "vt")
             }
         }
-        return HomeWidgetSnapshot(date: today, studiedToday: 12, dailyTarget: 20, streak: 5, lastStudyDate: today,
-                                  streakFreezeDate: nil, chineseInterface: true, words: words)
+        var sample = HomeWidgetSnapshot(date: today, studiedToday: 12, dailyTarget: 20, streak: 5, lastStudyDate: today,
+                                        streakFreezeDate: nil, chineseInterface: true, words: words)
+        sample.cat = CatGlance(getsHungry: true, mealtime: 720, life: CatLife(bites: 12, words: 12))
+        return sample
     }
 }

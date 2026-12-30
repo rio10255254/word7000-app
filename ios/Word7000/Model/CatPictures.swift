@@ -6,9 +6,9 @@ import Word7000Core
 /// them. Drawn again only for a new version of the app or another collar.
 @MainActor
 enum CatPictures {
-    /// Room about the cat for its ears, its breath and its shadow.
+    /// Room about the cat for its ears, its breath and, lying down, its tail.
     static let size: CGFloat = 120
-    static let canvas: CGFloat = 150
+    static let canvas = CGSize(width: 184, height: 150)
     /// Its eyes are open at this moment, and it looks straight out.
     private static let instant = 820_000_000.0
 
@@ -36,7 +36,7 @@ enum CatPictures {
         let look = CatLook(moment(pose, collar: collar), base: .smug)
         let renderer = ImageRenderer(content:
             Mascot(build: look.build, mood: look.mood, size: size, frozenAt: instant)
-                .frame(width: canvas, height: canvas, alignment: .bottom)
+                .frame(width: canvas.width, height: canvas.height, alignment: .bottom)
                 .environment(\.colorScheme, .light)
         )
         renderer.scale = 2

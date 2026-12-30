@@ -284,6 +284,13 @@ struct CatRoom: View {
 
     private static let windowSize = CGSize(width: 112, height: 116)
 
+    /// Where in the window the bird is, from the middle.
+    private static func perch(_ bird: RoomBird) -> CGSize {
+        let x: CGFloat = (bird.place.x - 0.5) * windowSize.width
+        let y: CGFloat = (bird.place.y - 0.5) * windowSize.height
+        return CGSize(width: x, height: y - 7 - CGFloat(bird.hop) * 9)
+    }
+
     private func window(_ t: Double) -> some View {
         let w = Self.windowSize.width, h = Self.windowSize.height
         return ZStack {
@@ -312,7 +319,7 @@ struct CatRoom: View {
             Rectangle().fill(frame).frame(height: 5)
             if birds, let bird = RoomBird.at(t) {
                 RoomBirdView(bird: bird, time: t)
-                    .offset(x: (bird.place.x - 0.5) * w, y: (bird.place.y - 0.5) * h - 7 - bird.hop * 9)
+                    .offset(Self.perch(bird))
             }
         }
         .frame(width: w, height: h)

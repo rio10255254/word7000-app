@@ -325,7 +325,7 @@ private struct YarnEnd: Shape {
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: rect.midX + reach * 15, y: rect.maxY - 1))
+        path.move(to: CGPoint(x: rect.midX + CGFloat(reach) * 15, y: rect.maxY - 1))
         path.addCurve(to: CGPoint(x: rect.maxX, y: rect.maxY - 4),
                       control1: CGPoint(x: rect.midX + 14, y: rect.maxY + 2),
                       control2: CGPoint(x: rect.maxX - 12, y: rect.minY))
@@ -355,8 +355,8 @@ private struct MouseTail: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addCurve(to: CGPoint(x: rect.maxX, y: rect.minY + 3 + sway * 3),
-                      control1: CGPoint(x: rect.midX, y: rect.maxY + 1), control2: CGPoint(x: rect.midX, y: rect.minY + sway * 3))
+        path.addCurve(to: CGPoint(x: rect.maxX, y: rect.minY + 3 + CGFloat(sway) * 3),
+                      control1: CGPoint(x: rect.midX, y: rect.maxY + 1), control2: CGPoint(x: rect.midX, y: rect.minY + CGFloat(sway) * 3))
         return path
     }
 }

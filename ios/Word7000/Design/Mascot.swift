@@ -140,7 +140,11 @@ struct Mascot: View {
         let stand = s * 0.11 * legs
         let plop = min(0, legs)
         let walkBob = walking ? bounce : 0
-        let lift = bounce + pose.lift * s + stand
+        // Its whole shape: breathing, stretching, and squashed by a plop.
+        let stretch = CGFloat(pose.stretch), aside: CGFloat = CGFloat(pose.shift) * s
+        let wide: CGFloat = 1 - breathe * 0.6 - stretch * 0.45 - plop * 0.5
+        let tall: CGFloat = 1 + breathe + stretch + plop * 0.7
+        let lift: CGFloat = bounce + CGFloat(pose.lift) * s + stand
         let leftStep = walking ? CGFloat(max(0, sin(step))) * s * 0.06 : 0
         let rightStep = walking ? CGFloat(max(0, -sin(step))) * s * 0.06 : 0
         let settling = Animation.spring(response: 0.7, dampingFraction: 0.75)
@@ -155,7 +159,7 @@ struct Mascot: View {
                 .fill(Color.black.opacity(colorScheme == .dark ? 0.4 : 0.14))
                 .frame(width: max(s * 0.2, s * 0.58 - (lift - stand) * 0.8), height: s * 0.08)
                 .blur(radius: s * 0.025)
-                .offset(x: pose.shift * s, y: s * 0.44)
+                .offset(x: aside, y: s * 0.44)
             if walking && pace > 1.4 { dust(s, time: t) }
             ZStack {
                 // The tail curls up behind, swishing: lazily at rest, briskly
@@ -171,8 +175,8 @@ struct Mascot: View {
                 furBody(s).animation(settling, value: build)
                 // Its paws: tucked under the chest while it sits, at the end of its
                 // legs while it walks, stepping in turn.
-                paws(s, left: legs > 0.02 ? -max(0, stand + walkBob - leftStep) : leftStep + pose.leftPaw * s,
-                     right: legs > 0.02 ? -max(0, stand + walkBob - rightStep) : rightStep + pose.rightPaw * s,
+                paws(s, left: legs > 0.02 ? -max(0, stand + walkBob - leftStep) : leftStep + CGFloat(pose.leftPaw) * s,
+                     right: legs > 0.02 ? -max(0, stand + walkBob - rightStep) : rightStep + CGFloat(pose.rightPaw) * s,
                      pose: pose, time: t)
                 face(s, time: t, pose: pose)
                     // Sunk to the floor, its face goes down with it.
@@ -196,12 +200,11 @@ struct Mascot: View {
                 if let up = pose.paw, !build.book { raisedPaw(s, at: up, side: pose.pawSide) }
                 if mood == .sleepy, s >= 60, !reduceMotion { noseBubble(s, time: t, breathe: breathe) }
             }
-            .scaleEffect(x: 1 - breathe * 0.6 - pose.stretch * 0.45 - plop * 0.5,
-                         y: 1 + breathe + pose.stretch + plop * 0.7, anchor: .bottom)
+            .scaleEffect(x: wide, y: tall, anchor: .bottom)
             .rotationEffect(.degrees(tilt + pose.sway), anchor: .bottom)
             .rotation3DEffect(.degrees(pose.spin), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
             .rotationEffect(.degrees(pose.roll))
-            .offset(x: pose.shift * s + purr, y: -lift)
+            .offset(x: aside + purr, y: -lift)
             .animation(.spring(response: 0.45, dampingFraction: 0.7), value: mood)
             if let seconds = pose.crumbs { crumbs(s, seconds: seconds) }
             if mood == .cheer { sparkles(s, time: t) }

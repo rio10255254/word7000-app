@@ -362,7 +362,7 @@ struct HomeCat: View {
     @State private var thanks: String?
     /// A word it has brought over, and the answer given to it.
     @State private var word: WordEntry?
-    @State private var wordOpen = false
+    @State private var opened: WordEntry?
     @State private var answer: Bool?
 
     var body: some View {
@@ -374,8 +374,8 @@ struct HomeCat: View {
         // Something of its own to show comes before anything else it might say.
         let gift = model.catNewGifts.isEmpty || !well || moment.asleep ? nil
             : MascotTip(text: L.t("我家多了東西。來看。", "Something new at my place. Come see.")) { onBowl() }
-        let brought = word.map { _ in
-            MascotTip(text: L.t("撿到一個字。是你掉的吧？", "Found a word. Yours, I think?")) { wordOpen = true }
+        let brought = word.map { word in
+            MascotTip(text: L.t("撿到你掉的字。", "You dropped a word.")) { opened = word }
         }
         let special = brought ?? gift
         ZStack(alignment: .bottomTrailing) {
@@ -394,7 +394,7 @@ struct HomeCat: View {
                                tip: special ?? (well ? tip : nil),
                                hop: hop, range: range, pause: pause,
                                // With a word in its mouth, that is what a tap is for.
-                               onTap: word == nil ? onTap : { wordOpen = true },
+                               onTap: { if let word { opened = word } else { onTap() } },
                                habits: look.habits, meal: meals, onAct: acted)
                 .accessibilityValue(moment.title)
                 .accessibilityIdentifier("today-mascot")
@@ -420,12 +420,10 @@ struct HomeCat: View {
             show(model.catMoment)
             fetchWord()
         }
-        .sheet(isPresented: $wordOpen, onDismiss: answered) {
-            if let word {
-                CatWordSheet(word: word, collar: moment.collar) { known in
-                    answer = known
-                    wordOpen = false
-                }
+        .sheet(item: $opened, onDismiss: answered) { word in
+            CatWordSheet(word: word, collar: moment.collar) { known in
+                answer = known
+                opened = nil
             }
         }
     }
@@ -446,7 +444,7 @@ struct HomeCat: View {
 
     private func fetchWord() {
         let new = model.catBringsWord()
-        guard new?.id != word?.id, !wordOpen else { return }
+        guard new?.id != word?.id, opened == nil else { return }
         withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.7)) { word = new }
     }
 

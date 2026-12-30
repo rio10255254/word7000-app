@@ -32,12 +32,17 @@ struct CatRoomItem: View {
     /// A maple leaf it found, in a glass jar.
     private var leaf: some View {
         ZStack(alignment: .bottom) {
-            VStack(spacing: -1) {
-                Image(systemName: "leaf.fill")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(LinearGradient(colors: [shade(0.93, 0.5, 0.2), shade(0.78, 0.25, 0.16)], startPoint: .top, endPoint: .bottom))
-                    .rotationEffect(.degrees(-38))
-                Rectangle().fill(shade(0.5, 0.3, 0.2)).frame(width: 1.4, height: 14)
+            // Two leaves on one twig, the bigger one in autumn colours.
+            ZStack(alignment: .bottom) {
+                Rectangle().fill(shade(0.5, 0.3, 0.2)).frame(width: 1.6, height: 22)
+                AutumnLeaf(top: shade(0.72, 0.68, 0.3), bottom: shade(0.55, 0.52, 0.22), vein: shade(0.42, 0.38, 0.16))
+                    .frame(width: 9, height: 15)
+                    .rotationEffect(.degrees(48), anchor: .bottom)
+                    .offset(y: -13)
+                AutumnLeaf(top: shade(0.96, 0.6, 0.22), bottom: shade(0.8, 0.3, 0.15), vein: shade(0.55, 0.2, 0.12))
+                    .frame(width: 14, height: 23)
+                    .rotationEffect(.degrees(-12), anchor: .bottom)
+                    .offset(y: -18)
             }
             .rotationEffect(.degrees(6 + sin(time * 0.9) * 2), anchor: .bottom)
             .offset(y: -2)
@@ -49,7 +54,7 @@ struct CatRoomItem: View {
                 }
                 .frame(width: 15, height: 17)
         }
-        .frame(width: 26, height: 42, alignment: .bottom)
+        .frame(width: 26, height: 44, alignment: .bottom)
     }
 
     /// A ball of yarn, its end trailing. In play it rolls to and fro.
@@ -164,6 +169,33 @@ private struct YarnEnd: Shape {
         path.addCurve(to: CGPoint(x: rect.maxX, y: rect.maxY - 4),
                       control1: CGPoint(x: rect.midX + 14, y: rect.maxY + 2),
                       control2: CGPoint(x: rect.maxX - 12, y: rect.minY))
+        return path
+    }
+}
+
+/// A pointed leaf standing on its stalk, with the vein down the middle.
+private struct AutumnLeaf: View {
+    var top: Color
+    var bottom: Color
+    var vein: Color
+
+    var body: some View {
+        LeafBlade()
+            .fill(LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom))
+            .overlay { Capsule().fill(vein.opacity(0.7)).frame(width: 1).padding(.vertical, 3) }
+    }
+}
+
+private struct LeafBlade: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let tip = CGPoint(x: rect.midX, y: rect.minY), stalk = CGPoint(x: rect.midX, y: rect.maxY)
+        path.move(to: tip)
+        path.addCurve(to: stalk, control1: CGPoint(x: rect.maxX + rect.width * 0.12, y: rect.minY + rect.height * 0.32),
+                      control2: CGPoint(x: rect.maxX + rect.width * 0.12, y: rect.maxY - rect.height * 0.18))
+        path.addCurve(to: tip, control1: CGPoint(x: rect.minX - rect.width * 0.12, y: rect.maxY - rect.height * 0.18),
+                      control2: CGPoint(x: rect.minX - rect.width * 0.12, y: rect.minY + rect.height * 0.32))
+        path.closeSubpath()
         return path
     }
 }

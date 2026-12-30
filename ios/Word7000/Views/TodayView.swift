@@ -806,7 +806,7 @@ struct TodayView: View {
         if model.gentleToday { return model.goalDone ? .cheer : .happy }
         if model.goalDone { return .cheer }
         if model.progress.studiedToday > 0 { return .happy }
-        let hour = Calendar.current.component(.hour, from: Date())
+        let hour = CatClock.hour
         if hour >= 23 || hour < 5 { return .sleepy }
         return hour >= 12 ? .smug : .idle
     }

@@ -318,7 +318,10 @@ struct CatRoom: View {
             Circle().frame(width: width * 0.42).offset(x: -width * 0.1, y: -width * 0.13)
             Circle().frame(width: width * 0.3).offset(x: width * 0.17, y: -width * 0.08)
         }
-        .foregroundStyle(Color.white.opacity(night ? 0.14 : part == .evening ? 0.35 : weather == .rain ? 0.4 : 0.85))
+        .foregroundStyle(weather == .rain && !night ? Color(red: 0.86, green: 0.89, blue: 0.92) : .white)
+        // One cloud, not the puffs it is made of.
+        .compositingGroup()
+        .opacity(night ? 0.14 : part == .evening ? 0.35 : weather == .rain ? 0.55 : 0.85)
         .offset(x: (along - 0.5) * (Self.windowSize.width + width * 1.4), y: y * Self.windowSize.height)
     }
 

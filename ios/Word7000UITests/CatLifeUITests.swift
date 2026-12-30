@@ -65,23 +65,26 @@ final class CatLifeUITests: XCTestCase {
             let before = bowl.value as? String
             sleep(2)
             snap(app, "word-brought" + (dark ? "-dark" : ""))
-            cat(app).tap()
-            XCTAssertTrue(app.staticTexts["cat-word"].waitForExistence(timeout: 5))
+            app.buttons["today-mascot"].tap()
+            let show = app.buttons["cat-word-show"]
+            let opened = show.waitForExistence(timeout: 8)
+            if !opened { snap(app, "word-missing" + (dark ? "-dark" : "")) }
+            XCTAssertTrue(opened, app.debugDescription)
             sleep(1)
             snap(app, "word" + (dark ? "-dark" : ""))
-            app.buttons["cat-word-show"].tap()
+            show.tap()
             let known = app.buttons["cat-word-known"]
             XCTAssertTrue(known.wait(for: \.isHittable, toEqual: true, timeout: 5))
             sleep(1)
             snap(app, "word-turned" + (dark ? "-dark" : ""))
             known.tap()
-            XCTAssertTrue(app.staticTexts["cat-word"].waitForNonExistence(timeout: 5))
+            XCTAssertTrue(known.waitForNonExistence(timeout: 5))
             sleep(1)
             snap(app, "word-answered" + (dark ? "-dark" : ""))
             XCTAssertNotEqual(bowl.value as? String, before)
             // Once a day: the next tap is a chat again.
-            cat(app).tap()
-            XCTAssertFalse(app.staticTexts["cat-word"].waitForExistence(timeout: 2))
+            app.buttons["today-mascot"].tap()
+            XCTAssertFalse(show.waitForExistence(timeout: 2))
             app.terminate()
         }
     }

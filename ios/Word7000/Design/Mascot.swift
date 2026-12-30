@@ -1545,7 +1545,8 @@ struct MascotBuddy: View {
                     MascotBubble(text: bubble, pointing: bubblePointing, actionable: actionable)
                         .frame(width: actionable ? 230 : 210, alignment: bubbleAnchor)
                         .offset(x: bubbleSide == .leading ? -size - 6 : bubbleSide == .trailing ? size + 6 : 0,
-                                y: bubbleSide == .top ? -size * 0.62 : -size * 0.05)
+                                // Beside it, clear of the bowl at its feet.
+                                y: bubbleSide == .top ? -size * 0.62 : -size * 0.15)
                         .transition(.scale(scale: 0.6, anchor: bubbleSide == .top ? .bottom : bubbleSide == .leading ? .trailing : .leading)
                             .combined(with: .opacity))
                         .onTapGesture { if actionable { tip?.action() } }

@@ -125,7 +125,7 @@ final class CatLifeUITests: XCTestCase {
             app.buttons["cat-item-bell"].tap()
             XCTAssertTrue(app.staticTexts["cat-home-note"].waitForExistence(timeout: 3))
             snap(app, "home-coming\(name)")
-            for id in ["post", "cactus", "bow", "painting", "mouse"] {
+            for id in ["post", "cactus", "bow"] {
                 let item = app.buttons["cat-item-\(id)"]
                 item.tap()
                 let buy = app.buttons["cat-home-buy"]
@@ -142,8 +142,8 @@ final class CatLifeUITests: XCTestCase {
             // What it gave comes back in place of what was bought, and a place can be left bare.
             app.buttons["cat-item-leaf"].tap()
             XCTAssertTrue(["收起來了", "Put away"].contains(app.buttons["cat-item-cactus"].value as? String ?? ""))
-            app.buttons["cat-item-painting"].tap()
-            XCTAssertTrue(["收起來了", "Put away"].contains(app.buttons["cat-item-painting"].value as? String ?? ""))
+            app.buttons["cat-item-bow"].tap()
+            XCTAssertTrue(["收起來了", "Put away"].contains(app.buttons["cat-item-bow"].value as? String ?? ""))
             sleep(1)
             snap(app, "home-mixed\(name)")
             done.tap()
@@ -199,6 +199,13 @@ final class CatLifeUITests: XCTestCase {
         for index in 0..<26 {
             snap(XCUIScreen.main.screenshot(), String(format: "visit-%02d", index))
         }
+        app.terminate()
+        // And it says so, once they stand there.
+        let again = launch(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHistoryData", "-uiTestingCatGifts",
+                            "-uiTestingCatVisit", "-uiTestingHour", "12"])
+        again.buttons["today-cat-bowl"].tap()
+        XCTAssertTrue(again.staticTexts["我把家裡佈置了一下。給你看的。"].waitForExistence(timeout: 15))
+        snap(again, "visit-unpacked")
     }
 
     /// Two words bring it back from death's door, seen on coming home.

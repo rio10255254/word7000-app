@@ -519,8 +519,6 @@ private struct CatLifeSheet: View {
     var feed: (() -> Void)?
     var close: () -> Void
     @State private var dream: String?
-    /// Presents seen here for the first time.
-    @State private var gifts: [CatItem] = []
     @State private var furnishing = false
     @State private var trying: CatItem?
     @State private var remark: CatRemark?
@@ -529,7 +527,9 @@ private struct CatLifeSheet: View {
         let real = model.catMoment
         let shows = shows(real.bond)
         VStack(spacing: 18) {
-            CatRoom(moment: wearing(shows, real), dream: dream, items: Array(shows.values), gifts: gifts,
+            // Known from the first moment: the room holds them back until it unpacks.
+            CatRoom(moment: wearing(shows, real), dream: dream, items: Array(shows.values),
+                    gifts: furnishing ? [] : model.catArrivals,
                     bowl: model.catGetsHungry, remark: remark)
                 .padding(.top, 26)
             if furnishing {
@@ -547,10 +547,10 @@ private struct CatLifeSheet: View {
         .background { Palette.background.ignoresSafeArea() }
         .onAppear {
             if dream == nil { dream = dreamt() }
-            if gifts.isEmpty { gifts = model.catNewGifts }
+            model.putOutArrivals()
         }
         // Seen once the page has been open: noted on the way out.
-        .onDisappear { model.noteGiftsSeen(gifts) }
+        .onDisappear { model.noteGiftsSeen(model.catNewGifts) }
     }
 
     @ViewBuilder
@@ -579,7 +579,7 @@ private struct CatLifeSheet: View {
             .accessibilityIdentifier("cat-life-bond")
         ButtonRow {
             Button { furnish(true) } label: {
-                Label(L.t("佈置", "Do it up"), systemImage: "sofa.fill")
+                Label(L.t("佈置", "Decorate"), systemImage: "sofa.fill")
                     .font(.title3.weight(.bold))
                     .frame(maxWidth: .infinity)
             }

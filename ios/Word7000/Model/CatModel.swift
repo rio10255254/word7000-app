@@ -81,6 +81,27 @@ extension AppModel {
         }
     }
 
+    /// The new ones that stand, or are about to stand, in its room.
+    var catArrivals: [CatItem] {
+        let bond = catBond, shows = catShows(bond)
+        return catNewGifts.filter { shows[$0.place] == $0 || justBrought($0, bond) }
+    }
+
+    /// It puts out what it has just brought, even where something bought
+    /// stood. Older presents, new only to this phone, stay as they were left.
+    func putOutArrivals() {
+        let bond = catBond, shows = catShows(bond)
+        for item in catNewGifts where shows[item.place] != item && justBrought(item, bond) {
+            guard let next = CatGoods.placing(item, in: item.place, progress, bond: bond) else { continue }
+            keepCat(next)
+        }
+    }
+
+    private func justBrought(_ item: CatItem, _ bond: CatBond) -> Bool {
+        guard case .gift(let days) = item.source else { return false }
+        return bond.days - days < 3
+    }
+
     func noteGiftsSeen(_ items: [CatItem]) {
         guard !items.isEmpty else { return }
         settings.catGiftsSeen = (settings.catGiftsSeen ?? []) + items.map(\.id)

@@ -137,6 +137,7 @@ struct CatRoom: View {
         .task { await live() }
         .onChange(of: remark) { _, remark in
             guard let remark, !still else { return }
+            unpacked = true
             restUntil = Date().addingTimeInterval(5)
             // Lying flat, it only has something to say.
             if !life.isDown { perform(out ? .peek : remark.pleased ? .nuzzle : .shake) }
@@ -205,14 +206,15 @@ struct CatRoom: View {
         try? await Task.sleep(for: .milliseconds(450))
         guard !Task.isCancelled else { return }
         perform(moment.bond.stage >= .close ? .nuzzle : .slowBlink)
-        try? await Task.sleep(for: .seconds(MascotAntic.nuzzle.duration))
+        // It cannot wait to show what is new.
+        try? await Task.sleep(for: .seconds(gifts.isEmpty ? MascotAntic.nuzzle.duration : 0.4))
     }
 
     /// Presents appear in their places, and it plays them down.
     private func unpack() async {
         guard !gifts.isEmpty else { return }
         try? await Task.sleep(for: .milliseconds(500))
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, !unpacked else { return }
         withAnimation(.spring(response: 0.55, dampingFraction: 0.55)) { unpacked = true }
         restUntil = Date().addingTimeInterval(5)
         news = gifts.count > 1 ? L.t("我把家裡佈置了一下。給你看的。", "I did the place up a bit. For you.") : gifts[0].present

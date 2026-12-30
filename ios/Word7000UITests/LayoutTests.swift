@@ -301,7 +301,7 @@ final class LayoutTests: XCTestCase {
         XCTAssertTrue(home.waitForExistence(timeout: 5))
         sleep(1)
         snap(app, "layout-cat")
-        XCTAssertTrue(home.isHittable, "Do it up is in reach")
+        XCTAssertTrue(home.isHittable, "the way to its home is in reach")
         XCTAssertTrue(app.buttons["cat-life-feed"].isHittable, "Feed it is in reach")
         home.tap()
         let post = app.buttons["cat-item-post"]

@@ -23,7 +23,7 @@ struct CatHomeShelf: View {
         let owned = Set(CatGoods.owned(state: model.progress, bond: bond).map(\.id))
         VStack(spacing: 14) {
             HStack(spacing: 10) {
-                Text(L.t("佈置牠的家", "Do up its home"))
+                Text(L.t("佈置牠的家", "Decorate its home"))
                     .font(.display(.title2, weight: .heavy))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
@@ -126,10 +126,10 @@ struct CatHomeShelf: View {
                 .accessibilityLabel(L.t("用 \(price) 條小魚乾換\(trying.name)", "Swap \(price) dried fish for \(trying.name)"))
                 .accessibilityIdentifier("cat-home-buy")
             } else {
-                note(L.t("還差 \(price - model.catFish) 條，背字就會有", "\(price - model.catFish) more fish. Words earn them"))
+                note(L.t("還差 \(price - model.catFish) 條，背字就會有", "\(price - model.catFish) more fish. Study to earn them"))
             }
         } else if let asked, case .gift(let days) = asked.source {
-            note(L.t("再一起念 \(days - bond.days) 天，牠會送你", "Yours in \(days - bond.days) more days together"))
+            note(L.t("再一起念 \(days - bond.days) 天，牠會送你", days - bond.days == 1 ? "Yours after 1 more day together" : "Yours in \(days - bond.days) more days together"))
         } else {
             Button(action: close) {
                 Text(L.t("好了", "Done")).font(.title3.weight(.bold)).frame(maxWidth: .infinity)
@@ -170,7 +170,7 @@ private struct CatHomeTile: View {
             switch self {
             case .out: L.t("擺出來了", "On show")
             case .away: L.t("收起來了", "Put away")
-            case .coming(let days): L.t("再 \(days) 天", "In \(days) days")
+            case .coming(let days): L.t("再 \(days) 天", days == 1 ? "In 1 day" : "In \(days) days")
             case .price(let fish): L.t("\(fish) 條小魚乾", "\(fish) dried fish")
             }
         }
@@ -220,7 +220,7 @@ private struct CatHomeTile: View {
     private var label: some View {
         switch state {
         case .out, .away: Text(item.name).foregroundStyle(state == .out ? Palette.ink : Palette.secondaryLabel)
-        case .coming(let days): Text(L.t("再 \(days) 天", "\(days) days")).foregroundStyle(Palette.secondaryLabel)
+        case .coming(let days): Text(L.t("再 \(days) 天", days == 1 ? "1 day" : "\(days) days")).foregroundStyle(Palette.secondaryLabel)
         case .price(let fish):
             HStack(spacing: 3) {
                 Image(systemName: "fish.fill").imageScale(.small)

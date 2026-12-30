@@ -953,6 +953,13 @@ struct StrollingCompanion: View {
     var pause: Int
     /// A tap opens the chat with the cat.
     var onTap: (() -> Void)? = nil
+    /// What it does between walks, the way it is now; nothing if it has no
+    /// strength for it.
+    var habits: [MascotAntic] = MascotAntic.habits
+    /// Bumped when there is something to eat: it runs home and digs in.
+    var meal = 0
+    /// Told what it has just started, at home beside its bowl.
+    var onAct: ((MascotAntic) -> Void)? = nil
 
     @State private var x: CGFloat = 0
     @State private var walking = false
@@ -965,6 +972,13 @@ struct StrollingCompanion: View {
     @State private var dazed = false
     @State private var asleep = false
     @State private var dazeTask: Task<Void, Never>?
+    @State private var mealTask: Task<Void, Never>?
+    /// On its way to the bowl, or eating from it.
+    @State private var dining = false
+
+    /// The way it spends its time; a change starts over.
+    private struct Day: Equatable { var roams: Bool; var habits: [MascotAntic] }
+    private var day: Day { Day(roams: roams, habits: habits) }
 
     private var roams: Bool { range > 40 && !still && !reduceMotion && !AppRuntime.uiTesting }
 
@@ -975,12 +989,53 @@ struct StrollingCompanion: View {
                     hop: hop, walking: walking, facing: facing, tip: tip, onInteract: rest,
                     pace: pace, cue: cue, onFling: fling, onBeatenUp: stormOff, onTap: onTap)
             .offset(x: x)
-            .task(id: roams) { await wander() }
+            .task(id: day) { await wander() }
+            .onChange(of: meal) { _, _ in eat() }
             .onChange(of: pause) { _, _ in rest() }
             .onChange(of: range) { _, value in
                 if -x > value { x = -value }
             }
-            .onDisappear { dazeTask?.cancel() }
+            .onDisappear {
+                dazeTask?.cancel()
+                mealTask?.cancel()
+                dining = false
+            }
+    }
+
+    /// Whatever it was doing, food comes first: a run back to the bowl, and
+    /// its face in it.
+    private func eat() {
+        restUntil = Date().addingTimeInterval(9)
+        lastTouch = Date()
+        asleep = false
+        guard !reduceMotion else {
+            onAct?(.eat)
+            return
+        }
+        dining = true
+        mealTask?.cancel()
+        mealTask = Task { @MainActor in
+            await goHome(pace: 2)
+            guard !Task.isCancelled else { return }
+            perform(.eat)
+            try? await Task.sleep(for: .seconds(MascotAntic.eat.duration))
+            guard !Task.isCancelled else { return }
+            dining = false
+        }
+    }
+
+    private func goHome(pace speed: Double) async {
+        guard x < -4 else { return }
+        let duration = Double(-x) / (speed > 1.4 ? 150 : 60)
+        facing = 1
+        pace = speed
+        walking = true
+        withAnimation(.linear(duration: duration)) { x = 0 }
+        try? await Task.sleep(for: .seconds(duration))
+        walking = false
+        pace = 1
+        facing = 0
+        try? await Task.sleep(for: .milliseconds(250))
     }
 
     private func rest() {
@@ -995,6 +1050,13 @@ struct StrollingCompanion: View {
 
     private func perform(_ antic: MascotAntic) {
         cue = MascotCue(antic: antic, id: (cue?.id ?? 0) + 1)
+        if x > -4 { onAct?(antic) }
+    }
+
+    /// One of its habits; at the bowl, only when it is beside it.
+    private func potter() {
+        let now = habits.filter { x > -4 || ($0 != .beg && $0 != .eat) }
+        if let habit = now.randomElement() { perform(habit) }
     }
 
     /// Sent sliding along the edge by a flick, as far as the flick would carry
@@ -1047,25 +1109,41 @@ struct StrollingCompanion: View {
 
     private func wander() async {
         guard roams else {
-            x = 0
-            walking = false
-            pace = 1
+            guard !reduceMotion, !AppRuntime.uiTesting else {
+                x = 0
+                walking = false
+                pace = 1
+                return
+            }
+            if !dining { await goHome(pace: 1) }
+            // Staying in, it still has things to do.
+            guard !habits.isEmpty else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Double.random(in: 6...12)))
+                guard !Task.isCancelled else { return }
+                if Date() > restUntil, !dining { potter() }
+            }
             return
         }
-        try? await Task.sleep(for: .seconds(7))
+        try? await Task.sleep(for: .seconds(5))
         while !Task.isCancelled {
-            if Date() < restUntil || dazed || asleep {
+            if Date() < restUntil || dining || dazed || asleep {
                 try? await Task.sleep(for: .seconds(1))
                 continue
             }
-            // Left alone for a good while, it nods off where it is.
+            // Left alone for a good while, its head sinks, and it nods off
+            // where it is.
             if Date().timeIntervalSince(lastTouch) > 90 {
-                asleep = true
+                perform(.nod)
+                try? await Task.sleep(for: .seconds(MascotAntic.nod.duration * 0.92))
+                guard !Task.isCancelled else { return }
+                if Date().timeIntervalSince(lastTouch) > 90 { asleep = true }
                 continue
             }
             switch Int.random(in: 0..<10) {
-            case 0..<6: await stroll()
-            case 6..<9: perform(MascotAntic.allCases.randomElement() ?? .dance)
+            case 0..<4: await stroll()
+            case 4..<8: potter()
+            case 8: perform(MascotAntic.tricks.randomElement() ?? .dance)
             default: await lookAround()
             }
             guard !Task.isCancelled else { return }
@@ -1086,6 +1164,8 @@ struct StrollingCompanion: View {
         walking = true
         withAnimation(.linear(duration: duration)) { x = target }
         try? await Task.sleep(for: .seconds(duration))
+        // Called to dinner on the way: the run home is not this walk's to end.
+        guard !dining else { return }
         walking = false
         pace = 1
         guard !Task.isCancelled else { return }

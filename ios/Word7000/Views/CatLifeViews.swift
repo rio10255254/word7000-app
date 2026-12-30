@@ -33,6 +33,8 @@ struct CatLook: Equatable {
     var build = Mascot.Build()
     /// Lying down or busy: it does not wander off.
     var still = false
+    /// What it does now and then, the way it is.
+    var habits: [MascotAntic] = MascotAntic.habits
 
     init(life: CatLife, activity: CatActivity, base: Mascot.Mood) {
         let eating = life.bites > 0
@@ -41,36 +43,48 @@ struct CatLook: Equatable {
         case .hungry:
             mood = eating ? .happy : .encourage
             build.girth = eating ? 0.95 : 0.88
+            habits = eating ? [.groom, .beg, .stretch] : [.beg, .beg, .beg, .groom]
         case .weak:
             mood = eating ? .happy : .weak
             build = Mascot.Build(slump: eating ? 0.45 : 0.75, girth: 0.92)
+            habits = eating ? [.beg, .groom] : [.beg]
             still = true
         case .faint:
             mood = .faint
             build = Mascot.Build(slump: 1, girth: 0.92, blanket: true)
+            habits = []
             still = true
         case .hibernating:
             mood = .sleepy
             build = Mascot.Build(slump: 0.85, blanket: true)
+            habits = []
             still = true
         case .well:
             guard life.isFull else { return }
             build.girth = life.isStuffed ? 1.13 : 1.06
             switch activity {
-            case .stretching: mood = .cheer
-            case .watching: mood = .happy
+            case .stretching:
+                mood = .happy
+                habits = [.stretch, .stretch, .shake, .groom]
+            case .watching:
+                // Eyes open, on the window.
+                mood = .idle
+                habits = [.pounce, .groom, .chatter]
             case .sunbathing:
                 mood = .happy
                 build.slump = 0.5
+                habits = [.knead, .groom, .stretch]
                 still = true
             case .reading:
                 mood = .idle
                 build.book = true
+                habits = [.turnPage, .turnPage, .turnPage, .nod]
                 still = true
             case .sleeping:
                 mood = .sleepy
                 build.slump = 0.55
                 build.blanket = true
+                habits = []
                 still = true
             }
         }
@@ -224,6 +238,37 @@ private struct CatDish: Shape {
     }
 }
 
+/// The bowl rocks when it is patted, and trembles while it is eaten from.
+struct BowlJostle: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var pats: Int
+    var meals = 0
+
+    func body(content: Content) -> some View {
+        content
+            .keyframeAnimator(initialValue: 0.0, trigger: reduceMotion ? 0 : pats) { view, tilt in
+                view.rotationEffect(.degrees(tilt), anchor: .bottom)
+            } keyframes: { _ in
+                // The paw comes down twice (see `CatPose`, begging).
+                LinearKeyframe(0, duration: 0.72)
+                CubicKeyframe(-8, duration: 0.09)
+                SpringKeyframe(0, duration: 0.38, spring: .bouncy)
+                CubicKeyframe(-9, duration: 0.09)
+                SpringKeyframe(0, duration: 0.5, spring: .bouncy)
+            }
+            .keyframeAnimator(initialValue: 0.0, trigger: reduceMotion ? 0 : meals) { view, push in
+                view.offset(x: push)
+            } keyframes: { _ in
+                LinearKeyframe(0, duration: 0.6)
+                CubicKeyframe(-2, duration: 0.3)
+                CubicKeyframe(1, duration: 0.4)
+                CubicKeyframe(-2, duration: 0.4)
+                CubicKeyframe(1, duration: 0.4)
+                SpringKeyframe(0, duration: 0.4, spring: .smooth)
+            }
+    }
+}
+
 // MARK: On Today
 
 private struct PageCoveredKey: EnvironmentKey {
@@ -262,7 +307,11 @@ struct HomeCat: View {
     /// The cat as the page last showed it.
     @State private var shown: CatLife?
     @State private var news: String?
-    @State private var munches = 0
+    /// Bumped with each meal, and with each pat it gives the bowl.
+    @State private var meals = 0
+    @State private var pats = 0
+    /// What it will say once it has swallowed.
+    @State private var thanks: String?
 
     var body: some View {
         let life = shown ?? model.catLife
@@ -272,15 +321,19 @@ struct HomeCat: View {
         ZStack(alignment: .bottomTrailing) {
             if model.catGetsHungry {
                 bowl(life)
+                    .modifier(BowlJostle(pats: pats, meals: meals))
                     .padding(.trailing, size + 2)
                     .padding(.bottom, size * 0.05 + bowlLift)
+                    // In front of the cat: its face goes in behind the biscuits.
+                    .zIndex(1)
             }
             StrollingCompanion(mood: look.mood, build: look.build, still: look.still, news: news, size: size,
                                // Well, it has plenty else to say; in a bad way, only that.
                                lines: life.condition == .well ? own + lines : own,
                                greeting: life.condition == .well && !life.ateCan ? greeting : own.first ?? greeting,
                                tip: life.condition == .well ? tip : nil,
-                               hop: hop + munches, range: range, pause: pause, onTap: onTap)
+                               hop: hop, range: range, pause: pause, onTap: onTap,
+                               habits: model.catGetsHungry ? look.habits : MascotAntic.habits, meal: meals, onAct: acted)
                 .accessibilityValue(life.title(activity))
                 .accessibilityIdentifier("today-mascot")
         }
@@ -300,9 +353,26 @@ struct HomeCat: View {
         let old = shown
         guard old != new else { return }
         withAnimation(reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.75)) { shown = new }
-        guard let old, let thanks = new.thanks(after: old) else { return }
-        munches += 1
-        news = thanks
+        guard let old, let said = new.thanks(after: old) else { return }
+        thanks = said
+        meals += 1
+    }
+
+    /// It has started something at its bowl.
+    private func acted(_ antic: MascotAntic) {
+        switch antic {
+        case .beg:
+            pats += 1
+        case .eat:
+            // With its mouth full it says nothing.
+            guard let said = thanks else { return }
+            thanks = nil
+            Task { @MainActor in
+                if !reduceMotion { try? await Task.sleep(for: .seconds(MascotAntic.eat.duration * 0.9)) }
+                news = said
+            }
+        default: break
+        }
     }
 
     private func bowl(_ life: CatLife) -> some View {
@@ -327,12 +397,13 @@ private struct CatLifeSheet: View {
     @Environment(AppModel.self) private var model
     var feed: () -> Void
     var close: () -> Void
+    @State private var dream: String?
 
     var body: some View {
         let life = model.catLife
         let activity = CatClock.activity
         VStack(spacing: 18) {
-            CatRoom(life: life, activity: activity)
+            CatRoom(life: life, activity: activity, dream: dream)
                 .padding(.top, 26)
             VStack(spacing: 6) {
                 Text(life.title(activity))
@@ -367,6 +438,14 @@ private struct CatLifeSheet: View {
         .multilineTextAlignment(.center)
         .padding(.horizontal, Metrics.gutter)
         .background { Palette.background.ignoresSafeArea() }
+        .onAppear { if dream == nil { dream = dreamt() } }
+    }
+
+    /// One of the words learned today comes back in its dream.
+    private func dreamt() -> String? {
+        let words = model.bank.words.filter { model.progress.words[$0.id]?.lastStudied == model.today }
+        guard let word = words.randomElement() else { return nil }
+        return model.studyMode == .chinese ? ChineseSpelling.targets(word.meaningZh).first : word.word
     }
 
     private func status(_ life: CatLife) -> String {
@@ -387,99 +466,6 @@ private struct CatLifeSheet: View {
         if fed == 0 { return L.t("這週還沒開飯", "Nothing yet this week") }
         if missed == 0 { return L.t("這週吃了 \(fed) 天，沒餓到", "Fed \(fed) days this week, never hungry") }
         return L.t("這週吃了 \(fed) 天，餓了 \(missed) 天", "Fed \(fed) days this week, hungry \(missed)")
-    }
-}
-
-/// Its corner of the room, by the window: morning, noon, dusk or night.
-private struct CatRoom: View {
-    var life: CatLife
-    var activity: CatActivity
-
-    var body: some View {
-        let base: Mascot.Mood = life.bites > 0 ? .happy : .smug
-        let look = CatLook(life: life, activity: activity, base: base)
-        let night = activity == .sleeping
-        ZStack(alignment: .bottom) {
-            LinearGradient(colors: wall, startPoint: .top, endPoint: .bottom)
-            window
-                .padding(.bottom, 78)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 26)
-            // The floor, with the light from the window lying on it.
-            Rectangle()
-                .fill(night ? Color(red: 0.2, green: 0.16, blue: 0.17) : Color(red: 0.73, green: 0.5, blue: 0.33))
-                .frame(height: 54)
-            Ellipse()
-                .fill(light.opacity(night ? 0.1 : 0.4))
-                .frame(width: 230, height: 34)
-                .offset(x: 10, y: -8)
-            HStack(alignment: .bottom, spacing: 0) {
-                CatBowl(fraction: life.fraction, width: 58)
-                    .padding(.bottom, 9)
-                Mascot(build: look.build, mood: look.mood, size: 150)
-            }
-            .padding(.bottom, 10)
-            .offset(x: 14)
-        }
-        .frame(height: 230)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .accessibilityHidden(true)
-    }
-
-    private var window: some View {
-        ZStack {
-            LinearGradient(colors: sky, startPoint: .top, endPoint: .bottom)
-            Circle()
-                .fill(light)
-                .frame(width: 26, height: 26)
-                .offset(sun)
-        }
-        .frame(width: 96, height: 112)
-        .overlay {
-            // The bars across the panes.
-            Rectangle().fill(frame).frame(width: 5)
-            Rectangle().fill(frame).frame(height: 5)
-        }
-        .overlay { Rectangle().strokeBorder(frame, lineWidth: 7) }
-    }
-
-    private var frame: Color {
-        activity == .sleeping ? Color(red: 0.42, green: 0.36, blue: 0.34) : MascotBubble.cream
-    }
-
-    private var sun: CGSize {
-        switch activity {
-        case .stretching: CGSize(width: -22, height: 30)
-        case .watching: CGSize(width: -20, height: -24)
-        case .sunbathing: CGSize(width: 20, height: -26)
-        case .reading: CGSize(width: 22, height: 32)
-        case .sleeping: CGSize(width: 20, height: -24)
-        }
-    }
-
-    private var light: Color {
-        switch activity {
-        case .stretching, .watching, .sunbathing: Color(red: 1, green: 0.88, blue: 0.5)
-        case .reading: Color(red: 1, green: 0.68, blue: 0.38)
-        case .sleeping: Color(red: 0.96, green: 0.94, blue: 0.84)
-        }
-    }
-
-    private var sky: [Color] {
-        switch activity {
-        case .stretching: [Color(red: 0.66, green: 0.82, blue: 0.9), Color(red: 1, green: 0.85, blue: 0.7)]
-        case .watching, .sunbathing: [Color(red: 0.5, green: 0.74, blue: 0.88), Color(red: 0.8, green: 0.91, blue: 0.94)]
-        case .reading: [Color(red: 0.52, green: 0.45, blue: 0.62), Color(red: 0.96, green: 0.62, blue: 0.42)]
-        case .sleeping: [Color(red: 0.1, green: 0.12, blue: 0.24), Color(red: 0.2, green: 0.24, blue: 0.4)]
-        }
-    }
-
-    private var wall: [Color] {
-        switch activity {
-        case .stretching, .watching, .sunbathing: [Color(red: 0.95, green: 0.88, blue: 0.75), Color(red: 0.92, green: 0.8, blue: 0.64)]
-        case .reading: [Color(red: 0.8, green: 0.64, blue: 0.52), Color(red: 0.88, green: 0.68, blue: 0.5)]
-        case .sleeping: [Color(red: 0.22, green: 0.2, blue: 0.26), Color(red: 0.3, green: 0.26, blue: 0.3)]
-        }
     }
 }
 

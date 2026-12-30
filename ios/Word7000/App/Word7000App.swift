@@ -40,7 +40,15 @@ struct Word7000App: App {
                 if let poster = AppRuntime.mascotPoster {
                     MascotPosterView(mood: poster.mood, white: poster.white)
                 } else {
+                    #if DEBUG
+                    if let frames = CatFrames.asked {
+                        CatFrames(name: frames)
+                    } else {
+                        RootView()
+                    }
+                    #else
                     RootView()
+                    #endif
                 }
             }
                 .environment(model)

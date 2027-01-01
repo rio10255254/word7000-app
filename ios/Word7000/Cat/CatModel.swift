@@ -169,9 +169,11 @@ extension AppModel {
 
     // MARK: Its page
 
-    /// A new learner has not been told what the bowl is for.
+    /// Someone new has not been told what the bowl is for. After a week it is
+    /// left alone, tapped or not.
     var catIntroducesBowl: Bool {
-        CatClock.comes("Hello") && settings.catIntroduced != true && catGetsHungry && guideStep == nil && !gentleToday
+        CatClock.comes("Hello") && settings.catIntroduced != true && settings.catHomeSeen != true
+            && catGetsHungry && guideStep == nil && catBond.days < 7
     }
 
     func noteCatIntroduced() {

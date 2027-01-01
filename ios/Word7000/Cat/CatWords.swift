@@ -213,16 +213,16 @@ extension CatDiaryPage {
     /// As written on the page: in two lines it breaks between sentences.
     var lines: String {
         guard !L.zh else { return CatRoom.lines(entry) }
-        let entry = entry, line = 28
-        guard entry.count > line else { return entry }
+        let text = entry, line = 28
+        guard text.count > line else { return text }
         // The stop nearest the middle, where both halves then fit a line.
         var best: (text: String, uneven: Int)?
-        for stop in entry.ranges(of: ". ") {
-            let first = String(entry[..<stop.lowerBound]) + ".", second = String(entry[stop.upperBound...])
+        for stop in text.ranges(of: ". ") {
+            let first = String(text[..<stop.lowerBound]) + ".", second = String(text[stop.upperBound...])
             let uneven = abs(first.count - second.count)
             if first.count <= line, second.count <= line, uneven < (best?.uneven ?? .max) { best = (first + "\n" + second, uneven) }
         }
-        return best?.text ?? entry
+        return best?.text ?? text
     }
 
     private var entries: [String] {

@@ -211,7 +211,8 @@ extension CatDiaryPage {
     }
 
     private var entries: [String] {
-        let bites = bites, words = practised.goalActions
+        // As counted on the page for today: a word is a bite, speaking is not.
+        let bites = practised.goalActions
         switch event {
         case .met:
             return [L.t("今天家裡來了一個人類。說要背單字。先觀察。", "A human moved in, for the words. Observing.")]
@@ -237,7 +238,7 @@ extension CatDiaryPage {
                     L.t("人類對空氣說了外語。我很欣賞。", "They spoke to thin air. I respect that.")]
         case .full:
             return [outside,
-                    L.t("\(words) 個字，碗滿了。人類今天不錯。", "\(words) words, a full bowl. Good human."),
+                    L.t("\(bites) 個字，碗滿了。人類今天不錯。", "\(bites) words, a full bowl. Good human."),
                     L.t("碗滿的。我對人類說了謝謝，在心裡。", "A full bowl. I said thank you, in my head."),
                     L.t("今天的字有點苦。我還是吃完了。", "Today's words were bitter. Ate them all."),
                     L.t("人類把今天的字背完了。我教得好。", "Every word done. I taught them well."),
@@ -286,12 +287,16 @@ extension CatDiaryPage {
         }
     }
 
-    /// What was eaten, for under the page.
+    /// What was done that day, for under the page; counted as on today's.
     func eaten(bowl: Bool) -> String {
-        guard bites > 0 else { return bowl ? L.t("沒吃", "Nothing eaten") : L.t("沒練習", "No practice") }
+        let words = practised.goalActions, spoken = practised.speakingCompleted
         let days = L.t("第 \(daysTogether) 天", "Day \(daysTogether)")
-        return bowl ? L.t("\(days)，吃了 \(bites) 口", "\(days), \(bites) \(bites == 1 ? "bite" : "bites")")
-            : L.t("\(days)，練了 \(bites) 次", "\(days), \(bites) \(bites == 1 ? "answer" : "answers")")
+        if words == 0, spoken > 0 {
+            return L.t("\(days)，練了 \(spoken) 句口說", "\(days), \(spoken) said out loud")
+        }
+        guard words > 0 else { return bowl ? L.t("沒吃", "Nothing eaten") : L.t("沒練習", "No practice") }
+        return bowl ? L.t("\(days)，吃了 \(words) 口", "\(days), \(words) \(words == 1 ? "bite" : "bites")")
+            : L.t("\(days)，背了 \(words) 個字", "\(days), \(words) \(words == 1 ? "word" : "words")")
     }
 
     /// "6 月 4 日 星期四".

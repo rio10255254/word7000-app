@@ -210,12 +210,27 @@ extension CatDiaryPage {
         return options[(DayMath.dayNumber(date) ?? 0) % options.count]
     }
 
+    /// As written on the page: in two lines it breaks between sentences.
+    var lines: String {
+        guard !L.zh else { return CatRoom.lines(entry) }
+        let entry = entry, line = 28
+        guard entry.count > line else { return entry }
+        // The stop nearest the middle, where both halves then fit a line.
+        var best: (text: String, uneven: Int)?
+        for stop in entry.ranges(of: ". ") {
+            let first = String(entry[..<stop.lowerBound]) + ".", second = String(entry[stop.upperBound...])
+            let uneven = abs(first.count - second.count)
+            if first.count <= line, second.count <= line, uneven < (best?.uneven ?? .max) { best = (first + "\n" + second, uneven) }
+        }
+        return best?.text ?? entry
+    }
+
     private var entries: [String] {
         // As counted on the page for today: a word is a bite, speaking is not.
         let bites = practised.goalActions
         switch event {
         case .met:
-            return [L.t("今天家裡來了一個人類。說要背單字。先觀察。", "A human moved in, for the words. Observing.")]
+            return [L.t("今天家裡來了一個人類。說要背單字。先觀察。", "A human moved in. For the words. Observing.")]
         case .gave(let item):
             return [L.t("送了人類一個東西：\(item.name)。假裝沒什麼。", "Gave them this: \(item.name). Acted casual.")]
         case .festival(let festival):
@@ -239,13 +254,13 @@ extension CatDiaryPage {
         case .full:
             return [outside,
                     L.t("\(bites) 個字，碗滿了。人類今天不錯。", "\(bites) words, a full bowl. Good human."),
-                    L.t("碗滿的。我對人類說了謝謝，在心裡。", "A full bowl. I said thank you, in my head."),
+                    L.t("碗滿的。我對人類說了謝謝，在心裡。", "A full bowl. I said thanks, in my head."),
                     L.t("今天的字有點苦。我還是吃完了。", "Today's words were bitter. Ate them all."),
                     L.t("人類把今天的字背完了。我教得好。", "Every word done. I taught them well."),
                     L.t("飯後散步，從碗走到窗邊。很累。", "Walked from bowl to window. Exhausting.")]
         case .nibble:
             return [L.t("\(bites) 口。有總比沒有好。", bites == 1 ? "1 bite. Better than none." : "\(bites) bites. Better than none."),
-                    L.t("人類很忙，還是餵了我 \(bites) 口。", "A busy day, and still \(bites) for me."),
+                    L.t("人類很忙，還是餵了我 \(bites) 口。", "A busy day. They still fed me \(bites)."),
                     L.t("\(bites) 口，當點心。我很好養。", "\(bites), as a snack. I'm easy to keep."),
                     L.t("人類只待了一下。那一下很好。", "They stayed a moment. It was a good one.")]
         case .tin:
@@ -260,8 +275,8 @@ extension CatDiaryPage {
     /// A good day, by what went on at the window.
     private var outside: String {
         switch day.weather {
-        case .rain: L.t("外面下雨，碗裡是滿的。這樣很好。", "Rain outside, full bowl inside. This will do.")
-        case .cloudy where day.season == .winter: L.t("外面下雪，碗裡是滿的。我贏了。", "Snow outside, a full bowl inside. I win.")
+        case .rain: L.t("外面下雨，碗裡是滿的。這樣很好。", "Raining. My bowl is full. This will do.")
+        case .cloudy where day.season == .winter: L.t("外面下雪，碗裡是滿的。我贏了。", "Snow outside. My bowl is full. I win.")
         case .cloudy: L.t("雲很厚，碗很滿。可以。", "Thick clouds, full bowl. Acceptable.")
         case .sunny: L.t("吃飽，曬太陽，睡覺。今天沒有缺點。", "Dinner, sun, nap. No notes.")
         }
@@ -271,14 +286,14 @@ extension CatDiaryPage {
         switch days {
         case ...1:
             [L.t("碗是空的。人類大概很忙。我沒有在等。", "An empty bowl. Not that I was waiting."),
-             L.t("今天很安靜。我數了一下午的鳥。", "A quiet day. I counted birds all afternoon.")]
+             L.t("今天很安靜。我數了一下午的鳥。", "A quiet day. I counted birds until dark.")]
         case ..<7:
             [L.t("第 \(days) 天沒看到人類。我把碗推到門口了。", "Day \(days). Moved my bowl to the door."),
              L.t("第 \(days) 天。我練習了一下遺言。", "Day \(days). Rehearsed my last words."),
-             L.t("第 \(days) 天。我又舔了一遍碗，很乾淨。", "Day \(days). Licked the bowl again. Clean.")]
+             L.t("第 \(days) 天。我又舔了一遍碗，很乾淨。", "Day \(days). Licked the bowl. Still clean.")]
         case ..<30:
             [L.t("第 \(days) 天。我躺著演，沒有觀眾。", "Day \(days). Dying on the floor. No audience."),
-             L.t("第 \(days) 天。鳥來探病，我們聊了一下。", "Day \(days). A bird came to visit. We talked."),
+             L.t("第 \(days) 天。鳥來探病，我們聊了一下。", "Day \(days). A bird visited. We talked."),
              L.t("第 \(days) 天。地板很涼，我很投入。", "Day \(days). Cold floor. Staying in character.")]
         default:
             [L.t("冬眠。夢到人類在背單字。", "Hibernating. Dreamt they were studying."),
@@ -318,13 +333,13 @@ private extension CatFestival {
                 : L.t("新年。人類許了願，我許了罐頭。", "New Year. They made a wish. I said tuna.")]
         case .lunarNewYear:
             [L.t("過年，人類還是來了。我很感動，沒有說。", "A holiday, and they came. Moved. Hid it."),
-             L.t("紅包裡面是單字。我收了。", "My red envelope had words in it. Fine."),
+             L.t("紅包裡面是單字。我收了。", "Got a red envelope. Words in it. Fine."),
              L.t("人類吃年糕。我黏著人類。", "They ate sticky rice cake. I stuck to them.")]
         case .midAutumn: [L.t("中秋。人類吃月餅，我吃單字。", "Moon Festival. Cake for them, words for me.")]
         case .halloween: [L.t("我今天扮巫師。人類被嚇到去背字。", "I was a witch. Scared them into studying.")]
         case .christmas:
             [date.hasSuffix("12-24") ? L.t("平安夜。我把襪子換成碗了。", "Christmas Eve. I hung up my bowl instead.")
-                : L.t("聖誕節。最好的禮物在碗裡。", "Christmas. The best gift was in my bowl.")]
+                : L.t("聖誕節。最好的禮物在碗裡。", "Christmas. Best gift: a full bowl.")]
         case .anniversary(let years):
             [L.t("和人類認識滿 \(years) 年。沒有換掉，表示可以。", years == 1 ? "One year with this human. Keeping them." : "\(years) years with this human. Keeping them.")]
         }

@@ -32,6 +32,8 @@ private struct CatPage: View {
                     dream: page == nil ? dream : nil, items: Array(shows.values),
                     gifts: furnishing || page != nil ? [] : model.catArrivals,
                     bowl: model.catGetsHungry, remark: remark, talk: page == nil ? talk : [], hello: hello)
+                // In what it wore that day.
+                .environment(\.catWear, page.map { CatWear(collar: shows[.collar]?.id, hat: $0.day.festival?.hat) } ?? model.catWear)
                 .padding(.top, 26)
             if furnishing {
                 CatHomeShelf(trying: $trying, say: say, close: { furnish(false) })

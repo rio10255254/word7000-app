@@ -107,6 +107,26 @@ final class CatStoryTests: XCTestCase {
         XCTAssertEqual(event("2026-04-03", state), .full)
     }
 
+    /// Turning back the pages, its room empties again: presents by the days
+    /// together, what was bought by the day it was bought.
+    func testItsRoomIsAsItWas() {
+        var state = ProgressState(analytics: LearningAnalyticsState())
+        for day in 1...30 { state.analytics?.record(date: "2026-04-\(day < 10 ? "0" : "")\(day)", source: "a") { $0.studyKnown = 20 } }
+        state.cat = CatKeeping(bought: ["mouse": .init(price: 35, at: "2026-04-20T03:00:00.000Z")])
+        func room(_ date: String) -> Set<String>? { CatDiary.page(on: date, state: state, today: "2026-04-30").map { Set($0.room.values.map(\.id)) } }
+        XCTAssertEqual(room("2026-04-02"), [])
+        XCTAssertEqual(room("2026-04-03"), ["leaf"])
+        XCTAssertEqual(room("2026-04-14"), ["leaf", "yarn"], "the mouse is on the rug now, but it was still the yarn then")
+        XCTAssertEqual(room("2026-04-20"), ["leaf", "mouse"])
+        XCTAssertEqual(room("2026-04-30"), ["leaf", "mouse", "grass"])
+        // Days together from before the counts are not taken away again.
+        state.analytics?.bestStreak = 70
+        XCTAssertEqual(room("2026-04-01"), ["leaf", "yarn", "grass"])
+        // Put away is put away.
+        state.cat?.placed = ["sill": .init(item: "", updatedAt: "2026-04-29T03:00:00.000Z")]
+        XCTAssertEqual(room("2026-04-20"), ["mouse", "grass", "photo"])
+    }
+
     // MARK: The shelves
 
     func testEveryPlaceHasItsColumn() {

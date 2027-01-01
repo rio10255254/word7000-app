@@ -31,6 +31,8 @@ public struct CatDiaryPage: Equatable, Sendable {
     public var event: Event
     public var practised: DailyLearningCounters
     public var day: CatDay
+    /// What stood in its room, and what it wore.
+    public var room: [CatItem.Place: CatItem]
     /// Days together up to and including this one.
     public var daysTogether: Int
     public var target: Int
@@ -57,13 +59,15 @@ public enum CatDiary {
     }
 
     /// The page for `date`; nil before the first day and after today.
-    public static func page(on date: String, state: ProgressState, today: String, hasToy: Bool = false) -> CatDiaryPage? {
+    public static func page(on date: String, state: ProgressState, today: String, products: Set<String> = []) -> CatDiaryPage? {
         guard date <= today, let analytics = state.analytics, let first = firstDay(analytics), date >= first,
               let number = DayMath.dayNumber(date) else { return nil }
         let practised = analytics.day(date)
         var fed: [String] = []
         for (day, sources) in analytics.days where day <= date && sources.values.contains(where: { $0.practiceActions > 0 }) { fed.append(day) }
-        let day = CatDay.at(date: date, hour: 14, practised: practised, hasToy: hasToy, firstDay: first)
+        let room = Self.room(on: date, days: fed.count, state: state, products: products)
+        let day = CatDay.at(date: date, hour: 14, practised: practised, hasToy: room[.rug].map { CatGoods.toys.contains($0.id) } ?? false,
+                            firstDay: first)
         let event: CatDiaryPage.Event
         if practised.practiceActions > 0 {
             event = happened(practised, on: date, first: first, count: fed.count, festival: day.festival, state: state)
@@ -75,7 +79,22 @@ public enum CatDiary {
             let last = fed.max().flatMap(DayMath.dayNumber) ?? number
             event = .missed(max(1, number - last))
         }
-        return CatDiaryPage(date: date, event: event, practised: practised, day: day, daysTogether: fed.count, target: max(1, state.dailyTarget))
+        return CatDiaryPage(date: date, event: event, practised: practised, day: day, room: room, daysTogether: fed.count, target: max(1, state.dailyTarget))
+    }
+
+    /// Of what stands there now, only what it had by then; and where that had
+    /// not come yet, whatever did before it.
+    private static func room(on date: String, days: Int, state: ProgressState, products: Set<String>) -> [CatItem.Place: CatItem] {
+        let bond = CatBond.now(state: state)
+        // Days from before the daily counts come on top.
+        let then = CatBond(days: days + bond.days - CatBond.counted(state.analytics))
+        let had = CatGoods.owned(state: state, bond: then, products: products).filter { item in
+            guard case .fish = item.source, let bought = state.cat?.bought?[item.id] else { return true }
+            return String(bought.at.prefix(10)) <= date
+        }
+        return CatGoods.shown(state: state, bond: bond, products: products).compactMapValues { item in
+            had.contains(item) ? item : had.last { $0.place == item.place }
+        }
     }
 
     private static func happened(_ day: DailyLearningCounters, on date: String, first: String, count: Int, festival: CatFestival?,

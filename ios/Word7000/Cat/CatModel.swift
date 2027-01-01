@@ -193,7 +193,7 @@ extension AppModel {
 
     /// A page of its diary; nil before the two met and for days to come.
     func catDiary(on date: String) -> CatDiaryPage? {
-        CatDiary.page(on: date, state: progress, today: today, hasToy: catShows(catBond)[.rug] != nil)
+        CatDiary.page(on: date, state: progress, today: today, products: catProducts)
     }
 
     /// A word as it is learned: in Chinese mode, the Chinese.

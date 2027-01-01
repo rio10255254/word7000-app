@@ -28,12 +28,12 @@ private struct CatPage: View {
         let page = reading.flatMap { model.catDiary(on: $0) }
         VStack(spacing: 18) {
             // Known from the first moment: the room holds them back until it unpacks.
-            CatRoom(moment: page?.moment(collar: shows[.collar]?.id, toy: real.toy) ?? wearing(shows, real),
-                    dream: page == nil ? dream : nil, items: Array(shows.values),
+            CatRoom(moment: page?.moment ?? wearing(shows, real),
+                    dream: page == nil ? dream : nil, items: Array((page?.room ?? shows).values),
                     gifts: furnishing || page != nil ? [] : model.catArrivals,
                     bowl: model.catGetsHungry, remark: remark, talk: page == nil ? talk : [], hello: hello)
                 // In what it wore that day.
-                .environment(\.catWear, page.map { CatWear(collar: shows[.collar]?.id, hat: $0.day.festival?.hat) } ?? model.catWear)
+                .environment(\.catWear, page.map { CatWear(collar: $0.room[.collar]?.id, hat: $0.day.festival?.hat) } ?? model.catWear)
                 .padding(.top, 26)
             if furnishing {
                 CatHomeShelf(trying: $trying, say: say, close: { furnish(false) })
@@ -172,8 +172,8 @@ private struct CatPage: View {
             Image(systemName: days < 0 ? "chevron.left" : "chevron.right")
                 .font(.title3.weight(.bold))
                 .foregroundStyle(Palette.accentText)
-                .frame(width: 44, height: 60)
-                .contentShape(Rectangle())
+                .frame(width: 32, height: 60)
+                .contentShape(Rectangle().inset(by: -8))
         }
         .buttonStyle(SoftPressStyle())
         .opacity(next == nil ? 0 : 1)

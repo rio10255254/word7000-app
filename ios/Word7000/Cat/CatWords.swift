@@ -198,56 +198,92 @@ extension CatFact {
 
 extension CatDiaryPage {
     /// The day as it would look in its room.
-    func moment(collar: String?, toy: String?) -> CatMoment {
-        CatMoment(life: life, day: day, bond: CatBond(days: daysTogether), practised: practised, collar: collar, toy: toy)
+    var moment: CatMoment {
+        CatMoment(life: life, day: day, bond: CatBond(days: daysTogether), practised: practised, collar: room[.collar]?.id,
+                  toy: room[.rug].map(\.id).flatMap { CatGoods.toys.contains($0) ? $0 : nil })
     }
 
-    /// What it wrote that day. The same day always says the same.
+    /// What it wrote that day. The same day always says the same, and no two
+    /// days running do. Short enough for two lines, in English too.
     var entry: String {
-        let bites = bites
-        let options: [String]
+        let options = entries
+        return options[(DayMath.dayNumber(date) ?? 0) % options.count]
+    }
+
+    private var entries: [String] {
+        let bites = bites, words = practised.goalActions
         switch event {
         case .met:
-            options = [L.t("今天家裡來了一個人類。說要背單字。先觀察。", "A human moved in today. Says they're here for the words. Observing.")]
+            return [L.t("今天家裡來了一個人類。說要背單字。先觀察。", "A human moved in, for the words. Observing.")]
         case .gave(let item):
-            options = [L.t("送了人類一個東西：\(item.name)。假裝沒什麼。", "Gave the human something: \(item.name). Acted casual.")]
+            return [L.t("送了人類一個東西：\(item.name)。假裝沒什麼。", "Gave them this: \(item.name). Acted casual.")]
         case .festival(let festival):
-            options = [festival.entry]
+            return festival.entries(date)
         case .feast:
-            options = [L.t("\(bites) 口。我今天用滾的回窩。", "\(bites) bites. I rolled home."),
-                       L.t("人類今天很瘋。我的肚子也是。", "The human went wild today. So did my belly.")]
+            return [L.t("\(bites) 口。我今天用滾的回窩。", "\(bites) bites. I rolled home."),
+                    L.t("人類今天很瘋。我的肚子也是。", "The human went wild. So did my belly."),
+                    L.t("碗滿了兩次。我開始擔心人類。", "The bowl filled twice. I worry about them.")]
         case .perfect(let count):
-            options = [L.t("\(count) 題全對。我檢查了三次。", "\(count) out of \(count). I checked three times."),
-                       L.t("\(count) 題全對。人類可能偷看我。", "\(count) out of \(count). The human may have copied off me.")]
+            return [L.t("\(count) 題全對。我檢查了三次。", "\(count) out of \(count). I checked three times."),
+                    L.t("\(count) 題全對。人類可能偷看我。", "\(count) out of \(count). They copied off me."),
+                    L.t("\(count) 題全對。我假裝沒有很驕傲。", "\(count) out of \(count). I hid how proud I was.")]
         case .stumbled(let count):
-            options = [L.t("錯了 \(count) 題。我坐在旁邊陪，沒有笑。", "\(count) wrong. I sat beside them, and did not laugh."),
-                       L.t("錯了 \(count) 題，還是做完了。這種人類少見。", "\(count) wrong, and finished anyway. A rare kind of human.")]
+            return [L.t("錯了 \(count) 題。我坐在旁邊陪，沒有笑。", "\(count) wrong. I sat with them. Did not laugh."),
+                    L.t("錯了 \(count) 題，還是做完了。這種人類少見。", "\(count) wrong, still finished. A rare human."),
+                    L.t("今天的題目很兇。人類沒有逃走。", "Tough questions today. They did not run.")]
         case .spoke(let count):
-            options = [L.t("人類開口練了 \(count) 句。我以為在跟我講話。", count == 1 ? "The human practised a sentence out loud. I thought it was to me."
-                           : "The human practised \(count) sentences out loud. I thought they were to me."),
-                       L.t("人類對著手機講話。鳥都停下來聽。", "The human talked to the phone. Even the birds stopped.")]
+            return [L.t("人類開口練了 \(count) 句。我以為在跟我講話。", count == 1 ? "1 sentence, out loud. To me, I thought." : "\(count) sentences, out loud. To me, I thought."),
+                    L.t("人類對著手機講話。鳥都停下來聽。", "They talked to the phone. Even birds listened."),
+                    L.t("人類對空氣說了外語。我很欣賞。", "They spoke to thin air. I respect that.")]
         case .full:
-            options = [day.weather == .rain ? L.t("外面下雨，碗裡是滿的。這樣很好。", "Rain outside, a full bowl inside. This will do.")
-                           : L.t("吃飽，曬太陽，睡覺。今天沒有缺點。", "Dinner, sun, nap. No notes."),
-                       L.t("\(practised.goalActions) 個字，碗滿了。人類今天不錯。", "\(practised.goalActions) words, a full bowl. Good human today."),
-                       L.t("碗滿的。我對人類說了謝謝，在心裡。", "A full bowl. I thanked the human, in my head.")]
+            return [outside,
+                    L.t("\(words) 個字，碗滿了。人類今天不錯。", "\(words) words, a full bowl. Good human."),
+                    L.t("碗滿的。我對人類說了謝謝，在心裡。", "A full bowl. I said thank you, in my head."),
+                    L.t("今天的字有點苦。我還是吃完了。", "Today's words were bitter. Ate them all."),
+                    L.t("人類把今天的字背完了。我教得好。", "Every word done. I taught them well."),
+                    L.t("飯後散步，從碗走到窗邊。很累。", "Walked from bowl to window. Exhausting.")]
         case .nibble:
-            options = [L.t("\(bites) 口。有總比沒有好。", bites == 1 ? "1 bite. Better than none." : "\(bites) bites. Better than none."),
-                       L.t("人類很忙，還是餵了我 \(bites) 口。", bites == 1 ? "A busy human, and still 1 bite for me." : "A busy human, and still \(bites) bites for me.")]
+            return [L.t("\(bites) 口。有總比沒有好。", bites == 1 ? "1 bite. Better than none." : "\(bites) bites. Better than none."),
+                    L.t("人類很忙，還是餵了我 \(bites) 口。", "A busy day, and still \(bites) for me."),
+                    L.t("\(bites) 口，當點心。我很好養。", "\(bites), as a snack. I'm easy to keep."),
+                    L.t("人類只待了一下。那一下很好。", "They stayed a moment. It was a good one.")]
         case .tin:
-            options = [L.t("人類沒來。我自己開了罐頭，幫忙顧著連續天數。", "No human today. I opened the can myself, and minded the streak.")]
+            return [L.t("人類沒來。我自己開了罐頭，顧著連續天數。", "No human. Opened a can. Minded the streak.")]
         case .missed(let days):
-            options = days == 1
-                ? [L.t("碗是空的。人類大概很忙。我沒有在等。", "An empty bowl. The human must be busy. I wasn't waiting."),
-                   L.t("今天很安靜。我數了一下午的鳥。", "A quiet day. I counted birds all afternoon.")]
-                : days < 7 ? [L.t("第 \(days) 天沒看到人類。我把碗推到門口了。", "Day \(days) without the human. I moved the bowl to the door."),
-                              L.t("第 \(days) 天。我練習了一下遺言。", "Day \(days). Rehearsed my last words.")]
-                : days < 30 ? [L.t("第 \(days) 天。我躺著演，沒有觀眾。", "Day \(days). Dying on the floor. No audience.")]
-                : [L.t("冬眠。夢到人類在背單字。", "Hibernating. Dreamt the human was studying.")]
+            return missed(days)
         case .waiting:
-            options = [L.t("今天還沒寫。在等你。", "Nothing yet today. Waiting for you.")]
+            return [L.t("今天還沒寫。在等你。", "Nothing yet today. Waiting for you.")]
         }
-        return options[Int(CatRhythm.chance(DayMath.dayNumber(date) ?? 0, 211) * Double(options.count)) % options.count]
+    }
+
+    /// A good day, by what went on at the window.
+    private var outside: String {
+        switch day.weather {
+        case .rain: L.t("外面下雨，碗裡是滿的。這樣很好。", "Rain outside, full bowl inside. This will do.")
+        case .cloudy where day.season == .winter: L.t("外面下雪，碗裡是滿的。我贏了。", "Snow outside, a full bowl inside. I win.")
+        case .cloudy: L.t("雲很厚，碗很滿。可以。", "Thick clouds, full bowl. Acceptable.")
+        case .sunny: L.t("吃飽，曬太陽，睡覺。今天沒有缺點。", "Dinner, sun, nap. No notes.")
+        }
+    }
+
+    private func missed(_ days: Int) -> [String] {
+        switch days {
+        case ...1:
+            [L.t("碗是空的。人類大概很忙。我沒有在等。", "An empty bowl. Not that I was waiting."),
+             L.t("今天很安靜。我數了一下午的鳥。", "A quiet day. I counted birds all afternoon.")]
+        case ..<7:
+            [L.t("第 \(days) 天沒看到人類。我把碗推到門口了。", "Day \(days). Moved my bowl to the door."),
+             L.t("第 \(days) 天。我練習了一下遺言。", "Day \(days). Rehearsed my last words."),
+             L.t("第 \(days) 天。我又舔了一遍碗，很乾淨。", "Day \(days). Licked the bowl again. Clean.")]
+        case ..<30:
+            [L.t("第 \(days) 天。我躺著演，沒有觀眾。", "Day \(days). Dying on the floor. No audience."),
+             L.t("第 \(days) 天。鳥來探病，我們聊了一下。", "Day \(days). A bird came to visit. We talked."),
+             L.t("第 \(days) 天。地板很涼，我很投入。", "Day \(days). Cold floor. Staying in character.")]
+        default:
+            [L.t("冬眠。夢到人類在背單字。", "Hibernating. Dreamt they were studying."),
+             L.t("冬眠。今天翻了一次身。", "Hibernating. Turned over once."),
+             L.t("冬眠。夢到罐頭，是好夢。", "Hibernating. Dreamt of tuna. A good dream.")]
+        }
     }
 
     /// What was eaten, for under the page.
@@ -270,14 +306,22 @@ extension CatDiaryPage {
 
 private extension CatFestival {
     /// For the diary, on a day the learner came.
-    var entry: String {
+    func entries(_ date: String) -> [String] {
         switch self {
-        case .newYear: L.t("新年。人類許了願，我許了罐頭。", "New Year. The human made a wish. I wished for tuna.")
-        case .lunarNewYear: L.t("過年。人類還是來背單字。我很感動，沒有說。", "New Year holidays, and the human still came. I was moved. Said nothing.")
-        case .midAutumn: L.t("中秋。人類吃月餅，我吃單字。", "Moon Festival. Mooncake for the human, words for me.")
-        case .halloween: L.t("我今天扮巫師。人類被嚇到去背字。", "I was a witch today. Scared the human into studying.")
-        case .christmas: L.t("聖誕節。最好的禮物是滿的碗。", "Christmas. The best present is a full bowl.")
-        case .anniversary(let years): L.t("和人類認識滿 \(years) 年。沒有換掉，表示可以。", years == 1 ? "One year with this human. Keeping them." : "\(years) years with this human. Keeping them.")
+        case .newYear:
+            [date.hasSuffix("12-31") ? L.t("跨年。人類倒數，我數罐頭。", "New Year's Eve. I counted down the cans.")
+                : L.t("新年。人類許了願，我許了罐頭。", "New Year. They made a wish. I said tuna.")]
+        case .lunarNewYear:
+            [L.t("過年，人類還是來了。我很感動，沒有說。", "A holiday, and they came. Moved. Hid it."),
+             L.t("紅包裡面是單字。我收了。", "My red envelope had words in it. Fine."),
+             L.t("人類吃年糕。我黏著人類。", "They ate sticky rice cake. I stuck to them.")]
+        case .midAutumn: [L.t("中秋。人類吃月餅，我吃單字。", "Moon Festival. Cake for them, words for me.")]
+        case .halloween: [L.t("我今天扮巫師。人類被嚇到去背字。", "I was a witch. Scared them into studying.")]
+        case .christmas:
+            [date.hasSuffix("12-24") ? L.t("平安夜。我把襪子換成碗了。", "Christmas Eve. I hung up my bowl instead.")
+                : L.t("聖誕節。最好的禮物在碗裡。", "Christmas. The best gift was in my bowl.")]
+        case .anniversary(let years):
+            [L.t("和人類認識滿 \(years) 年。沒有換掉，表示可以。", years == 1 ? "One year with this human. Keeping them." : "\(years) years with this human. Keeping them.")]
         }
     }
 }

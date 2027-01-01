@@ -151,7 +151,7 @@ struct CatRoom: View {
             away = 190
             walking = true
         }
-        .task(id: Way(habits: resting.habits, still: resting.still, things: items.map(\.id))) { await live() }
+        .task(id: Way(habits: resting.habits, still: resting.still, things: items.map(\.id).sorted())) { await live() }
         .onChange(of: remark) { _, remark in
             if let remark { react(to: remark) }
         }
@@ -380,7 +380,8 @@ struct CatRoom: View {
                 .offset(x: 10, y: -8)
             things(t)
             if sunIn { dust(t) }
-            if night, let dream, resting.mood == .sleepy { dreaming(dream, t) }
+            // Out of the way while it speaks.
+            if night, let dream, resting.mood == .sleepy, speech == nil { dreaming(dream, t).transition(.opacity) }
         }
     }
 

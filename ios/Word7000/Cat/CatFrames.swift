@@ -174,6 +174,7 @@ struct CatFrames: View {
         }
         .overlay(alignment: .bottom) {
             Text(CatGoods.all.allSatisfy { $0.thing != nil && !($0.thing?.remarks.isEmpty ?? true) } ? "complete" : "missing")
+                .offset(y: 40)
                 .accessibilityIdentifier("cat-goods")
         }
     }

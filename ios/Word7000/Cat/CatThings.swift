@@ -177,6 +177,7 @@ struct MascotHat: View {
                         }
                     }
                     .offset(y: s * 0.02)
+                    .frame(width: s * 0.2, height: s * 0.24)
                     .clipShape(HatCone(lean: 0))
                 }
                 .frame(width: s * 0.2, height: s * 0.24)
@@ -237,7 +238,7 @@ struct MascotHat: View {
 
     private var witch: some View {
         let s = size
-        let cloth = LinearGradient(colors: [Color(red: 0.36, green: 0.28, blue: 0.44), Color(red: 0.21, green: 0.16, blue: 0.28)], startPoint: .leading, endPoint: .trailing)
+        let cloth = LinearGradient(colors: [Color(red: 0.53, green: 0.41, blue: 0.65), Color(red: 0.35, green: 0.26, blue: 0.46)], startPoint: .leading, endPoint: .trailing)
         return ZStack(alignment: .bottom) {
             HatCone(lean: 0.3)
                 .fill(cloth)

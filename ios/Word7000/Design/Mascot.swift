@@ -348,12 +348,13 @@ struct Mascot: View {
 
     /// A blade of grass, sticking up and out from where it is held.
     private func blade(_ s: CGFloat, _ left: Double) -> some View {
-        let length: CGFloat = s * 0.24 * CGFloat(left)
+        let length: CGFloat = s * 0.22 * CGFloat(left)
         return Capsule()
             .fill(LinearGradient(colors: [Color(red: 0.52, green: 0.72, blue: 0.34), Color(red: 0.35, green: 0.54, blue: 0.25)], startPoint: .top, endPoint: .bottom))
             .frame(width: s * 0.024, height: length)
             .offset(y: -length / 2)
-            .rotationEffect(.degrees(52))
+            // Across its cheek, clear of the eye.
+            .rotationEffect(.degrees(74))
     }
 
     /// Biscuit crumbs flying from its mouth, down on the left, as it eats.

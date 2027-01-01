@@ -303,6 +303,14 @@ final class LayoutTests: XCTestCase {
         snap(app, "layout-cat")
         XCTAssertTrue(home.isHittable, "the way to its home is in reach")
         XCTAssertTrue(app.buttons["cat-life-feed"].isHittable, "Feed it is in reach")
+        let today = (Calendar(identifier: .gregorian).component(.weekday, from: Date()) + 5) % 7
+        app.buttons["cat-day-\(today)"].tap()
+        XCTAssertTrue(app.staticTexts["cat-diary"].waitForExistence(timeout: 3))
+        sleep(1)
+        snap(app, "layout-cat-diary")
+        XCTAssertTrue(app.buttons["cat-diary-close"].isHittable, "The way back to today is in reach")
+        app.buttons["cat-diary-close"].tap()
+        XCTAssertTrue(home.waitForExistence(timeout: 3))
         home.tap()
         let post = app.buttons["cat-item-post"]
         XCTAssertTrue(post.waitForExistence(timeout: 5))

@@ -106,6 +106,91 @@ final class CatLifeUITests: XCTestCase {
         }
     }
 
+    /// A paw print opens its diary at that day; from there, day by day, and
+    /// back to today.
+    func testItsDiary() {
+        for (extra, name) in [(["-uiTestingHistoryData"], ""), (["-uiTestingHistoryData", "-uiTestingDark"], "-dark"),
+                              (["-uiTestingHistoryData", "-uiTestingChineseMode"], "-en"),
+                              (["-uiTestingAway", "9"], "-away")] {
+            let app = launch(["-uiTestingClassic", "-uiTestingHour", "14"] + extra)
+            app.buttons["today-cat-bowl"].tap()
+            let title = app.staticTexts["cat-life-title"]
+            XCTAssertTrue(title.waitForExistence(timeout: 5))
+            sleep(1)
+            snap(app, "diary-closed\(name)")
+            // Monday is 0, as on the page.
+            let today = (Calendar(identifier: .gregorian).component(.weekday, from: Date()) + 5) % 7
+            app.buttons["cat-day-\(today)"].tap()
+            let entry = app.staticTexts["cat-diary"]
+            XCTAssertTrue(entry.waitForExistence(timeout: 3))
+            XCTAssertTrue(title.waitForNonExistence(timeout: 3))
+            XCTAssertFalse(app.buttons["cat-diary-after"].isEnabled, "tomorrow is not written yet")
+            var seen: Set<String> = [entry.label]
+            for day in 1...9 {
+                app.buttons["cat-diary-before"].tap()
+                sleep(1)
+                XCTAssertTrue(entry.exists)
+                seen.insert(entry.label)
+                if day < 4 || day > 7 { snap(app, "diary\(name)-\(day)") }
+            }
+            XCTAssertGreaterThan(seen.count, 2, "\(seen)")
+            app.buttons["cat-diary-after"].tap()
+            let back = app.buttons["cat-diary-close"]
+            XCTAssertTrue(back.isHittable)
+            back.tap()
+            XCTAssertTrue(title.waitForExistence(timeout: 3))
+            XCTAssertTrue(app.buttons["cat-life-feed"].isHittable)
+            app.terminate()
+        }
+    }
+
+    /// One of its things is tapped: it goes and uses it, and says so. Lying in
+    /// the sun it gets up for that; with no strength, it does not.
+    func testItUsesItsThings() {
+        let app = launch(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHistoryData", "-uiTestingHour", "14"])
+        app.buttons["today-cat-bowl"].tap()
+        XCTAssertTrue(app.staticTexts["cat-life-title"].waitForExistence(timeout: 5))
+        sleep(1)
+        for (id, lines) in [("yarn", ["是它先動的。", "這叫運動。\n你也該試試。"]), ("grass", ["沙拉。\n我有在控制體重。", "長回來了。\n像你忘掉的字。"]),
+                            ("leaf", ["還在。\n我每天都有檢查。", "聞起來像那天。"]), ("photo", ["那天你背得不錯。\n我有修圖。", "你在左邊。\n小小的那個。"])] {
+            let thing = app.buttons["cat-room-\(id)"]
+            XCTAssertTrue(thing.isHittable, id)
+            thing.tap()
+            snap(app, "using-\(id)")
+            let said = app.staticTexts.matching(NSPredicate(format: "label IN %@", lines)).firstMatch
+            XCTAssertTrue(said.waitForExistence(timeout: 8), "\(id): \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
+            sleep(4)
+        }
+        app.terminate()
+        let weak = launch(["-uiTestingClassic", "-uiTestingAway", "4", "-uiTestingHour", "14"])
+        weak.buttons["today-cat-bowl"].tap()
+        XCTAssertTrue(weak.staticTexts["cat-life-title"].waitForExistence(timeout: 5))
+        weak.terminate()
+    }
+
+    /// A day that is kept: a hat on every cat, lights along the window.
+    func testItKeepsTheFestivals() {
+        for (date, name) in [("2026-12-25", "christmas"), ("2026-02-17", "lunar")] {
+            let app = launch(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHistoryData", "-uiTestingHour", "19", "-uiTestingCatDate", date])
+            sleep(2)
+            snap(app, "festival-\(name)-today")
+            app.buttons["today-cat-bowl"].tap()
+            XCTAssertTrue(app.staticTexts["cat-life-title"].waitForExistence(timeout: 5))
+            sleep(1)
+            snap(app, "festival-\(name)")
+            app.terminate()
+        }
+    }
+
+    /// Someone new is told what the bowl is for, once.
+    func testTheBowlIsExplained() {
+        let app = launch(["-uiTestingClassic", "-uiTestingCatHello", "-uiTestingHour", "9"])
+        sleep(2)
+        snap(app, "hello")
+        app.buttons["today-cat-bowl"].tap()
+        XCTAssertTrue(app.staticTexts["cat-life-title"].waitForExistence(timeout: 5))
+    }
+
     /// Its home: things tried out in the room, paid for with dried fish, put
     /// away and put back.
     func testItsHomeIsDoneUp() {

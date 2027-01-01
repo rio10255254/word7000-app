@@ -57,17 +57,22 @@ public enum WeekStamps {
 
     /// Monday to Sunday of the week holding `today`.
     public static func week(today: String, analytics: LearningAnalyticsState?, coveredDay: String?) -> [WeekStamp] {
-        guard let number = DayMath.dayNumber(today), let weekday = weekdayIndex(today) else { return [] }
+        week(of: today, today: today, analytics: analytics, coveredDay: coveredDay)
+    }
+
+    /// Monday to Sunday of the week holding `date`, this one or one gone by.
+    public static func week(of date: String, today: String, analytics: LearningAnalyticsState?, coveredDay: String?) -> [WeekStamp] {
+        guard let number = DayMath.dayNumber(date), let weekday = weekdayIndex(date), let now = DayMath.dayNumber(today) else { return [] }
         let analytics = analytics ?? LearningAnalyticsState()
         return (0..<7).map { offset in
-            let date = DayMath.string(fromDayNumber: number - weekday + offset)
-            let studied = analytics.day(date).practiceActions > 0
+            let day = number - weekday + offset
+            let date = DayMath.string(fromDayNumber: day)
             let mark: WeekStamp.Mark
-            if offset > weekday {
+            if day > now {
                 mark = .ahead
-            } else if studied {
+            } else if analytics.day(date).practiceActions > 0 {
                 mark = .studied
-            } else if offset == weekday {
+            } else if day == now {
                 mark = .today
             } else {
                 mark = date == coveredDay ? .covered : .missed

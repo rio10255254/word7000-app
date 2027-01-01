@@ -5,7 +5,8 @@ import Word7000Core
 
 /// The cat's movements frame by frame, to look over (CatFramesTests):
 /// `-uiTestingCatFrames groom` lays out one habit from start to end,
-/// `room-watching` a stretch of time in its room.
+/// `room-watching` a stretch of time in its room, `use-post` one of its things
+/// in use, `seasons` and `festivals` the year at its window.
 struct CatFrames: View {
     static let asked: String? = {
         let arguments = ProcessInfo.processInfo.arguments
@@ -20,9 +21,10 @@ struct CatFrames: View {
     var body: some View {
         ZStack {
             Color(red: 0.93, green: 0.88, blue: 0.79).ignoresSafeArea()
-            if name.hasPrefix("room-") { rooms } else if name.hasPrefix("film-") { film } else if name.hasPrefix("widget") { widgets } else { cats }
+            if name.hasPrefix("use-") { uses } else if name == "seasons" { seasons } else if name == "festivals" { festivals } else if name == "goods" { goods }
+            else if name.hasPrefix("room-") { rooms } else if name.hasPrefix("film-") { film } else if name.hasPrefix("widget") { widgets } else { cats }
         }
-        .accessibilityElement(children: .ignore)
+        .accessibilityElement(children: name == "goods" ? .contain : .ignore)
         .accessibilityLabel("WordCat")
         .accessibilityIdentifier("cat-frames")
         .environment(\.colorScheme, .light)
@@ -112,6 +114,67 @@ struct CatFrames: View {
                     .scaleEffect(130.0 / 350)
                     .frame(width: 130, height: 87)
             }
+        }
+    }
+
+    private func small(_ room: CatRoom, _ width: CGFloat) -> some View {
+        room.frame(width: 350)
+            .scaleEffect(width / 350)
+            .frame(width: width, height: width * 236 / 350)
+    }
+
+    /// `use-post`: the cat going over to it, using it, and back.
+    private var uses: some View {
+        let item = CatGoods.all.first { "use-\($0.id)" == name } ?? CatGoods.yarn
+        let seconds = item.thing?.use.duration ?? 3
+        let begin = Self.start + 20
+        return LazyVGrid(columns: Array(repeating: GridItem(.fixed(130), spacing: 2), count: 3), spacing: 2) {
+            ForEach(0..<27, id: \.self) { index in
+                small(CatRoom(moment: Self.moment(CatLife(words: 20), .sunbathing), items: CatGoods.gifts.filter { $0.place != item.place } + [item],
+                              frozenAt: begin + seconds * (Double(index) + 0.5) / 27, frozenUse: CatUse(item: item, start: begin)), 130)
+            }
+        }
+    }
+
+    private func year(_ days: [CatDay]) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(194), spacing: 4), count: 2), spacing: 4) {
+            ForEach(days.indices, id: \.self) { index in
+                small(CatRoom(moment: CatMoment(life: CatLife(words: 20), day: days[index]), items: index % 2 == 0 ? CatGoods.gifts : CatGoods.forFish,
+                              frozenAt: Self.start + 31.2 + Double(index) * 7), 194)
+                    .environment(\.catWear, CatWear(hat: days[index].festival?.hat))
+            }
+        }
+    }
+
+    private var seasons: some View {
+        year(CatSeason.allCases.flatMap { season in
+            [CatDay(part: .noon, season: season, activity: .stretching), CatDay(part: .afternoon, weather: .cloudy, season: season, activity: .watching),
+             CatDay(part: .night, season: season, activity: .watching)]
+        })
+    }
+
+    private var festivals: some View {
+        let all: [(CatFestival, CatSeason)] = [(.newYear, .winter), (.lunarNewYear, .winter), (.midAutumn, .autumn), (.halloween, .autumn), (.christmas, .winter),
+                                               (.anniversary(years: 1), .spring)]
+        return year(all.flatMap { festival, season in
+            [CatDay(part: .noon, season: season, festival: festival, activity: .stretching), CatDay(part: .night, season: season, festival: festival, activity: .watching)]
+        })
+    }
+
+    /// Everything there is to have, as it stands on the shelf. What has no
+    /// entry in `CatThings` shows up as a failure in CatFramesTests.
+    private var goods: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 20) {
+            ForEach(CatGoods.all) { item in
+                VStack {
+                    CatItemPicture(item: item)
+                    Text(item.thing?.name ?? "MISSING").font(.headline)
+                }
+            }
+        }
+        .overlay(alignment: .bottom) {
+            Text(CatGoods.all.allSatisfy { $0.thing != nil && !($0.thing?.remarks.isEmpty ?? true) } ? "complete" : "missing")
+                .accessibilityIdentifier("cat-goods")
         }
     }
 

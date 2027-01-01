@@ -13,14 +13,15 @@ struct CatHomeShelf: View {
     @Binding var trying: CatItem?
     /// A present still to come, asked about.
     @State private var asked: CatItem?
-    /// What the cat has to say about it, and whether it likes it.
-    var say: (String, Bool) -> Void
+    /// What the cat has to say, if anything; the thing it is about, for it to
+    /// try; and whether it is pleased.
+    var say: (_ text: String?, _ item: CatItem?, _ pleased: Bool) -> Void
     var close: () -> Void
 
     var body: some View {
         let bond = model.catBond
         let shows = model.catShows(bond)
-        let owned = Set(CatGoods.owned(state: model.progress, bond: bond).map(\.id))
+        let owned = Set(model.catOwned(bond).map(\.id))
         VStack(spacing: 14) {
             HStack(spacing: 10) {
                 Text(L.t("佈置牠的家", "Decorate its home"))
@@ -32,8 +33,9 @@ struct CatHomeShelf: View {
                 Spacer(minLength: 0)
                 purse
             }
-            shelf(CatGoods.gifts, bond: bond, shows: shows, owned: owned)
-            shelf(CatGoods.forFish, bond: bond, shows: shows, owned: owned)
+            ForEach(Array(CatGoods.shelves(model.catStock).enumerated()), id: \.offset) { _, row in
+                shelf(row, bond: bond, shows: shows, owned: owned)
+            }
             key(bond)
                 .frame(minHeight: 56)
                 .padding(.top, 2)
@@ -60,20 +62,30 @@ struct CatHomeShelf: View {
         .accessibilityLabel(L.t("小魚乾 \(model.catFish) 條", "\(model.catFish) dried fish"))
     }
 
-    private func shelf(_ items: [CatItem], bond: CatBond, shows: [CatItem.Place: CatItem], owned: Set<String>) -> some View {
+    private func shelf(_ items: [CatItem?], bond: CatBond, shows: [CatItem.Place: CatItem], owned: Set<String>) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            ForEach(items) { item in
-                let state = state(of: item, bond: bond, shows: shows, owned: owned)
-                Button { tap(item, state) } label: {
-                    CatHomeTile(item: item, state: state, chosen: trying == item || asked == item)
+            ForEach(items.indices, id: \.self) { column in
+                if let item = items[column] {
+                    tile(item, state(of: item, bond: bond, shows: shows, owned: owned))
+                } else {
+                    Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                 }
-                .buttonStyle(SoftPressStyle())
-                .accessibilityLabel(item.name)
-                .accessibilityValue(state.spoken)
-                .accessibilityAddTraits(state == .out || trying == item ? .isSelected : [])
-                .accessibilityIdentifier("cat-item-\(item.id)")
             }
         }
+    }
+
+    private func tile(_ item: CatItem, _ state: CatHomeTile.Standing) -> some View {
+        // What is still to come stays a surprise, to VoiceOver too.
+        var name = item.name
+        if case .coming = state { name = L.t("還沒拆的禮物", "A present to come") }
+        return Button { tap(item, state) } label: {
+            CatHomeTile(item: item, state: state, chosen: trying == item || asked == item)
+        }
+        .buttonStyle(SoftPressStyle())
+        .accessibilityLabel(name)
+        .accessibilityValue(state.spoken)
+        .accessibilityAddTraits(state == .out || trying == item ? .isSelected : [])
+        .accessibilityIdentifier("cat-item-\(item.id)")
     }
 
     private func state(of item: CatItem, bond: CatBond, shows: [CatItem.Place: CatItem], owned: Set<String>) -> CatHomeTile.Standing {
@@ -96,11 +108,14 @@ struct CatHomeShelf: View {
                 (trying, asked) = (nil, nil)
                 model.placeCatItem(item, in: item.place)
                 say([L.t("放這裡。可以。", "There. That'll do."), L.t("左邊一點。騙你的。", "A bit to the left. Kidding."),
-                     L.t("好久沒看到這個了。", "Haven't seen that in a while.")].randomElement() ?? "", false)
+                     L.t("好久沒看到這個了。", "Haven't seen that in a while.")].randomElement(), item, false)
             case .coming:
                 (trying, asked) = (nil, asked == item ? nil : item)
             case .price:
-                (trying, asked) = (trying == item ? nil : item, nil)
+                let on = trying != item
+                (trying, asked) = (on ? item : nil, nil)
+                // It tries it out before anyone pays.
+                if on { say(nil, item, false) }
             }
         }
     }
@@ -154,7 +169,7 @@ struct CatHomeShelf: View {
         trying = nil
         if model.soundEffectsOn { SoundBoard.play(.stamp) }
         Feel.tap(.heavy, intensity: 0.9)
-        say(item.present, true)
+        say(item.present, nil, true)
         UIAccessibility.post(notification: .announcement, argument: item.present)
     }
 }

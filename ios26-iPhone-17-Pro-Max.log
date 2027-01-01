@@ -1,0 +1,141 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project ios/Word7000.xcodeproj -scheme Word7000 -destination id=EACF34FA-24A3-4025-984F-19E916C67263 -derivedDataPath /Users/runner/work/_temp/DerivedData -parallel-testing-enabled NO "-only-testing:Word7000UITests/LayoutTests/testTheCatsPagesFitThisPhone" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Word7000Core: /Users/runner/work/word7000-app/word7000-app/ios/Packages/Word7000Core @ local
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:EACF34FA-24A3-4025-984F-19E916C67263, OS:26.2, name:layout-ios26-iPhone-17-Pro-Max }
+{ platform:iOS Simulator, arch:x86_64, id:EACF34FA-24A3-4025-984F-19E916C67263, OS:26.2, name:layout-ios26-iPhone-17-Pro-Max }
+2027-01-01 18:45:47.312471+0000 Word7000UITests-Runner[18110:57778] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-01 18:45:55.046.
+Test Suite 'Word7000UITests.xctest' started at 2027-01-01 18:45:55.046.
+Test Suite 'LayoutTests' started at 2027-01-01 18:45:55.047.
+Test Case '-[Word7000UITests.LayoutTests testTheCatsPagesFitThisPhone]' started.
+    t =     0.00s Start Test at 2027-01-01 18:45:55.048
+    t =     0.54s Set Up
+    t =     0.54s Open com.rio.word7000
+    t =     0.54s     Launch com.rio.word7000
+    t =     9.77s         Setting up automation session
+    t =    12.80s         Wait for com.rio.word7000 to idle
+    t =    16.72s Waiting 10.0s for "today-start" Button to exist
+    t =    17.82s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =    17.82s         Checking existence of `"today-start" Button`
+    t =    20.09s Tap "today-cat-bowl" Button
+    t =    20.09s     Wait for com.rio.word7000 to idle
+    t =    20.10s     Find the "today-cat-bowl" Button
+    t =    20.25s     Check for interrupting elements affecting "today-cat-bowl" Button
+    t =    20.35s     Synthesize event
+    t =    20.78s     Wait for com.rio.word7000 to idle
+    t =    21.10s Waiting 5.0s for "cat-life-home" Button to exist
+    t =    22.10s     Checking `Expect predicate `existsNoRetry == 1` for object "cat-life-home" Button`
+    t =    22.10s         Checking existence of `"cat-life-home" Button`
+    t =    23.31s Find the Target Application 'com.rio.word7000'
+    t =    24.33s Added attachment named 'layout-cat'
+    t =    24.35s Requesting snapshot of accessibility hierarchy for app with pid 18971
+    t =    25.44s Requesting snapshot of accessibility hierarchy for app with pid 18971
+    t =    25.57s Find the "cat-life-home" Button
+    t =    25.72s Find the "cat-life-feed" Button
+    t =    25.86s Tap "cat-day-4" Button
+    t =    25.86s     Wait for com.rio.word7000 to idle
+    t =    25.87s     Find the "cat-day-4" Button
+    t =    26.06s     Check for interrupting elements affecting "cat-day-4" Button
+    t =    26.14s     Synthesize event
+    t =    26.48s     Wait for com.rio.word7000 to idle
+    t =    26.50s Waiting 3.0s for "cat-diary" StaticText to exist
+    t =    27.52s     Checking `Expect predicate `existsNoRetry == 1` for object "cat-diary" StaticText`
+    t =    27.53s         Checking existence of `"cat-diary" StaticText`
+    t =    28.65s Find the Target Application 'com.rio.word7000'
+    t =    29.21s Added attachment named 'layout-cat-diary'
+    t =    29.22s Requesting snapshot of accessibility hierarchy for app with pid 18971
+    t =    30.75s Requesting snapshot of accessibility hierarchy for app with pid 18971
+    t =    30.91s Find the "cat-diary-close" Button
+    t =    31.36s Tap "cat-diary-close" Button
+    t =    31.36s     Wait for com.rio.word7000 to idle
+    t =    31.37s     Find the "cat-diary-close" Button
+    t =    31.50s     Check for interrupting elements affecting "cat-diary-close" Button
+    t =    31.58s     Synthesize event
+    t =    31.92s     Wait for com.rio.word7000 to idle
+    t =    31.95s Waiting 3.0s for "cat-life-home" Button to exist
+    t =    33.09s     Checking `Expect predicate `existsNoRetry == 1` for object "cat-life-home" Button`
+    t =    33.09s         Checking existence of `"cat-life-home" Button`
+    t =    33.34s Tap "cat-life-home" Button
+    t =    33.34s     Wait for com.rio.word7000 to idle
+    t =    33.35s     Find the "cat-life-home" Button
+    t =    33.48s     Check for interrupting elements affecting "cat-life-home" Button
+    t =    33.72s     Synthesize event
+    t =    34.10s     Wait for com.rio.word7000 to idle
+    t =    34.11s Waiting 5.0s for "cat-item-post" Button to exist
+    t =    35.12s     Checking `Expect predicate `existsNoRetry == 1` for object "cat-item-post" Button`
+    t =    35.12s         Checking existence of `"cat-item-post" Button`
+    t =    36.30s Find the "cat-home-done" Button
+    t =    36.44s Tap "cat-item-post" Button
+    t =    36.44s     Wait for com.rio.word7000 to idle
+    t =    36.46s     Find the "cat-item-post" Button
+    t =    36.75s     Check for interrupting elements affecting "cat-item-post" Button
+    t =    36.85s     Synthesize event
+    t =    37.24s     Wait for com.rio.word7000 to idle
+    t =    37.26s Waiting 5.0s for "cat-home-buy" Button to exist
+    t =    38.34s     Checking `Expect predicate `existsNoRetry == 1` for object "cat-home-buy" Button`
+    t =    38.34s         Checking existence of `"cat-home-buy" Button`
+    t =    40.89s Find the Target Application 'com.rio.word7000'
+    t =    41.42s Added attachment named 'layout-cat-home'
+    t =    41.43s Requesting snapshot of accessibility hierarchy for app with pid 18971
+    t =    42.54s Requesting snapshot of accessibility hierarchy for app with pid 18971
+    t =    42.67s Find the "cat-home-buy" Button
+    t =    43.20s Terminate com.rio.word7000:18971
+    t =    44.22s Open com.rio.word7000
+    t =    44.22s     Launch com.rio.word7000
+    t =    46.78s         Setting up automation session
+    t =    48.93s         Wait for com.rio.word7000 to idle
+    t =    51.68s Waiting 10.0s for "today-start" Button to exist
+    t =    52.75s     Checking `Expect predicate `existsNoRetry == 1` for object "today-start" Button`
+    t =    52.76s         Checking existence of `"today-start" Button`
+    t =    55.09s Tap "today-mascot" Button
+    t =    55.09s     Wait for com.rio.word7000 to idle
+    t =    55.10s     Find the "today-mascot" Button
+    t =    55.35s     Check for interrupting elements affecting "today-mascot" Button
+    t =    55.43s     Synthesize event
+    t =    55.76s     Wait for com.rio.word7000 to idle
+    t =    55.83s Waiting 8.0s for "cat-word-show" Button to exist
+    t =    56.89s     Checking `Expect predicate `existsNoRetry == 1` for object "cat-word-show" Button`
+    t =    56.89s         Checking existence of `"cat-word-show" Button`
+    t =    57.16s Tap "cat-word-show" Button
+    t =    57.16s     Wait for com.rio.word7000 to idle
+    t =    57.17s     Find the "cat-word-show" Button
+    t =    57.26s     Check for interrupting elements affecting "cat-word-show" Button
+    t =    57.32s     Synthesize event
+    t =    57.63s     Wait for com.rio.word7000 to idle
+    t =    57.64s Waiting 5.0s for "cat-word-known" Button to exist
+    t =    58.73s     Checking `Expect predicate `existsNoRetry == 1` for object "cat-word-known" Button`
+    t =    58.73s         Checking existence of `"cat-word-known" Button`
+    t =    59.91s Find the Target Application 'com.rio.word7000'
+    t =    60.25s Added attachment named 'layout-cat-word'
+    t =    60.26s Requesting snapshot of accessibility hierarchy for app with pid 20365
+    t =    60.81s Requesting snapshot of accessibility hierarchy for app with pid 20365
+    t =    60.91s Find the "cat-word-known" Button
+    t =    61.02s Tear Down
+Test Case '-[Word7000UITests.LayoutTests testTheCatsPagesFitThisPhone]' passed (61.622 seconds).
+Test Suite 'LayoutTests' passed at 2027-01-01 18:46:56.670.
+	 Executed 1 test, with 0 failures (0 unexpected) in 61.622 (61.623) seconds
+Test Suite 'Word7000UITests.xctest' passed at 2027-01-01 18:46:56.670.
+	 Executed 1 test, with 0 failures (0 unexpected) in 61.622 (61.624) seconds
+Test Suite 'Selected tests' passed at 2027-01-01 18:46:56.670.
+	 Executed 1 test, with 0 failures (0 unexpected) in 61.622 (61.625) seconds
+2027-01-01 18:46:57.666 xcodebuild[16550:52693] [MT] IDETestOperationsObserverDebug: 92.112 elapsed -- Testing started completed.
+2027-01-01 18:46:57.666 xcodebuild[16550:52693] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 18:46:57.666 xcodebuild[16550:52693] [MT] IDETestOperationsObserverDebug: 92.112 sec, +92.112 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/DerivedData/Logs/Test/Test-Word7000-2027.01.01_18-45-19-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

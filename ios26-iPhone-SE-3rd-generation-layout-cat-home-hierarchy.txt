@@ -1,0 +1,172 @@
+Attributes: Application, 0x1058a3150, pid: 30356, label: 'WordCat'
+Element subtree:
+ →Application, 0x1058a3150, pid: 30356, label: 'WordCat'
+    Window (Main), 0x10586ae90, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x10586c3f0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x1058750d0, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x105855f20, {{-375.0, -667.0}, {1125.0, 2001.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup'
+          Other, 0x1058562a0, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x10586a0f0, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x105864020, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x105866d30, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x1058669d0, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x105867420, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x105867780, {{0.0, 0.0}, {375.0, 667.0}}
+                        Other, 0x105868510, {{0.0, 0.0}, {375.6, 667.0}}
+                          Image, 0x1058681b0, {{0.0, 0.0}, {375.0, 667.0}}, label: 'PaperGrain'
+                          Image, 0x105862400, {{270.4, 97.6}, {105.1, 181.3}}, label: 'PaperGrain'
+                          Image, 0x105860c60, {{16.0, 92.0}, {343.0, 176.5}}, label: 'PaperGrain'
+                          Other, 0x105861d40, {{16.0, 208.5}, {110.0, 60.0}}
+                          Other, 0x1058627a0, {{33.0, 78.3}, {64.0, 27.4}}
+                          StaticText, 0x1058620a0, {{15.3, 91.3}, {117.3, 117.3}}, label: '7、/ 20 個', value: 35%
+                            Other, 0x105862ec0, {{15.3, 91.3}, {117.3, 117.3}}
+                            StaticText, 0x105862b40, {{66.0, 126.2}, {16.0, 31.5}}, label: '7'
+                            StaticText, 0x103f94590, {{54.2, 157.8}, {39.5, 16.0}}, label: '/ 20 個'
+                          StaticText, 0x103f933f0, {{130.0, 113.2}, {96.0, 24.0}}, label: '今天的單字'
+                          Other, 0x103f89440, {{130.0, 143.2}, {142.0, 18.0}}, label: '7 個待複習 · 6 個新字'
+                            StaticText, 0x103fa8ec0, {{130.0, 143.2}, {142.0, 18.0}}, label: '7 個待複習 · 6 個新字'
+                          Other, 0x103f97640, {{130.7, 167.5}, {48.3, 19.7}}, label: '連續 2 天'
+                            Image, 0x103f94910, {{130.7, 167.5}, {14.9, 19.7}}, identifier: 'flame.fill', label: '火焰'
+                            StaticText, 0x103f95410, {{152.0, 168.0}, {27.0, 18.0}}, label: '2 天'
+                          Button, 0x103f9fe60, {{32.0, 206.0}, {311.0, 46.5}}, identifier: 'today-start', label: '繼續學習'
+                            StaticText, 0x103f97a60, {{139.8, 219.0}, {67.5, 20.5}}, label: '繼續學習'
+                            Image, 0x103f8cdb0, {{217.5, 222.5}, {16.0, 13.5}}, identifier: 'arrow.right', label: '向右'
+                          Button, 0x103f8f5c0, {{286.7, 65.7}, {62.6, 62.6}}, identifier: 'today-mascot', label: '傻貓', value: 還在吃
+                            Other, 0x103f9e7f0, {{286.7, 65.7}, {62.6, 62.6}}
+                          Button, 0x103fb3c40, {{251.5, 60.0}, {45.5, 42.0}}, identifier: 'today-cat-bowl', label: '傻貓的碗', value: 今天 7 / 20 口
+                            Image, 0x103fb3820, {{251.5, 60.0}, {45.5, 42.0}}, identifier: 'fish.fill', label: 'fish.fill'
+                          Button, 0x103fb3400, {{15.7, 291.0}, {343.5, 63.0}}, identifier: 'today-review', label: '錯題本、8'
+                            Image, 0x103fb2fe0, {{15.7, 291.0}, {343.5, 63.0}}, label: 'PaperGrain'
+                            Image, 0x103fb2bc0, {{39.4, 315.7}, {13.6, 16.6}}, identifier: 'arrow.counterclockwise', label: 'arrow.counterclockwise'
+                            StaticText, 0x103fb27a0, {{73.9, 314.1}, {45.2, 18.4}}, label: '錯題本'
+                            StaticText, 0x103fb2380, {{331.4, 313.2}, {8.6, 16.1}}, label: '8'
+                            Other, 0x103fb1f60, {{157.6, 281.3}, {59.4, 24.5}}
+                          Button, 0x103f9f4f0, {{15.5, 359.6}, {168.6, 103.7}}, identifier: 'today-quiz', label: '看字選意思'
+                            Image, 0x103f8da50, {{15.5, 359.6}, {168.6, 103.7}}, label: 'PaperGrain'
+                            Image, 0x103fb1b40, {{41.6, 384.4}, {21.7, 19.2}}, identifier: 'checklist', label: 'checklist'
+                            StaticText, 0x103fb1720, {{29.6, 425.5}, {96.2, 25.0}}, label: '看字選意思'
+                          Button, 0x103fa8bb0, {{190.9, 359.5}, {168.7, 104.0}}, identifier: 'today-speaking', label: '口說'
+                            Image, 0x103f9ec10, {{190.9, 359.5}, {168.7, 104.0}}, label: 'PaperGrain'
+                            Other, 0x103f9f910, {{274.4, 359.5}, {84.7, 61.0}}
+                            Image, 0x103f9fa30, {{213.7, 383.9}, {28.8, 22.8}}, identifier: 'bubble.left.and.text.bubble.right.fill', label: 'bubble.left.and.text.bubble.right.fill'
+                            StaticText, 0x103f99e90, {{205.7, 426.6}, {38.8, 24.5}}, label: '口說'
+                          Button, 0x103f99fb0, {{15.6, 469.8}, {168.4, 103.0}}, identifier: 'today-spelling', label: '拼字'
+                            Image, 0x103f9a0d0, {{15.6, 469.8}, {168.4, 103.0}}, label: 'PaperGrain'
+                            Image, 0x103f9a1f0, {{41.1, 494.5}, {22.2, 19.7}}, identifier: 'character.cursor.ibeam', label: '插入文字'
+                            StaticText, 0x103f9a310, {{29.7, 535.6}, {38.7, 24.3}}, label: '拼字'
+                          Button, 0x103f9a430, {{191.2, 470.1}, {168.0, 102.4}}, identifier: 'today-exam', label: '模擬考'
+                            Image, 0x103f9a550, {{191.2, 470.1}, {168.0, 102.4}}, label: 'PaperGrain'
+                            Other, 0x103f9a670, {{274.7, 470.1}, {84.3, 60.4}}
+                            Image, 0x103f9a790, {{217.9, 495.2}, {19.1, 19.1}}, identifier: 'timer', label: '計時器'
+                            StaticText, 0x103f9a8b0, {{205.6, 536.3}, {57.6, 24.3}}, label: '模擬考'
+                          StaticText, 0x103f9a9d0, {{16.0, 30.8}, {63.0, 26.5}}, label: '晚安！'
+                          Other, 0x103f9aaf0, {{131.5, 26.0}, {76.0, 36.0}}, identifier: 'today-language', label: '學習語言'
+                            Button, 0x103f9ac10, {{134.5, 29.0}, {34.0, 30.0}}, identifier: 'today-language-en', label: '學英文', Selected
+                            Button, 0x103f9ad30, {{170.5, 29.0}, {34.0, 30.0}}, identifier: 'today-language-zh', label: '學中文'
+                          Button, 0x103f9ae50, {{215.5, 26.0}, {143.5, 36.0}}, identifier: 'today-study-filter', label: '學習範圍：7000 單字'
+                            Image, 0x103f9af70, {{229.5, 36.0}, {19.0, 16.5}}, identifier: 'books.vertical.fill', label: '書架'
+                            StaticText, 0x103f9b090, {{256.5, 35.0}, {71.5, 18.0}}, label: '7000 單字'
+                            Image, 0x103f9b1b0, {{335.5, 41.0}, {10.0, 6.0}}, identifier: 'chevron.down', label: '往下'
+                Other, 0x103f9b2d0, {{0.0, 584.0}, {375.0, 83.0}}
+                  Other, 0x103f9b3f0, {{0.0, 0.0}, {375.0, 667.0}}
+                    TabBar, 0x103f9b510, {{0.0, 584.0}, {375.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x103f9b630, {{21.0, 584.0}, {333.0, 62.0}}
+                        Other, 0x103f9b750, {{21.0, 584.0}, {94.0, 54.0}}
+                        Other, 0x103f9b870, {{21.0, 584.0}, {333.0, 62.0}}
+                          Button, 0x103f9b990, {{25.0, 588.0}, {94.0, 54.0}}, identifier: 'sun.max.fill', label: '今天', Selected
+                            Image, 0x103f9bab0, {{58.0, 593.0}, {29.0, 29.5}}, identifier: 'sun.max.fill', label: 'brightness higher'
+                          Button, 0x103f9bbd0, {{102.0, 588.0}, {94.0, 54.0}}, identifier: 'map.fill', label: '語言學習'
+                            Image, 0x103f9bcf0, {{134.0, 595.0}, {29.5, 26.5}}, identifier: 'map.fill', label: 'show map'
+                          Button, 0x103f9be10, {{179.0, 588.0}, {94.0, 54.0}}, identifier: 'books.vertical.fill', label: '單字'
+                            Image, 0x103f9bf30, {{209.0, 593.0}, {33.5, 29.5}}, identifier: 'books.vertical.fill', label: 'Bookshelf'
+                          Button, 0x105863240, {{256.0, 588.0}, {94.0, 54.0}}, identifier: 'person.crop.circle.fill', label: '我'
+                            Image, 0x1058635b0, {{289.0, 594.0}, {27.5, 27.5}}, identifier: 'person.crop.circle.fill', label: 'account'
+                        Other, 0x105853990, {{25.0, 588.0}, {94.0, 54.0}}
+                          Other, 0x1058532a0, {{25.0, 588.0}, {94.0, 54.0}}
+                            Other, 0x105853ce0, {{25.0, 588.0}, {94.0, 54.0}}
+                            Other, 0x1058646f0, {{25.0, 588.0}, {94.0, 54.0}}
+                              Other, 0x103f9c050, {{25.0, 588.0}, {94.0, 54.0}}
+                                Other, 0x103f9c170, {{25.0, 588.0}, {94.0, 54.0}}
+                                  Other, 0x103f9c290, {{25.0, 588.0}, {94.0, 54.0}}
+                                Other, 0x103f9c3b0, {{25.0, 588.0}, {94.0, 54.0}}
+                              Other, 0x103f9c4d0, {{25.0, 588.0}, {94.0, 54.0}}
+                  Other, 0x103f9c5f0, {{0.0, 584.0}, {375.0, 83.0}}
+                    Other, 0x103f9c710, {{0.0, 584.0}, {375.0, 83.0}}
+                      Other, 0x103f9c830, {{0.0, 584.0}, {375.0, 83.0}}
+                        Other, 0x103f9c950, {{0.0, 584.0}, {375.0, 83.0}}
+                          Other, 0x103f9ca70, {{0.0, 584.0}, {375.0, 83.0}}
+                            Other, 0x103f9cb90, {{0.0, 584.0}, {375.0, 83.0}}
+              Other, 0x103f9ccb0, {{0.0, 20.0}, {375.0, 647.0}}
+      Other, 0x103f9cdd0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x103f9cef0, {{-375.0, -667.0}, {1125.0, 2001.0}}, identifier: 'PopoverDismissRegion', label: 'dismiss popup'
+        Other, 0x103f9d010, {{8.0, 86.0}, {359.0, 573.0}}
+          Button, 0x103f9d130, {{151.1, 81.2}, {72.8, 23.9}}, label: 'Sheet Grabber', value: Expanded
+          Other, 0x103f9d250, {{8.0, 86.0}, {359.0, 573.0}}
+          Other, 0x103f9d370, {{8.0, 86.0}, {359.0, 573.0}}
+            Other, 0x103f9d490, {{8.0, 86.0}, {359.0, 573.0}}
+              Other, 0x103f9d5b0, {{8.0, 86.0}, {359.0, 573.0}}
+                Other, 0x103f9d6d0, {{8.0, 86.0}, {359.0, 573.0}}
+                  ScrollView, 0x103f987e0, {{8.0, 86.0}, {359.0, 573.0}}
+                    Other, 0x103f98900, {{8.0, 86.0}, {359.0, 573.0}}
+                      Button, 0x103f98a20, {{288.5, 181.8}, {47.9, 47.9}}, identifier: 'cat-room-photo', label: '合照'
+                      Button, 0x103f98b40, {{134.4, 214.3}, {42.1, 47.9}}, identifier: 'cat-room-leaf', label: '葉子'
+                      Button, 0x103f98c60, {{288.5, 233.5}, {61.3, 65.1}}, identifier: 'cat-room-post', label: '貓抓柱'
+                      Button, 0x103f98d80, {{36.7, 277.5}, {61.3, 47.9}}, identifier: 'cat-room-yarn', label: '毛線'
+                      Button, 0x103f98ea0, {{151.1, 177.9}, {155.1, 155.1}}, identifier: 'cat-room-mascot', label: '傻貓'
+                        Other, 0x103f98fc0, {{151.1, 177.9}, {155.1, 155.1}}
+                      StaticText, 0x103f990e0, {{23.3, 355.0}, {100.5, 25.4}}, label: '佈置牠的家'
+                      StaticText, 0x103f99200, {{275.6, 355.5}, {76.1, 24.4}}, identifier: 'cat-home-fish', label: '小魚乾 191 條'
+                        Image, 0x103f99320, {{275.6, 355.5}, {29.7, 24.4}}, identifier: 'fish.fill', label: 'fish.fill'
+                        StaticText, 0x103f99440, {{313.4, 356.2}, {38.3, 23.0}}, identifier: 'cat-home-fish', label: '191'
+                      Button, 0x103f99560, {{23.3, 394.8}, {59.4, 85.2}}, identifier: 'cat-item-leaf', label: '葉子', value: 擺出來了, Selected
+                        Other, 0x103f99680, {{45.0, 404.1}, {22.5, 45.9}}
+                        Image, 0x103f997a0, {{67.8, 391.4}, {18.2, 18.2}}, identifier: 'checkmark.circle.fill', label: '已選取', Selected
+                        StaticText, 0x103f998c0, {{38.6, 462.7}, {28.7, 17.2}}, label: '葉子'
+                      Button, 0x103f999e0, {{90.3, 394.8}, {59.8, 85.2}}, identifier: 'cat-item-yarn', label: '毛線', value: 擺出來了, Selected
+                        Other, 0x103f99b00, {{107.7, 414.0}, {43.1, 25.8}}
+                        Image, 0x105854060, {{135.3, 391.4}, {18.2, 18.2}}, identifier: 'checkmark.circle.fill', label: '已選取', Selected
+                        StaticText, 0x105854400, {{105.9, 462.7}, {28.7, 17.2}}, label: '毛線'
+                      Button, 0x105865870, {{157.8, 394.8}, {59.4, 85.2}}, identifier: 'cat-item-grass', label: '貓草', value: 擺出來了, Selected
+                        Other, 0x105865180, {{168.5, 410.4}, {36.8, 39.0}}
+                        Image, 0x105864e00, {{202.3, 391.4}, {18.2, 18.2}}, identifier: 'checkmark.circle.fill', label: '已選取', Selected
+                        StaticText, 0x105865f60, {{173.1, 462.7}, {28.7, 17.2}}, label: '貓草'
+                      Button, 0x1058654f0, {{224.8, 394.8}, {59.8, 85.2}}, identifier: 'cat-item-photo', label: '合照', value: 擺出來了, Selected
+                        Other, 0x105865bf0, {{232.4, 404.6}, {47.4, 43.5}}
+                        Image, 0x1058662e0, {{269.8, 391.4}, {18.2, 18.2}}, identifier: 'checkmark.circle.fill', label: '已選取', Selected
+                        StaticText, 0x105866680, {{240.4, 462.7}, {28.7, 17.2}}, label: '合照'
+                      Button, 0x105864a70, {{292.3, 394.8}, {59.4, 85.2}}, identifier: 'cat-item-bell', label: '還沒拆的禮物', value: 再 10 天
+                        Image, 0x105867e30, {{311.0, 414.4}, {22.0, 23.9}}, identifier: 'gift.fill', label: '禮物'
+                        StaticText, 0x1058670b0, {{295.9, 462.7}, {52.2, 17.2}}, label: '再 10 天'
+                      Button, 0x105867ae0, {{23.3, 493.4}, {59.4, 85.2}}, identifier: 'cat-item-cactus', label: '仙人掌', value: 25 條小魚乾
+                        Other, 0x105864380, {{40.7, 502.5}, {27.9, 46.1}}
+                        Image, 0x105869da0, {{33.8, 563.3}, {16.8, 13.9}}, identifier: 'fish.fill', label: 'fish.fill'
+                        StaticText, 0x105863cc0, {{54.9, 561.4}, {18.7, 17.2}}, label: '25'
+                      Button, 0x10586cae0, {{90.3, 493.4}, {59.8, 85.2}}, identifier: 'cat-item-mouse', label: '老鼠', value: 35 條小魚乾
+                        Other, 0x10586ce80, {{104.4, 514.7}, {43.1, 23.5}}
+                        Image, 0x10586c760, {{101.3, 563.3}, {16.8, 13.9}}, identifier: 'fish.fill', label: 'fish.fill'
+                        StaticText, 0x105873c40, {{122.2, 561.4}, {18.7, 17.2}}, label: '35'
+                      Button, 0x105869a20, {{157.8, 493.4}, {59.4, 85.2}}, identifier: 'cat-item-post', label: '貓抓柱', value: 80 條小魚乾, Selected
+                        Other, 0x10586d220, {{169.9, 501.2}, {35.2, 49.0}}
+                        Image, 0x10586a450, {{168.4, 563.3}, {16.8, 13.9}}, identifier: 'fish.fill', label: 'fish.fill'
+                        StaticText, 0x105854770, {{189.4, 561.4}, {18.7, 17.2}}, label: '80'
+                      Button, 0x105863950, {{224.8, 493.4}, {59.8, 85.2}}, identifier: 'cat-item-painting', label: '魚的畫', value: 50 條小魚乾
+                        Other, 0x105868870, {{229.9, 504.6}, {48.8, 40.8}}
+                        Image, 0x105868bd0, {{235.8, 563.3}, {16.8, 13.9}}, identifier: 'fish.fill', label: 'fish.fill'
+                        StaticText, 0x105868f20, {{256.7, 561.4}, {18.7, 17.2}}, label: '50'
+                      Button, 0x10586fb20, {{292.3, 493.4}, {59.4, 85.2}}, identifier: 'cat-item-bow', label: '領結', value: 60 條小魚乾
+                        Other, 0x10586fe70, {{298.3, 512.6}, {47.5, 17.7}}
+                        Image, 0x10586d5a0, {{302.9, 563.3}, {16.8, 13.9}}, identifier: 'fish.fill', label: 'fish.fill'
+                        StaticText, 0x10586bd00, {{323.9, 561.4}, {18.7, 17.2}}, label: '60'
+                      Button, 0x10586ab30, {{23.3, 595.3}, {328.4, 51.2}}, identifier: 'cat-home-buy', label: '用 80 條小魚乾換貓抓柱'
+                        Image, 0x105854ad0, {{23.3, 595.3}, {328.4, 51.2}}, label: 'PaperGrain'
+                        StaticText, 0x105854e30, {{129.8, 609.2}, {18.7, 23.0}}, label: '用'
+                        Image, 0x103e7a8c0, {{158.8, 609.2}, {28.7, 23.5}}, identifier: 'fish.fill', label: 'fish.fill'
+                        StaticText, 0x103f9de50, {{193.5, 609.2}, {25.4, 23.0}}, label: '80'
+                        StaticText, 0x103f9df70, {{226.5, 609.2}, {18.7, 23.0}}, label: '換'
+Path to element:
+ →Application, 0x1058a3150, pid: 30356, label: 'WordCat'
+Query chain:
+ →Find: Target Application 'com.rio.word7000'
+  Output: {
+    Application, 0x103f8c5d0, pid: 30356, label: 'WordCat'
+  }

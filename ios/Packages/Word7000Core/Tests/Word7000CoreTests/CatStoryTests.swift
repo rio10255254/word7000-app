@@ -112,7 +112,7 @@ final class CatStoryTests: XCTestCase {
     func testItsRoomIsAsItWas() {
         var state = ProgressState(analytics: LearningAnalyticsState())
         for day in 1...30 { state.analytics?.record(date: "2026-04-\(day < 10 ? "0" : "")\(day)", source: "a") { $0.studyKnown = 20 } }
-        state.cat = CatKeeping(bought: ["mouse": .init(price: 35, at: "2026-04-20T03:00:00.000Z")])
+        state.cat = CatKeeping(bought: ["mouse": .init(price: 35, at: "2026-04-20T12:00:00.000Z")])
         func room(_ date: String) -> Set<String>? { CatDiary.page(on: date, state: state, today: "2026-04-30").map { Set($0.room.values.map(\.id)) } }
         XCTAssertEqual(room("2026-04-02"), [])
         XCTAssertEqual(room("2026-04-03"), ["leaf"])
@@ -125,6 +125,9 @@ final class CatStoryTests: XCTestCase {
         // Put away is put away.
         state.cat?.placed = ["sill": .init(item: "", updatedAt: "2026-04-29T03:00:00.000Z")]
         XCTAssertEqual(room("2026-04-20"), ["mouse", "grass", "photo"])
+        // Early in the morning in Taipei it is still yesterday in the record.
+        XCTAssertEqual(DayMath.day(of: "2026-04-19T19:00:00.000Z", timeZone: TimeZone(identifier: "Asia/Taipei")!), "2026-04-20")
+        XCTAssertNil(DayMath.day(of: "then"))
     }
 
     // MARK: The shelves

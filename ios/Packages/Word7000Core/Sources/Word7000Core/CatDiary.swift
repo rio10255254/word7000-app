@@ -90,7 +90,7 @@ public enum CatDiary {
         let then = CatBond(days: days + bond.days - CatBond.counted(state.analytics))
         let had = CatGoods.owned(state: state, bond: then, products: products).filter { item in
             guard case .fish = item.source, let bought = state.cat?.bought?[item.id] else { return true }
-            return String(bought.at.prefix(10)) <= date
+            return (DayMath.day(of: bought.at) ?? String(bought.at.prefix(10))) <= date
         }
         return CatGoods.shown(state: state, bond: bond, products: products).compactMapValues { item in
             had.contains(item) ? item : had.last { $0.place == item.place }

@@ -53,6 +53,11 @@ public enum DayMath {
         timestampFormatter.string(from: date)
     }
 
+    /// The learner's day at the time of a `timestamp`.
+    public static func day(of timestamp: String, timeZone: TimeZone = .current) -> String? {
+        timestampFormatter.date(from: timestamp).map { today($0, timeZone: timeZone) }
+    }
+
     nonisolated(unsafe) private static let timestampFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

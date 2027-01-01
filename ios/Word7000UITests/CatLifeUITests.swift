@@ -124,7 +124,7 @@ final class CatLifeUITests: XCTestCase {
             let entry = app.staticTexts["cat-diary"]
             XCTAssertTrue(entry.waitForExistence(timeout: 3))
             XCTAssertTrue(title.waitForNonExistence(timeout: 3))
-            XCTAssertFalse(app.buttons["cat-diary-after"].isEnabled, "tomorrow is not written yet")
+            XCTAssertFalse(app.buttons["cat-diary-after"].exists, "tomorrow is not written yet")
             var seen: Set<String> = [entry.label]
             for day in 1...9 {
                 app.buttons["cat-diary-before"].tap()
@@ -145,14 +145,14 @@ final class CatLifeUITests: XCTestCase {
     }
 
     /// One of its things is tapped: it goes and uses it, and says so. Lying in
-    /// the sun it gets up for that; with no strength, it does not.
+    /// the sun it gets up for that; fast asleep, it does not.
     func testItUsesItsThings() {
         let app = launch(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHistoryData", "-uiTestingHour", "14"])
         app.buttons["today-cat-bowl"].tap()
         XCTAssertTrue(app.staticTexts["cat-life-title"].waitForExistence(timeout: 5))
         sleep(1)
-        for (id, lines) in [("yarn", ["是它先動的。", "這叫運動。\n你也該試試。"]), ("grass", ["沙拉。\n我有在控制體重。", "長回來了。\n像你忘掉的字。"]),
-                            ("leaf", ["還在。\n我每天都有檢查。", "聞起來像那天。"]), ("photo", ["那天你背得不錯。\n我有修圖。", "你在左邊。\n小小的那個。"])] {
+        for (id, lines) in [("yarn", ["是它先動的。", "這叫運動。你也該試試。"]), ("grass", ["沙拉。我有在控制體重。", "長回來了。像你忘掉的字。"]),
+                            ("leaf", ["還在。我每天都有檢查。", "聞起來像那天。"]), ("photo", ["那天你背得不錯。我有修圖。", "你在左邊。小小的那個。"])] {
             let thing = app.buttons["cat-room-\(id)"]
             XCTAssertTrue(thing.isHittable, id)
             thing.tap()
@@ -162,10 +162,14 @@ final class CatLifeUITests: XCTestCase {
             sleep(4)
         }
         app.terminate()
-        let weak = launch(["-uiTestingClassic", "-uiTestingAway", "4", "-uiTestingHour", "14"])
-        weak.buttons["today-cat-bowl"].tap()
-        XCTAssertTrue(weak.staticTexts["cat-life-title"].waitForExistence(timeout: 5))
-        weak.terminate()
+        let asleep = launch(["-uiTestingClassic", "-uiTestingGoalDone", "-uiTestingHistoryData", "-uiTestingHour", "23"])
+        asleep.buttons["today-cat-bowl"].tap()
+        XCTAssertTrue(asleep.buttons["cat-room-yarn"].waitForExistence(timeout: 5))
+        sleep(1)
+        asleep.buttons["cat-room-yarn"].tap()
+        XCTAssertTrue(asleep.staticTexts["別吵。快夢到重點了。"].waitForExistence(timeout: 4))
+        snap(asleep, "using-asleep")
+        asleep.terminate()
     }
 
     /// A day that is kept: a hat on every cat, lights along the window.

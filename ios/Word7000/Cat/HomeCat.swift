@@ -70,7 +70,7 @@ struct HomeCat: View {
             ? MascotTip(text: L.t("小魚乾存夠了。來我家。", "Enough fish saved. Come over.")) { onBowl() } : nil
         // Someone new: what the bowl is for comes before anything in it.
         let intro = well && !moment.asleep && model.catIntroducesBowl
-            ? MascotTip(text: L.t("這是我的碗。一個字，一口。", "My bowl. One word, one bite.")) { onBowl() } : nil
+            ? MascotTip(text: L.t("一個字，餵我一口。", "One word, one bite.")) { onBowl() } : nil
         let special = brought ?? intro ?? gift ?? shop
         ZStack(alignment: .bottomTrailing) {
             if model.catGetsHungry {

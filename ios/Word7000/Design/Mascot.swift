@@ -46,7 +46,8 @@ struct Mascot: View {
         var eyesBowl = false
         /// A word card in its mouth, brought for you.
         var card = false
-        /// What it wears round its neck: the id of a `CatItem`.
+        /// What it wears round its neck, if not what it always does: the id
+        /// of a `CatItem`.
         var collar: String?
     }
 
@@ -69,6 +70,8 @@ struct Mascot: View {
     /// when it began, in `timeIntervalSinceReferenceDate` seconds.
     var antic: MascotAntic? = nil
     var anticStart: Double = 0
+    /// How far it goes for it (see `MascotAntic.aside`).
+    var anticAside: Double? = nil
     /// Something in the room it keeps an eye on: where it is at a given
     /// moment, -1 to 1 each way, or nil while there is nothing to see.
     var watching: ((Double) -> CGSize?)? = nil
@@ -79,6 +82,8 @@ struct Mascot: View {
     /// Still under Reduce Motion, and for the store art's cut-outs.
     private var reduceMotion: Bool { systemReduceMotion || AppRuntime.mascotPoster != nil }
     @Environment(\.colorScheme) private var colorScheme
+    /// What it has on today, everywhere in the app.
+    @Environment(\.catWear) private var wear
     /// Hops of its own, when it turns happy or starts cheering.
     @State private var moodHops = 0
     /// When it last started or stopped walking, to pop its legs out or tuck them in.
@@ -153,6 +158,8 @@ struct Mascot: View {
         let purr: CGFloat = blush && !reduceMotion ? CGFloat(sin(t * 58)) * s * 0.005 : 0
         let facePlace = CGSize(width: head.width * s, height: head.height * s + s * 0.13 * build.slump)
         let collarPlace = CGSize(width: head.width * s * 0.5, height: s * (0.225 + 0.1 * build.slump) + head.height * s * 0.4)
+        // On the top of its head, wherever that is.
+        let hatPlace = CGSize(width: head.width * s * 0.5, height: s * (0.27 * build.slump - 0.43) + head.height * s * 0.4)
         return ZStack {
             // The shadow on the ground shrinks while the body is up.
             Ellipse()
@@ -182,8 +189,15 @@ struct Mascot: View {
                     // Sunk to the floor, its face goes down with it.
                     .offset(facePlace)
                     .animation(settling, value: build)
+                if let hat = wear.hat, !build.blanket {
+                    MascotHat(kind: hat, size: s, swing: collarSwing(t, pose: pose, step: step))
+                        .rotationEffect(.degrees(4), anchor: .bottom)
+                        .offset(hatPlace)
+                        .animation(settling, value: build)
+                        .transition(.opacity)
+                }
                 // Its chin covers the top of the collar.
-                if let collar = build.collar {
+                if let collar = build.collar ?? wear.collar {
                     MascotCollar(item: collar, size: s, width: s * (0.9 * build.girth + 0.14 * build.slump) * 0.9, swing: collarSwing(t, pose: pose, step: step))
                         .offset(collarPlace)
                         .animation(settling, value: build)
@@ -197,6 +211,11 @@ struct Mascot: View {
                 // A paw at the pages is behind the covers; any other is in front.
                 if let up = pose.paw, build.book { raisedPaw(s, at: up, side: pose.pawSide) }
                 belongings(s, pose: pose)
+                if let left = pose.blade {
+                    blade(s, left)
+                        .offset(pose.bladeInPaw ? CGSize(width: (pose.paw?.x ?? 0) * s, height: (pose.paw?.y ?? 0) * s)
+                                : CGSize(width: facePlace.width + s * 0.02, height: facePlace.height + s * 0.14))
+                }
                 if let up = pose.paw, !build.book { raisedPaw(s, at: up, side: pose.pawSide) }
                 if mood == .sleepy, s >= 60, !reduceMotion { noseBubble(s, time: t, breathe: breathe) }
             }
@@ -324,7 +343,18 @@ struct Mascot: View {
     /// with Reduce Motion.
     private func anticPose(_ t: Double) -> CatPose {
         guard let antic, !reduceMotion else { return CatPose() }
-        return CatPose(antic, at: (t - anticStart) / antic.duration)
+        return CatPose(antic, at: (t - anticStart) / antic.duration, aside: anticAside)
+    }
+
+    /// A blade of grass, sticking up and out from where it is held.
+    private func blade(_ s: CGFloat, _ left: Double) -> some View {
+        let length: CGFloat = s * 0.22 * CGFloat(left)
+        return Capsule()
+            .fill(LinearGradient(colors: [Color(red: 0.52, green: 0.72, blue: 0.34), Color(red: 0.35, green: 0.54, blue: 0.25)], startPoint: .top, endPoint: .bottom))
+            .frame(width: s * 0.024, height: length)
+            .offset(y: -length / 2)
+            // Across its cheek, clear of the eye.
+            .rotationEffect(.degrees(74))
     }
 
     /// Biscuit crumbs flying from its mouth, down on the left, as it eats.
@@ -1028,6 +1058,8 @@ struct Mascot: View {
 struct MascotCue: Equatable {
     var antic: MascotAntic
     var id: Int
+    /// How far to go for it, for what stands somewhere in particular.
+    var aside: Double? = nil
 }
 
 /// One squash-and-stretch hop.
@@ -1501,6 +1533,9 @@ struct MascotBuddy: View {
     @State private var greeted = false
     @State private var antic: MascotAntic?
     @State private var anticStart: Double = 0
+    @State private var anticAside: Double?
+    /// Its lines take turns.
+    @State private var turns = CatTurns()
     /// Smacks: how many so far, the current run of quick ones, which way the
     /// last one knocked it (-1 left, 1 right; 0 upright), and how it feels.
     @State private var slaps = 0
@@ -1523,7 +1558,7 @@ struct MascotBuddy: View {
         let loved = held || stroked
         Mascot(build: build, mood: loved ? .content : seeingStars ? .dizzy : smarting ? .annoyed : sassing ? .cheeky : mood,
                size: size, hop: hop, gaze: look, blush: loved, walking: walking && drag == .zero,
-               pace: pace, antic: antic, anticStart: anticStart, watching: watching)
+               pace: pace, antic: antic, anticStart: anticStart, anticAside: anticAside, watching: watching)
             // Knocked sideways by a smack, squashed a little, then wobbling back upright.
             .scaleEffect(x: 1 + abs(knock) * 0.1, y: 1 - abs(knock) * 0.1, anchor: .bottom)
             .rotationEffect(.degrees(Double(knock) * 18), anchor: .bottom)
@@ -1599,7 +1634,7 @@ struct MascotBuddy: View {
                     }
             )
             .onChange(of: cue) { _, new in
-                if let new { play(new.antic) }
+                if let new { play(new.antic, aside: new.aside) }
             }
             .onChange(of: news) { _, new in
                 if let new { say(new, for: 3.2) }
@@ -1722,9 +1757,7 @@ struct MascotBuddy: View {
         } else if let tip, slaps == 1 || slaps % 5 == 0 {
             say(tip.text, for: 6)
         } else if combo == 1, !lines.isEmpty {
-            var next = lines.randomElement() ?? lines[0]
-            if next == bubble, let other = lines.first(where: { $0 != bubble }) { next = other }
-            say(next, for: 2.4)
+            say(turns.next(of: lines, roll: .random(in: 0..<100_000)) ?? lines[0], for: 2.4)
         } else {
             say(Self.comeback(combo: combo, avoiding: bubble), for: 2.2)
         }
@@ -1765,9 +1798,10 @@ struct MascotBuddy: View {
              L.t("搖我也不會掉出單字。", "Shaking me won't make words fall out.")].randomElement() ?? "", for: 2.4)
     }
 
-    private func play(_ trick: MascotAntic) {
+    private func play(_ trick: MascotAntic, aside: Double? = nil) {
         guard !reduceMotion else { return }
         antic = trick
+        anticAside = aside
         anticStart = Date().timeIntervalSinceReferenceDate
     }
 

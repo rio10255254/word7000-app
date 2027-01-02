@@ -7,6 +7,23 @@ final class CatFramesTests: XCTestCase {
              "awake", "asleep", "weak", "faint"])
     }
 
+    /// Each of its things, from going over to coming back.
+    func testUses() {
+        lay(["leaf", "cactus", "yarn", "mouse", "grass", "post", "photo", "painting"].map { "use-\($0)" })
+    }
+
+    /// The year at its window, and what it wears on the days that are kept.
+    func testTheYear() {
+        lay(["seasons", "festivals"])
+    }
+
+    /// Everything that can be had has a name, a picture and something to say.
+    func testGoods() {
+        let app = lay("goods")
+        XCTAssertEqual(app.staticTexts["cat-goods"].label, "complete")
+        XCTAssertFalse(app.staticTexts["MISSING"].exists)
+    }
+
     func testRooms() {
         lay(["room-stretching", "room-watching", "room-sunbathing", "room-reading", "room-sleeping", "room-listening", "room-playing", "room-hungry", "room-weak"])
     }
@@ -21,14 +38,16 @@ final class CatFramesTests: XCTestCase {
     }
 
     private func lay(_ names: [String]) {
-        for name in names {
-            let app = XCUIApplication()
-            app.launchArguments = ["-uiTestingReset", "-uiTestingLight", "-uiTestingCatFrames", name]
-            app.launch()
-            XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "cat-frames").firstMatch.waitForExistence(timeout: 10), name)
-            snap(app, name)
-            app.terminate()
-        }
+        for name in names { lay(name).terminate() }
+    }
+
+    private func lay(_ name: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTestingReset", "-uiTestingLight", "-uiTestingCatFrames", name]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "cat-frames").firstMatch.waitForExistence(timeout: 10), name)
+        snap(app, name)
+        return app
     }
 
     private func snap(_ app: XCUIApplication, _ name: String) {

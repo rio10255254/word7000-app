@@ -101,6 +101,10 @@ enum MascotAntic: CaseIterable, Equatable, Hashable {
     case turnPage, peek
     /// For someone it knows: the slow blink, and its cheek rubbed against you.
     case slowBlink, nuzzle
+    /// With its own things (see `CatThing`): pats at what stands on the sill,
+    /// a touch of what pricks, a leap at a toy, a blade of grass, claws down
+    /// the post, a picture put straight, and a painted fish coveted.
+    case pat, prick, leap, nibble, claw, straighten, crave
 
     static let tricks: [MascotAntic] = [.spin, .flip, .dance]
     static let habits: [MascotAntic] = [.groom, .groom, .scratch, .stretch, .knead, .shake]
@@ -123,6 +127,21 @@ enum MascotAntic: CaseIterable, Equatable, Hashable {
         case .eat: 3.4
         case .knead, .nod: 3.4
         case .groom: 3.8
+        case .pat: 2.4
+        case .prick, .claw: 3.0
+        case .straighten, .crave: 3.2
+        case .leap: 3.6
+        case .nibble: 4.2
+        }
+    }
+
+    /// How far it goes for it, in its own sizes, when nobody says: left is
+    /// less than nothing.
+    var aside: Double {
+        switch self {
+        case .leap: -0.76
+        case .nibble, .claw: 0.1
+        default: 0
         }
     }
 }
@@ -159,13 +178,19 @@ struct CatPose {
     var crumbs: Double?
     /// A page on its way over, 0 to 1.
     var page: Double?
+    /// How much is left of the blade of grass it is chewing, 1 to 0, and
+    /// whether it is still in its paw.
+    var blade: Double?
+    var bladeInPaw = false
     var peeking = false
 
     init() {}
 
-    init(_ antic: MascotAntic, at p: Double) {
+    /// `aside` is how far it goes for the habits that take it somewhere.
+    init(_ antic: MascotAntic, at p: Double, aside: Double? = nil) {
         guard p > 0, p < 1 else { return }
         let seconds = p * antic.duration
+        let way = aside ?? antic.aside
         func ease(_ from: Double, _ to: Double) -> Double { CatRhythm.ease((p - from) / (to - from)) }
         func hold(_ up: ClosedRange<Double>, _ down: ClosedRange<Double>) -> Double { CatRhythm.hold(p, up, down) }
         /// The paw on its way from the ground to `place` and back.
@@ -174,6 +199,18 @@ struct CatPose {
             pawSide = side
             let rest = CGPoint(x: side * 0.15, y: 0.42)
             paw = CGPoint(x: rest.x + (place.x - rest.x) * amount, y: rest.y + (place.y - rest.y) * amount)
+        }
+        /// On its way there or back: little quick steps.
+        func go(_ there: Double) {
+            shift = way * there
+            guard abs(way) > 0.04, there > 0.02, there < 0.98 else { return }
+            leftPaw = max(0, sin(seconds * 18)) * 0.045
+            rightPaw = max(0, -sin(seconds * 18)) * 0.045
+            sway += sin(seconds * 18) * 1.6
+        }
+        /// From one place to another, `along` of the way.
+        func between(_ a: CGPoint, _ b: CGPoint, _ along: Double) -> CGPoint {
+            CGPoint(x: a.x + (b.x - a.x) * along, y: a.y + (b.y - a.y) * along)
         }
         switch antic {
         case .spin:
@@ -305,6 +342,116 @@ struct CatPose {
             stretch = 0.04 * on
             shut = on
             ears = on * (6 + 4 * rub)
+        case .pat:
+            // Two soft pats, and a look at what that did.
+            go(hold(0...0.12, 0.88...1))
+            let up = hold(0.1...0.24, 0.72...0.84)
+            let tap = (1 - cos(min(1, max(0, (p - 0.26) / 0.44)) * 4 * .pi)) / 2
+            reach(-1, CGPoint(x: -0.5, y: -0.17 + 0.11 * tap), up)
+            sway -= 5 * up
+            head = CGSize(width: -0.025 * up, height: -0.01 * up)
+            look = CGSize(width: -1, height: 0.1)
+            ears = -7 * up
+        case .prick:
+            // Closer, closer, ow; and the paw has to be licked better.
+            go(hold(0...0.12, 0.9...1))
+            let spines = CGPoint(x: -0.5, y: -0.06)
+            if p < 0.42 {
+                let near = ease(0.1, 0.4)
+                reach(-1, spines, near)
+                sway -= 5 * near
+                head = CGSize(width: -0.03 * near, height: 0)
+                look = CGSize(width: -1, height: 0.1)
+                ears = -8 * near
+            } else {
+                let sting = hold(0.42...0.46, 0.56...0.68)
+                let mouth = CGPoint(x: -0.045, y: 0.215 + 0.018 * sin(seconds * 13))
+                reach(-1, between(spines, mouth, ease(0.42, 0.52)), 1 - ease(0.84, 0.94))
+                if p < 0.54 { lift = 0.12 * sin((p - 0.42) / 0.12 * .pi) }
+                sway += -5 * (1 - ease(0.42, 0.5)) + 7 * sting
+                shut = p < 0.56 ? sting : 0.45 * hold(0.56...0.62, 0.84...0.92)
+                tongue = p > 0.58 && p < 0.84 && sin(seconds * 13) > -0.2
+                ears = 22 * sting
+                look = p < 0.76 ? CGSize(width: -0.8, height: 0.3) : .zero
+            }
+        case .leap:
+            // Down low, over the bowl, and on it: two slaps. Then home, as if
+            // nothing had happened.
+            let low = hold(0...0.1, 0.2...0.24)
+            let out = ease(0.22, 0.36), home = ease(0.76, 0.9)
+            shift = way * (out - home)
+            sway = low * sin(seconds * 17) * 3.4
+            stretch = -0.16 * low
+            if p > 0.22, p < 0.36 { lift = 0.42 * sin((p - 0.22) / 0.14 * .pi) }
+            if p > 0.76, p < 0.9 { lift = 0.38 * sin((p - 0.76) / 0.14 * .pi) }
+            if p >= 0.36, p < 0.42 { stretch = -0.12 * sin((p - 0.36) / 0.06 * .pi) }
+            if p >= 0.9, p < 0.97 { stretch = -0.12 * sin((p - 0.9) / 0.07 * .pi) }
+            let up = hold(0.38...0.46, 0.7...0.76)
+            reach(-1, CGPoint(x: -0.42, y: 0.12 + 0.24 * Self.slap(p)), up)
+            sway -= 7 * up
+            head = CGSize(width: -0.03 * up, height: 0.03 * up)
+            look = CGSize(width: p < 0.78 ? -0.9 : 0.2, height: p < 0.78 ? 0.6 : -0.2)
+            ears = -7 * max(low, up)
+        case .nibble:
+            // A blade pulled from the pot, and chewed down from one end.
+            go(hold(0...0.1, 0.36...0.46))
+            let grass = CGPoint(x: 0.5, y: -0.02), lips = CGPoint(x: 0.06, y: 0.2)
+            reach(1, between(grass, lips, ease(0.22, 0.34)), hold(0.06...0.16, 0.42...0.5))
+            if p > 0.2, p < 0.94 { blade = 1 - ease(0.5, 0.94) }
+            bladeInPaw = p < 0.34
+            let chewing = hold(0.4...0.46, 0.92...0.98)
+            sway += 4 * hold(0.06...0.16, 0.26...0.36)
+            jaw = chewing * abs(sin(seconds * 8)) * 0.55
+            head = CGSize(width: 0.02 * hold(0.06...0.16, 0.26...0.36), height: 0.012 * sin(seconds * 8) * chewing)
+            shut = 0.75 * chewing
+            look = p < 0.3 ? CGSize(width: 1, height: 0.2) : CGSize(width: 0.1, height: 0.6)
+        case .claw:
+            // Five strokes down the post, eyes nearly shut with it.
+            go(hold(0...0.1, 0.9...1))
+            let up = hold(0.08...0.18, 0.82...0.9)
+            let down = Self.stroke(p)
+            reach(1, CGPoint(x: 0.46, y: -0.22 + 0.26 * down), up)
+            stretch = 0.07 * up * (1 - 0.6 * down)
+            sway += up * (5 - 2 * down)
+            head = CGSize(width: 0.03 * up, height: (-0.015 + 0.03 * down) * up)
+            shut = 0.7 * up
+            ears = up * (9 + 3 * down)
+            look = CGSize(width: 0.9, height: -0.2)
+        case .straighten:
+            // Up on tiptoe, one push at the frame, and a long look at it.
+            go(hold(0...0.1, 0.9...1))
+            let up = hold(0.12...0.26, 0.44...0.54)
+            stretch = 0.13 * up
+            sway += 3 * up
+            reach(1, CGPoint(x: 0.47, y: -0.13 - 0.07 * ease(0.28, 0.38)), up)
+            head = CGSize(width: 0.03 * hold(0...0.14, 0.84...0.94), height: -0.03 * hold(0...0.14, 0.84...0.94))
+            look = p < 0.88 ? CGSize(width: 1, height: -0.9) : .zero
+            shut = hold(0.6...0.68, 0.74...0.82)
+            ears = -6 * up
+        case .crave:
+            // It looks at the fish. The fish looks at it. It licks its lips.
+            let on = hold(0...0.14, 0.86...1)
+            head = CGSize(width: 0.04 * on, height: -0.035 * on)
+            stretch = 0.06 * on
+            sway = 2.5 * on
+            look = CGSize(width: 1, height: -0.9)
+            tongue = (p > 0.26 && p < 0.4) || (p > 0.66 && p < 0.8)
+            jaw = p > 0.44 && p < 0.62 ? 0.3 + 0.3 * sin(seconds * 44) : 0
+            ears = -8 * on
         }
+    }
+
+    // What the things feel of it (see `CatRoomItem`).
+
+    /// The two slaps at a toy: 1 with the paw on the floor.
+    static func slap(_ p: Double) -> Double {
+        (1 - cos(min(1, max(0, (p - 0.46) / 0.22)) * 4 * .pi)) / 2
+    }
+
+    /// Claws on the post: 0 at the top, 1 at the end of a stroke.
+    static func stroke(_ p: Double) -> Double {
+        guard p > 0.18, p < 0.82 else { return 0 }
+        let phase = ((p - 0.18) / 0.64 * 5).truncatingRemainder(dividingBy: 1)
+        return phase < 0.4 ? CatRhythm.ease(phase / 0.4) : 1 - CatRhythm.ease((phase - 0.4) / 0.6)
     }
 }

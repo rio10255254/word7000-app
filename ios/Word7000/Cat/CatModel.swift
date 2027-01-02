@@ -13,7 +13,7 @@ enum CatClock {
 
     private static let fixedHour: Int? = argument("-uiTestingHour").flatMap(Int.init)
     /// An ordinary sunny day, unless a test asks for another.
-    private static let fixedDate: String? = AppRuntime.uiTesting ? argument("-uiTestingCatDate") ?? "2026-02-16" : nil
+    private static let fixedDate: String? = AppRuntime.uiTesting ? argument("-uiTestingCatDate") ?? "2026-06-04" : nil
 
     static var hour: Int { fixedHour ?? Calendar.current.component(.hour, from: Date()) }
     static var minute: Int { hour * 60 + (fixedHour == nil ? Calendar.current.component(.minute, from: Date()) : 0) }
@@ -50,15 +50,39 @@ extension AppModel {
     var catBond: CatBond { CatBond.now(state: progress) }
     var catPractised: DailyLearningCounters { progress.analytics?.day(today) ?? DailyLearningCounters() }
 
+    // MARK: What it has
+
+    /// App Store products this account owns. The one way in for things that
+    /// are sold: fill this from StoreKit, and they can be put out, worn and
+    /// used like the rest.
+    var catProducts: Set<String> { [] }
+    /// What its shelf has on it. A product not for sale here is not shown.
+    var catStock: [CatItem] {
+        CatGoods.all.filter { item in
+            if case .product(let product) = item.source { return catProducts.contains(product) }
+            return true
+        }
+    }
+    func catOwned(_ bond: CatBond) -> [CatItem] { CatGoods.owned(state: progress, bond: bond, products: catProducts) }
     /// What is on show in its room and round its neck.
-    func catShows(_ bond: CatBond) -> [CatItem.Place: CatItem] { CatGoods.shown(state: progress, bond: bond) }
+    func catShows(_ bond: CatBond) -> [CatItem.Place: CatItem] { CatGoods.shown(state: progress, bond: bond, products: catProducts) }
+    private func catPlacing(_ item: CatItem?, in place: CatItem.Place, _ bond: CatBond) -> ProgressState? {
+        CatGoods.placing(item, in: place, progress, bond: bond, products: catProducts)
+    }
+
+    /// The first day of study, when the two met.
+    var catFirstDay: String? { CatDiary.firstDay(progress.analytics) }
+    /// What it has on, everywhere in the app.
+    var catWear: CatWear {
+        CatWear(collar: catShows(catBond)[.collar]?.id, hat: CatFestival.on(CatClock.date(today), firstDay: catFirstDay)?.hat)
+    }
 
     var catMoment: CatMoment {
         let life = catLife, bond = catBond, practised = catPractised, shows = catShows(bond)
         let toy = shows[.rug].map(\.id).flatMap { CatGoods.toys.contains($0) ? $0 : nil }
         let hour = CatClock.hour
         return CatMoment(life: life,
-                         day: CatDay.at(date: CatClock.date(today), hour: hour, practised: practised, hasToy: toy != nil),
+                         day: CatDay.at(date: CatClock.date(today), hour: hour, practised: practised, hasToy: toy != nil, firstDay: catFirstDay),
                          // With no bowl there is nothing to beg for.
                          appetite: catGetsHungry ? life.appetite(minute: CatClock.minute, mealtime: settings.reminderMinute ?? 720) : .content,
                          asleep: life.isAsleep(hour: hour), bond: bond, practised: practised, collar: shows[.collar]?.id, toy: toy)
@@ -75,7 +99,7 @@ extension AppModel {
     var catNewGifts: [CatItem] {
         guard CatClock.comes("Gifts") else { return [] }
         let seen = Set(settings.catGiftsSeen ?? [])
-        return CatGoods.owned(state: progress, bond: catBond).filter { item in
+        return catOwned(catBond).filter { item in
             if case .gift = item.source { return !seen.contains(item.id) }
             return false
         }
@@ -92,7 +116,7 @@ extension AppModel {
     func putOutArrivals() {
         let bond = catBond, shows = catShows(bond)
         for item in catNewGifts where shows[item.place] != item && justBrought(item, bond) {
-            guard let next = CatGoods.placing(item, in: item.place, progress, bond: bond) else { continue }
+            guard let next = catPlacing(item, in: item.place, bond) else { continue }
             keepCat(next)
         }
     }
@@ -129,7 +153,7 @@ extension AppModel {
 
     /// Puts something of the cat's out in its place; nil leaves the place bare.
     func placeCatItem(_ item: CatItem?, in place: CatItem.Place) {
-        guard let next = CatGoods.placing(item, in: place, progress, bond: catBond) else { return }
+        guard let next = catPlacing(item, in: place, catBond) else { return }
         keepCat(next)
         Usage.log("cat_place", item?.id ?? "bare_\(place.rawValue)")
     }
@@ -141,6 +165,49 @@ extension AppModel {
         keepCat(next)
         Usage.log("cat_buy", item.id)
         return true
+    }
+
+    // MARK: Its page
+
+    /// Someone new has not been told what the bowl is for. After a week it is
+    /// left alone, tapped or not.
+    var catIntroducesBowl: Bool {
+        CatClock.comes("Hello") && settings.catIntroduced != true && settings.catHomeSeen != true
+            && catGetsHungry && guideStep == nil && catBond.days < 7
+    }
+
+    func noteCatIntroduced() {
+        guard settings.catIntroduced != true else { return }
+        settings.catIntroduced = true
+        scheduleSave()
+    }
+
+    /// Nobody has read its diary yet.
+    var catOffersDiary: Bool { settings.catDiaryRead != true && catBond.days > 1 }
+
+    func noteCatDiaryRead() {
+        guard settings.catDiaryRead != true else { return }
+        settings.catDiaryRead = true
+        scheduleSave()
+    }
+
+    /// A page of its diary; nil before the two met and for days to come.
+    func catDiary(on date: String) -> CatDiaryPage? {
+        CatDiary.page(on: date, state: progress, today: today, products: catProducts)
+    }
+
+    /// A word as it is learned: in Chinese mode, the Chinese.
+    func catSpelling(_ word: WordEntry) -> String {
+        studyMode == .chinese ? ChineseSpelling.targets(word.meaningZh).first ?? word.word : word.word
+    }
+
+    /// What it has noticed about the learner's own words. Worked out once for
+    /// each visit: it goes through every word there is.
+    func catTalk() -> [String] {
+        guard !gentleToday else { return [] }
+        return CatFact.now(words: bank.words, state: progress, today: today).compactMap { fact in
+            fact.line { id in word(id: id).map(catSpelling) }
+        }
     }
 
     // MARK: The word it brings

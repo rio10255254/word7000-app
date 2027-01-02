@@ -51,6 +51,8 @@ struct Word7000App: App {
                     #endif
                 }
             }
+                // Every cat in the app, in every sheet, wears the same.
+                .modifier(CatDressed())
                 .environment(model)
                 .environment(account)
                 .environment(plus)

@@ -17,10 +17,13 @@ public struct CatBond: Equatable, Sendable {
     public init(days: Int) { self.days = max(0, days) }
 
     public static func now(state: ProgressState) -> CatBond {
-        var days = 0
-        for sources in (state.analytics?.days ?? [:]).values where sources.values.contains(where: { $0.practiceActions > 0 }) { days += 1 }
         // Streaks from before the daily counts are days together too.
-        return CatBond(days: max(days, state.analytics?.bestStreak ?? 0, state.streak))
+        CatBond(days: max(counted(state.analytics), state.analytics?.bestStreak ?? 0, state.streak))
+    }
+
+    /// Days with any practice in the daily counts.
+    static func counted(_ analytics: LearningAnalyticsState?) -> Int {
+        (analytics?.days ?? [:]).values.reduce(0) { $0 + ($1.values.contains { $0.practiceActions > 0 } ? 1 : 0) }
     }
 }
 
@@ -71,6 +74,13 @@ public enum CatGoods {
     public static let gifts = [leaf, yarn, grass, photo, bell]
     public static let forFish = [cactus, mouse, post, painting, bow]
     public static let all = gifts + forFish
+
+    /// The things in rows, each place its own column: what comes first in
+    /// each place in the first row, and so on. Nil where there is no more.
+    public static func shelves(_ goods: [CatItem] = all) -> [[CatItem?]] {
+        let columns = CatItem.Place.allCases.map { place in goods.filter { $0.place == place } }
+        return (0..<(columns.map(\.count).max() ?? 0)).map { row in columns.map { row < $0.count ? $0[row] : nil } }
+    }
 
     /// Things to chase about the floor.
     public static let toys: Set<String> = [yarn.id, mouse.id]

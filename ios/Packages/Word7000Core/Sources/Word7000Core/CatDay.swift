@@ -35,11 +35,16 @@ public struct CatDay: Equatable, Sendable {
 
     public var part: Part
     public var weather: Weather
+    public var season: CatSeason
+    /// What is being celebrated, if anything.
+    public var festival: CatFestival?
     public var activity: CatActivity
 
-    public init(part: Part, weather: Weather = .sunny, activity: CatActivity) {
+    public init(part: Part, weather: Weather = .sunny, season: CatSeason = .summer, festival: CatFestival? = nil, activity: CatActivity) {
         self.part = part
         self.weather = weather
+        self.season = season
+        self.festival = festival
         self.activity = activity
     }
 
@@ -47,10 +52,10 @@ public struct CatDay: Equatable, Sendable {
     static let quizDay = 5
 
     public static func at(date: String, hour: Int, practised: DailyLearningCounters = DailyLearningCounters(),
-                          hasToy: Bool = false) -> CatDay {
+                          hasToy: Bool = false, firstDay: String? = nil) -> CatDay {
         let part = Part(hour: hour)
         let weather = weather(on: date)
-        return CatDay(part: part, weather: weather,
+        return CatDay(part: part, weather: weather, season: CatSeason(date: date), festival: CatFestival.on(date, firstDay: firstDay),
                       activity: activity(part, weather: weather, practised: practised, hasToy: hasToy,
                                          roll: roll("\(date)|\(part.rawValue)")))
     }
